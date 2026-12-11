@@ -1,0 +1,11 @@
+{
+ "about": "Cases eess-ts-native judges and answers differently from the recorded answer. The runner fails on a differing case that is not listed here. Written by analyze.mjs --write-known; the recorded cases are never edited. `outputs`: cases whose terminal runs (what a terminal wrote, finding 3300) this engine is known to write differently, with the cause; their findings are judged as usual.",
+ "implementation": "eess-ts-native",
+ "cases": {},
+ "outputs": {
+  "cli__checkall-warn-survives-aggregation#e37f0443f4a6": "output: the terminal ran inside `runCheck`, eess-ts's aggregating caller (`callerAggregatesReports`), where it writes nothing and the CLI reports; the case's plan does not carry that, so the native terminal writes its report (finding 3304)",
+  "cli__rule-file-truncation#135f7a2918a0": "output: the terminal ran inside `runCheck`, eess-ts's aggregating caller (`callerAggregatesReports`), where it writes nothing and the CLI reports; the case's plan does not carry that, so the native terminal writes its report (finding 3304)",
+  "cli__rule-file-truncation#b62b7889fd3c": "output: the terminal ran inside `runCheck`, eess-ts's aggregating caller (`callerAggregatesReports`), where it writes nothing and the CLI reports; the case's plan does not carry that, so the native terminal writes its report (finding 3304)",
+  "cli__warn-terminal-emit-is-counted#e37f0443f4a6": "output: the terminal ran inside `runCheck`, eess-ts's aggregating caller (`callerAggregatesReports`), where it writes nothing and the CLI reports; the case's plan does not carry that, so the native terminal writes its report (finding 3304)"
+ }
+}

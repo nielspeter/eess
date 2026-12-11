@@ -1,0 +1,264 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "new DiffFilter",
+ "module": "diff-aware",
+ "cases": [
+  {
+   "key": "073170ec96a9",
+   "function": "new DiffFilter",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware.test.ts",
+     "test": "DiffFilter > filterToChanged returns only violations in changed files"
+    },
+    {
+     "file": "packages/ts/tests/helpers/diff-aware.test.ts",
+     "test": "DiffFilter > size reflects number of changed files"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$set": [
+      "/project/src/a.ts",
+      "/project/src/b.ts"
+     ]
+    }
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "516a63466db8",
+   "function": "new DiffFilter",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > returns empty when no violations match changed files"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$set": [
+      "/x.ts"
+     ]
+    }
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6050d37fa785",
+   "function": "new DiffFilter",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware.test.ts",
+     "test": "DiffFilter > filterToChanged returns empty for no changes"
+    },
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > size is 0 for empty changed set"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$set": []
+    }
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "74c59b4b8b29",
+   "function": "new DiffFilter",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > works with empty violations array"
+    },
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > handles duplicate files in violations"
+    },
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > preserves violation metadata"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$set": [
+      "/a.ts"
+     ]
+    }
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aaa9803ca73d",
+   "function": "new DiffFilter",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware.test.ts",
+     "test": "DiffFilter > keeps bypassFilters meta-findings even when their file did not change"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$set": [
+      "/project/src/changed.ts"
+     ]
+    }
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cf1298766fd3",
+   "function": "new DiffFilter",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > handles mixed matches and non-matches"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$set": [
+      "/a.ts",
+      "/c.ts"
+     ]
+    }
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e2f0767b8984",
+   "function": "new DiffFilter",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > returns all violations when all files are in changed set"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$set": [
+      "/a.ts",
+      "/b.ts"
+     ]
+    }
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e9004ff5a3b3",
+   "function": "new DiffFilter",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > size counts unique files"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$set": [
+      "/a.ts",
+      "/b.ts",
+      "/c.ts"
+     ]
+    }
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f7a7bc9fa937",
+   "function": "new DiffFilter",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "DiffFilter with null changedFiles (git unavailable) > filterToChanged returns all violations unfiltered"
+    },
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "DiffFilter with null changedFiles (git unavailable) > size returns -1 when changedFiles is null"
+    },
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "DiffFilter with null changedFiles (git unavailable) > filterToChanged returns empty array when given empty violations and null files"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    null
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

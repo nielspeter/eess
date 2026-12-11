@@ -1,0 +1,1328 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "cases": {
+  "12ede4664a6b": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "1743b56a4aa5": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "21b10490114e": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "6c0f5104185b": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "[eess] Exclusion '/part of a cycle with: a, b, c/' in rule 'test/no-cycles' matched 3 distinct cycle edges (a -> b, b -> c, c -> a). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding('a -> b', 'b -> c', 'c -> a').\n",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "test/no-cycles",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "test/no-cycles",
+      "ruleId": "test/no-cycles",
+      "suggestion": "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "6e3bfa6d4caa": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "test-rule",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "test-rule",
+      "ruleId": "test-rule",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "8ec088d97f8c": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "97664279de3c": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "9fc415215e33": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "a3bd87b9b9eb": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "a8cacff91aa0": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "b519d11e5853": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "test/no-deps",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "test/no-deps",
+      "ruleId": "test/no-deps",
+      "suggestion": "this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "d21e44f67f6f": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "e4a287780f5a": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `applyFilters`' `.excluding()` suppresses every violation the case hands it, which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 returned nothing and said nothing",
+   "answer": {
+    "stderr": "",
+    "value": [
+     {
+      "bypassFilters": true,
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "rule": "",
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+     }
+    ]
+   }
+  },
+  "corpus-1496d7a77fee": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): a `.ts` file's literals are masked from TypeScript's parse of it as TypeScript, where stock 8595143 parses it as TSX; in this mutated file (written/expressions-jsx-in-expression-context) the two parses read different spans as literals, so a directive stock masked is read or one it read is masked; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/expressions-jsx-in-expression-context.ts",
+       "line": 1,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expressions-jsx-in-expression-context.ts",
+       "line": 2,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expressions-jsx-in-expression-context.ts",
+       "line": 4,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expressions-jsx-in-expression-context.ts",
+       "line": 7,
+       "reason": "r",
+       "ruleId": "p/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "corpus-2ec1553acc16": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): a `.ts` file's literals are masked from TypeScript's parse of it as TypeScript, where stock 8595143 parses it as TSX; in this mutated file (written/expression-errors) the two parses read different spans as literals, so a directive stock masked is read or one it read is masked; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 1,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 2,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 3,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 4,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 5,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 6,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 7,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 8,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 9,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 10,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 11,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 12,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 13,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 14,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 15,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 16,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 17,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 18,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 19,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 20,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 21,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 22,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/expression-errors.ts",
+       "line": 23,
+       "reason": "r",
+       "ruleId": "p/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "corpus-42b7058c95a9": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): a `.ts` file's literals are masked from TypeScript's parse of it as TypeScript, where stock 8595143 parses it as TSX; in this mutated file (eess/ts/tests/core/comment-suppression-is-disclosed.test.ts#anyAssert) the two parses read different spans as literals, so a directive stock masked is read or one it read is masked; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/c7199.ts",
+       "line": 14,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 15,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 16,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 17,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 18,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 19,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 20,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 21,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 22,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 23,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 24,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 25,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 26,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 27,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 28,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 29,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 30,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 31,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 32,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 33,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 34,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 35,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 36,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 37,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 38,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 39,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 40,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 42,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 43,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 44,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 45,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 46,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 47,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 48,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 49,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 51,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 53,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 54,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 55,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 56,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 59,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 60,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 61,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 62,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 63,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 64,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 65,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 66,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 67,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 68,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 69,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 70,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 71,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 72,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 73,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 74,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 75,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/c7199.ts",
+       "line": 76,
+       "reason": "r",
+       "ruleId": "p/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "corpus-ad5a491b912d": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): a `.ts` file's literals are masked from TypeScript's parse of it as TypeScript, where stock 8595143 parses it as TSX; in this mutated file (written/jsx-forms) the two parses read different spans as literals, so a directive stock masked is read or one it read is masked; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 1,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 2,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 4,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 5,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 6,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 7,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 12,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 13,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 14,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/jsx-forms.ts",
+       "line": 16,
+       "reason": "r",
+       "ruleId": "p/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "corpus-b0c78150edf2": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): a `.ts` file's literals are masked from TypeScript's parse of it as TypeScript, where stock 8595143 parses it as TSX; in this mutated file (written/satisfies) the two parses read different spans as literals, so a directive stock masked is read or one it read is masked; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 1,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 2,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 3,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 4,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 5,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 6,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 7,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 8,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 9,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 10,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/satisfies.ts",
+       "line": 11,
+       "reason": "r",
+       "ruleId": "p/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "corpus-e6ac35ebf6b0": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): a `.ts` file's literals are masked from TypeScript's parse of it as TypeScript, where stock 8595143 parses it as TSX; in this mutated file (written/types-intrinsic) the two parses read different spans as literals, so a directive stock masked is read or one it read is masked; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/types-intrinsic.ts",
+       "line": 1,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/types-intrinsic.ts",
+       "line": 2,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/types-intrinsic.ts",
+       "line": 3,
+       "reason": "r",
+       "ruleId": "p/a"
+      },
+      {
+       "file": "/probe/types-intrinsic.ts",
+       "line": 4,
+       "reason": "r",
+       "ruleId": "p/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-021e7989edb9": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `an-element-of-a-type-argument-closed-later` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/an-element-of-a-type-argument-closed-later.ts",
+       "line": 3,
+       "reason": "in text",
+       "ruleId": "probe/a"
+      },
+      {
+       "file": "/probe/an-element-of-a-type-argument-closed-later.ts",
+       "line": 5,
+       "reason": "after the close",
+       "ruleId": "probe/b"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-12c720a74aa0": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-directive-in-a-call-in-an-expression-child` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-directive-in-a-call-in-an-expression-child.ts",
+       "line": 3,
+       "reason": "in a call's arguments",
+       "ruleId": "probe/a"
+      },
+      {
+       "file": "/probe/a-directive-in-a-call-in-an-expression-child.ts",
+       "line": 5,
+       "reason": "text after",
+       "ruleId": "probe/b"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-1aea207a10c3": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-directive-in-an-expression-child` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-directive-in-an-expression-child.ts",
+       "line": 3,
+       "reason": "in an expression child",
+       "ruleId": "probe/a"
+      },
+      {
+       "file": "/probe/a-directive-in-an-expression-child.ts",
+       "line": 5,
+       "reason": "text after a member",
+       "ruleId": "probe/b"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-241209b2a972": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-generic-type-assertion` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-generic-type-assertion.ts",
+       "line": 2,
+       "reason": "after",
+       "ruleId": "probe/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-2a06d18a6dcd": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, finding 5979): `super-with-type-arguments-alone`: stock 8595143's mask throws (`Debug Failure. Did not expect PropertyAccessExpression to have an Iden`: ts-morph's walk meets a name TypeScript's recovery skipped), so a check over such a file fails; the native release reads the file's directives",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a.ts",
+       "line": 2,
+       "reason": "after",
+       "ruleId": "probe/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-2ea0b2fd64ef": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `directives-after-an-assertion-in-parentheses` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/directives-after-an-assertion-in-parentheses.ts",
+       "line": 2,
+       "reason": "after, as JSX text",
+       "ruleId": "probe/a"
+      },
+      {
+       "file": "/probe/directives-after-an-assertion-in-parentheses.ts",
+       "line": 4,
+       "reason": "in a body",
+       "ruleId": "probe/b"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-36708dbe01a5": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-directive-after-jsx-text-closed-later` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-directive-after-jsx-text-closed-later.ts",
+       "line": 2,
+       "reason": "inside",
+       "ruleId": "probe/a"
+      },
+      {
+       "file": "/probe/a-directive-after-jsx-text-closed-later.ts",
+       "line": 4,
+       "reason": "after the close",
+       "ruleId": "probe/b"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-56ab602085c3": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `jsx-text-after-an-expression-child` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/jsx-text-after-an-expression-child.ts",
+       "line": 2,
+       "reason": "in JSX text after a child",
+       "ruleId": "probe/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-5a8cf310b7cc": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-number-with-a-letter-in-an-expression-child` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-number-with-a-letter-in-an-expression-child.ts",
+       "line": 2,
+       "reason": "after",
+       "ruleId": "probe/a"
+      },
+      {
+       "file": "/probe/a-number-with-a-letter-in-an-expression-child.ts",
+       "line": 4,
+       "reason": "after the close",
+       "ruleId": "probe/b"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-8125932439f1": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, finding 5979): `a-conflict-marker-in-jsx-text-after-text`: stock 8595143's mask throws (`Debug Failure. Did not expect VariableDeclarationList to have an Ident`: ts-morph's walk meets a name TypeScript's recovery skipped), so a check over such a file fails; the native release reads the file's directives",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a.tsx",
+       "line": 4,
+       "reason": "after",
+       "ruleId": "probe/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-827fb12a128a": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-directive-in-a-jsx-attribute-over-lines` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-directive-in-a-jsx-attribute-over-lines.ts",
+       "line": 3,
+       "reason": "in an attribute",
+       "ruleId": "probe/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-be6cb53f0554": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, finding 5979): `super-with-type-arguments-then-a-template`: stock 8595143's mask throws (`Debug Failure. Did not expect PropertyAccessExpression to have an Iden`: ts-morph's walk meets a name TypeScript's recovery skipped), so a check over such a file fails; the native release reads the file's directives",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a.ts",
+       "line": 2,
+       "reason": "after",
+       "ruleId": "probe/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-c4acc7147925": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, finding 5979): `super-with-type-arguments-then-a-member`: stock 8595143's mask throws (`Debug Failure. Did not expect PropertyAccessExpression to have an Iden`: ts-morph's walk meets a name TypeScript's recovery skipped), so a check over such a file fails; the native release reads the file's directives",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a.ts",
+       "line": 2,
+       "reason": "after",
+       "ruleId": "probe/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-c9168ca1da15": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-directive-after-a-type-assertion` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-directive-after-a-type-assertion.ts",
+       "line": 2,
+       "reason": "after an assertion",
+       "ruleId": "probe/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-d79fe3eeab09": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-directive-in-a-type-assertion-s-tag` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-directive-in-a-type-assertion-s-tag.ts",
+       "line": 1,
+       "reason": "in a tag",
+       "ruleId": "probe/a"
+      },
+      {
+       "file": "/probe/a-directive-in-a-type-assertion-s-tag.ts",
+       "line": 3,
+       "reason": "after",
+       "ruleId": "probe/b"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-f7038f109cc2": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-directive-after-a-generic-arrow` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-directive-after-a-generic-arrow.ts",
+       "line": 2,
+       "reason": "after a generic arrow",
+       "ruleId": "probe/a"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-f961b94b8414": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `a-directive-in-jsx-text-of-a-ts-file` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/a-directive-in-jsx-text-of-a-ts-file.ts",
+       "line": 1,
+       "reason": "text, not a comment</div>",
+       "ruleId": "probe/a"
+      },
+      {
+       "file": "/probe/a-directive-in-jsx-text-of-a-ts-file.ts",
+       "line": 2,
+       "reason": "a comment",
+       "ruleId": "probe/b"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  },
+  "written-fac82d438a92": {
+   "record": "finding 6096",
+   "cause": "intended (finding 6096, eess bug 0668, finding 0002): `braces-in-a-comment-read-as-jsx` in a `.ts` file: a parse as TypeScript (not TSX, as stock 8595143's mask parses every file) reads `<…>` as a type assertion or a generic arrow, not JSX, so the directives stock read as JSX text or lost are the comments they are; the native answer is stock's with its mask parsing the file as its own kind",
+   "answer": {
+    "value": {
+     "exclusions": [
+      {
+       "file": "/probe/braces-in-a-comment-read-as-jsx.ts",
+       "line": 3,
+       "reason": "after",
+       "ruleId": "probe/a"
+      },
+      {
+       "file": "/probe/braces-in-a-comment-read-as-jsx.ts",
+       "line": 4,
+       "reason": "after an object",
+       "ruleId": "probe/b"
+      }
+     ],
+     "warnings": []
+    }
+   }
+  }
+ }
+}

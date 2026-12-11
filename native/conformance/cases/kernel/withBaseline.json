@@ -1,0 +1,1468 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "withBaseline",
+ "module": "baseline",
+ "cases": [
+  {
+   "key": "2f52ff72c044",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > an entry written before units were stamped is compared only for a unit whose meaning never changed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-units-ctXgZF/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-units-ctXgZF/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-units-ctXgZF/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T16:20:53.251Z\",\n  \"count\": 2,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"94dee53394cb6f1e\",\n      \"measured\": 12\n    },\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"519ee2ffd2f9559e\",\n      \"measured\": 200\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-units-ctXgZF/arch-baseline.json"
+   ],
+   "output": {
+    "$kernelObject": "Baseline"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "304d4b6d9f4f",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline that is missing or not a baseline is empty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-missing-Tq1n8C/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-missing-Tq1n8C/odd.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-missing-Tq1n8C/odd.json",
+     "text": "{\"entries\":[]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-missing-Tq1n8C/odd.json"
+   ],
+   "output": {
+    "$kernelObject": "Baseline"
+   },
+   "stderr": "[eess] Invalid baseline file format at /tmp/eess-5209-baseline-missing-Tq1n8C/odd.json — treating as empty\n",
+   "stderrWrites": [
+    "[eess] Invalid baseline file format at /tmp/eess-5209-baseline-missing-Tq1n8C/odd.json — treating as empty\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5655ea2f69ba",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline that is missing or not a baseline is empty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-missing-Tq1n8C/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-missing-Tq1n8C/none.json",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-missing-Tq1n8C/none.json"
+   ],
+   "output": {
+    "$kernelObject": "Baseline"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bdb1d1db9e00",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline over a folder with no repository is rooted at the nearest package"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/package.json",
+     "text": "{\"name\":\"loose\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T16:20:53.253Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"../src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"4f01d57483308763\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-package-o7dFu8/out/baseline.json"
+   ],
+   "output": {
+    "$kernelObject": "Baseline"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ccce9414ff3a",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-3Gzk2g/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-3Gzk2g/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-3Gzk2g/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T16:20:53.246Z\",\n  \"count\": 3,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"4f01d57483308763\"\n    },\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"67176dee76a19f49\"\n    },\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"94dee53394cb6f1e\",\n      \"measured\": 12,\n      \"measuredUnit\": \"methods\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-3Gzk2g/arch-baseline.json"
+   ],
+   "output": {
+    "$kernelObject": "Baseline"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "024e80c3c0e8",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a stray character"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-rCYFUH/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-rCYFUH/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-rCYFUH/arch-baseline.json",
+     "text": "x"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-rCYFUH/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unexpected token 'x', \"x\" is not valid JSON"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "089c23804bf4",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > an empty file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-rL9GeW/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-rL9GeW/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-rL9GeW/arch-baseline.json",
+     "text": ""
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-rL9GeW/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unexpected end of JSON input"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0b01da2346a4",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a leading zero"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-TMSwXd/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-TMSwXd/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-TMSwXd/arch-baseline.json",
+     "text": "{\"count\": 01, \"violations\": []}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-TMSwXd/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unexpected number in JSON at position 11 (line 1 column 12)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1dc43b9d4d21",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > NaN"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-vSl0Hm/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-vSl0Hm/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-vSl0Hm/arch-baseline.json",
+     "text": "NaN"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-vSl0Hm/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "\"NaN\" is not valid JSON"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2670ce938704",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > an exponent with no digit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-U8eZ6L/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-U8eZ6L/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-U8eZ6L/arch-baseline.json",
+     "text": "{\"count\": 1e, \"violations\": []}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-U8eZ6L/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Exponent part is missing a number in JSON at position 12 (line 1 column 13)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2bec90daf70f",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a misspelt literal"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-Jy97RW/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-Jy97RW/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-Jy97RW/arch-baseline.json",
+     "text": "{\"violations\": [tru]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-Jy97RW/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unexpected token ']', ...\"ons\": [tru]}\" is not valid JSON"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3c632c5454b1",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a line break in a string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-I9Ymb2/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-I9Ymb2/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-I9Ymb2/arch-baseline.json",
+     "text": "{\"violations\": [\"a\nb\"]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-I9Ymb2/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Bad control character in string literal in JSON at position 18 (line 1 column 19)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4f7b9d10661f",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a bad escape"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-Pagb4d/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-Pagb4d/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-Pagb4d/arch-baseline.json",
+     "text": "{\"violations\": [\"\\q\"]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-Pagb4d/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Bad escaped character in JSON at position 18 (line 1 column 19)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "53e9bb6b37b3",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a truncated object"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-IfiVHe/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-IfiVHe/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-IfiVHe/arch-baseline.json",
+     "text": "{"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-IfiVHe/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "53efafbeee6b",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a byte order mark"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-OGci9Z/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-OGci9Z/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-OGci9Z/arch-baseline.json",
+     "text": "﻿{\"violations\": []}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-OGci9Z/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unexpected token '﻿', \"﻿{\"violations\": []}\" is not valid JSON"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7a1bf3eb709e",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a stray character at the start of a long text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-30K0Xx/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-30K0Xx/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-30K0Xx/arch-baseline.json",
+     "text": "x{\"violations\": []}\n\n"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-30K0Xx/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unexpected token 'x', \"x{\"violati\"... is not valid JSON"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "901222ed76de",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a stray character in a long text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-n713ZL/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-n713ZL/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-n713ZL/arch-baseline.json",
+     "text": "{\"violations\": [{\"hash\": \"4f01d5748330\"}, x, {\"hash\": \"94dee53394cb\"}]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-n713ZL/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unexpected token 'x', ...\"748330\"}, x, {\"hash\"\"... is not valid JSON"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "992e0b664b31",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a missing colon"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-cGZveV/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-cGZveV/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-cGZveV/arch-baseline.json",
+     "text": "{\"violations\" []}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-cGZveV/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Expected ':' after property name in JSON at position 14 (line 1 column 15)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a02f0efd9a81",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a stray character at the end of a long text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-LbbIa9/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-LbbIa9/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-LbbIa9/arch-baseline.json",
+     "text": "{\"violations\": [1, 2, 3, x"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-LbbIa9/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unexpected token 'x', ...\"[1, 2, 3, x\" is not valid JSON"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a2c3362542f5",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a trailing comma"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-j4gjhz/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-j4gjhz/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-j4gjhz/arch-baseline.json",
+     "text": "{\"violations\": [],}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-j4gjhz/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Expected double-quoted property name in JSON at position 18 (line 1 column 19)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a3e8001cd7c8",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a minus sign alone"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-V4rHLk/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-V4rHLk/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-V4rHLk/arch-baseline.json",
+     "text": "{\"count\": -, \"violations\": []}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-V4rHLk/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "No number after minus sign in JSON at position 11 (line 1 column 12)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a52162280d0c",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a bad unicode escape"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-mywm9z/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-mywm9z/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-mywm9z/arch-baseline.json",
+     "text": "{\"violations\": [\"\\u12x4\"]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-mywm9z/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Bad Unicode escape in JSON at position 21 (line 1 column 22)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ad50544bb797",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a truncated baseline"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-3HB05e/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-3HB05e/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-3HB05e/arch-baseline.json",
+     "text": "{\n  \"violations\": [\n    { \"hash\": \"4f01d57483308763\""
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-3HB05e/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Expected ',' or '}' after property value in JSON at position 52 (line 3 column 33)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b9e51cfec980",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a stray character after the baseline"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-N3PbPE/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-N3PbPE/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-N3PbPE/arch-baseline.json",
+     "text": "{\"violations\": []}\r\nx"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-N3PbPE/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unexpected non-whitespace character after JSON at position 20 (line 2 column 1)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d1778e650127",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a fraction with no digit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-UUlLx0/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-UUlLx0/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-UUlLx0/arch-baseline.json",
+     "text": "{\"count\": 1., \"violations\": []}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-UUlLx0/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unterminated fractional number in JSON at position 12 (line 1 column 13)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e77810469fe5",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > a single-quoted name"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-kDI74B/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-kDI74B/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-kDI74B/arch-baseline.json",
+     "text": "{'violations': []}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-kDI74B/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e8a378d078a4",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file that is not JSON throws what JSON.parse throws (findings 5292, 5322) > an unterminated string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-uQvyjc/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-not-json-uQvyjc/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-not-json-uQvyjc/arch-baseline.json",
+     "text": "{\"violations\": [\"4f01"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-not-json-uQvyjc/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "SyntaxError",
+    "message": "Unterminated string in JSON at position 21 (line 1 column 22)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "54fc85b00c6c",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a path that exists and cannot be read throws Node's fs error (finding 5340) > a folder"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-folder-nB2MPF/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-folder-nB2MPF/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-folder-nB2MPF/arch-baseline.json",
+     "error": "EISDIR"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-folder-nB2MPF/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "Error",
+    "message": "EISDIR: illegal operation on a directory, read",
+    "props": {
+     "errno": -21,
+     "code": "EISDIR",
+     "syscall": "read"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "89f030902f28",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a path that exists and cannot be read throws Node's fs error (finding 5340) > a file it may not read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-locked-qnHrOq/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-locked-qnHrOq/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-locked-qnHrOq/arch-baseline.json",
+     "error": "EACCES"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-locked-qnHrOq/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "Error",
+    "message": "EACCES: permission denied, open '/tmp/eess-5209-baseline-locked-qnHrOq/arch-baseline.json'",
+    "props": {
+     "errno": -13,
+     "code": "EACCES",
+     "syscall": "open",
+     "path": "/tmp/eess-5209-baseline-locked-qnHrOq/arch-baseline.json"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a0dcb1013561",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > a measurement past f64 accepts every measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-infinite-9Fw40W/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-infinite-9Fw40W/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-infinite-9Fw40W/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T18:19:00.622Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"94dee53394cb6f1e\",\n      \"measured\": 1e400,\n      \"measuredUnit\": \"methods\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-infinite-9Fw40W/arch-baseline.json"
+   ],
+   "output": {
+    "$kernelObject": "Baseline"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a8191341f103",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > half of a surrogate pair alone in a field no reader reads"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-lone-AAVuWd/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-lone-AAVuWd/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-lone-AAVuWd/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T18:19:00.617Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"note\": \"\\uD800\", \"rule2\": \"\\uDE00x\", \"hash\": \"4f01d57483308763\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-lone-AAVuWd/arch-baseline.json"
+   ],
+   "output": {
+    "$kernelObject": "Baseline"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e06e3f6c48b9",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > nesting deeper than 128"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-deep-eKgb8A/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-deep-eKgb8A/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-deep-eKgb8A/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T18:19:00.619Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"deep\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]], \"hash\": \"4f01d57483308763\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-deep-eKgb8A/arch-baseline.json"
+   ],
+   "output": {
+    "$kernelObject": "Baseline"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eb01eee61b86",
+   "function": "withBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > a number past f64 in a field no reader reads"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-huge-lgdzTr/.git",
+     "exists": true
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-huge-lgdzTr/arch-baseline.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-huge-lgdzTr/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T18:19:00.621Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"big\": 1e400, \"small\": -1e400, \"hash\": \"4f01d57483308763\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-baseline-huge-lgdzTr/arch-baseline.json"
+   ],
+   "output": {
+    "$kernelObject": "Baseline"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

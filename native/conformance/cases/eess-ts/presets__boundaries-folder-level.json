@@ -1,0 +1,3118 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "b0bdc69f5238",
+   "tests": [
+    "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+    "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+    "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+    "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+    "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+    "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed",
+    "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+    "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it",
+    "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 16,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "billing": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**",
+        "reporting": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+      "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed",
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it",
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+     ],
+     "executions": 16,
+     "byTest": {
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity": 1,
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass": 1,
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding": 1,
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test": 1,
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist": 1,
+      "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed": 2,
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": 2,
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": 2,
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f7c77db7a514",
+   "tests": [
+    "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+    "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+    "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+    "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+    "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+    "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 8,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**",
+        "**/src/shared/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding"
+     ],
+     "executions": 8,
+     "byTest": {
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity": 1,
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass": 1,
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding": 1,
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test": 1,
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "58bf0e361366",
+   "tests": [
+    "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+    "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+    "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+    "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+    "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+    "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 8,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**",
+        "**/src/shared/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/src/shared/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-index.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-index.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/src/shared/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/src/shared/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-internal.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-internal.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/src/shared/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts::publicSurface",
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding"
+     ],
+     "executions": 8,
+     "byTest": {
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity": 1,
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass": 1,
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding": 1,
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test": 1,
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2499003b3322",
+   "tests": [
+    "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+    "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+    "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+    "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+    "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+    "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 9,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/src/shared/**",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+     ],
+     "executions": 9,
+     "byTest": {
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity": 1,
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass": 1,
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding": 1,
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test": 1,
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7eb1cceacfa5",
+   "tests": [
+    "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+    "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+    "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+    "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+    "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+    "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 9,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/src/shared/**",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity",
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass",
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding",
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test",
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist",
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+     ],
+     "executions": 9,
+     "byTest": {
+      "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity": 1,
+      "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass": 1,
+      "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding": 1,
+      "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test": 1,
+      "the message is honest in both configurations > with shared configured, it names the folders that actually exist": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "38403a09ba3a",
+   "tests": [
+    "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "e9508bd31f67",
+   "tests": [
+    "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "uses-shared.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/uses-shared.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "uses-shared.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/shared/util.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-index.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-index.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-internal.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-internal.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/uses-shared.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/shared/util.ts::shared",
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts::publicSurface",
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "61bddd6febd6",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**",
+        "src/shared/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (src/shared/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a0ad3a7b01c4",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**",
+        "src/shared/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (src/shared/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"src/shared/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-index.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-index.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, src/shared/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (src/shared/**), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"src/shared/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-internal.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-internal.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, src/shared/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (src/shared/**), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts::publicSurface",
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3147890bae2a",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "src/shared/**",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f5cd061f92a1",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "src/shared/**",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8ed5f44e258b",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**",
+        "**/no-such-dir/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/no-such-dir/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0b82f5caa292",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**",
+        "**/no-such-dir/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/no-such-dir/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/no-such-dir/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "uses-shared.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/uses-shared.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "uses-shared.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/shared/util.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/no-such-dir/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/no-such-dir/**), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/no-such-dir/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-index.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-index.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/no-such-dir/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/no-such-dir/**), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/no-such-dir/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-internal.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-internal.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/no-such-dir/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/no-such-dir/**), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/uses-shared.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/shared/util.ts::shared",
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts::publicSurface",
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "00c115e220d7",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)",
+    "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/no-such-dir/**",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/boundaries/shared-isolation",
+     "ruleId": "preset/boundaries/shared-isolation",
+     "severity": "error",
+     "element": "**/no-such-dir/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+     "suggestion": "This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "preset/boundaries/shared-isolation",
+     "ruleId": "preset/boundaries/shared-isolation",
+     "severity": "error",
+     "element": "**/no-such-dir/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+     "suggestion": "This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "identities": [
+    null,
+    "**/no-such-dir/**::This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "identity",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)",
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+     ],
+     "executions": 3,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e31ba4831a58",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)",
+    "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/no-such-dir/**",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/boundaries/shared-isolation",
+     "ruleId": "preset/boundaries/shared-isolation",
+     "severity": "error",
+     "element": "**/no-such-dir/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+     "suggestion": "This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "preset/boundaries/shared-isolation",
+     "ruleId": "preset/boundaries/shared-isolation",
+     "severity": "error",
+     "element": "**/no-such-dir/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+     "suggestion": "This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "identities": [
+    null,
+    "**/no-such-dir/**::This rule's selector shared: \"**/no-such-dir/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "identity",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself",
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)",
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+     ],
+     "executions": 3,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c3a8699a6fdb",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**",
+        "**/src/shared"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ee8d6fd3e7ab",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**",
+        "**/src/shared"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/src/shared\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "uses-shared.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/uses-shared.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "uses-shared.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/shared/util.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/src/shared]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/src/shared\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-index.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-index.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/src/shared]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/src/shared\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-internal.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-internal.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/src/shared]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/uses-shared.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/shared/util.ts::shared",
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts::publicSurface",
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ff40475cd6a6",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/src/shared",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "140a6b9bfe1d",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+    "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/src/shared",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding",
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": 1,
+      "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b5c49a898f31",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**",
+        "**/src/shared/**",
+        "**/no-such-dir/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**, **/no-such-dir/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "16a17027f1fd",
+   "tests": [
+    "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**",
+        "**/src/shared/**",
+        "**/no-such-dir/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**, **/no-such-dir/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/src/shared/**\", \"**/no-such-dir/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-index.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-index.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/src/shared/**, **/no-such-dir/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**, **/no-such-dir/**), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/src/shared/**\", \"**/no-such-dir/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "via-internal.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "via-internal.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**, **/src/shared/**, **/no-such-dir/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**, **/no-such-dir/**), or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-index.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts::publicSurface",
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/via-internal.ts::import::<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "the rule is folder-level, and treats an entry point exactly like an internal > flags BOTH cross-boundary imports, named by identity": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "the rule is folder-level, and treats an entry point exactly like an internal > NON-VACUITY: the rule really ran — no discovery finding, and legal imports pass": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "the remedy remediates (ADR-009 rule 2) > the stated fix, applied, clears the finding": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "the remedy remediates (ADR-009 rule 2) > the OLD remedy would not have cleared it — the loop, as a test": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "the message is honest in both configurations > with shared configured, it names the folders that actually exist": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "the message is honest in both configurations > with shared EMPTY, it does not send the reader to a folder that is not allowed": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "a `shared` glob that matches nothing says so (bug 0023) > the working spelling: shared import passes, no finding": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "a `shared` glob that matches nothing says so (bug 0023) > a relative spelling means the same as the anchored one (bug 0339)": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "a `shared` glob that matches nothing says so (bug 0023) > a dead glob is reported too, and names itself": [
+   "fn core:collect-result.js#collectResult",
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "a `shared` glob that matches nothing says so (bug 0023) > the remedy does not tell an anchored glob to anchor itself (ADR-009 rule 2)": [
+   "fn core:collect-result.js#collectResult",
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "a `shared` glob that matches nothing says so (bug 0023) > the remedy that IS a spelling remediates: adding /** clears the finding": [
+   "fn core:collect-result.js#collectResult",
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "a `shared` glob that matches nothing says so (bug 0023) > a folder glob with no trailing /** is a fault here, though shared-isolation accepts it": [
+   "fn core:collect-result.js#collectResult",
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "a `shared` glob that matches nothing says so (bug 0023) > reports each bad glob separately, so a mixed list is not hidden by a good one": [
+   "fn core:collect-result.js#collectResult",
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ]
+ }
+}

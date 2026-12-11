@@ -1,0 +1,68 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "inlineKind",
+ "modules": [
+  "model/html-attributes"
+ ],
+ "cases": [
+  {
+   "key": "985dc9cbfac1",
+   "function": "inlineKind",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > classifies a refused tag with an href and no unquoted / as refused-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    [
+     {
+      "name": "href",
+      "raw": "./x.md",
+      "quoted": true
+     }
+    ]
+   ],
+   "output": {
+    "kind": "refused-tag"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a597fde322e0",
+   "function": "inlineKind",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > classifies a refused tag with an href and no unquoted / as refused-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    [
+     {
+      "name": "name",
+      "raw": "a/b",
+      "quoted": false
+     }
+    ]
+   ],
+   "output": {
+    "kind": "no-href"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

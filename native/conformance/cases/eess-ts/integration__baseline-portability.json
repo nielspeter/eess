@@ -1,0 +1,5164 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/baseline-portability.test.ts",
+ "projects": {
+  "9c141da5c9780b13": {
+   "tsconfigPath": "/tmp/archunit-layout-a-1D0SUg/workspace/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-a.ts",
+     "./file-b.ts",
+     "./file-c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-layout-a-1D0SUg/workspace/repo/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-layout-a-1D0SUg/workspace/repo/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-layout-a-1D0SUg/workspace/repo/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-layout-a-1D0SUg/workspace/repo/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-layout-a-1D0SUg/workspace/repo/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-layout-a-1D0SUg/workspace/repo/dist",
+     "rootDir": "/tmp/archunit-layout-a-1D0SUg/workspace/repo",
+     "configFilePath": "/tmp/archunit-layout-a-1D0SUg/workspace/repo/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "55769d1e9895fecc": {
+   "tsconfigPath": "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-a.ts",
+     "./file-b.ts",
+     "./file-c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/dist",
+     "rootDir": "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed",
+     "configFilePath": "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "3342863f25ed0a21": {
+   "tsconfigPath": "/tmp/archunit-generated-Nq72Qk/ci/workspace/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-a.ts",
+     "./file-b.ts",
+     "./file-c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-generated-Nq72Qk/ci/workspace/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-generated-Nq72Qk/ci/workspace/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-generated-Nq72Qk/ci/workspace/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-generated-Nq72Qk/ci/workspace/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-generated-Nq72Qk/ci/workspace/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-generated-Nq72Qk/ci/workspace/dist",
+     "rootDir": "/tmp/archunit-generated-Nq72Qk/ci/workspace",
+     "configFilePath": "/tmp/archunit-generated-Nq72Qk/ci/workspace/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "857ada00740fb241": {
+   "tsconfigPath": "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-a.ts",
+     "./file-b.ts",
+     "./file-c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/arch-baseline.json": "{\n  \"generatedAt\": \"2026-12-07T02:17:35.484Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)\",\n      \"file\": \"file-a.ts\",\n      \"line\": 7,\n      \"hash\": \"df00829121f42087\",\n      \"subject\": \"1c74f4395215aad0\"\n    }\n  ]\n}\n",
+    "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/dist",
+     "rootDir": "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name",
+     "configFilePath": "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "be398ec2feeffab7": {
+   "tsconfigPath": "/tmp/archunit-stored-a-mc8dXY/one/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-a.ts",
+     "./file-b.ts",
+     "./file-c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-stored-a-mc8dXY/one/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-stored-a-mc8dXY/one/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-stored-a-mc8dXY/one/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-stored-a-mc8dXY/one/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-stored-a-mc8dXY/one/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-stored-a-mc8dXY/one/dist",
+     "rootDir": "/tmp/archunit-stored-a-mc8dXY/one",
+     "configFilePath": "/tmp/archunit-stored-a-mc8dXY/one/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "94a53f5c6cff8257": {
+   "tsconfigPath": "/tmp/archunit-stored-b-Ia1jyy/two/three/four/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-a.ts",
+     "./file-b.ts",
+     "./file-c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-stored-b-Ia1jyy/two/three/four/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-stored-b-Ia1jyy/two/three/four/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-stored-b-Ia1jyy/two/three/four/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-stored-b-Ia1jyy/two/three/four/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-stored-b-Ia1jyy/two/three/four/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-stored-b-Ia1jyy/two/three/four/dist",
+     "rootDir": "/tmp/archunit-stored-b-Ia1jyy/two/three/four",
+     "configFilePath": "/tmp/archunit-stored-b-Ia1jyy/two/three/four/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "60edf792fc578bc5": {
+   "tsconfigPath": "/tmp/archunit-rulefield-a-GAfxfQ/left/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-a.ts",
+     "./file-b.ts",
+     "./file-c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-rulefield-a-GAfxfQ/left/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-rulefield-a-GAfxfQ/left/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-rulefield-a-GAfxfQ/left/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-rulefield-a-GAfxfQ/left/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-rulefield-a-GAfxfQ/left/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-rulefield-a-GAfxfQ/left/dist",
+     "rootDir": "/tmp/archunit-rulefield-a-GAfxfQ/left",
+     "configFilePath": "/tmp/archunit-rulefield-a-GAfxfQ/left/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "1e9d2a4454fa4d94": {
+   "tsconfigPath": "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-a.ts",
+     "./file-b.ts",
+     "./file-c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/dist",
+     "rootDir": "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed",
+     "configFilePath": "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "a508a6a4a8f598e9": {
+   "tsconfigPath": "/tmp/archunit-walk-fwd-vi3oEy/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-a.ts",
+     "./file-b.ts",
+     "./file-c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-walk-fwd-vi3oEy/repo/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-walk-fwd-vi3oEy/repo/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-walk-fwd-vi3oEy/repo/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-walk-fwd-vi3oEy/repo/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-walk-fwd-vi3oEy/repo/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-walk-fwd-vi3oEy/repo/dist",
+     "rootDir": "/tmp/archunit-walk-fwd-vi3oEy/repo",
+     "configFilePath": "/tmp/archunit-walk-fwd-vi3oEy/repo/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "6a11e3ce4a31a6ae": {
+   "tsconfigPath": "/tmp/archunit-walk-rev-l7hXsa/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./file-c.ts",
+     "./file-b.ts",
+     "./file-a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-walk-rev-l7hXsa/repo/file-c.ts": "// Completely different function — should NOT be flagged\nexport function formatCurrency(amount: number, currency: string): string {\n  const formatter = new Intl.NumberFormat('en-US', {\n    style: 'currency',\n    currency,\n  })\n  return formatter.format(amount)\n}\n",
+    "/tmp/archunit-walk-rev-l7hXsa/repo/file-b.ts": "// Near-clone of parseWebhookOrder — same overall structure, slightly different flow\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 17 before padding. See file-a.ts for why.\nexport function parseContentTypeOrder(raw: string): Record<string, unknown> {\n  const payload = JSON.parse(raw)\n  if (!payload || typeof payload !== 'object') {\n    throw new Error('Invalid content type payload')\n  }\n  const identifier = payload.id as string\n  const total = parseInt(payload.amount as string, 10)\n  const cur = payload.currency as string\n  const source = payload.source as string\n  const region = payload.region as string\n  const channel = payload.channel as string\n  const priority = payload.priority as string\n  const status = payload.status as string\n  const note = payload.note as string\n  const tags = payload.tags as string\n  const label = payload.label as string\n  const owner = payload.owner as string\n  const method = payload.method as string\n  // Extra validation step — makes the AST slightly different\n  if (total < 0) {\n    throw new Error('Negative amount')\n  }\n  return {\n    identifier,\n    total,\n    cur,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n",
+    "/tmp/archunit-walk-rev-l7hXsa/repo/file-a.ts": "// The original function — parseWebhookOrder\n//\n// Padded to distinctVocabulary >= 20 (plan 0103, Phase 0 Problem B) — measured\n// at 12 before padding, one token of margin below the highest candidate floor\n// that plan's triage tested. Padding preserves the near-clone relationship\n// with file-b: same overall structure, same new fields on both sides.\nexport function parseWebhookOrder(raw: string): Record<string, unknown> {\n  const data = JSON.parse(raw)\n  if (!data || typeof data !== 'object') {\n    throw new Error('Invalid webhook payload')\n  }\n  const id = data.id as string\n  const amount = parseInt(data.amount as string, 10)\n  const currency = data.currency as string\n  const source = data.source as string\n  const region = data.region as string\n  const channel = data.channel as string\n  const priority = data.priority as string\n  const status = data.status as string\n  const note = data.note as string\n  const tags = data.tags as string\n  const label = data.label as string\n  const owner = data.owner as string\n  const method = data.method as string\n  return {\n    id,\n    amount,\n    currency,\n    source,\n    region,\n    channel,\n    priority,\n    status,\n    note,\n    tags,\n    label,\n    owner,\n    method,\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-walk-rev-l7hXsa/repo/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-walk-rev-l7hXsa/repo/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-walk-rev-l7hXsa/repo/dist",
+     "rootDir": "/tmp/archunit-walk-rev-l7hXsa/repo",
+     "configFilePath": "/tmp/archunit-walk-rev-l7hXsa/repo/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "99d044ddcfecbde2": {
+   "tsconfigPath": "/tmp/archunit-pop-before-ypbLFF/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./repositories/archive-repo.ts",
+     "./repositories/legacy-repo.ts",
+     "./repositories/order-repo.ts",
+     "./repositories/product-repo.ts",
+     "./repositories/user-repo.ts",
+     "./mixed-alpha/a1.ts",
+     "./mixed-alpha/a2.ts",
+     "./mixed-alpha/a3.ts",
+     "./mixed-alpha/a4.ts",
+     "./mixed-alpha/a5-odd.ts",
+     "./mixed-beta/b1.ts",
+     "./mixed-beta/b2.ts",
+     "./mixed-beta/b3.ts",
+     "./mixed-beta/b4.ts",
+     "./mixed-beta/b5.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-pop-before-ypbLFF/repo/repositories/archive-repo.ts": "// Uses parseInt instead of extractCount — second parseInt caller, plan 0102.\n// Makes the parseInt pattern 2-of-5 (canFireSoon), not 1-of-4 (inert): one more\n// adopter reaches the 60% majority, so the \"no majority exists\" control is one\n// edit away from firing rather than structurally incapable of it.\nexport class ArchiveRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = String(this.db.length)\n    return parseInt(raw, 10)\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/repositories/legacy-repo.ts": "// Uses parseInt instead of extractCount (the odd one out)\nexport class LegacyRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = String(this.db.length)\n    return parseInt(raw, 10)\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/repositories/order-repo.ts": "// Uses extractCount (the majority pattern)\nexport class OrderRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = this.db.length\n    return this.extractCount(raw)\n  }\n\n  private extractCount(value: unknown): number {\n    return typeof value === 'number' ? value : 0\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/repositories/product-repo.ts": "// Uses extractCount (the majority pattern)\nexport class ProductRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = this.db.length\n    return this.extractCount(raw)\n  }\n\n  private extractCount(value: unknown): number {\n    return typeof value === 'number' ? value : 0\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/repositories/user-repo.ts": "// Uses extractCount (the majority pattern)\nexport class UserRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = this.db.length\n    return this.extractCount(raw)\n  }\n\n  private extractCount(value: unknown): number {\n    return typeof value === 'number' ? value : 0\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-alpha/a1.ts": "// Majority folder — 4 of 5 files call this.normalize(). Plan 0102 fixture.\nexport class AdapterOne {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-alpha/a2.ts": "// Majority folder — 4 of 5 files call this.normalize(). Plan 0102 fixture.\nexport class AdapterTwo {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-alpha/a3.ts": "// Majority folder — 4 of 5 files call this.normalize(). Plan 0102 fixture.\nexport class AdapterThree {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-alpha/a4.ts": "// Majority folder — 4 of 5 files call this.normalize(). Plan 0102 fixture.\nexport class AdapterFour {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-alpha/a5-odd.ts": "// Majority folder — the odd one out, does NOT call this.normalize(). Plan 0102 fixture.\nexport class AdapterFive {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-beta/b1.ts": "// Inert folder — only 1 of 5 files calls this.normalize(). Plan 0102 fixture.\n// editsToMajority = ceil(0.6*5) - 1 = 2 > 1, so this folder alone is genuinely\n// inert: no folder within one edit of a majority.\nexport class WidgetOne {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-beta/b2.ts": "// Inert folder — does not call this.normalize(). Plan 0102 fixture.\nexport class WidgetTwo {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-beta/b3.ts": "// Inert folder — does not call this.normalize(). Plan 0102 fixture.\nexport class WidgetThree {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-beta/b4.ts": "// Inert folder — does not call this.normalize(). Plan 0102 fixture.\nexport class WidgetFour {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-before-ypbLFF/repo/mixed-beta/b5.ts": "// Inert folder — does not call this.normalize(). Plan 0102 fixture.\nexport class WidgetFive {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-pop-before-ypbLFF/repo/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"repositories/**/*.ts\", \"mixed-alpha/**/*.ts\", \"mixed-beta/**/*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-pop-before-ypbLFF/repo/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-pop-before-ypbLFF/repo/dist",
+     "rootDir": "/tmp/archunit-pop-before-ypbLFF/repo",
+     "configFilePath": "/tmp/archunit-pop-before-ypbLFF/repo/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "e6578a427098e232": {
+   "tsconfigPath": "/tmp/archunit-pop-after-u81he5/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true,
+     "outDir": "./dist",
+     "rootDir": "./"
+    },
+    "files": [
+     "./repositories/archive-repo.ts",
+     "./repositories/legacy-repo.ts",
+     "./repositories/order-repo.ts",
+     "./repositories/product-repo.ts",
+     "./repositories/user-repo.ts",
+     "./repositories/zz-extra-repo.ts",
+     "./mixed-alpha/a1.ts",
+     "./mixed-alpha/a2.ts",
+     "./mixed-alpha/a3.ts",
+     "./mixed-alpha/a4.ts",
+     "./mixed-alpha/a5-odd.ts",
+     "./mixed-beta/b1.ts",
+     "./mixed-beta/b2.ts",
+     "./mixed-beta/b3.ts",
+     "./mixed-beta/b4.ts",
+     "./mixed-beta/b5.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-pop-after-u81he5/repo/repositories/archive-repo.ts": "// Uses parseInt instead of extractCount — second parseInt caller, plan 0102.\n// Makes the parseInt pattern 2-of-5 (canFireSoon), not 1-of-4 (inert): one more\n// adopter reaches the 60% majority, so the \"no majority exists\" control is one\n// edit away from firing rather than structurally incapable of it.\nexport class ArchiveRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = String(this.db.length)\n    return parseInt(raw, 10)\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/repositories/legacy-repo.ts": "// Uses parseInt instead of extractCount (the odd one out)\nexport class LegacyRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = String(this.db.length)\n    return parseInt(raw, 10)\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/repositories/order-repo.ts": "// Uses extractCount (the majority pattern)\nexport class OrderRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = this.db.length\n    return this.extractCount(raw)\n  }\n\n  private extractCount(value: unknown): number {\n    return typeof value === 'number' ? value : 0\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/repositories/product-repo.ts": "// Uses extractCount (the majority pattern)\nexport class ProductRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = this.db.length\n    return this.extractCount(raw)\n  }\n\n  private extractCount(value: unknown): number {\n    return typeof value === 'number' ? value : 0\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/repositories/user-repo.ts": "// Uses extractCount (the majority pattern)\nexport class UserRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = this.db.length\n    return this.extractCount(raw)\n  }\n\n  private extractCount(value: unknown): number {\n    return typeof value === 'number' ? value : 0\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/repositories/zz-extra-repo.ts": "export class ExtraRepository {\n  private db: Record<string, unknown>[] = []\n\n  getCount(): number {\n    const raw = this.db.length\n    return this.extractCount(raw)\n  }\n\n  private extractCount(value: unknown): number {\n    return typeof value === 'number' ? value : 0\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-alpha/a1.ts": "// Majority folder — 4 of 5 files call this.normalize(). Plan 0102 fixture.\nexport class AdapterOne {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-alpha/a2.ts": "// Majority folder — 4 of 5 files call this.normalize(). Plan 0102 fixture.\nexport class AdapterTwo {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-alpha/a3.ts": "// Majority folder — 4 of 5 files call this.normalize(). Plan 0102 fixture.\nexport class AdapterThree {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-alpha/a4.ts": "// Majority folder — 4 of 5 files call this.normalize(). Plan 0102 fixture.\nexport class AdapterFour {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-alpha/a5-odd.ts": "// Majority folder — the odd one out, does NOT call this.normalize(). Plan 0102 fixture.\nexport class AdapterFive {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-beta/b1.ts": "// Inert folder — only 1 of 5 files calls this.normalize(). Plan 0102 fixture.\n// editsToMajority = ceil(0.6*5) - 1 = 2 > 1, so this folder alone is genuinely\n// inert: no folder within one edit of a majority.\nexport class WidgetOne {\n  private raw = ''\n\n  read(): string {\n    return this.normalize(this.raw)\n  }\n\n  private normalize(value: string): string {\n    return value.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-beta/b2.ts": "// Inert folder — does not call this.normalize(). Plan 0102 fixture.\nexport class WidgetTwo {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-beta/b3.ts": "// Inert folder — does not call this.normalize(). Plan 0102 fixture.\nexport class WidgetThree {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-beta/b4.ts": "// Inert folder — does not call this.normalize(). Plan 0102 fixture.\nexport class WidgetFour {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n",
+    "/tmp/archunit-pop-after-u81he5/repo/mixed-beta/b5.ts": "// Inert folder — does not call this.normalize(). Plan 0102 fixture.\nexport class WidgetFive {\n  private raw = ''\n\n  read(): string {\n    return this.raw.trim()\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-pop-after-u81he5/repo/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \".\"\n  },\n  \"include\": [\"repositories/**/*.ts\", \"mixed-alpha/**/*.ts\", \"mixed-beta/**/*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-pop-after-u81he5/repo/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "outDir": "/tmp/archunit-pop-after-u81he5/repo/dist",
+     "rootDir": "/tmp/archunit-pop-after-u81he5/repo",
+     "configFilePath": "/tmp/archunit-pop-after-u81he5/repo/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "930e1bbf6ed4b146": {
+   "tsconfigPath": "/tmp/archunit-shift-8qYtAs/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler"
+    },
+    "files": [
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-shift-8qYtAs/a.ts": "export function handler(input: string): string {\n  console.log('one')\n  const trimmed = input.trim()\n  console.log('two')\n  return trimmed\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-shift-8qYtAs/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ES2022\",\"moduleResolution\":\"bundler\"},\"include\":[\"*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-shift-8qYtAs/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "configFilePath": "/tmp/archunit-shift-8qYtAs/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "694aab2ab80e99b0": {
+   "tsconfigPath": "/tmp/archunit-shift-mYYjxO/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler"
+    },
+    "files": [
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-shift-mYYjxO/a.ts": "// a comment added at the top\n\nexport function handler(input: string): string {\n  console.log('one')\n  const trimmed = input.trim()\n  console.log('two')\n  return trimmed\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-shift-mYYjxO/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ES2022\",\"moduleResolution\":\"bundler\"},\"include\":[\"*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-shift-mYYjxO/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "configFilePath": "/tmp/archunit-shift-mYYjxO/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "fb4a48e40a300cc8": {
+   "tsconfigPath": "/tmp/archunit-cycle-5bGPBz/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts",
+     "./src/c/index.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-cycle-5bGPBz/src/a/index.ts": "import { b } from '../b/index.js'\nexport const a = () => b()\n",
+    "/tmp/archunit-cycle-5bGPBz/src/b/index.ts": "import { c } from '../c/index.js'\nexport const b = () => c()\n",
+    "/tmp/archunit-cycle-5bGPBz/src/c/index.ts": "import { a } from '../a/index.js'\nexport const c = () => a()\n"
+   },
+   "extra": {
+    "/tmp/archunit-cycle-5bGPBz/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ES2022\",\"moduleResolution\":\"bundler\"},\"include\":[\"src/**/*\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-cycle-5bGPBz/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "configFilePath": "/tmp/archunit-cycle-5bGPBz/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "7364b6d9e1dd115a": {
+   "tsconfigPath": "/tmp/archunit-cycle-5bGPBz/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler"
+    },
+    "files": [
+     "./src/c/index.ts",
+     "./src/b/index.ts",
+     "./src/a/index.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-cycle-5bGPBz/src/c/index.ts": "import { a } from '../a/index.js'\nexport const c = () => a()\n",
+    "/tmp/archunit-cycle-5bGPBz/src/b/index.ts": "import { c } from '../c/index.js'\nexport const b = () => c()\n",
+    "/tmp/archunit-cycle-5bGPBz/src/a/index.ts": "import { b } from '../b/index.js'\nexport const a = () => b()\n"
+   },
+   "extra": {
+    "/tmp/archunit-cycle-5bGPBz/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ES2022\",\"moduleResolution\":\"bundler\"},\"include\":[\"src/**/*\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-cycle-5bGPBz/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "configFilePath": "/tmp/archunit-cycle-5bGPBz/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "ae4bacf8f53a14a5": {
+   "tsconfigPath": "/tmp/archunit-coords-JbmIlo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler"
+    },
+    "files": [
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-coords-JbmIlo/a.ts": "export class Svc {\n  handle(input: string): string {\n    console.log('a')\n    const t = input.trim()\n    console.log('b')\n    return t\n  }\n}\n\nexport function standalone(input: string): string {\n  console.log('c')\n  const t = input.trim()\n  console.log('d')\n  return t\n}\n\nexport const app = { get: (_p: string, cb: () => void) => cb() }\napp.get('/x', () => {\n  console.log('e')\n  console.log('f')\n})\n"
+   },
+   "extra": {
+    "/tmp/archunit-coords-JbmIlo/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ES2022\",\"moduleResolution\":\"bundler\"},\"include\":[\"*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-coords-JbmIlo/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "configFilePath": "/tmp/archunit-coords-JbmIlo/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "ece1e82c60c3ad1e": {
+   "tsconfigPath": "/tmp/archunit-coords-SjUhRs/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler"
+    },
+    "files": [
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-coords-SjUhRs/a.ts": "// two lines added at the top\n\nexport class Svc {\n  handle(input: string): string {\n    console.log('a')\n    const t = input.trim()\n    console.log('b')\n    return t\n  }\n}\n\nexport function standalone(input: string): string {\n  console.log('c')\n  const t = input.trim()\n  console.log('d')\n  return t\n}\n\nexport const app = { get: (_p: string, cb: () => void) => cb() }\napp.get('/x', () => {\n  console.log('e')\n  console.log('f')\n})\n"
+   },
+   "extra": {
+    "/tmp/archunit-coords-SjUhRs/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ES2022\",\"moduleResolution\":\"bundler\"},\"include\":[\"*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-coords-SjUhRs/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "configFilePath": "/tmp/archunit-coords-SjUhRs/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "76ec787df1c32b69": {
+   "tsconfigPath": "/tmp/archunit-bucket-X8MOy9/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler"
+    },
+    "files": [
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-bucket-X8MOy9/a.ts": "export function a(): void {\n  console.log('a1')\n}\nexport function b(): void {\n  console.log('b1')\n  console.log('b2')\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-bucket-X8MOy9/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ES2022\",\"moduleResolution\":\"bundler\"},\"include\":[\"*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-bucket-X8MOy9/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "configFilePath": "/tmp/archunit-bucket-X8MOy9/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "cfde6c1c4d595c0d": {
+   "tsconfigPath": "/tmp/archunit-bucket-HDgLmp/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler"
+    },
+    "files": [
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-bucket-HDgLmp/a.ts": "export function a(): void {\n  console.log('a0')\n  console.log('a1')\n}\nexport function b(): void {\n  console.log('b1')\n  console.log('b2')\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-bucket-HDgLmp/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ES2022\",\"moduleResolution\":\"bundler\"},\"include\":[\"*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-bucket-HDgLmp/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "configFilePath": "/tmp/archunit-bucket-HDgLmp/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "b97745ab621d4d2a": {
+   "tsconfigPath": "/tmp/archunit-collision-4acjOv/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true
+    },
+    "files": [
+     "./handlers.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-collision-4acjOv/repo/handlers.ts": "// Several duplicate findings from ONE rule in ONE file — the shape a collision\n// guard needs. A fixture with a single finding cannot detect a collision at\n// all, because one finding never collides with anything.\n//\n// `routeA.handler` and `routeB.handler` share a key name. Before the owning\n// binding was included in the qualified name, both were reported as `handler`\n// and their duplicate identities merged: accepting one accepted the other.\n//\n// **Three shapes, not one.** The fixture used to be three byte-identical\n// bodies, which reported as three PAIRS. Once findings report per CLUSTER, three\n// mutually-identical bodies are one observation and one finding — and a guard\n// against identity collision that only ever sees one finding has no teeth, which\n// is the failure this fixture's own header warns about.\n//\n// So the same-named keys now sit in DIFFERENT clusters: `routeA.handler` pairs\n// with `routeC.process` (shape 1) and `routeB.handler` pairs with\n// `routeD.process` (shape 2). That is a sharper test of the original bug than\n// the old fixture was — the two `handler` keys are now reported as two separate\n// findings whose identities must not merge, which is exactly the collision.\n//\n// Each shape is byte-identical within its own pair, so they pair at 100%, and\n// the shapes differ enough in statement count and structure to stay below the\n// 0.8 threshold across pairs. Vocabulary is padded past the floor (plan 0103,\n// Phase 0 Problem A).\n\nconst OFFSET = 1\nconst MULTIPLIER = 3\nconst BONUS = 2\nconst LIMIT = 100\n\n// ---- shape 1: a linear arithmetic pipeline ----\n\nexport const routeA = {\n  handler: async (n: number) => {\n    const scaled = n * MULTIPLIER\n    const shifted = scaled + OFFSET\n    const boosted = shifted + BONUS\n    const capped = boosted > LIMIT ? LIMIT : boosted\n    const rounded = Math.round(capped)\n    const flagged = rounded > 0\n    const label = flagged ? 'active' : 'inactive'\n    return { value: rounded, ok: flagged, extra: label, note: 'done' }\n  },\n}\n\nexport const routeC = {\n  process: async (n: number) => {\n    const scaled = n * MULTIPLIER\n    const shifted = scaled + OFFSET\n    const boosted = shifted + BONUS\n    const capped = boosted > LIMIT ? LIMIT : boosted\n    const rounded = Math.round(capped)\n    const flagged = rounded > 0\n    const label = flagged ? 'active' : 'inactive'\n    return { value: rounded, ok: flagged, extra: label, note: 'done' }\n  },\n}\n\n// ---- shape 2: a loop accumulating over a list ----\n\nexport const routeB = {\n  handler: async (items: string[]) => {\n    const collected: string[] = []\n    for (const entry of items) {\n      if (entry.length > OFFSET) {\n        collected.push(entry.toUpperCase())\n      }\n    }\n    return { total: collected.length, first: collected[0], all: collected }\n  },\n}\n\nexport const routeD = {\n  process: async (items: string[]) => {\n    const collected: string[] = []\n    for (const entry of items) {\n      if (entry.length > OFFSET) {\n        collected.push(entry.toUpperCase())\n      }\n    }\n    return { total: collected.length, first: collected[0], all: collected }\n  },\n}\n\n// ---- shape 3: a switch dispatch ----\n\nexport const routeE = {\n  run: async (mode: string) => {\n    switch (mode) {\n      case 'alpha':\n        return { kind: 'alpha', weight: MULTIPLIER, tag: 'one' }\n      case 'bravo':\n        return { kind: 'bravo', weight: BONUS, tag: 'two' }\n      default:\n        return { kind: 'other', weight: LIMIT, tag: 'none' }\n    }\n  },\n}\n\nexport const routeF = {\n  run: async (mode: string) => {\n    switch (mode) {\n      case 'alpha':\n        return { kind: 'alpha', weight: MULTIPLIER, tag: 'one' }\n      case 'bravo':\n        return { kind: 'bravo', weight: BONUS, tag: 'two' }\n      default:\n        return { kind: 'other', weight: LIMIT, tag: 'none' }\n    }\n  },\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-collision-4acjOv/repo/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-collision-4acjOv/repo/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "configFilePath": "/tmp/archunit-collision-4acjOv/repo/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "a0485bf14846355b": {
+   "tsconfigPath": "/tmp/archunit-samekey-5Xu837/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2022",
+     "module": "ES2022",
+     "moduleResolution": "Bundler",
+     "strict": true
+    },
+    "files": [
+     "./handlers.ts"
+    ]
+   },
+   "files": {
+    "/tmp/archunit-samekey-5Xu837/repo/handlers.ts": "// Several duplicate findings from ONE rule in ONE file — the shape a collision\n// guard needs. A fixture with a single finding cannot detect a collision at\n// all, because one finding never collides with anything.\n//\n// `routeA.handler` and `routeB.handler` share a key name. Before the owning\n// binding was included in the qualified name, both were reported as `handler`\n// and their duplicate identities merged: accepting one accepted the other.\n//\n// **Three shapes, not one.** The fixture used to be three byte-identical\n// bodies, which reported as three PAIRS. Once findings report per CLUSTER, three\n// mutually-identical bodies are one observation and one finding — and a guard\n// against identity collision that only ever sees one finding has no teeth, which\n// is the failure this fixture's own header warns about.\n//\n// So the same-named keys now sit in DIFFERENT clusters: `routeA.handler` pairs\n// with `routeC.process` (shape 1) and `routeB.handler` pairs with\n// `routeD.process` (shape 2). That is a sharper test of the original bug than\n// the old fixture was — the two `handler` keys are now reported as two separate\n// findings whose identities must not merge, which is exactly the collision.\n//\n// Each shape is byte-identical within its own pair, so they pair at 100%, and\n// the shapes differ enough in statement count and structure to stay below the\n// 0.8 threshold across pairs. Vocabulary is padded past the floor (plan 0103,\n// Phase 0 Problem A).\n\nconst OFFSET = 1\nconst MULTIPLIER = 3\nconst BONUS = 2\nconst LIMIT = 100\n\n// ---- shape 1: a linear arithmetic pipeline ----\n\nexport const routeA = {\n  handler: async (n: number) => {\n    const scaled = n * MULTIPLIER\n    const shifted = scaled + OFFSET\n    const boosted = shifted + BONUS\n    const capped = boosted > LIMIT ? LIMIT : boosted\n    const rounded = Math.round(capped)\n    const flagged = rounded > 0\n    const label = flagged ? 'active' : 'inactive'\n    return { value: rounded, ok: flagged, extra: label, note: 'done' }\n  },\n}\n\nexport const routeC = {\n  process: async (n: number) => {\n    const scaled = n * MULTIPLIER\n    const shifted = scaled + OFFSET\n    const boosted = shifted + BONUS\n    const capped = boosted > LIMIT ? LIMIT : boosted\n    const rounded = Math.round(capped)\n    const flagged = rounded > 0\n    const label = flagged ? 'active' : 'inactive'\n    return { value: rounded, ok: flagged, extra: label, note: 'done' }\n  },\n}\n\n// ---- shape 2: a loop accumulating over a list ----\n\nexport const routeB = {\n  handler: async (items: string[]) => {\n    const collected: string[] = []\n    for (const entry of items) {\n      if (entry.length > OFFSET) {\n        collected.push(entry.toUpperCase())\n      }\n    }\n    return { total: collected.length, first: collected[0], all: collected }\n  },\n}\n\nexport const routeD = {\n  process: async (items: string[]) => {\n    const collected: string[] = []\n    for (const entry of items) {\n      if (entry.length > OFFSET) {\n        collected.push(entry.toUpperCase())\n      }\n    }\n    return { total: collected.length, first: collected[0], all: collected }\n  },\n}\n\n// ---- shape 3: a switch dispatch ----\n\nexport const routeE = {\n  run: async (mode: string) => {\n    switch (mode) {\n      case 'alpha':\n        return { kind: 'alpha', weight: MULTIPLIER, tag: 'one' }\n      case 'bravo':\n        return { kind: 'bravo', weight: BONUS, tag: 'two' }\n      default:\n        return { kind: 'other', weight: LIMIT, tag: 'none' }\n    }\n  },\n}\n\nexport const routeF = {\n  run: async (mode: string) => {\n    switch (mode) {\n      case 'alpha':\n        return { kind: 'alpha', weight: MULTIPLIER, tag: 'one' }\n      case 'bravo':\n        return { kind: 'bravo', weight: BONUS, tag: 'two' }\n      default:\n        return { kind: 'other', weight: LIMIT, tag: 'none' }\n    }\n  },\n}\n"
+   },
+   "extra": {
+    "/tmp/archunit-samekey-5Xu837/repo/package.json": "{\"name\":\"fixture\"}"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ES2022\",\n    \"moduleResolution\": \"bundler\",\n    \"strict\": true\n  },\n  \"include\": [\"*.ts\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/archunit-samekey-5Xu837/repo/tsconfig.json",
+    "options": {
+     "target": 9,
+     "module": 7,
+     "moduleResolution": 100,
+     "strict": true,
+     "configFilePath": "/tmp/archunit-samekey-5Xu837/repo/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "662ffe54dfa3",
+   "tests": [
+    "violation identity is portable across checkouts (bug 0010) > the same code at two different absolute paths produces the same identities"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-layout-a-1D0SUg/workspace/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9c141da5c9780b13",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-layout-a-1D0SUg/workspace/repo/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (/tmp/archunit-layout-a-1D0SUg/workspace/repo/file-a.ts:7) is 93% similar to parseContentTypeOrder (/tmp/archunit-layout-a-1D0SUg/workspace/repo/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/archunit-layout-a-1D0SUg/workspace/repo/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-layout-a-1D0SUg/workspace/repo/file-a.ts#parseWebhookOrder::/tmp/archunit-layout-a-1D0SUg/workspace/repo/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is portable across checkouts (bug 0010) > the same code at two different absolute paths produces the same identities"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is portable across checkouts (bug 0010) > the same code at two different absolute paths produces the same identities": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8b202f445695",
+   "tests": [
+    "violation identity is portable across checkouts (bug 0010) > the same code at two different absolute paths produces the same identities"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "55769d1e9895fecc",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/file-a.ts:7) is 93% similar to parseContentTypeOrder (/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/file-a.ts#parseWebhookOrder::/tmp/archunit-layout-b-bbFMlZ/a/much/deeper/checkout-renamed/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is portable across checkouts (bug 0010) > the same code at two different absolute paths produces the same identities"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is portable across checkouts (bug 0010) > the same code at two different absolute paths produces the same identities": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "62943ed0a378",
+   "tests": [
+    "violation identity is portable across checkouts (bug 0010) > a baseline generated in one checkout matches every finding in another"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-generated-Nq72Qk/ci/workspace/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3342863f25ed0a21",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-generated-Nq72Qk/ci/workspace/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (/tmp/archunit-generated-Nq72Qk/ci/workspace/file-a.ts:7) is 93% similar to parseContentTypeOrder (/tmp/archunit-generated-Nq72Qk/ci/workspace/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/archunit-generated-Nq72Qk/ci/workspace/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-generated-Nq72Qk/ci/workspace/file-a.ts#parseWebhookOrder::/tmp/archunit-generated-Nq72Qk/ci/workspace/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is portable across checkouts (bug 0010) > a baseline generated in one checkout matches every finding in another"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is portable across checkouts (bug 0010) > a baseline generated in one checkout matches every finding in another": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c54bd0cd82e4",
+   "tests": [
+    "violation identity is portable across checkouts (bug 0010) > a baseline generated in one checkout matches every finding in another"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "857ada00740fb241",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/file-a.ts:7) is 93% similar to parseContentTypeOrder (/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/file-a.ts#parseWebhookOrder::/tmp/archunit-consumed-V9tC5o/home/dev/projects/other-name/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is portable across checkouts (bug 0010) > a baseline generated in one checkout matches every finding in another"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is portable across checkouts (bug 0010) > a baseline generated in one checkout matches every finding in another": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5e95bc692ad3",
+   "tests": [
+    "violation identity is portable across checkouts (bug 0010) > stored paths are root-relative, so the file reads the same in both checkouts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-stored-a-mc8dXY/one/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "be398ec2feeffab7",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-stored-a-mc8dXY/one/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (/tmp/archunit-stored-a-mc8dXY/one/file-a.ts:7) is 93% similar to parseContentTypeOrder (/tmp/archunit-stored-a-mc8dXY/one/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/archunit-stored-a-mc8dXY/one/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-stored-a-mc8dXY/one/file-a.ts#parseWebhookOrder::/tmp/archunit-stored-a-mc8dXY/one/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is portable across checkouts (bug 0010) > stored paths are root-relative, so the file reads the same in both checkouts"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is portable across checkouts (bug 0010) > stored paths are root-relative, so the file reads the same in both checkouts": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fa575b09f32c",
+   "tests": [
+    "violation identity is portable across checkouts (bug 0010) > stored paths are root-relative, so the file reads the same in both checkouts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-stored-b-Ia1jyy/two/three/four/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "94a53f5c6cff8257",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-stored-b-Ia1jyy/two/three/four/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (/tmp/archunit-stored-b-Ia1jyy/two/three/four/file-a.ts:7) is 93% similar to parseContentTypeOrder (/tmp/archunit-stored-b-Ia1jyy/two/three/four/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/archunit-stored-b-Ia1jyy/two/three/four/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-stored-b-Ia1jyy/two/three/four/file-a.ts#parseWebhookOrder::/tmp/archunit-stored-b-Ia1jyy/two/three/four/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is portable across checkouts (bug 0010) > stored paths are root-relative, so the file reads the same in both checkouts"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is portable across checkouts (bug 0010) > stored paths are root-relative, so the file reads the same in both checkouts": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "afc1fc5d6882",
+   "tests": [
+    "violation identity is portable across checkouts (bug 0010) > holds when the path is in the rule description rather than the message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-rulefield-a-GAfxfQ/left/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "/tmp/archunit-rulefield-a-GAfxfQ/left/file-a.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^definitelyNotPresent",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "60edf792fc578bc5",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"/tmp/archunit-rulefield-a-GAfxfQ/left/file-a.ts\" should have name matching /^definitelyNotPresent/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-rulefield-a-GAfxfQ/left/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder does not have a name matching /^definitelyNotPresent/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is portable across checkouts (bug 0010) > holds when the path is in the rule description rather than the message"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is portable across checkouts (bug 0010) > holds when the path is in the rule description rather than the message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "35bc206e873b",
+   "tests": [
+    "violation identity is portable across checkouts (bug 0010) > holds when the path is in the rule description rather than the message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/file-a.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^definitelyNotPresent",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1e9d2a4454fa4d94",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/file-a.ts\" should have name matching /^definitelyNotPresent/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-rulefield-b-eDuYq1/deeper/right-renamed/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder does not have a name matching /^definitelyNotPresent/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is portable across checkouts (bug 0010) > holds when the path is in the rule description rather than the message"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is portable across checkouts (bug 0010) > holds when the path is in the rule description rather than the message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f4c919b56724",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > a pairwise finding keeps its identity when the file walk runs in reverse"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-walk-fwd-vi3oEy/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a508a6a4a8f598e9",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-walk-fwd-vi3oEy/repo/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (/tmp/archunit-walk-fwd-vi3oEy/repo/file-a.ts:7) is 93% similar to parseContentTypeOrder (/tmp/archunit-walk-fwd-vi3oEy/repo/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/archunit-walk-fwd-vi3oEy/repo/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-walk-fwd-vi3oEy/repo/file-a.ts#parseWebhookOrder::/tmp/archunit-walk-fwd-vi3oEy/repo/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > a pairwise finding keeps its identity when the file walk runs in reverse"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > a pairwise finding keeps its identity when the file walk runs in reverse": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8fe5e14a0ccb",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > a pairwise finding keeps its identity when the file walk runs in reverse"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-walk-rev-l7hXsa/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6a11e3ce4a31a6ae",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "/tmp/archunit-walk-rev-l7hXsa/repo/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (/tmp/archunit-walk-rev-l7hXsa/repo/file-a.ts:7) is 93% similar to parseContentTypeOrder (/tmp/archunit-walk-rev-l7hXsa/repo/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/archunit-walk-rev-l7hXsa/repo/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-walk-rev-l7hXsa/repo/file-a.ts#parseWebhookOrder::/tmp/archunit-walk-rev-l7hXsa/repo/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > a pairwise finding keeps its identity when the file walk runs in reverse"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > a pairwise finding keeps its identity when the file walk runs in reverse": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "400e8214d0b5",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > a population-derived finding survives an unrelated sibling being added"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-pop-before-ypbLFF/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "99d044ddcfecbde2",
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "archive-repo.ts",
+     "file": "/tmp/archunit-pop-before-ypbLFF/repo/repositories/archive-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in /tmp/archunit-pop-before-ypbLFF/repo/repositories use call to 'this.extractCount', but archive-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "legacy-repo.ts",
+     "file": "/tmp/archunit-pop-before-ypbLFF/repo/repositories/legacy-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in /tmp/archunit-pop-before-ypbLFF/repo/repositories use call to 'this.extractCount', but legacy-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "inconsistent-sibling::/tmp/archunit-pop-before-ypbLFF/repo/repositories/archive-repo.ts::call to 'this.extractCount'",
+    "inconsistent-sibling::/tmp/archunit-pop-before-ypbLFF/repo/repositories/legacy-repo.ts::call to 'this.extractCount'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > a population-derived finding survives an unrelated sibling being added"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > a population-derived finding survives an unrelated sibling being added": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a747661bd582",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > a population-derived finding survives an unrelated sibling being added"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-pop-after-u81he5/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e6578a427098e232",
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "archive-repo.ts",
+     "file": "/tmp/archunit-pop-after-u81he5/repo/repositories/archive-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "4 of 6 files in /tmp/archunit-pop-after-u81he5/repo/repositories use call to 'this.extractCount', but archive-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "legacy-repo.ts",
+     "file": "/tmp/archunit-pop-after-u81he5/repo/repositories/legacy-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "4 of 6 files in /tmp/archunit-pop-after-u81he5/repo/repositories use call to 'this.extractCount', but legacy-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 16,
+   "identities": [
+    "inconsistent-sibling::/tmp/archunit-pop-after-u81he5/repo/repositories/archive-repo.ts::call to 'this.extractCount'",
+    "inconsistent-sibling::/tmp/archunit-pop-after-u81he5/repo/repositories/legacy-repo.ts::call to 'this.extractCount'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > a population-derived finding survives an unrelated sibling being added"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > a population-derived finding survives an unrelated sibling being added": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "38c0a7c4d760",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > a per-node finding survives lines being inserted above it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-shift-8qYtAs/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "930e1bbf6ed4b146",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "handler",
+     "file": "/tmp/archunit-shift-8qYtAs/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "handler contains call to 'console.log' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "handler",
+     "file": "/tmp/archunit-shift-8qYtAs/a.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "handler contains call to 'console.log' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/tmp/archunit-shift-8qYtAs/a.ts::handler::call to 'console.log'#1",
+    "module-body::/tmp/archunit-shift-8qYtAs/a.ts::handler::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > a per-node finding survives lines being inserted above it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > a per-node finding survives lines being inserted above it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ee4a63e5e27c",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > a per-node finding survives lines being inserted above it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-shift-mYYjxO/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "694aab2ab80e99b0",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "handler",
+     "file": "/tmp/archunit-shift-mYYjxO/a.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "handler contains call to 'console.log' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "handler",
+     "file": "/tmp/archunit-shift-mYYjxO/a.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "handler contains call to 'console.log' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/tmp/archunit-shift-mYYjxO/a.ts::handler::call to 'console.log'#1",
+    "module-body::/tmp/archunit-shift-mYYjxO/a.ts::handler::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > a per-node finding survives lines being inserted above it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > a per-node finding survives lines being inserted above it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7e2542c8f70b",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > a cycle keeps its identity when the file walk runs in reverse"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-cycle-5bGPBz/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fb4a48e40a300cc8",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/tmp/archunit-cycle-5bGPBz/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/tmp/archunit-cycle-5bGPBz/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"c\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "c -> a",
+     "file": "/tmp/archunit-cycle-5bGPBz/src/c/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->c",
+    "cycle-edge::c->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > a cycle keeps its identity when the file walk runs in reverse"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > a cycle keeps its identity when the file walk runs in reverse": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9e50543f80bd",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > a cycle keeps its identity when the file walk runs in reverse"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-cycle-5bGPBz/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7364b6d9e1dd115a",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [c, b, a] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/tmp/archunit-cycle-5bGPBz/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [c, b, a] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/tmp/archunit-cycle-5bGPBz/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"c\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [c, b, a] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "c -> a",
+     "file": "/tmp/archunit-cycle-5bGPBz/src/c/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->c",
+    "cycle-edge::c->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > a cycle keeps its identity when the file walk runs in reverse"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > a cycle keeps its identity when the file walk runs in reverse": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "06fb60a06125",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-coords-JbmIlo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ae4bacf8f53a14a5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc.handle",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Svc.handle contains call to 'console.log' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc.handle",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Svc.handle contains call to 'console.log' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "standalone",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "standalone contains call to 'console.log' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "standalone",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "standalone contains call to 'console.log' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "a.ts contains call to 'console.log' at line 19",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "a.ts contains call to 'console.log' at line 20",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/tmp/archunit-coords-JbmIlo/a.ts::Svc.handle::call to 'console.log'#1",
+    "module-body::/tmp/archunit-coords-JbmIlo/a.ts::Svc.handle::call to 'console.log'#2",
+    "module-body::/tmp/archunit-coords-JbmIlo/a.ts::standalone::call to 'console.log'#1",
+    "module-body::/tmp/archunit-coords-JbmIlo/a.ts::standalone::call to 'console.log'#2",
+    "module-body::/tmp/archunit-coords-JbmIlo/a.ts::CallExpression::call to 'console.log'#1",
+    "module-body::/tmp/archunit-coords-JbmIlo/a.ts::CallExpression::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "03798e3dff32",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-coords-SjUhRs/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ece1e82c60c3ad1e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc.handle",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Svc.handle contains call to 'console.log' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc.handle",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Svc.handle contains call to 'console.log' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "standalone",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "standalone contains call to 'console.log' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "standalone",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "standalone contains call to 'console.log' at line 15",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 21,
+     "kind": "violation",
+     "message": "a.ts contains call to 'console.log' at line 21",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 22,
+     "kind": "violation",
+     "message": "a.ts contains call to 'console.log' at line 22",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/tmp/archunit-coords-SjUhRs/a.ts::Svc.handle::call to 'console.log'#1",
+    "module-body::/tmp/archunit-coords-SjUhRs/a.ts::Svc.handle::call to 'console.log'#2",
+    "module-body::/tmp/archunit-coords-SjUhRs/a.ts::standalone::call to 'console.log'#1",
+    "module-body::/tmp/archunit-coords-SjUhRs/a.ts::standalone::call to 'console.log'#2",
+    "module-body::/tmp/archunit-coords-SjUhRs/a.ts::CallExpression::call to 'console.log'#1",
+    "module-body::/tmp/archunit-coords-SjUhRs/a.ts::CallExpression::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a056d5006a08",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-coords-JbmIlo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ae4bacf8f53a14a5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Svc contains call to 'console.log' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Svc {\n    2 |   handle(input: string): string {\n    3 |     console.log('a')\n    4 |     const t = input.trim()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Svc contains call to 'console.log' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Svc {\n    2 |   handle(input: string): string {\n    3 |     console.log('a')\n    4 |     const t = input.trim()",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/tmp/archunit-coords-JbmIlo/a.ts::Svc.handle::call to 'console.log'#1",
+    "class-body::/tmp/archunit-coords-JbmIlo/a.ts::Svc.handle::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "476716c5b580",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-coords-SjUhRs/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ece1e82c60c3ad1e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Svc contains call to 'console.log' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // two lines added at the top\n    2 | \n  > 3 | export class Svc {\n    4 |   handle(input: string): string {\n    5 |     console.log('a')\n    6 |     const t = input.trim()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Svc contains call to 'console.log' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // two lines added at the top\n    2 | \n  > 3 | export class Svc {\n    4 |   handle(input: string): string {\n    5 |     console.log('a')\n    6 |     const t = input.trim()",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/tmp/archunit-coords-SjUhRs/a.ts::Svc.handle::call to 'console.log'#1",
+    "class-body::/tmp/archunit-coords-SjUhRs/a.ts::Svc.handle::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "47487dc65a00",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-coords-JbmIlo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ae4bacf8f53a14a5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "standalone",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "standalone contains call to 'console.log' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "standalone",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "standalone contains call to 'console.log' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc.handle",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Svc.handle contains call to 'console.log' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc.handle",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Svc.handle contains call to 'console.log' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/tmp/archunit-coords-JbmIlo/a.ts::standalone::call to 'console.log'#1",
+    "function-body::/tmp/archunit-coords-JbmIlo/a.ts::standalone::call to 'console.log'#2",
+    "function-body::/tmp/archunit-coords-JbmIlo/a.ts::Svc.handle::call to 'console.log'#1",
+    "function-body::/tmp/archunit-coords-JbmIlo/a.ts::Svc.handle::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "69369213e308",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-coords-SjUhRs/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ece1e82c60c3ad1e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "standalone",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "standalone contains call to 'console.log' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "standalone",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "standalone contains call to 'console.log' at line 15",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc.handle",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Svc.handle contains call to 'console.log' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Svc.handle",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Svc.handle contains call to 'console.log' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/tmp/archunit-coords-SjUhRs/a.ts::standalone::call to 'console.log'#1",
+    "function-body::/tmp/archunit-coords-SjUhRs/a.ts::standalone::call to 'console.log'#2",
+    "function-body::/tmp/archunit-coords-SjUhRs/a.ts::Svc.handle::call to 'console.log'#1",
+    "function-body::/tmp/archunit-coords-SjUhRs/a.ts::Svc.handle::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "af722a933e34",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-coords-JbmIlo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ae4bacf8f53a14a5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' should not have callback containing call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 18,
+     "kind": "violation",
+     "message": "app.get has callback containing call to 'console.log' at line 19",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' should not have callback containing call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "/tmp/archunit-coords-JbmIlo/a.ts",
+     "line": 18,
+     "kind": "violation",
+     "message": "app.get has callback containing call to 'console.log' at line 20",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/tmp/archunit-coords-JbmIlo/a.ts::CallExpression::app.get :: call to 'console.log'#1",
+    "call-callback::/tmp/archunit-coords-JbmIlo/a.ts::CallExpression::app.get :: call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "84e81f2559a0",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-coords-SjUhRs/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ece1e82c60c3ad1e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' should not have callback containing call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "app.get has callback containing call to 'console.log' at line 21",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' should not have callback containing call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "/tmp/archunit-coords-SjUhRs/a.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "app.get has callback containing call to 'console.log' at line 22",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/tmp/archunit-coords-SjUhRs/a.ts::CallExpression::app.get :: call to 'console.log'#1",
+    "call-callback::/tmp/archunit-coords-SjUhRs/a.ts::CallExpression::app.get :: call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f4741a44e448",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > numbering is per declaration, so a new match does not renumber its neighbours"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-bucket-X8MOy9/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "76ec787df1c32b69",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a",
+     "file": "/tmp/archunit-bucket-X8MOy9/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a contains call to 'console.log' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b",
+     "file": "/tmp/archunit-bucket-X8MOy9/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "b contains call to 'console.log' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b",
+     "file": "/tmp/archunit-bucket-X8MOy9/a.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "b contains call to 'console.log' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/tmp/archunit-bucket-X8MOy9/a.ts::a::call to 'console.log'#1",
+    "module-body::/tmp/archunit-bucket-X8MOy9/a.ts::b::call to 'console.log'#1",
+    "module-body::/tmp/archunit-bucket-X8MOy9/a.ts::b::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > numbering is per declaration, so a new match does not renumber its neighbours"
+     ],
+     "executions": 3,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > numbering is per declaration, so a new match does not renumber its neighbours": 3
+     }
+    }
+   ]
+  },
+  {
+   "key": "58e68f8b8543",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > numbering is per declaration, so a new match does not renumber its neighbours"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-bucket-HDgLmp/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cfde6c1c4d595c0d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a",
+     "file": "/tmp/archunit-bucket-HDgLmp/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a contains call to 'console.log' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a",
+     "file": "/tmp/archunit-bucket-HDgLmp/a.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "a contains call to 'console.log' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b",
+     "file": "/tmp/archunit-bucket-HDgLmp/a.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "b contains call to 'console.log' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b",
+     "file": "/tmp/archunit-bucket-HDgLmp/a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "b contains call to 'console.log' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/tmp/archunit-bucket-HDgLmp/a.ts::a::call to 'console.log'#1",
+    "module-body::/tmp/archunit-bucket-HDgLmp/a.ts::a::call to 'console.log'#2",
+    "module-body::/tmp/archunit-bucket-HDgLmp/a.ts::b::call to 'console.log'#1",
+    "module-body::/tmp/archunit-bucket-HDgLmp/a.ts::b::call to 'console.log'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > numbering is per declaration, so a new match does not renumber its neighbours"
+     ],
+     "executions": 2,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > numbering is per declaration, so a new match does not renumber its neighbours": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "ccecea5c909f",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > two findings from one rule never share an identity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-collision-4acjOv/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b97745ab621d4d2a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "routeA.handler",
+     "file": "/tmp/archunit-collision-4acjOv/repo/handlers.ts",
+     "line": 34,
+     "kind": "violation",
+     "message": "routeA.handler (/tmp/archunit-collision-4acjOv/repo/handlers.ts:34) is 100% similar to routeC.process (/tmp/archunit-collision-4acjOv/repo/handlers.ts:47) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "routeB.handler",
+     "file": "/tmp/archunit-collision-4acjOv/repo/handlers.ts",
+     "line": 62,
+     "kind": "violation",
+     "message": "routeB.handler (/tmp/archunit-collision-4acjOv/repo/handlers.ts:62) is 100% similar to routeD.process (/tmp/archunit-collision-4acjOv/repo/handlers.ts:74) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "routeE.run",
+     "file": "/tmp/archunit-collision-4acjOv/repo/handlers.ts",
+     "line": 88,
+     "kind": "violation",
+     "message": "routeE.run (/tmp/archunit-collision-4acjOv/repo/handlers.ts:88) is 100% similar to routeF.run (/tmp/archunit-collision-4acjOv/repo/handlers.ts:101) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-collision-4acjOv/repo/handlers.ts#routeA.handler::/tmp/archunit-collision-4acjOv/repo/handlers.ts#routeC.process",
+    "duplicate-pair::/tmp/archunit-collision-4acjOv/repo/handlers.ts#routeB.handler::/tmp/archunit-collision-4acjOv/repo/handlers.ts#routeD.process",
+    "duplicate-pair::/tmp/archunit-collision-4acjOv/repo/handlers.ts#routeE.run::/tmp/archunit-collision-4acjOv/repo/handlers.ts#routeF.run"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > two findings from one rule never share an identity"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > two findings from one rule never share an identity": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "67a571487559",
+   "tests": [
+    "violation identity is stable under unrelated change (bug 0010) > distinguishes same-named keys in different object literals"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-samekey-5Xu837/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a0485bf14846355b",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "routeA.handler",
+     "file": "/tmp/archunit-samekey-5Xu837/repo/handlers.ts",
+     "line": 34,
+     "kind": "violation",
+     "message": "routeA.handler (/tmp/archunit-samekey-5Xu837/repo/handlers.ts:34) is 100% similar to routeC.process (/tmp/archunit-samekey-5Xu837/repo/handlers.ts:47) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "routeB.handler",
+     "file": "/tmp/archunit-samekey-5Xu837/repo/handlers.ts",
+     "line": 62,
+     "kind": "violation",
+     "message": "routeB.handler (/tmp/archunit-samekey-5Xu837/repo/handlers.ts:62) is 100% similar to routeD.process (/tmp/archunit-samekey-5Xu837/repo/handlers.ts:74) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 2, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "routeE.run",
+     "file": "/tmp/archunit-samekey-5Xu837/repo/handlers.ts",
+     "line": 88,
+     "kind": "violation",
+     "message": "routeE.run (/tmp/archunit-samekey-5Xu837/repo/handlers.ts:88) is 100% similar to routeF.run (/tmp/archunit-samekey-5Xu837/repo/handlers.ts:101) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "duplicate-pair::/tmp/archunit-samekey-5Xu837/repo/handlers.ts#routeA.handler::/tmp/archunit-samekey-5Xu837/repo/handlers.ts#routeC.process",
+    "duplicate-pair::/tmp/archunit-samekey-5Xu837/repo/handlers.ts#routeB.handler::/tmp/archunit-samekey-5Xu837/repo/handlers.ts#routeD.process",
+    "duplicate-pair::/tmp/archunit-samekey-5Xu837/repo/handlers.ts#routeE.run::/tmp/archunit-samekey-5Xu837/repo/handlers.ts#routeF.run"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "violation identity is stable under unrelated change (bug 0010) > distinguishes same-named keys in different object literals"
+     ],
+     "executions": 1,
+     "byTest": {
+      "violation identity is stable under unrelated change (bug 0010) > distinguishes same-named keys in different object literals": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "violation identity is portable across checkouts (bug 0010) > the same code at two different absolute paths produces the same identities": [
+   "fn core:violation.js#resetIdentityCollisions",
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "violation identity is portable across checkouts (bug 0010) > a baseline generated in one checkout matches every finding in another": [
+   "fn core:violation.js#resetIdentityCollisions",
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ],
+  "violation identity is portable across checkouts (bug 0010) > stored paths are root-relative, so the file reads the same in both checkouts": [
+   "fn core:violation.js#resetIdentityCollisions",
+   "fn ts:helpers/baseline.ts#generateBaseline"
+  ],
+  "violation identity is portable across checkouts (bug 0010) > holds when the path is in the rule description rather than the message": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "violation identity is stable under unrelated change (bug 0010) > a pairwise finding keeps its identity when the file walk runs in reverse": [
+   "fn core:violation.js#resetIdentityCollisions",
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "violation identity is stable under unrelated change (bug 0010) > a population-derived finding survives an unrelated sibling being added": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "violation identity is stable under unrelated change (bug 0010) > a per-node finding survives lines being inserted above it": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "violation identity is stable under unrelated change (bug 0010) > every body-analysis family survives lines inserted above (all 8 sites)": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "violation identity is stable under unrelated change (bug 0010) > numbering is per declaration, so a new match does not renumber its neighbours": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "violation identity is stable under unrelated change (bug 0010) > two findings from one rule never share an identity": [
+   "fn core:violation.js#identityCollisions",
+   "fn core:violation.js#resetIdentityCollisions",
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "violation identity is stable under unrelated change (bug 0010) > distinguishes same-named keys in different object literals": [
+   "fn core:violation.js#resetIdentityCollisions"
+  ]
+ }
+}

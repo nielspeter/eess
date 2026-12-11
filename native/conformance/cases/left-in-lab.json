@@ -1,0 +1,11 @@
+{
+ "about": "Case files of the eess-rust lab that are not in eess, each with why (finding 6131). A runner whose case file is listed here says it was not replayed, and why.",
+ "files": {
+  "eess-ts-cli-tests/commands.suite.json": "the recording command names this machine's paths; no runner reads it",
+  "eess-ts-cli-tests/init.suite.json": "the recording command names this machine's paths; no runner reads it",
+  "ts-projects/projects.suite.json": "the recording's measurements name an adopter's projects; no runner reads it",
+  "ts-projects/projects.json": "each answer is a hash of findings that name this machine's paths, over projects outside eess (the lab's harness and fixtures, clones of ky, hono and zod)",
+  "ts-projects/decided.json": "the pinned answers of ts-projects/projects.json, which stays in the lab",
+  "ts-projects/known-differences.json": "the known list of ts-projects/projects.json, which stays in the lab"
+ }
+}

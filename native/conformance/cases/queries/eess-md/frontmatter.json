@@ -1,0 +1,850 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/frontmatter.test.ts",
+ "corpora": {
+  "05634e58289ae30c": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/box-only.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/frontmatter"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/frontmatter",
+   "documents": [
+    {
+     "relPath": "docs/box-only.md",
+     "frozen": false,
+     "sha1": "3e15f94612814ef0743a3cb89007045144fe184d"
+    }
+   ],
+   "fileIndexSize": 17
+  },
+  "35cc207b5c821435": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/swallow.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/frontmatter"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/frontmatter",
+   "documents": [
+    {
+     "relPath": "docs/swallow.md",
+     "frozen": false,
+     "sha1": "029e64d5286f00e868b1a1f26f5c3c0eed87b07c"
+    }
+   ],
+   "fileIndexSize": 17
+  },
+  "422381f351b3292d": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/unterminated.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/frontmatter"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/frontmatter",
+   "documents": [
+    {
+     "relPath": "docs/unterminated.md",
+     "frozen": false,
+     "sha1": "76094b527451f28672cb1d368d0f2371ffef7e22"
+    }
+   ],
+   "fileIndexSize": 17
+  },
+  "595094a81dab7dd5": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/page.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/frontmatter"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/frontmatter",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false,
+     "sha1": "7cb92df6ab0c9047cb39c59e02257908e468113d"
+    }
+   ],
+   "fileIndexSize": 17
+  },
+  "79a95f384396dcb3": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/indented.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/frontmatter"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/frontmatter",
+   "documents": [
+    {
+     "relPath": "docs/indented.md",
+     "frozen": false,
+     "sha1": "8af15098bcb53e4dd58e1ad6f176ecef7f7536ef"
+    }
+   ],
+   "fileIndexSize": 17
+  },
+  "c04d640bd9f92ffb": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/two-documents.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/frontmatter"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/frontmatter",
+   "documents": [
+    {
+     "relPath": "docs/two-documents.md",
+     "frozen": false,
+     "sha1": "6d6119efab48baf3a3e691b3e83c6361276d7fac"
+    }
+   ],
+   "fileIndexSize": 17
+  },
+  "f9d2aba1d43b1ebd": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/link-in-front-matter.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/frontmatter"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/frontmatter",
+   "documents": [
+    {
+     "relPath": "docs/link-in-front-matter.md",
+     "frozen": false,
+     "sha1": "fbe00d8ccd55a1f13c5cb3236d05bbcc6c82c834"
+    }
+   ],
+   "fileIndexSize": 17
+  }
+ },
+ "cases": [
+  {
+   "key": "312e4535220f",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/frontmatter.test.ts",
+     "test": "YAML front matter (bug 0087) > is still read by terms(), which scans text lines"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "595094a81dab7dd5"
+       },
+       {
+        "label": {
+         "regex": "owner:",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "term"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.value })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Platform team",
+      "raw": " Platform team",
+      "doc": {
+       "$document": "docs/page.md",
+       "file": "<EESS>/packages/md/tests/fixtures/frontmatter/docs/page.md",
+       "frozen": false
+      },
+      "line": 4,
+      "label": "owner",
+      "form": "pattern"
+     }
+    ],
+    "label": "term",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "595094a81dab7dd5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3c6c6805315f",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/frontmatter.test.ts",
+     "test": "a line-1 `---` block that is not front matter is read as Markdown (bug 0087 review) > a block holding a link into the repository: the link is still checked"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f9d2aba1d43b1ebd"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "missing-overview.md",
+      "text": "the overview",
+      "line": 3,
+      "external": false,
+      "urlStart": 46,
+      "urlEnd": 65,
+      "sectionPath": [
+       "title: Linked\nsources: see the overview"
+      ],
+      "doc": {
+       "$document": "docs/link-in-front-matter.md",
+       "file": "<EESS>/packages/md/tests/fixtures/frontmatter/docs/link-in-front-matter.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "f9d2aba1d43b1ebd"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "5eb89a31eb2a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/frontmatter.test.ts",
+     "test": "a line-1 `---` block that is not front matter is read as Markdown (bug 0087 review) > a body opening with a rule: its open box and dead link stay visible"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "35cc207b5c821435"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "still open",
+      "checked": false,
+      "line": 6,
+      "doc": {
+       "$document": "docs/swallow.md",
+       "file": "<EESS>/packages/md/tests/fixtures/frontmatter/docs/swallow.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "35cc207b5c821435"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "0ca632aa7f71",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/frontmatter.test.ts",
+     "test": "a line-1 `---` block that is not front matter is read as Markdown (bug 0087 review) > a body opening with a rule: its open box and dead link stay visible"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "35cc207b5c821435"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "missing-swallow.md",
+      "text": "b",
+      "line": 8,
+      "external": false,
+      "urlStart": 57,
+      "urlEnd": 75,
+      "block": {
+       "line": 8,
+       "text": "See [b](missing-swallow.md)."
+      },
+      "blockPath": [
+       {
+        "line": 8,
+        "text": "See [b](missing-swallow.md)."
+       }
+      ],
+      "sectionPath": [
+       "Plan A"
+      ],
+      "doc": {
+       "$document": "docs/swallow.md",
+       "file": "<EESS>/packages/md/tests/fixtures/frontmatter/docs/swallow.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "35cc207b5c821435"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "65b341185b11",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/frontmatter.test.ts",
+     "test": "a line-1 `---` block that is not front matter is read as Markdown (bug 0087 review) > valid YAML whose continuation lines carry a task box and a link: both stay visible"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "79a95f384396dcb3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "still open Next: finish the migration",
+      "checked": false,
+      "line": 4,
+      "doc": {
+       "$document": "docs/indented.md",
+       "file": "<EESS>/packages/md/tests/fixtures/frontmatter/docs/indented.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "79a95f384396dcb3"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d626e60a2890",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/frontmatter.test.ts",
+     "test": "a line-1 `---` block that is not front matter is read as Markdown (bug 0087 review) > valid YAML whose continuation lines carry a task box and a link: both stay visible"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "79a95f384396dcb3"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "missing-indented.md",
+      "text": "the migration",
+      "line": 6,
+      "external": false,
+      "urlStart": 78,
+      "urlEnd": 97,
+      "block": {
+       "line": 4,
+       "text": "still open"
+      },
+      "blockPath": [
+       {
+        "line": 4,
+        "text": "still open"
+       }
+      ],
+      "sectionPath": [],
+      "doc": {
+       "$document": "docs/indented.md",
+       "file": "<EESS>/packages/md/tests/fixtures/frontmatter/docs/indented.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "79a95f384396dcb3"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "8d432dd237f5",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/frontmatter.test.ts",
+     "test": "a line-1 `---` block that is not front matter is read as Markdown (bug 0087 review) > valid YAML carrying only a task box on a continuation line: the box stays visible"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "05634e58289ae30c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "still open",
+      "checked": false,
+      "line": 4,
+      "doc": {
+       "$document": "docs/box-only.md",
+       "file": "<EESS>/packages/md/tests/fixtures/frontmatter/docs/box-only.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "05634e58289ae30c"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d45572238de8",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/frontmatter.test.ts",
+     "test": "a line-1 `---` block that is not front matter is read as Markdown (bug 0087 review) > YAML with an error is not front matter, though the library returns a mapping beside it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c04d640bd9f92ffb"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "open x",
+      "checked": false,
+      "line": 4,
+      "doc": {
+       "$document": "docs/two-documents.md",
+       "file": "<EESS>/packages/md/tests/fixtures/frontmatter/docs/two-documents.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "c04d640bd9f92ffb"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d2eca51bb536",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/frontmatter.test.ts",
+     "test": "a line-1 `---` block that is not front matter is read as Markdown (bug 0087 review) > an empty block, a blank first line and an unterminated block are not front matter"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "422381f351b3292d"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "missing-unterminated.md",
+      "text": "a",
+      "line": 6,
+      "external": false,
+      "urlStart": 26,
+      "urlEnd": 49,
+      "block": {
+       "line": 6,
+       "text": "[a](missing-unterminated.md)"
+      },
+      "blockPath": [
+       {
+        "line": 6,
+        "text": "[a](missing-unterminated.md)"
+       }
+      ],
+      "sectionPath": [
+       "Open"
+      ],
+      "doc": {
+       "$document": "docs/unterminated.md",
+       "file": "<EESS>/packages/md/tests/fixtures/frontmatter/docs/unterminated.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "422381f351b3292d"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

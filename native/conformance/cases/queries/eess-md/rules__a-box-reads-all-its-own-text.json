@@ -1,0 +1,402 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/rules/a-box-reads-all-its-own-text.test.ts",
+ "corpora": {
+  "1bc818a4fc8c3f2a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-kFwvCp",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-kFwvCp",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n- [ ] top\n  - plain\n    - deeper deferred→x\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "1eecf40e94f13e55": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-6tBr9F",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-6tBr9F",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n- [ ] the box\n\n  ```\n  deferred→plan 0002\n  ```\n\n  <div>deferred→plan 0003</div>\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "22e26501bb20d062": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-St9ERA",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-St9ERA",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n- [~] half done\n\n  deferred→plan 0002\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "64b81a17fdb3207c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-xA4G02",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-xA4G02",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n- [ ] parent\n\n  more of the parent\n\n  - a plain note\n  - [x] child\n\n    the child’s second line\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "57b9421c2fd8",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/a-box-reads-all-its-own-text.test.ts",
+     "test": "a box reads all of its own text (bug 0507) > a nested box is still its own box, with its own text"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "64b81a17fdb3207c"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "parent more of the parent a plain note",
+      "checked": false,
+      "line": 3,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-xA4G02/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "mark": "x",
+      "state": "done",
+      "text": "child the child’s second line",
+      "checked": true,
+      "line": 8,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-xA4G02/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "64b81a17fdb3207c"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "cbbb734f5e4c",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/a-box-reads-all-its-own-text.test.ts",
+     "test": "a box reads all of its own text (bug 0507) > a box with a declared mark reads its second paragraph too"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "22e26501bb20d062"
+       },
+       {
+        "marks": {
+         "~": "open"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": "~",
+      "state": "open",
+      "text": "half done deferred→plan 0002",
+      "checked": false,
+      "line": 3,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-St9ERA/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "22e26501bb20d062"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "2da8e17afd07",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/a-box-reads-all-its-own-text.test.ts",
+     "test": "a box reads all of its own text (bug 0507) > fenced code and HTML inside a box are not its text"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1eecf40e94f13e55"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "the box",
+      "checked": false,
+      "line": 3,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-6tBr9F/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "1eecf40e94f13e55"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "6b9958683d02",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/a-box-reads-all-its-own-text.test.ts",
+     "test": "a box reads all of its own text (bug 0507) > a plain sub-item’s own sub-items are read, recursively"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1bc818a4fc8c3f2a"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "top plain deeper deferred→x",
+      "checked": false,
+      "line": 3,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-kFwvCp/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "1bc818a4fc8c3f2a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

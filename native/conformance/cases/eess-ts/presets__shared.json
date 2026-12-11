@@ -1,0 +1,1234 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/shared.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "354b4ad91972",
+   "tests": [
+    "collectRule > returns one un-executed builder stamped error by default"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/rule",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/services/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/rule",
+        "declarationSpelling": "expectEmpty: ['test/rule'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/routes/**\" should not import from \"**/services/**\"",
+     "ruleId": "test/rule",
+     "severity": "error",
+     "element": "type-only-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "type-only-route.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which matches forbidden [**/services/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/routes/**\" should not import from \"**/services/**\"",
+     "ruleId": "test/rule",
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "user-route.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which matches forbidden [**/services/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser",
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "collectRule > returns one un-executed builder stamped error by default"
+     ],
+     "executions": 1,
+     "byTest": {
+      "collectRule > returns one un-executed builder stamped error by default": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "68492adf7ef6",
+   "tests": [
+    "collectRule > stamps severity:warn (NOT console.warn) when severity is warn",
+    "collectRule > uses the override severity instead of the default"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/rule",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/services/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/rule",
+        "declarationSpelling": "expectEmpty: ['test/rule'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/routes/**\" should not import from \"**/services/**\"",
+     "ruleId": "test/rule",
+     "severity": "warn",
+     "element": "type-only-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "type-only-route.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which matches forbidden [**/services/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/routes/**\" should not import from \"**/services/**\"",
+     "ruleId": "test/rule",
+     "severity": "warn",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "user-route.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which matches forbidden [**/services/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser",
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "collectRule > stamps severity:warn (NOT console.warn) when severity is warn",
+      "collectRule > uses the override severity instead of the default"
+     ],
+     "executions": 2,
+     "byTest": {
+      "collectRule > stamps severity:warn (NOT console.warn) when severity is warn": 1,
+      "collectRule > uses the override severity instead of the default": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b07651d90bc0",
+   "tests": [
+    "collectRule > still returns a builder for a warn rule with no violations (0 violations, not skipped)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/rule",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/nonexistent/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/rule",
+        "declarationSpelling": "expectEmpty: ['test/rule'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "collectRule > still returns a builder for a warn rule with no violations (0 violations, not skipped)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "collectRule > still returns a builder for a warn rule with no violations (0 violations, not skipped)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6d9ba56ca7da",
+   "tests": [
+    "every preset rule carries a remedy > strictBoundaries: no violation reaches the user without a remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-duplicate-bodies",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-duplicate-bodies",
+        "because": "the same body in two boundaries drifts independently, so a fix applied in one silently leaves the other wrong",
+        "suggestion": "Extract the shared logic into the shared module and call it from both. If the similarity is coincidental, raise withMinSimilarity() or exclude the pair.",
+        "imperative": "Do NOT copy a function body across boundaries — extract it into shared",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-duplicate-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)",
+     "ruleId": "preset/boundaries/no-duplicate-bodies",
+     "severity": "warn",
+     "element": "helperA",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/helper.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "helperA (<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/helper.ts:4) is 100% similar to helperB (<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/helper.ts:3) — identical text: a literal copy",
+     "because": "the same body in two boundaries drifts independently, so a fix applied in one silently leaves the other wrong",
+     "suggestion": "Extract the shared logic into the shared module and call it from both. If the similarity is coincidental, raise withMinSimilarity() or exclude the pair.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/helper.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/helper.ts#helperA::<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/helper.ts#helperB"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every preset rule carries a remedy > strictBoundaries: no violation reaches the user without a remedy"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every preset rule carries a remedy > strictBoundaries: no violation reaches the user without a remedy": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f4cfa1532205",
+   "tests": [
+    "every preset rule carries a remedy > layeredArchitecture: no violation reaches the user without a remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "domain": "**/domain/**",
+        "app": "**/app/**",
+        "infra": "**/infra/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "domain",
+        "app",
+        "infra"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/layered/layer-order",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "preset/layered/layer-order",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: domain: \"**/domain/**\", app: \"**/app/**\", infra: \"**/infra/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every preset rule carries a remedy > layeredArchitecture: no violation reaches the user without a remedy"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every preset rule carries a remedy > layeredArchitecture: no violation reaches the user without a remedy": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fbe230abef3a",
+   "tests": [
+    "every preset rule carries a remedy > layeredArchitecture: no violation reaches the user without a remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "domain": "**/domain/**",
+        "app": "**/app/**",
+        "infra": "**/infra/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/layered/no-cycles",
+     "ruleId": "preset/layered/no-cycles",
+     "severity": "error",
+     "element": "preset/layered/no-cycles",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: domain: \"**/domain/**\", app: \"**/app/**\", infra: \"**/infra/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every preset rule carries a remedy > layeredArchitecture: no violation reaches the user without a remedy"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every preset rule carries a remedy > layeredArchitecture: no violation reaches the user without a remedy": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "105d101e138d",
+   "tests": [
+    "every preset rule carries a remedy > dataLayerIsolation: no violation reaches the user without a remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/data/extend-base",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/**",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/extend-base",
+        "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+        "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+        "imperative": "Do NOT define a repository that does not extend the base repository",
+        "declarationSpelling": "expectEmpty: ['preset/data/extend-base'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should extend \"BaseRepository\"",
+     "ruleId": "preset/data/extend-base",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository does not extend \"BaseRepository\"",
+     "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+     "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should extend \"BaseRepository\"",
+     "ruleId": "preset/data/extend-base",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository does not extend \"BaseRepository\"",
+     "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+     "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    null,
+    "OrderRepository::OrderRepository does not extend \"BaseRepository\"#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every preset rule carries a remedy > dataLayerIsolation: no violation reaches the user without a remedy"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every preset rule carries a remedy > dataLayerIsolation: no violation reaches the user without a remedy": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d14301a9d62b",
+   "tests": [
+    "every preset rule carries a remedy > dataLayerIsolation: no violation reaches the user without a remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/data/typed-errors",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/**",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/typed-errors",
+        "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+        "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+        "imperative": "Do NOT throw new Error() in a repository — throw a domain error type",
+        "declarationSpelling": "expectEmpty: ['preset/data/typed-errors'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should not contain new 'Error'",
+     "ruleId": "preset/data/typed-errors",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository contains new 'Error' at line 9",
+     "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+     "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should not contain new 'Error'",
+     "ruleId": "preset/data/typed-errors",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository contains new 'Error' at line 9",
+     "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+     "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts::OrderRepository.save::new 'Error'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad/bad-repo.ts::OrderRepository.save::new 'Error'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every preset rule carries a remedy > dataLayerIsolation: no violation reaches the user without a remedy"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every preset rule carries a remedy > dataLayerIsolation: no violation reaches the user without a remedy": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "collectRule > returns one un-executed builder stamped error by default": [
+   "fn ts:presets/shared.ts#collectRule"
+  ],
+  "collectRule > stamps severity:warn (NOT console.warn) when severity is warn": [
+   "fn ts:presets/shared.ts#collectRule"
+  ],
+  "collectRule > uses the override severity instead of the default": [
+   "fn ts:presets/shared.ts#collectRule"
+  ],
+  "collectRule > still returns a builder for a warn rule with no violations (0 violations, not skipped)": [
+   "fn ts:presets/shared.ts#collectRule"
+  ],
+  "every preset rule carries a remedy > strictBoundaries: no violation reaches the user without a remedy": [
+   "fn core:collect-result.js#collectResult"
+  ]
+ }
+}

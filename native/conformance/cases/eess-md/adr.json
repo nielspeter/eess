@@ -1,0 +1,521 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/adr.test.ts",
+ "corpora": {
+  "955e6d5861c9cd3a": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/adr/0001-good.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/adr/0001-good.md",
+     "frozen": false,
+     "sha1": "1d218b6d1aebb7d5c0bd36a3a4d545f3bf9f4ad9"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "b1a091edef397a88": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/adr/0002-missing.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/adr/0002-missing.md",
+     "frozen": false,
+     "sha1": "ef923818b87b35017a1b92377a88938fed0ab90f"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "066aa1a464f00103": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/adr/0003-bad-tier.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/adr/0003-bad-tier.md",
+     "frozen": false,
+     "sha1": "a270b32bba319dfba281077247d9bb4e28fa1a29"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "fe2d33d11ea9d694": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/adr/0004-bad-cite.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/adr/0004-bad-cite.md",
+     "frozen": false,
+     "sha1": "cadc579407727ed73984d95c0a18576f4b8af4ca"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "aa435399b7e06ec0": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "adr/README.md",
+       "adr/0001-good.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/adr-index"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/adr-index",
+   "documents": [
+    {
+     "relPath": "adr/0001-good.md",
+     "frozen": false,
+     "sha1": "550a13b5b1c16e43201d642a37677328881ec2be"
+    },
+    {
+     "relPath": "adr/README.md",
+     "frozen": false,
+     "sha1": "bc2f837268b1ff46bf2ed4937a467903fc5156e8"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "c116588bd204e179": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "adr/README.md",
+       "adr/0002-missing-table.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/adr-index"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/adr-index",
+   "documents": [
+    {
+     "relPath": "adr/0002-missing-table.md",
+     "frozen": false,
+     "sha1": "477ef87e1e986f67b5566cfc7e5f4179cb5b6804"
+    },
+    {
+     "relPath": "adr/README.md",
+     "frozen": false,
+     "sha1": "bc2f837268b1ff46bf2ed4937a467903fc5156e8"
+    }
+   ],
+   "fileIndexSize": 3
+  }
+ },
+ "cases": [
+  {
+   "key": "c126797e2393",
+   "tests": [
+    "adrEnforcement() preset > passes a well-formed ADR (valid tiers, resolvable citations)"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "955e6d5861c9cd3a"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "955e6d5861c9cd3a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "c709a478a28b",
+   "tests": [
+    "adrEnforcement() preset > fails an ADR with no Enforcement table"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "b1a091edef397a88"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b1a091edef397a88"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder docs/adr/** and not (have name matching /^(README|index)\\.md$/i) should have a table with columns /tier/i, /mechanism/i, /status/i in section \"/^enforcement$/i\"",
+     "ruleId": "adr/enforcement-declared",
+     "severity": null,
+     "element": "docs/adr/0002-missing.md",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/adr/0002-missing.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no table with the required columns (/tier/i, /mechanism/i, /status/i) in section \"/^enforcement$/i\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # ADR-0002 — Missing\n    2 | \n    3 | ## Context\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "af593f1c1cd5",
+   "tests": [
+    "adrEnforcement() preset > fails an ADR with an invalid tier"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "066aa1a464f00103"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "066aa1a464f00103"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder docs/adr/** and not (have name matching /^(README|index)\\.md$/i) should have table rows satisfying the row validator",
+     "ruleId": "adr/valid-tiers",
+     "severity": null,
+     "element": "docs/adr/0003-bad-tier.md (/^enforcement$/i row 1)",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/adr/0003-bad-tier.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "clause \"bad tier\" has no valid tier (1–5): got \"9\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Enforcement\n    4 | \n  > 5 | | Clause   | Tier | Mechanism | Status |\n    6 | | -------- | ---- | --------- | ------ |\n    7 | | bad tier | 9    | manual    | gated  |\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "94a751bfb070",
+   "tests": [
+    "adrEnforcement() preset > fails an ADR citing a missing file"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "fe2d33d11ea9d694"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fe2d33d11ea9d694"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder docs/adr/** and not (have name matching /^(README|index)\\.md$/i) should have table rows satisfying the row validator",
+     "ruleId": "adr/citations-resolve",
+     "severity": null,
+     "element": "docs/adr/0004-bad-cite.md (/^enforcement$/i row 1)",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/adr/0004-bad-cite.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "clause \"cites missing\" cites missing file `src/nonexistent.test.ts`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Enforcement\n    4 | \n  > 5 | | Clause        | Tier | Mechanism                 | Status |\n    6 | | ------------- | ---- | ------------------------- | ------ |\n    7 | | cites missing | 1    | `src/nonexistent.test.ts` | gated  |\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "4f4d4b81c3c2",
+   "tests": [
+    "adrEnforcement() preset > override can downgrade a single rule to off"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "066aa1a464f00103"
+       },
+       {
+        "overrides": {
+         "adr/valid-tiers": "off"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "066aa1a464f00103"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2,
+   "innerTerminals": 2
+  },
+  {
+   "key": "373aebdaa304",
+   "tests": [
+    "adrEnforcement() preset > verifyCitations:false skips the citation check"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "fe2d33d11ea9d694"
+       },
+       {
+        "verifyCitations": false
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fe2d33d11ea9d694"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2,
+   "innerTerminals": 2
+  },
+  {
+   "key": "5ba800a848f5",
+   "tests": [
+    "adrEnforcement() preset > index README exemption > exempts a README with no Enforcement table"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "aa435399b7e06ec0"
+       },
+       {
+        "dir": "adr/**"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "aa435399b7e06ec0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "fc086b1e685b",
+   "tests": [
+    "adrEnforcement() preset > index README exemption > still fails a real ADR missing its table even beside an exempt README"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "c116588bd204e179"
+       },
+       {
+        "dir": "adr/**"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c116588bd204e179"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder adr/** and not (have name matching /^(README|index)\\.md$/i) should have a table with columns /tier/i, /mechanism/i, /status/i in section \"/^enforcement$/i\"",
+     "ruleId": "adr/enforcement-declared",
+     "severity": null,
+     "element": "adr/0002-missing-table.md",
+     "file": "<EESS>/packages/md/tests/fixtures/adr-index/adr/0002-missing-table.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no table with the required columns (/tier/i, /mechanism/i, /status/i) in section \"/^enforcement$/i\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # ADR-0002 — A real ADR missing its Enforcement table\n    2 | \n    3 | This is a genuine numbered ADR with no `## Enforcement` section — it must\n    4 | still fail, even when an exempt README sits beside it.",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  }
+ ]
+}

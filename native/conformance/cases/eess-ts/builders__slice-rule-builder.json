@@ -1,0 +1,4409 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/slice-rule-builder.test.ts",
+ "projects": {
+  "3b819a251e5ce5f6": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/features/auth/user.ts",
+     "./src/features/billing/order.ts"
+    ]
+   },
+   "files": {
+    "/repo/src/features/auth/user.ts": "export const u = 1",
+    "/repo/src/features/billing/order.ts": "export const o = 1"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/repo/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "da1b116e54e7f91a": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/repo/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "5547b54a9345",
+   "tests": [
+    "SliceRuleBuilder with matching() > detects cycles between feature slices",
+    "SliceRuleBuilder chain methods > .warn() does not throw"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/feature-"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-a -> feature-b",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-b -> feature-a",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::feature-a->feature-b",
+    "cycle-edge::feature-b->feature-a"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n"
+     ],
+     "tests": [
+      "SliceRuleBuilder with matching() > detects cycles between feature slices"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder with matching() > detects cycles between feature slices": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n"
+     ],
+     "tests": [
+      "SliceRuleBuilder chain methods > .warn() does not throw"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder chain methods > .warn() does not throw": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "709feffb13c8",
+   "tests": [
+    "SliceRuleBuilder with matching() > passes beFreeOfCycles when slices are acyclic"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/feature-c"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder with matching() > passes beFreeOfCycles when slices are acyclic"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder with matching() > passes beFreeOfCycles when slices are acyclic": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "780a52c697b7",
+   "tests": [
+    "SliceRuleBuilder with assignedFrom() > passes respectLayerOrder when dependencies flow correctly"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "controllers": "**/controllers/**",
+        "services": "**/services/**",
+        "domain": "**/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "controllers",
+       "services",
+       "domain"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder with assignedFrom() > passes respectLayerOrder when dependencies flow correctly"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder with assignedFrom() > passes respectLayerOrder when dependencies flow correctly": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "12173af90b5f",
+   "tests": [
+    "SliceRuleBuilder with assignedFrom() > fails respectLayerOrder when a lower layer depends upward"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "controllers": "**/controllers/**",
+        "services": "**/services/**",
+        "domain": "**/domain/**",
+        "bad": "**/bad/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "controllers",
+       "services",
+       "domain",
+       "bad"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [controllers, services, domain, bad] should respect layer order [controllers -> services -> domain -> bad]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "leaky-controller.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"bad\" imports higher layer \"controllers\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "bad->controllers::<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts::import::../controllers/order-controller.js::handleCreateOrder"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: slices [controllers, services, domain, bad] should respect layer order [controllers -> services -> domain -> bad]\n\n  Layer \"bad\" imports higher layer \"controllers\" (allowed: none)\n  tests/fixtures/slices/src/bad/leaky-controller.ts:1 — leaky-controller.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: slices [controllers, services, domain, bad] should respect layer order [controllers -> services -> domain -> bad]\n\n  Layer \"bad\" imports higher layer \"controllers\" (allowed: none)\n  tests/fixtures/slices/src/bad/leaky-controller.ts:1 — leaky-controller.ts\n"
+     ],
+     "tests": [
+      "SliceRuleBuilder with assignedFrom() > fails respectLayerOrder when a lower layer depends upward"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder with assignedFrom() > fails respectLayerOrder when a lower layer depends upward": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "63ab70645402",
+   "tests": [
+    "SliceRuleBuilder with assignedFrom() > passes notDependOn when no forbidden dependencies exist"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "domain": "**/domain/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "controllers"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder with assignedFrom() > passes notDependOn when no forbidden dependencies exist"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder with assignedFrom() > passes notDependOn when no forbidden dependencies exist": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8529c0ec3792",
+   "tests": [
+    "SliceRuleBuilder with assignedFrom() > fails notDependOn when forbidden dependencies exist"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "bad": "**/bad/**",
+        "controllers": "**/controllers/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "controllers"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [bad, controllers] should not depend on [controllers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "leaky-controller.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"bad\" imports forbidden slice \"controllers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "bad->controllers::<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts::import::../controllers/order-controller.js::handleCreateOrder"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: slices [bad, controllers] should not depend on [controllers]\n\n  Slice \"bad\" imports forbidden slice \"controllers\"\n  tests/fixtures/slices/src/bad/leaky-controller.ts:1 — leaky-controller.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: slices [bad, controllers] should not depend on [controllers]\n\n  Slice \"bad\" imports forbidden slice \"controllers\"\n  tests/fixtures/slices/src/bad/leaky-controller.ts:1 — leaky-controller.ts\n"
+     ],
+     "tests": [
+      "SliceRuleBuilder with assignedFrom() > fails notDependOn when forbidden dependencies exist"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder with assignedFrom() > fails notDependOn when forbidden dependencies exist": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3f23b440f46a",
+   "tests": [
+    "SliceRuleBuilder chain methods > .because() includes reason in error"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/feature-"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "features must not have circular deps"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-a -> feature-b",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": "features must not have circular deps",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-b -> feature-a",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": "features must not have circular deps",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::feature-a->feature-b",
+    "cycle-edge::feature-b->feature-a"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n  Why: features must not have circular deps\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n  Why: features must not have circular deps\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n  Why: features must not have circular deps\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n  Why: features must not have circular deps\n"
+     ],
+     "tests": [
+      "SliceRuleBuilder chain methods > .because() includes reason in error"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder chain methods > .because() includes reason in error": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0fec6fa70495",
+   "tests": [
+    "SliceRuleBuilder chain methods > supports multiple conditions with andShould()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "controllers": "**/controllers/**",
+        "services": "**/services/**",
+        "domain": "**/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "controllers",
+       "services",
+       "domain"
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder chain methods > supports multiple conditions with andShould()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder chain methods > supports multiple conditions with andShould()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7b0813204551",
+   "tests": [
+    "SliceRuleBuilder discovery non-vacuity (plan 0067) > fails when matching() resolves no slices (was a vacuous green)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/slice-discovery",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/does-not-exist/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/slice-discovery"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/slice-discovery",
+     "ruleId": "test/slice-discovery",
+     "severity": "error",
+     "element": "test/slice-discovery",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "matching(\"src/does-not-exist/**\") resolved no slices: the prefix \"src/does-not-exist/\" was not found in any of this project's 8 file paths. Compare it against a real path — the segment after the prefix names each slice (a directory when files are nested under it, otherwise each matching file name). A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder discovery non-vacuity (plan 0067) > fails when matching() resolves no slices (was a vacuous green)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder discovery non-vacuity (plan 0067) > fails when matching() resolves no slices (was a vacuous green)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "36bbf8951d5d",
+   "tests": [
+    "SliceRuleBuilder discovery non-vacuity (plan 0067) > fails when assignedFrom() resolves slices with no files (empty-files case)",
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom(): already-anchored globs are NOT told to add an anchor"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "**/does-not-exist/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: ghost: \"**/does-not-exist/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder discovery non-vacuity (plan 0067) > fails when assignedFrom() resolves slices with no files (empty-files case)",
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom(): already-anchored globs are NOT told to add an anchor"
+     ],
+     "executions": 2,
+     "byTest": {
+      "SliceRuleBuilder discovery non-vacuity (plan 0067) > fails when assignedFrom() resolves slices with no files (empty-files case)": 1,
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom(): already-anchored globs are NOT told to add an anchor": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6987af809f0e",
+   "tests": [
+    "SliceRuleBuilder discovery non-vacuity (plan 0067) > distinguishes ALL-empty from PARTIALLY-empty (the every-guard boundary)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghostA": "**/nope-a/**",
+        "ghostB": "**/nope-b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: ghostA: \"**/nope-a/**\", ghostB: \"**/nope-b/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder discovery non-vacuity (plan 0067) > distinguishes ALL-empty from PARTIALLY-empty (the every-guard boundary)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder discovery non-vacuity (plan 0067) > distinguishes ALL-empty from PARTIALLY-empty (the every-guard boundary)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "73bf042e13ca",
+   "tests": [
+    "SliceRuleBuilder discovery non-vacuity (plan 0067) > distinguishes ALL-empty from PARTIALLY-empty (the every-guard boundary)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "real": "**/domain/**",
+        "ghost": "**/does-not-exist/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder discovery non-vacuity (plan 0067) > distinguishes ALL-empty from PARTIALLY-empty (the every-guard boundary)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder discovery non-vacuity (plan 0067) > distinguishes ALL-empty from PARTIALLY-empty (the every-guard boundary)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "805915ae2689",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > matching(): names the prefix it looked for, never the \"**/\" anchor advice"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/does-not-exist/*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "matching(\"src/does-not-exist/*\") resolved no slices: the prefix \"src/does-not-exist/\" was not found in any of this project's 8 file paths. Compare it against a real path — the segment after the prefix names each slice (a directory when files are nested under it, otherwise each matching file name). A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > matching(): names the prefix it looked for, never the \"**/\" anchor advice"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > matching(): names the prefix it looked for, never the \"**/\" anchor advice": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "84f4cfa2b8d8",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > matching(): a glob with no directory prefix says SO, not \"check the prefix\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "matching(\"src\") has no literal directory prefix, so there is nothing to locate in your file paths. It needs at least one plain directory segment before the wildcard, e.g. \"src/features/*\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > matching(): a glob with no directory prefix says SO, not \"check the prefix\""
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > matching(): a glob with no directory prefix says SO, not \"check the prefix\"": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b84a3a20352c",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom(): anchor advice only when a glob actually lacks the anchor"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "*/nope/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \"**/\": ghost: \"*/nope/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom(): anchor advice only when a glob actually lacks the anchor"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom(): anchor advice only when a glob actually lacks the anchor": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5f7712d9ff7e",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > a RELATIVE glob naming a missing folder is not told to add an anchor either"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "src/no-such-folder/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: ghost: \"src/no-such-folder/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a RELATIVE glob naming a missing folder is not told to add an anchor either"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a RELATIVE glob naming a missing folder is not told to add an anchor either": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3e1ed7617e39",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom(): an anchored glob that matches nothing lists causes, asserts none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "**/src/domain"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: ghost: \"**/src/domain\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom(): an anchored glob that matches nothing lists causes, asserts none"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom(): an anchored glob that matches nothing lists causes, asserts none": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "232f1b112142",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > does not assert a cause it cannot verify (file glob, or a \"]\"-terminated name)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "**/src/nope/index.ts"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: ghost: \"**/src/nope/index.ts\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > does not assert a cause it cannot verify (file glob, or a \"]\"-terminated name)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > does not assert a cause it cannot verify (file glob, or a \"]\"-terminated name)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b0e9c3bc47ef",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > does not assert a cause it cannot verify (file glob, or a \"]\"-terminated name)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "**/src/{routes,services}"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: ghost: \"**/src/{routes,services}\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > does not assert a cause it cannot verify (file glob, or a \"]\"-terminated name)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > does not assert a cause it cannot verify (file glob, or a \"]\"-terminated name)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "618eac9a6cee",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > does not assert a cause it cannot verify (file glob, or a \"]\"-terminated name)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "**/src/app/[slug]"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: ghost: \"**/src/app/[slug]\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > does not assert a cause it cannot verify (file glob, or a \"]\"-terminated name)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > does not assert a cause it cannot verify (file glob, or a \"]\"-terminated name)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c4dc730059f4",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom({}): reports the empty definition, not a glob problem"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {}
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "assignedFrom() was given no entries, so there are no slices to check. Pass at least one name-to-glob mapping, e.g. { services: \"**/src/services/**\" }. A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom({}): reports the empty definition, not a glob problem"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > assignedFrom({}): reports the empty definition, not a glob problem": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5abe120334ec",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > names the real problem when no slice source was given at all"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "No slice source: call .matching(glob) or .assignedFrom(definition) before .should(). A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > names the real problem when no slice source was given at all"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > names the real problem when no slice source was given at all": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6c8ca40e546f",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > a mixed definition names BOTH the unanchored and the anchored-but-missing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "bad": "*/nope/**",
+        "alsoBad": "**/does-not-exist/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \"**/\": bad: \"*/nope/**\". Separately, these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: alsoBad: \"**/does-not-exist/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a mixed definition names BOTH the unanchored and the anchored-but-missing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a mixed definition names BOTH the unanchored and the anchored-but-missing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ba7e3427436f",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > an absolute glob is not told to add an anchor"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "/abs/missing/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: ghost: \"/abs/missing/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > an absolute glob is not told to add an anchor"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > an absolute glob is not told to add an anchor": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9d2a470a3c34",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > a Windows drive-absolute glob is not told to add an anchor"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "C:/repo/missing/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: ghost: \"C:/repo/missing/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a Windows drive-absolute glob is not told to add an anchor"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a Windows drive-absolute glob is not told to add an anchor": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "53d1a78698a1",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > a \"./\" segment gets its own remedy, wherever it appears"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "./src/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"): ghost: \"./src/domain/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a \"./\" segment gets its own remedy, wherever it appears"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a \"./\" segment gets its own remedy, wherever it appears": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0fb2cf52ba10",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > a \"./\" segment gets its own remedy, wherever it appears"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ghost": "**/./src/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"): ghost: \"**/./src/domain/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a \"./\" segment gets its own remedy, wherever it appears"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > a \"./\" segment gets its own remedy, wherever it appears": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "27ea7ed8bdd2",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > every fault in a mixed definition is named with its OWN remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "unanchored": "*/nope/**",
+        "missing": "**/does-not-exist/**",
+        "dotted": "./src/x/**",
+        "dirOnly": "**/src/domain"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"): dotted: \"./src/x/**\". Separately, these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \"**/\": unanchored: \"*/nope/**\". Separately, these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: missing: \"**/does-not-exist/**\", dirOnly: \"**/src/domain\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > every fault in a mixed definition is named with its OWN remedy"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > every fault in a mixed definition is named with its OWN remedy": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7d43a110ce22",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > truncates within a fault group but never hides a whole group"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "shared": "*/shared/**",
+        "layer0": "*/nope-0/**",
+        "layer1": "*/nope-1/**",
+        "layer2": "*/nope-2/**",
+        "layer3": "*/nope-3/**",
+        "layer4": "*/nope-4/**",
+        "layer5": "*/nope-5/**",
+        "layer6": "*/nope-6/**",
+        "layer7": "*/nope-7/**",
+        "missing": "**/does-not-exist/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \"**/\": shared: \"*/shared/**\", layer0: \"*/nope-0/**\", layer1: \"*/nope-1/**\", layer2: \"*/nope-2/**\", and 5 more. Separately, these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: missing: \"**/does-not-exist/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > truncates within a fault group but never hides a whole group"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > truncates within a fault group but never hides a whole group": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "462c261355d3",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "No slice source: call .matching(glob) or .assignedFrom(definition) before .should(). A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c3968d8d4a97",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/features/*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 3,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 3
+     }
+    }
+   ]
+  },
+  {
+   "key": "780f8b27324c",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "matching(\"src\") has no literal directory prefix, so there is nothing to locate in your file paths. It needs at least one plain directory segment before the wildcard, e.g. \"src/features/*\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5ce8de952c78",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/nope/*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "matching(\"src/nope/*\") resolved no slices: the prefix \"src/nope/\" was not found in any of this project's 2 file paths. Compare it against a real path — the segment after the prefix names each slice (a directory when files are nested under it, otherwise each matching file name). A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8cb199bb420c",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {}
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "assignedFrom() was given no entries, so there are no slices to check. Pass at least one name-to-glob mapping, e.g. { services: \"**/src/services/**\" }. A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b15515b8d200",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/auth/**",
+        "b": "**/billing/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5c6a89efb936",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "*/features/auth/**",
+        "b": "*/features/billing/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \"**/\": a: \"*/features/auth/**\", b: \"*/features/billing/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c6fcfa62f9a0",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/features/auth/**",
+        "b": "**/src/features/billing/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 3,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 3
+     }
+    }
+   ]
+  },
+  {
+   "key": "fa9204a0e59c",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "./src/features/auth/**",
+        "b": "./src/features/billing/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"): a: \"./src/features/auth/**\", b: \"./src/features/billing/**\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "773d41146783",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/features/auth",
+        "b": "**/src/features/billing"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b819a251e5ce5f6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files: a: \"**/src/features/auth\", b: \"**/src/features/billing\". A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > EVERY remedy is true: applying what each message says fixes the rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "533e87033be7",
+   "tests": [
+    "SliceRuleBuilder empty-discovery remedies (bug 0009) > blames the tsconfig, not the glob, when the project loaded no files"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/features/*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da1b116e54e7f91a",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices [] should be free of cycles",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (/repo/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "The project loaded 0 source files (/repo/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > blames the tsconfig, not the glob, when the project loaded no files"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SliceRuleBuilder empty-discovery remedies (bug 0009) > blames the tsconfig, not the glob, when the project loaded no files": 1
+     }
+    }
+   ]
+  }
+ ]
+}

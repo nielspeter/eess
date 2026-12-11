@@ -1,0 +1,2894 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/calls-identified-by-arg.test.ts",
+ "projects": {
+  "d468db555902e602": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "../routes.ts"
+    ]
+   },
+   "files": {
+    "/routes.ts": "\ndeclare const app: any\ndeclare const handler: any\n\napp.post(\"/auth/token\", handler)\napp.get(\"/.well-known/openid-configuration\", handler)\napp.post(\"/oidc/authorize\", handler)\napp.post(\"/users\", handler)\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7cc9da30938d1056": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "../routes.ts"
+    ]
+   },
+   "files": {
+    "/routes.ts": "\ndeclare const app: any\ndeclare const handler: any\ndeclare const ROUTES: { AUTH: string }\n\napp.post(ROUTES.AUTH, handler)\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f47397209d697d9d": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "../routes.ts"
+    ]
+   },
+   "files": {
+    "/routes.ts": "\ndeclare const app: any\ndeclare const handler: any\napp.post(\"/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", handler)\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ce3330c931b082f9": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "../routes.ts"
+    ]
+   },
+   "files": {
+    "/routes.ts": "\ndeclare const app: any\ndeclare const handler: any\ndeclare function legacy(): void\n\napp.post(\"/foo\", () => { legacy() })\napp.post(\"/bar\", { mode: 'strict' })\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "42f2efa22a4644b1": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "../routes.ts"
+    ]
+   },
+   "files": {
+    "/routes.ts": "\ndeclare const flags: any\ndeclare const handler: any\nflags.define(handler, \"new-checkout\")\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "496edaf97dad8b7d": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "../routes.ts"
+    ]
+   },
+   "files": {
+    "/routes.ts": "\ndeclare const app: any\ndeclare const handler: any\napp.post(\"ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\", handler)\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "195c3098bab3",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #11 — element AND message both enrich (cohesion)",
+    "calls().identifiedByArg() — integration > test #17 — a held selection does not carry a later identifiedByArg (bug 0016)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d468db555902e602",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/auth/token\")",
+     "file": "/routes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "app.post(\"/auth/token\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get(\"/.well-known/openid-configuration\")",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.get(\"/.well-known/openid-configuration\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/oidc/authorize\")",
+     "file": "/routes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "app.post(\"/oidc/authorize\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/users\")",
+     "file": "/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "app.post(\"/users\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #11 — element AND message both enrich (cohesion)",
+      "calls().identifiedByArg() — integration > test #17 — a held selection does not carry a later identifiedByArg (bug 0016)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #11 — element AND message both enrich (cohesion)": 1,
+      "calls().identifiedByArg() — integration > test #17 — a held selection does not carry a later identifiedByArg (bug 0016)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9267261883df",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #12 — .excluding() by exact string matches enriched element"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "app.post(\"/auth/token\")"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d468db555902e602",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get(\"/.well-known/openid-configuration\")",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.get(\"/.well-known/openid-configuration\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/oidc/authorize\")",
+     "file": "/routes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "app.post(\"/oidc/authorize\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/users\")",
+     "file": "/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "app.post(\"/users\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #12 — .excluding() by exact string matches enriched element"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #12 — .excluding() by exact string matches enriched element": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "65b6fa4f6cfc",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #13 — .excluding() by regex matches enriched element"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": "app\\.post\\(\"\\/oidc\\/",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d468db555902e602",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/auth/token\")",
+     "file": "/routes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "app.post(\"/auth/token\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get(\"/.well-known/openid-configuration\")",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.get(\"/.well-known/openid-configuration\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/users\")",
+     "file": "/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "app.post(\"/users\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #13 — .excluding() by regex matches enriched element"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #13 — .excluding() by regex matches enriched element": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "db66de302cdc",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #14 — identity scope: predicates stay on bare callee (with positive control)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "app\\.post\\(\"\\/auth",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d468db555902e602",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #14 — identity scope: predicates stay on bare callee (with positive control)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #14 — identity scope: predicates stay on bare callee (with positive control)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "55601b07cbf3",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #14 — identity scope: predicates stay on bare callee (with positive control)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^app\\.post$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d468db555902e602",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^app\\.post$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/auth/token\")",
+     "file": "/routes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "app.post(\"/auth/token\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^app\\.post$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/oidc/authorize\")",
+     "file": "/routes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "app.post(\"/oidc/authorize\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^app\\.post$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/users\")",
+     "file": "/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "app.post(\"/users\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #14 — identity scope: predicates stay on bare callee (with positive control)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #14 — identity scope: predicates stay on bare callee (with positive control)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "54f246c598ad",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #15 — filter + identity composition (withStringArg + identifiedByArg)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/auth/**"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d468db555902e602",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with string argument 0 matching '/auth/**' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/auth/token\")",
+     "file": "/routes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "app.post(\"/auth/token\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #15 — filter + identity composition (withStringArg + identifiedByArg)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #15 — filter + identity composition (withStringArg + identifiedByArg)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9625b71eacf6",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #16 — non-literal arg degrades to bare callee in BOTH element and message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7cc9da30938d1056",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.post should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #16 — non-literal arg degrades to bare callee in BOTH element and message"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #16 — non-literal arg degrades to bare callee in BOTH element and message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "230eb0cefbc6",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #17 — a held selection does not carry a later identifiedByArg (bug 0016)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d468db555902e602",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "/routes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "app.post should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "/routes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "app.post should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "app.post should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    null,
+    null,
+    "app.post::app.post should not exist#1",
+    "app.post::app.post should not exist#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #17 — a held selection does not carry a later identifiedByArg (bug 0016)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #17 — a held selection does not carry a later identifiedByArg (bug 0016)": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "5cf1b4c11a4e",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #18 — long literal: message elides > 80 chars, element verbatim"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f47397209d697d9d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")",
+     "file": "/routes.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "app.post(\"/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #18 — long literal: message elides > 80 chars, element verbatim"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #18 — long literal: message elides > 80 chars, element verbatim": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2b6d9ed1153a",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce3330c931b082f9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/foo\")",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.post(\"/foo\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/bar\")",
+     "file": "/routes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "app.post(\"/bar\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ef36b9535c4d",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/bar"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "handler"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce3330c931b082f9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with string argument 0 matching '/bar' should have callback containing call to 'handler'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/bar\")",
+     "file": "/routes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "app.post(\"/bar\") does not have a callback containing call to 'handler'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8295533a8235",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/foo"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce3330c931b082f9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with string argument 0 matching '/foo' should not have callback containing call to 'legacy'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/foo\")",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.post(\"/foo\") has callback containing call to 'legacy' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/routes.ts::CallExpression::app.post(\"/foo\") :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6802f6c37790",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveArgumentWithProperty",
+      "args": [
+       "preHandler"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce3330c931b082f9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' should have argument with property \"preHandler\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/foo\")",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.post(\"/foo\") has no argument with properties \"preHandler\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' should have argument with property \"preHandler\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/bar\")",
+     "file": "/routes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "app.post(\"/bar\") has no argument with properties \"preHandler\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "276d210a7005",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/bar"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentWithProperty",
+      "args": [
+       "mode"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce3330c931b082f9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with string argument 0 matching '/bar' should not have argument with property \"mode\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/bar\")",
+     "file": "/routes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "app.post(\"/bar\") argument has forbidden property \"mode\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1782b9445aea",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/foo"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nonexistent_helper_X9Z"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce3330c931b082f9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with string argument 0 matching '/foo' should have argument containing call to 'nonexistent_helper_X9Z'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/foo\")",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.post(\"/foo\") has no argument containing call to 'nonexistent_helper_X9Z'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c28168519ddf",
+   "tests": [
+    "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/foo"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce3330c931b082f9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with string argument 0 matching '/foo' should not have argument containing call to 'legacy'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/foo\")",
+     "file": "/routes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.post(\"/foo\") argument contains call to 'legacy' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-argument::/routes.ts::CallExpression::app.post(\"/foo\") :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > test #19 — cohesion across all 8 condition types": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c6d954c92c84",
+   "tests": [
+    "calls().identifiedByArg() — integration > check() with .identifiedByArg() carries enriched element strings on the thrown error"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "post"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d468db555902e602",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method 'post' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/auth/token\")",
+     "file": "/routes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "app.post(\"/auth/token\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method 'post' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/oidc/authorize\")",
+     "file": "/routes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "app.post(\"/oidc/authorize\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method 'post' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"/users\")",
+     "file": "/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "app.post(\"/users\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that on object 'app' and with method 'post' should not exist\n\n  app.post(\"/auth/token\") should not exist\n  ../../../../../../../../../routes.ts:5 — app.post(\"/auth/token\")\n\nArchitecture Violation [2 of 3]\n\n  Rule: that on object 'app' and with method 'post' should not exist\n\n  app.post(\"/oidc/authorize\") should not exist\n  ../../../../../../../../../routes.ts:7 — app.post(\"/oidc/authorize\")\n\nArchitecture Violation [3 of 3]\n\n  Rule: that on object 'app' and with method 'post' should not exist\n\n  app.post(\"/users\") should not exist\n  ../../../../../../../../../routes.ts:8 — app.post(\"/users\")\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that on object 'app' and with method 'post' should not exist\n\n  app.post(\"/auth/token\") should not exist\n  ../../../../../../../../../routes.ts:5 — app.post(\"/auth/token\")\n\nArchitecture Violation [2 of 3]\n\n  Rule: that on object 'app' and with method 'post' should not exist\n\n  app.post(\"/oidc/authorize\") should not exist\n  ../../../../../../../../../routes.ts:7 — app.post(\"/oidc/authorize\")\n\nArchitecture Violation [3 of 3]\n\n  Rule: that on object 'app' and with method 'post' should not exist\n\n  app.post(\"/users\") should not exist\n  ../../../../../../../../../routes.ts:8 — app.post(\"/users\")\n"
+     ],
+     "tests": [
+      "calls().identifiedByArg() — integration > check() with .identifiedByArg() carries enriched element strings on the thrown error"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > check() with .identifiedByArg() carries enriched element strings on the thrown error": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "499050c0c2ea",
+   "tests": [
+    "calls().identifiedByArg() — integration > mid-chain re-call of .identifiedByArg() is last-write-wins"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "flags"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "42f2efa22a4644b1",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'flags' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "flags.define(\"new-checkout\")",
+     "file": "/routes.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "flags.define(\"new-checkout\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > mid-chain re-call of .identifiedByArg() is last-write-wins"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > mid-chain re-call of .identifiedByArg() is last-write-wins": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "563d6614d481",
+   "tests": [
+    "calls().identifiedByArg() — integration > element verbatim at the 81-char crossover (just past the message-elision threshold)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "identifiedByArg",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "496edaf97dad8b7d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post(\"ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\")",
+     "file": "/routes.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "app.post(\"ddddddddddddddddddddddddddddddddddddd…ddddddddddddddddddddddddddddddddddddd\") should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls().identifiedByArg() — integration > element verbatim at the 81-char crossover (just past the message-elision threshold)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls().identifiedByArg() — integration > element verbatim at the 81-char crossover (just past the message-elision threshold)": 1
+     }
+    }
+   ]
+  }
+ ]
+}

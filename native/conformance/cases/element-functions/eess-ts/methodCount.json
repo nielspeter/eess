@@ -1,0 +1,71 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "methodCount",
+ "projects": {
+  "a10544b574f9baad": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+  }
+ },
+ "cases": [
+  {
+   "key": "81bc25aa521f",
+   "function": "methodCount",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "methodCount > counts methods on a small class"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/complexity.ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 549,
+     "end": 640,
+     "line": 43,
+     "name": "SmallService"
+    }
+   ],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "c39fbc509b9a",
+   "function": "methodCount",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "methodCount > counts methods on a class"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/complexity.ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 95,
+     "end": 547,
+     "line": 4,
+     "name": "LargeService"
+    }
+   ],
+   "output": 12,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  }
+ ]
+}

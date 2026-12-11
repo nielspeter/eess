@@ -1,0 +1,5 @@
+{
+ "about": "Cases eess-mermaid-native judges and answers differently from the recorded answer, by the case's key. The runners (crates/eess-mermaid-native/tests/function_cases.rs, its pure functions and the seam's data answers) fail on a differing case that is not listed here. The recorded cases are never edited.",
+ "implementation": "eess-mermaid-native",
+ "cases": {}
+}

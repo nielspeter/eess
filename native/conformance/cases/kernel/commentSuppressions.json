@@ -1,0 +1,97 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "commentSuppressions",
+ "module": "comment-suppression",
+ "cases": [
+  {
+   "key": "1ad4b47e5924",
+   "function": "commentSuppressions",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > says nothing when nothing was suppressed — no blank line, no empty header"
+    },
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": [],
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "23a55a08c522",
+   "function": "commentSuppressions",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > returns undefined when nothing was suppressed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": [],
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7768bb067cdc",
+   "function": "commentSuppressions",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > records and reports a single suppression"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": [
+    {
+     "ruleId": "arch/no-cycles",
+     "file": "src/legacy/gateway.ts"
+    }
+   ],
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "79905df98cf9",
+   "function": "commentSuppressions",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": [
+    {
+     "ruleId": "arch/x",
+     "file": "src/a.ts"
+    }
+   ],
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

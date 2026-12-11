@@ -1,0 +1,33 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "cyclomaticComplexity",
+ "modules": [
+  "helpers/complexity"
+ ],
+ "cases": [
+  {
+   "key": "20860c3a9a12",
+   "function": "cyclomaticComplexity",
+   "module": "helpers/complexity",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > returns 1 for undefined body"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$undefined": true
+    }
+   ],
+   "output": 1,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

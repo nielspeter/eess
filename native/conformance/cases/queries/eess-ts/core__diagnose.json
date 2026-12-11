@@ -1,0 +1,2903 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/diagnose.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "31a659551048",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > reports a selector glob that can never match"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/nowhere-at-all/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/legacy/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/dead-selector"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "test/dead-selector",
+     "origin": "reside in folder matching \"**/nowhere-at-all/**\"",
+     "glob": "**/nowhere-at-all/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "bd9fbb6e807a",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > says nothing about a rule whose globs all match"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/domain/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "3934e8da9bce",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > does NOT report a dead branch of a live or()"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "or",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             {
+              "chain": [
+               {
+                "name": "resideInFolder",
+                "from": "@nielspeter/eess-ts",
+                "args": [
+                 "**/nowhere-at-all/**"
+                ]
+               }
+              ]
+             },
+             {
+              "chain": [
+               {
+                "name": "resideInFolder",
+                "from": "@nielspeter/eess-ts",
+                "args": [
+                 "**/domain/**"
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "380fbc616f8d",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > does NOT report a negated dead glob — that over-selects, it does not vacuum"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "not",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             {
+              "chain": [
+               {
+                "name": "resideInFolder",
+                "from": "@nielspeter/eess-ts",
+                "args": [
+                 "**/nowhere-at-all/**"
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "5650cea4cf46",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > reports a rule that asserts nothing, so R3b can see proposal 019"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/domain/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "that reside in folder matching \"**/domain/**\"",
+     "advice": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "785ded8093aa",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > reports every discovery glob of a fan-out, not just the first"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "slices",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "assignedFrom",
+        "args": [
+         {
+          "live": "**/domain/**",
+          "dead": "**/nowhere-at-all/**"
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "beFreeOfCycles",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "slices [live, dead] should be free of cycles",
+     "origin": "assignedFrom({ dead: \"**/nowhere-at-all/**\" })",
+     "glob": "**/nowhere-at-all/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "28b5ee9541db",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > repeated inFolder() calls are ANY, not ALL"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "inFolder",
+        "args": [
+         "**/domain/**"
+        ]
+       },
+       {
+        "name": "inFolder",
+        "args": [
+         "**/nowhere-at-all/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "b10ce59edd31",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > repeated inFolder() calls are ANY, not ALL"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "inFolder",
+        "args": [
+         "**/nowhere-a/**"
+        ]
+       },
+       {
+        "name": "inFolder",
+        "args": [
+         "**/nowhere-b/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "No duplicate function bodies in **/nowhere-a/**, **/nowhere-b/** (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)",
+     "origin": "inFolder(\"**/nowhere-a/**\")",
+     "glob": "**/nowhere-a/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    },
+    {
+     "kind": "dead-glob",
+     "rule": "No duplicate function bodies in **/nowhere-a/**, **/nowhere-b/** (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)",
+     "origin": "inFolder(\"**/nowhere-b/**\")",
+     "glob": "**/nowhere-b/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "a28e90c8ee0a",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > never reports an import glob — node_modules is outside the project"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "importFrom",
+        "args": [
+         "fastify",
+         "**/node_modules/typescript/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       },
+       {
+        "name": "expectEmpty",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "72b43755be11",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > says nothing about a dead exclusion, and does report a dead scope"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "inFolder",
+        "args": [
+         "**/domain/**"
+        ]
+       },
+       {
+        "name": "ignorePaths",
+        "args": [
+         "**/nonexistent/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "2c3521a2ae04",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > says nothing about a dead exclusion, and does report a dead scope"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "inFolder",
+        "args": [
+         "**/nonexistent/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "No duplicate function bodies in **/nonexistent/** (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)",
+     "origin": "inFolder(\"**/nonexistent/**\")",
+     "glob": "**/nonexistent/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "d42d30686572",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > carries a verifiable remedy for a syntactic fault"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "classes",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "./src/domain/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "beExported",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "that reside in folder matching \"./src/domain/**\" should be exported",
+     "origin": "reside in folder matching \"./src/domain/**\"",
+     "glob": "./src/domain/**",
+     "position": "selector",
+     "fault": "dot-segment",
+     "onDisk": {
+      "$undefined": true
+     },
+     "advice": "a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\")"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "d6682a468d0c",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > does not report a project-relative path glob, which now works"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "src/domain/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "b97bdeee511e",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > does not report a project-relative path glob, which now works"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "src/domain/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "747855a20e5f",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > does NOT tell a normalized-base glob to anchor itself"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "slices",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "matching",
+        "args": [
+         "src/domain/*"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "beFreeOfCycles",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "b7e206717f06",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > a crossLayer rule CAN name its project, so its layer globs are checked"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossLayer",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "live",
+         "**/domain/**"
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "dead",
+         "**/nowhere-at-all/**"
+        ]
+       },
+       {
+        "name": "mapping",
+        "args": [
+         {
+          "opaque": "function",
+          "source": "() => false"
+         }
+        ]
+       },
+       {
+        "name": "forEachPair",
+        "args": []
+       },
+       {
+        "name": "should",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "haveMatchingCounterpart",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             []
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "unnamed",
+     "origin": "layer(\"dead\", \"**/nowhere-at-all/**\")",
+     "glob": "**/nowhere-at-all/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "7985d81f86f4",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > a resolvers rule CAN name its project"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "resolvers",
+        "from": "@nielspeter/eess-ts/graphql",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         },
+         "src/nowhere-at-all/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "resolvers",
+     "advice": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. contain(...), notContain(...) or useInsteadOf(...)."
+    },
+    {
+     "kind": "dead-glob",
+     "rule": "resolvers",
+     "origin": "resolvers(p, \"src/nowhere-at-all/**\")",
+     "glob": "src/nowhere-at-all/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "ee10e1494fda",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > diagnoses each rule against ITS OWN project, not the first one it finds"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/domain/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/features/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    },
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "6c143b6a6b91",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > diagnoses each rule against ITS OWN project, not the first one it finds"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/features/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/domain/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    },
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "6f99bdda9863",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > a rule s own project beats the explicit parameter"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/domain/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     }
+    ],
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    },
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "5146f3c8f409",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > names WHICH glob of an all-dead or() is dead"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "or",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             {
+              "chain": [
+               {
+                "name": "resideInFolder",
+                "from": "@nielspeter/eess-ts",
+                "args": [
+                 "**/nowhere-a/**"
+                ]
+               }
+              ]
+             },
+             {
+              "chain": [
+               {
+                "name": "resideInFolder",
+                "from": "@nielspeter/eess-ts",
+                "args": [
+                 "**/nowhere-b/**"
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "that reside in folder matching \"**/nowhere-a/**\" or reside in folder matching \"**/nowhere-b/**\" should not have a default export",
+     "origin": "reside in folder matching \"**/nowhere-a/**\" or reside in folder matching \"**/nowhere-b/**\" (\"**/nowhere-a/**\")",
+     "glob": "**/nowhere-a/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    },
+    {
+     "kind": "dead-glob",
+     "rule": "that reside in folder matching \"**/nowhere-a/**\" or reside in folder matching \"**/nowhere-b/**\" should not have a default export",
+     "origin": "reside in folder matching \"**/nowhere-a/**\" or reside in folder matching \"**/nowhere-b/**\" (\"**/nowhere-b/**\")",
+     "glob": "**/nowhere-b/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "fd8a8cea46a4",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "kind, derived behaviourally rather than restated > assignedFrom: a file-shaped glob that DOES select files is not reported"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "slices",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "assignedFrom",
+        "args": [
+         {
+          "core": "**/src/core/*.ts"
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "beFreeOfCycles",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ]
+  },
+  {
+   "key": "4d8c6450aa4f",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "kind, derived behaviourally rather than restated > crossLayer: a file-shaped layer pattern that DOES select files is not reported"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossLayer",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "core",
+         "**/src/core/*.ts"
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "builders",
+         "**/src/builders/*.ts"
+        ]
+       },
+       {
+        "name": "mapping",
+        "args": [
+         {
+          "opaque": "function",
+          "source": "() => true"
+         }
+        ]
+       },
+       {
+        "name": "forEachPair",
+        "args": []
+       },
+       {
+        "name": "should",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "haveMatchingCounterpart",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             []
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "e214f576e10a",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "kind, derived behaviourally rather than restated > resolvers: a tsconfig-relative glob that DOES select files is not reported"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "resolvers",
+        "from": "@nielspeter/eess-ts/graphql",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         },
+         "src/graphql/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "resolvers",
+     "advice": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. contain(...), notContain(...) or useInsteadOf(...)."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ]
+  },
+  {
+   "key": "0b256de82d13",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "slices().matching() — the glob the matcher receives > still reports a matching() glob that genuinely finds no slices"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "slices",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "matching",
+        "args": [
+         "src/nowhere-at-all/*"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "beFreeOfCycles",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "slices [] should be free of cycles",
+     "origin": "matching(\"src/nowhere-at-all/*\")",
+     "glob": "**/src/nowhere-at-all/**/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "b55179737609",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "this repository, diagnosed by its own mechanism > reports nothing for the arch suite after R-any"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/src/core/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/src/helpers/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/src/predicates/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notHaveDefaultExport",
+        "args": []
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "classes",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/src/builders/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "beExported",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ]
+  },
+  {
+   "key": "99247f62a7fc",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "what cannot be blamed on the glob (bugs 0031, 0032) > names the project and the mechanism, not the globs"
+    },
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "what cannot be blamed on the glob (bugs 0031, 0032) > offers the solution-style cause as a CONDITION, never as a claim"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/does-not-load/pkg/src/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/node_modules/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "project-empty",
+     "rule": "that reside in folder matching \"**/does-not-load/pkg/src/**\" should not import from \"**/node_modules/**\"",
+     "advice": "the project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "f5d50467c0f6",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "what cannot be blamed on the glob (bugs 0031, 0032) > the stated remedy clears the finding — applied, not asserted"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/does-not-load/pkg/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/does-not-load/pkg/src/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/node_modules/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/pkg/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "b8eb40f9a552",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "what cannot be blamed on the glob (bugs 0031, 0032) > reports each empty project, and each one once"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/does-not-load/pkg/src/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/node_modules/**"
+        ]
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/does-not-load/pkg/src/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/node_modules/**"
+        ]
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/does-not-load/pkg/src/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/node_modules/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "project-empty",
+     "rule": "that reside in folder matching \"**/does-not-load/pkg/src/**\" should not import from \"**/node_modules/**\"",
+     "advice": "the project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one"
+    },
+    {
+     "kind": "project-empty",
+     "rule": "that reside in folder matching \"**/does-not-load/pkg/src/**\" should not import from \"**/node_modules/**\"",
+     "advice": "the project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "601b0c728adc",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "what cannot be blamed on the glob (bugs 0031, 0032) > still reports a syntactic fault, which no project could fix"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "./src/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "project-empty",
+     "rule": "that reside in folder matching \"./src/**\" should not import from \"**/x/**\"",
+     "advice": "the project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one"
+    },
+    {
+     "kind": "dead-glob",
+     "rule": "that reside in folder matching \"./src/**\" should not import from \"**/x/**\"",
+     "origin": "reside in folder matching \"./src/**\"",
+     "glob": "./src/**",
+     "position": "selector",
+     "fault": "dot-segment",
+     "advice": "a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\")"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "17fad9e7a914",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "what cannot be blamed on the glob (bugs 0031, 0032) > still reports a rule that asserts nothing, which is a separate fault"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/src/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "that reside in folder matching \"**/src/**\"",
+     "advice": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule."
+    },
+    {
+     "kind": "project-empty",
+     "rule": "that reside in folder matching \"**/src/**\"",
+     "advice": "the project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "1dc5511fcd85",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "what cannot be blamed on the glob (bugs 0031, 0032) > a dead glob in a LOADED project gets the absent text, not the refuted causes"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/definitely-not-a-folder-here/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "that reside in folder matching \"**/definitely-not-a-folder-here/**\" should not import from \"**/x/**\"",
+     "origin": "reside in folder matching \"**/definitely-not-a-folder-here/**\"",
+     "glob": "**/definitely-not-a-folder-here/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "d084823ab3f3",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "what cannot be blamed on the glob (bugs 0031, 0032) > CONTROL: not-determined still DEFERS to the cause list, end to end"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/node_modules/nothing-here/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "that reside in folder matching \"**/node_modules/nothing-here/**\" should not import from \"**/x/**\"",
+     "origin": "reside in folder matching \"**/node_modules/nothing-here/**\"",
+     "glob": "**/node_modules/nothing-here/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "not-determined",
+     "advice": "these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  }
+ ]
+}

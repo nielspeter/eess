@@ -1,0 +1,230 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "matchingElements",
+ "module": "correspondence",
+ "cases": [
+  {
+   "key": "4d76f618df78",
+   "function": "matchingElements",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a door that hands no findings back refuses (ADR-021 clause 6) > matchingElements over decided subjects is unchanged"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "done",
+      "folder": "bugs",
+      "status": "done"
+     },
+     {
+      "name": "open",
+      "folder": "bugs",
+      "status": "open"
+     }
+    ],
+    [
+     {
+      "description": "have status done",
+      "undecided": {
+       "$notData": "function",
+       "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+      },
+      "test": {
+       "$notData": "function",
+       "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+      }
+     }
+    ],
+    "this caller"
+   ],
+   "output": [
+    {
+     "name": "done",
+     "folder": "bugs",
+     "status": "done"
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a46ef96e7a41",
+   "function": "matchingElements",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a door that hands no findings back refuses (ADR-021 clause 6) > matchingElements throws, naming the first cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "done",
+      "folder": "bugs",
+      "status": "done"
+     },
+     {
+      "name": "unread",
+      "folder": "bugs",
+      "status": "?"
+     }
+    ],
+    [
+     {
+      "description": "have status done",
+      "undecided": {
+       "$notData": "function",
+       "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+      },
+      "test": {
+       "$notData": "function",
+       "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+      }
+     }
+    ],
+    "this caller"
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "this caller cannot answer: a predicate cannot judge a subject, and this caller hands back no findings to report it. unread.md:3: unread: status cannot be read. Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "this caller"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cfef7ad4eee7",
+   "function": "matchingElements",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/matching-elements.test.ts",
+     "test": "matchingElements > admits everything when there are no predicates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a",
+     "b"
+    ],
+    [],
+    "test"
+   ],
+   "output": [
+    "a",
+    "b"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d853981566b7",
+   "function": "matchingElements",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/matching-elements.test.ts",
+     "test": "matchingElements > gives selectMatching the same elements it computes on its own"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     {
+      "description": "is one of a, c",
+      "test": {
+       "$notData": "function",
+       "source": "(element) => allowed.includes(element)"
+      }
+     }
+    ],
+    "test"
+   ],
+   "output": [
+    "a",
+    "c"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e01f3cdc0e34",
+   "function": "matchingElements",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/matching-elements.test.ts",
+     "test": "matchingElements > admits an element only when every predicate admits it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     {
+      "description": "is one of a, b",
+      "test": {
+       "$notData": "function",
+       "source": "(element) => allowed.includes(element)"
+      }
+     },
+     {
+      "description": "is one of b, c",
+      "test": {
+       "$notData": "function",
+       "source": "(element) => allowed.includes(element)"
+      }
+     }
+    ],
+    "test"
+   ],
+   "output": [
+    "b"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

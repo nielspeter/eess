@@ -1,0 +1,1268 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/heritage-predicates-compare-the-clause-text.test.ts",
+ "projects": {
+  "8be19b7cd79bad51": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/base.ts",
+     "./src/config.ts",
+     "./src/configs.ts",
+     "./src/controllers.ts",
+     "./src/decorators.ts",
+     "./src/impl.ts",
+     "./src/interfaces.ts",
+     "./src/repositories.ts"
+    ]
+   },
+   "files": {
+    "/src/base.ts": "export class BaseRepository {}\nexport function Scoped<C extends new (...args: any[]) => object>(B: C) {\n  return class extends B {}\n}\n",
+    "/src/config.ts": "export interface BaseConfig {\n  a: number\n}\n",
+    "/src/configs.ts": "import type { BaseConfig } from './config'\nimport type { BaseConfig as BC } from './config'\nimport type * as cfg from './config'\nexport interface DirectCfg extends BaseConfig {}\nexport interface AliasCfg extends BC {}\nexport interface NsCfg extends cfg.BaseConfig {}\nexport interface StandaloneCfg {\n  b: number\n}\n",
+    "/src/controllers.ts": "import { Controller } from './decorators'\nimport { Controller as C } from './decorators'\nfunction Local(): ClassDecorator {\n  return () => undefined\n}\n@Controller()\nexport class PlainController {}\n@C()\nexport class AliasedController {}\n@Local()\nexport class LocalController {}\nexport class UndecoratedController {}\n",
+    "/src/decorators.ts": "export function Controller(): ClassDecorator {\n  return () => undefined\n}\n",
+    "/src/impl.ts": "import type { IBase } from './interfaces'\nimport type { IBase as B } from './interfaces'\nexport class DirectImpl implements IBase {\n  x = 1\n}\nexport class AliasedImpl implements B {\n  x = 1\n}\nexport class BareImpl {\n  x = 1\n}\n",
+    "/src/interfaces.ts": "export interface IBase {\n  x: number\n}\n",
+    "/src/repositories.ts": "import { BaseRepository, Scoped } from './base'\nimport { BaseRepository as Base } from './base'\nimport * as base from './base'\nexport class DirectRepository extends BaseRepository {}\nexport class AliasedRepository extends Base {}\nexport class NamespacedRepository extends base.BaseRepository {}\nexport class MixinRepository extends Scoped(BaseRepository) {}\nexport class UnrelatedRepository {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "0fc5987d5940",
+   "tests": [
+    "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name",
+    "bug 0296: heritage and decorator predicates match a base however it is written > extend() as a selector matches a base written through an alias, a namespace or a mixin call"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0296-extend-selector",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0296-extend-selector"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8be19b7cd79bad51",
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseRepository\" should not exist",
+     "ruleId": "test/0296-extend-selector",
+     "severity": "error",
+     "element": "DirectRepository",
+     "file": "/src/repositories.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "DirectRepository should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseRepository, Scoped } from './base'\n    2 | import { BaseRepository as Base } from './base'\n    3 | import * as base from './base'\n  > 4 | export class DirectRepository extends BaseRepository {}\n    5 | export class AliasedRepository extends Base {}\n    6 | export class NamespacedRepository extends base.BaseRepository {}\n    7 | export class MixinRepository extends Scoped(BaseRepository) {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseRepository\" should not exist",
+     "ruleId": "test/0296-extend-selector",
+     "severity": "error",
+     "element": "AliasedRepository",
+     "file": "/src/repositories.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "AliasedRepository should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | import { BaseRepository as Base } from './base'\n    3 | import * as base from './base'\n    4 | export class DirectRepository extends BaseRepository {}\n  > 5 | export class AliasedRepository extends Base {}\n    6 | export class NamespacedRepository extends base.BaseRepository {}\n    7 | export class MixinRepository extends Scoped(BaseRepository) {}\n    8 | export class UnrelatedRepository {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseRepository\" should not exist",
+     "ruleId": "test/0296-extend-selector",
+     "severity": "error",
+     "element": "NamespacedRepository",
+     "file": "/src/repositories.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "NamespacedRepository should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | import * as base from './base'\n    4 | export class DirectRepository extends BaseRepository {}\n    5 | export class AliasedRepository extends Base {}\n  > 6 | export class NamespacedRepository extends base.BaseRepository {}\n    7 | export class MixinRepository extends Scoped(BaseRepository) {}\n    8 | export class UnrelatedRepository {}\n    9 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseRepository\" should not exist",
+     "ruleId": "test/0296-extend-selector",
+     "severity": "error",
+     "element": "MixinRepository",
+     "file": "/src/repositories.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "MixinRepository should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    4 | export class DirectRepository extends BaseRepository {}\n    5 | export class AliasedRepository extends Base {}\n    6 | export class NamespacedRepository extends base.BaseRepository {}\n  > 7 | export class MixinRepository extends Scoped(BaseRepository) {}\n    8 | export class UnrelatedRepository {}\n    9 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name",
+      "bug 0296: heritage and decorator predicates match a base however it is written > extend() as a selector matches a base written through an alias, a namespace or a mixin call"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name": 1,
+      "bug 0296: heritage and decorator predicates match a base however it is written > extend() as a selector matches a base written through an alias, a namespace or a mixin call": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "64935617915e",
+   "tests": [
+    "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name",
+    "bug 0296: heritage and decorator predicates match a base however it is written > implement() matches an interface imported under an alias, as a selector and as a condition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0296-implement-selector",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "implement",
+      "args": [
+       "IBase"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0296-implement-selector"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8be19b7cd79bad51",
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0296-implement-selector",
+     "severity": "error",
+     "element": "DirectImpl",
+     "file": "/src/impl.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "DirectImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { IBase } from './interfaces'\n    2 | import type { IBase as B } from './interfaces'\n  > 3 | export class DirectImpl implements IBase {\n    4 |   x = 1\n    5 | }\n    6 | export class AliasedImpl implements B {",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0296-implement-selector",
+     "severity": "error",
+     "element": "AliasedImpl",
+     "file": "/src/impl.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "AliasedImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | export class DirectImpl implements IBase {\n    4 |   x = 1\n    5 | }\n  > 6 | export class AliasedImpl implements B {\n    7 |   x = 1\n    8 | }\n    9 | export class BareImpl {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name",
+      "bug 0296: heritage and decorator predicates match a base however it is written > implement() matches an interface imported under an alias, as a selector and as a condition"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name": 1,
+      "bug 0296: heritage and decorator predicates match a base however it is written > implement() matches an interface imported under an alias, as a selector and as a condition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9559417a2b2d",
+   "tests": [
+    "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name",
+    "bug 0296: heritage and decorator predicates match a base however it is written > extendType() matches a base interface written through an alias or a namespace"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0296-extend-type",
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendType",
+      "args": [
+       "BaseConfig"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0296-extend-type"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8be19b7cd79bad51",
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0296-extend-type",
+     "severity": "error",
+     "element": "DirectCfg",
+     "file": "/src/configs.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "DirectCfg should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { BaseConfig } from './config'\n    2 | import type { BaseConfig as BC } from './config'\n    3 | import type * as cfg from './config'\n  > 4 | export interface DirectCfg extends BaseConfig {}\n    5 | export interface AliasCfg extends BC {}\n    6 | export interface NsCfg extends cfg.BaseConfig {}\n    7 | export interface StandaloneCfg {",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0296-extend-type",
+     "severity": "error",
+     "element": "AliasCfg",
+     "file": "/src/configs.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "AliasCfg should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | import type { BaseConfig as BC } from './config'\n    3 | import type * as cfg from './config'\n    4 | export interface DirectCfg extends BaseConfig {}\n  > 5 | export interface AliasCfg extends BC {}\n    6 | export interface NsCfg extends cfg.BaseConfig {}\n    7 | export interface StandaloneCfg {\n    8 |   b: number",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0296-extend-type",
+     "severity": "error",
+     "element": "NsCfg",
+     "file": "/src/configs.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "NsCfg should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | import type * as cfg from './config'\n    4 | export interface DirectCfg extends BaseConfig {}\n    5 | export interface AliasCfg extends BC {}\n  > 6 | export interface NsCfg extends cfg.BaseConfig {}\n    7 | export interface StandaloneCfg {\n    8 |   b: number\n    9 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name",
+      "bug 0296: heritage and decorator predicates match a base however it is written > extendType() matches a base interface written through an alias or a namespace"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name": 1,
+      "bug 0296: heritage and decorator predicates match a base however it is written > extendType() matches a base interface written through an alias or a namespace": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b999c927f008",
+   "tests": [
+    "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name",
+    "bug 0296: heritage and decorator predicates match a base however it is written > haveDecorator() and haveDecoratorMatching() match a decorator imported under an alias"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0296-decorator-Controller",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "Controller"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0296-decorator-Controller"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8be19b7cd79bad51",
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have decorator @Controller should not exist",
+     "ruleId": "test/0296-decorator-Controller",
+     "severity": "error",
+     "element": "PlainController",
+     "file": "/src/controllers.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "PlainController should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | function Local(): ClassDecorator {\n    4 |   return () => undefined\n    5 | }\n  > 6 | @Controller()\n    7 | export class PlainController {}\n    8 | @C()\n    9 | export class AliasedController {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have decorator @Controller should not exist",
+     "ruleId": "test/0296-decorator-Controller",
+     "severity": "error",
+     "element": "AliasedController",
+     "file": "/src/controllers.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "AliasedController should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | }\n     6 | @Controller()\n     7 | export class PlainController {}\n  >  8 | @C()\n     9 | export class AliasedController {}\n    10 | @Local()\n    11 | export class LocalController {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name",
+      "bug 0296: heritage and decorator predicates match a base however it is written > haveDecorator() and haveDecoratorMatching() match a decorator imported under an alias"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — each predicate matches a base written as its own imported name": 1,
+      "bug 0296: heritage and decorator predicates match a base however it is written > haveDecorator() and haveDecoratorMatching() match a decorator imported under an alias": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a3d1b0e3a3f9",
+   "tests": [
+    "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — a decorator declared in the same file, not imported, is matched by its name"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0296-decorator-Local",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "Local"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0296-decorator-Local"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8be19b7cd79bad51",
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have decorator @Local should not exist",
+     "ruleId": "test/0296-decorator-Local",
+     "severity": "error",
+     "element": "LocalController",
+     "file": "/src/controllers.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "LocalController should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 | export class PlainController {}\n     8 | @C()\n     9 | export class AliasedController {}\n  > 10 | @Local()\n    11 | export class LocalController {}\n    12 | export class UndecoratedController {}\n    13 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — a decorator declared in the same file, not imported, is matched by its name"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0296: heritage and decorator predicates match a base however it is written > CONTROL — a decorator declared in the same file, not imported, is matched by its name": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e0d689034f27",
+   "tests": [
+    "bug 0296: heritage and decorator predicates match a base however it is written > extend() as a condition accepts a base written through an alias, a namespace or a mixin call"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0296-extend-condition",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       "Repository"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Direct|Aliased|Namespaced|Mixin|Unrelated)",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0296-extend-condition"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8be19b7cd79bad51",
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name ending with \"Repository\" and have name matching /^(Direct|Aliased|Namespaced|Mixin|Unrelated)/ should extend \"BaseRepository\"",
+     "ruleId": "test/0296-extend-condition",
+     "severity": "error",
+     "element": "UnrelatedRepository",
+     "file": "/src/repositories.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "UnrelatedRepository does not extend \"BaseRepository\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    5 | export class AliasedRepository extends Base {}\n    6 | export class NamespacedRepository extends base.BaseRepository {}\n    7 | export class MixinRepository extends Scoped(BaseRepository) {}\n  > 8 | export class UnrelatedRepository {}\n    9 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0296: heritage and decorator predicates match a base however it is written > extend() as a condition accepts a base written through an alias, a namespace or a mixin call"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0296: heritage and decorator predicates match a base however it is written > extend() as a condition accepts a base written through an alias, a namespace or a mixin call": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0c099daea646",
+   "tests": [
+    "bug 0296: heritage and decorator predicates match a base however it is written > implement() matches an interface imported under an alias, as a selector and as a condition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0296-implement-condition",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       "Impl"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "implement",
+      "args": [
+       "IBase"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0296-implement-condition"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8be19b7cd79bad51",
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name ending with \"Impl\" should implement \"IBase\"",
+     "ruleId": "test/0296-implement-condition",
+     "severity": "error",
+     "element": "BareImpl",
+     "file": "/src/impl.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "BareImpl does not implement \"IBase\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | export class AliasedImpl implements B {\n     7 |   x = 1\n     8 | }\n  >  9 | export class BareImpl {\n    10 |   x = 1\n    11 | }\n    12 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0296: heritage and decorator predicates match a base however it is written > implement() matches an interface imported under an alias, as a selector and as a condition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0296: heritage and decorator predicates match a base however it is written > implement() matches an interface imported under an alias, as a selector and as a condition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6affc6cef0f7",
+   "tests": [
+    "bug 0296: heritage and decorator predicates match a base however it is written > haveDecorator() and haveDecoratorMatching() match a decorator imported under an alias"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0296-decorator-matching",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveDecoratorMatching",
+      "args": [
+       {
+        "regex": "^Controller$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0296-decorator-matching"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8be19b7cd79bad51",
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have decorator matching /^Controller$/ should not exist",
+     "ruleId": "test/0296-decorator-matching",
+     "severity": "error",
+     "element": "PlainController",
+     "file": "/src/controllers.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "PlainController should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | function Local(): ClassDecorator {\n    4 |   return () => undefined\n    5 | }\n  > 6 | @Controller()\n    7 | export class PlainController {}\n    8 | @C()\n    9 | export class AliasedController {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have decorator matching /^Controller$/ should not exist",
+     "ruleId": "test/0296-decorator-matching",
+     "severity": "error",
+     "element": "AliasedController",
+     "file": "/src/controllers.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "AliasedController should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | }\n     6 | @Controller()\n     7 | export class PlainController {}\n  >  8 | @C()\n     9 | export class AliasedController {}\n    10 | @Local()\n    11 | export class LocalController {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0296: heritage and decorator predicates match a base however it is written > haveDecorator() and haveDecoratorMatching() match a decorator imported under an alias"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0296: heritage and decorator predicates match a base however it is written > haveDecorator() and haveDecoratorMatching() match a decorator imported under an alias": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "embeddedDiagramsMatchCode",
+ "modules": [
+  "md-mermaid"
+ ],
+ "cases": [
+  {
+   "key": "4aac91540b3d",
+   "function": "embeddedDiagramsMatchCode",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > counts documents and diagrams independently, and reports what it skipped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-foreign-only.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    },
+    {
+     "$made": {
+      "function": "project",
+      "module": "ts:core/project",
+      "input": [
+       "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+      ]
+     }
+    },
+    {
+     "expectEmpty": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

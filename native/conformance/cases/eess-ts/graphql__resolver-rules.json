@@ -1,0 +1,2260 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/graphql/resolver-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "1f17bb67dc0d",
+   "tests": [
+    "ResolverRuleBuilder — predicates > resolveFieldReturning() matches functions by return type",
+    "ResolverRuleBuilder — conditions (body analysis reuse) > .warn() does not throw even with violations",
+    "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held resolver set is not narrowed by the first"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resolveFieldReturning",
+      "args": [
+       {
+        "regex": "User",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers that resolve field returning /User/ should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "findUserById",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "findUserById does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers that resolve field returning /User/ should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvePostAuthor",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "resolvePostAuthor does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  findUserById does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:16 — findUserById\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  resolvePostAuthor does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  findUserById does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:16 — findUserById\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  resolvePostAuthor does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n"
+     ],
+     "tests": [
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() matches functions by return type",
+      "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held resolver set is not narrowed by the first"
+     ],
+     "executions": 2,
+     "byTest": {
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() matches functions by return type": 1,
+      "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held resolver set is not narrowed by the first": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  findUserById does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:16 — findUserById\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  resolvePostAuthor does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  findUserById does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:16 — findUserById\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  resolvePostAuthor does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n"
+     ],
+     "tests": [
+      "ResolverRuleBuilder — conditions (body analysis reuse) > .warn() does not throw even with violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — conditions (body analysis reuse) > .warn() does not throw even with violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f54f72cdca34",
+   "tests": [
+    "ResolverRuleBuilder — predicates > resolveFieldReturning() with string matches return type substring"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resolveFieldReturning",
+      "args": [
+       "User"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers that resolve field returning \"User\" should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "findUserById",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "findUserById does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers that resolve field returning \"User\" should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvePostAuthor",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "resolvePostAuthor does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning \"User\" should contain call to 'loader.load'\n\n  findUserById does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:16 — findUserById\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning \"User\" should contain call to 'loader.load'\n\n  resolvePostAuthor does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning \"User\" should contain call to 'loader.load'\n\n  findUserById does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:16 — findUserById\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning \"User\" should contain call to 'loader.load'\n\n  resolvePostAuthor does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n"
+     ],
+     "tests": [
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() with string matches return type substring"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() with string matches return type substring": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "99e575398213",
+   "tests": [
+    "ResolverRuleBuilder — predicates > resolveFieldReturning() with no match now FAILS at the floor — plan 0099"
+   ],
+   "terminals": [
+    "check",
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resolveFieldReturning",
+      "args": [
+       {
+        "regex": "ZZZNonExistentType",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers that resolve field returning /ZZZNonExistentType/ should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvers that resolve field returning /ZZZNonExistentType/ should contain call to 'loader.load'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 resolvers (the project loaded 5 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 resolvers (the project loaded 5 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: resolvers that resolve field returning /ZZZNonExistentType/ should contain call to 'loader.load'\n\n  This rule examined 0 resolvers (the project loaded 5 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: resolvers that resolve field returning /ZZZNonExistentType/ should contain call to 'loader.load'\n\n  This rule examined 0 resolvers (the project loaded 5 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n"
+     ],
+     "tests": [
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() with no match now FAILS at the floor — plan 0099"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() with no match now FAILS at the floor — plan 0099": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() with no match now FAILS at the floor — plan 0099"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() with no match now FAILS at the floor — plan 0099": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "14629fdac3fa",
+   "tests": [
+    "ResolverRuleBuilder — predicates > resolveFieldReturning() only filters; unmatched functions are excluded"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resolveFieldReturning",
+      "args": [
+       {
+        "regex": "QueryResult",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "allUsers does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allPosts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "allPosts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'\n\n  allUsers does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/query.resolver.ts:8 — allUsers\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'\n\n  allPosts does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/query.resolver.ts:12 — allPosts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'\n\n  allUsers does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/query.resolver.ts:8 — allUsers\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'\n\n  allPosts does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/query.resolver.ts:12 — allPosts\n"
+     ],
+     "tests": [
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() only filters; unmatched functions are excluded"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — predicates > resolveFieldReturning() only filters; unmatched functions are excluded": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9dcdb723e545",
+   "tests": [
+    "ResolverRuleBuilder — conditions (body analysis reuse) > contain(call()) finds matching body expressions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/user.resolver.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ResolverRuleBuilder — conditions (body analysis reuse) > contain(call()) finds matching body expressions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — conditions (body analysis reuse) > contain(call()) finds matching body expressions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3d396dd65afd",
+   "tests": [
+    "ResolverRuleBuilder — conditions (body analysis reuse) > notContain(call()) reports violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/post.resolver.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "findUserById"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers should not contain call to 'findUserById'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvePostAuthor",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "resolvePostAuthor contains call to 'findUserById' at line 30",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts::resolvePostAuthor::call to 'findUserById'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: resolvers should not contain call to 'findUserById'\n\n  resolvePostAuthor contains call to 'findUserById' at line 30\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: resolvers should not contain call to 'findUserById'\n\n  resolvePostAuthor contains call to 'findUserById' at line 30\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n"
+     ],
+     "tests": [
+      "ResolverRuleBuilder — conditions (body analysis reuse) > notContain(call()) reports violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — conditions (body analysis reuse) > notContain(call()) reports violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b50a4800e9c7",
+   "tests": [
+    "ResolverRuleBuilder — conditions (body analysis reuse) > .because() includes reason in error"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resolveFieldReturning",
+      "args": [
+       {
+        "regex": "User",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "prevent N+1 queries"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers that resolve field returning /User/ should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "findUserById",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "findUserById does not contain call to 'loader.load'",
+     "because": "prevent N+1 queries",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers that resolve field returning /User/ should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvePostAuthor",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "resolvePostAuthor does not contain call to 'loader.load'",
+     "because": "prevent N+1 queries",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  findUserById does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:16 — findUserById\n  Why: prevent N+1 queries\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  resolvePostAuthor does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n  Why: prevent N+1 queries\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  findUserById does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:16 — findUserById\n  Why: prevent N+1 queries\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /User/ should contain call to 'loader.load'\n\n  resolvePostAuthor does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/post.resolver.ts:29 — resolvePostAuthor\n  Why: prevent N+1 queries\n"
+     ],
+     "tests": [
+      "ResolverRuleBuilder — conditions (body analysis reuse) > .because() includes reason in error"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — conditions (body analysis reuse) > .because() includes reason in error": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "15e0bfd785c3",
+   "tests": [
+    "ResolverRuleBuilder — resolver maps (bug 0013) > selects resolvers declared as object-literal properties"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/schema-map.resolver.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "__never_present__"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers should contain call to '__never_present__'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Query.user",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "schemaResolvers.Query.user does not contain call to '__never_present__'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to '__never_present__'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Query.posts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "schemaResolvers.Query.posts does not contain call to '__never_present__'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to '__never_present__'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Post.author",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "schemaResolvers.Post.author does not contain call to '__never_present__'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to '__never_present__'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Post.comments",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 33,
+     "kind": "violation",
+     "message": "schemaResolvers.Post.comments does not contain call to '__never_present__'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ResolverRuleBuilder — resolver maps (bug 0013) > selects resolvers declared as object-literal properties"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — resolver maps (bug 0013) > selects resolvers declared as object-literal properties": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b181b1ec3862",
+   "tests": [
+    "ResolverRuleBuilder — resolver maps (bug 0013) > enforces a rule per resolver, not per enclosing file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/schema-map.resolver.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "ctx.db.query"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers should not contain call to 'ctx.db.query'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Query.posts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "schemaResolvers.Query.posts contains call to 'ctx.db.query' at line 24",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should not contain call to 'ctx.db.query'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Post.comments",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 33,
+     "kind": "violation",
+     "message": "schemaResolvers.Post.comments contains call to 'ctx.db.query' at line 34",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts::CallExpression::call to 'ctx.db.query'#1",
+    "function-body::<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts::comments::call to 'ctx.db.query'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ResolverRuleBuilder — resolver maps (bug 0013) > enforces a rule per resolver, not per enclosing file"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — resolver maps (bug 0013) > enforces a rule per resolver, not per enclosing file": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "08899c5f276c",
+   "tests": [
+    "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held resolver set is not narrowed by the first"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resolveFieldReturning",
+      "args": [
+       {
+        "regex": "QueryResult",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "allUsers does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allPosts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "allPosts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'\n\n  allUsers does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/query.resolver.ts:8 — allUsers\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'\n\n  allPosts does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/query.resolver.ts:12 — allPosts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'\n\n  allUsers does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/query.resolver.ts:8 — allUsers\n\nArchitecture Violation [2 of 2]\n\n  Rule: resolvers that resolve field returning /QueryResult/ should contain call to 'loader.load'\n\n  allPosts does not contain call to 'loader.load'\n  tests/fixtures/graphql/src/query.resolver.ts:12 — allPosts\n"
+     ],
+     "tests": [
+      "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held resolver set is not narrowed by the first"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held resolver set is not narrowed by the first": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f786b0210cd4",
+   "tests": [
+    "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second condition off a held resolver set does not stack with the first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "findUserById",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "findUserById does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "posts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "posts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "post",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 24,
+     "kind": "violation",
+     "message": "post does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvePostAuthor",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "resolvePostAuthor does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "allUsers does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allPosts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "allPosts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "createUser",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "createUser does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Query.user",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "schemaResolvers.Query.user does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Query.posts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "schemaResolvers.Query.posts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Post.author",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "schemaResolvers.Post.author does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Post.comments",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 33,
+     "kind": "violation",
+     "message": "schemaResolvers.Post.comments does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 14,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second condition off a held resolver set does not stack with the first"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second condition off a held resolver set does not stack with the first": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "aefa8f3d21b6",
+   "tests": [
+    "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second condition off a held resolver set does not stack with the first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "findUserById",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "findUserById does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "posts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "posts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "post",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 24,
+     "kind": "violation",
+     "message": "post does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvePostAuthor",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "resolvePostAuthor does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "allUsers does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allPosts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "allPosts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "createUser",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "createUser does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Query.user",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "schemaResolvers.Query.user does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Query.posts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "schemaResolvers.Query.posts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Post.author",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "schemaResolvers.Post.author does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Post.comments",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 33,
+     "kind": "violation",
+     "message": "schemaResolvers.Post.comments does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 14,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second condition off a held resolver set does not stack with the first"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ResolverRuleBuilder — a held selection is immutable (bug 0016) > a second condition off a held resolver set does not stack with the first": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "ResolverRuleBuilder — predicates > resolveFieldReturning() with no match now FAILS at the floor — plan 0099": [
+   "method ArchRuleError.toString"
+  ]
+ }
+}

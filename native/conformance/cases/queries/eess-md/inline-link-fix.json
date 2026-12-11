@@ -1,0 +1,145 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/inline-link-fix.test.ts",
+ "corpora": {
+  "a17658aac9e06d7a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<https://example.com/x> and [x]().\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7dcb449dc4052c1d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "66acf83803a5",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/inline-link-fix.test.ts",
+     "test": "links that no fix rewrites carry no URL span (bug 0563) > an autolink and an empty destination have no urlStart"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a17658aac9e06d7a"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "https://example.com/x",
+      "text": "https://example.com/x",
+      "line": 3,
+      "external": true,
+      "urlStart": {
+       "$undefined": true
+      },
+      "urlEnd": {
+       "$undefined": true
+      },
+      "block": {
+       "line": 3,
+       "text": "<https://example.com/x> and [x]()."
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "<https://example.com/x> and [x]()."
+       }
+      ],
+      "sectionPath": [
+       "A"
+      ],
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/__eess_text_corpus__/7dcb449dc4052c1d/docs/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "",
+      "text": "x",
+      "line": 3,
+      "external": false,
+      "urlStart": {
+       "$undefined": true
+      },
+      "urlEnd": {
+       "$undefined": true
+      },
+      "block": {
+       "line": 3,
+       "text": "<https://example.com/x> and [x]()."
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "<https://example.com/x> and [x]()."
+       }
+      ],
+      "sectionPath": [
+       "A"
+      ],
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/__eess_text_corpus__/7dcb449dc4052c1d/docs/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "a17658aac9e06d7a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

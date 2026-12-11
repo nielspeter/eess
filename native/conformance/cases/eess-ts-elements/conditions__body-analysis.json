@@ -1,0 +1,848 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/body-analysis.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "033f0f8dd5d3",
+   "tests": [
+    "Body analysis conditions (class) > classContain() > passes when class contains the call"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "0de34bdb99a0",
+   "tests": [
+    "Body analysis conditions (class) > classContain() > fails when class does NOT contain the call"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "OrderService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "OrderService does not contain call to 'parseInt'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "016f385bf5de",
+   "tests": [
+    "Body analysis conditions (class) > classNotContain() > passes when class does NOT contain the call"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "0aa12f7dd993",
+   "tests": [
+    "Body analysis conditions (class) > classNotContain() > fails when class contains the call",
+    "Body analysis conditions (class) > classNotContain() > violation includes line number"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ProductService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "ProductService contains call to 'parseInt' at line 7",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "7c031c914200",
+   "tests": [
+    "Body analysis conditions (class) > classNotContain() > reports one violation per matching node"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 49,
+      "end": 1004,
+      "line": 3,
+      "name": "EdgeCaseService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "EdgeCaseService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "EdgeCaseService contains call to 'parseInt' at line 19",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "EdgeCaseService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "EdgeCaseService contains call to 'parseInt' at line 29",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "2ff15b4b174f",
+   "tests": [
+    "Body analysis conditions (class) > classNotContain() > passes for new Error on OrderService (uses DomainError)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "5bf53fed8cd2",
+   "tests": [
+    "Body analysis conditions (class) > classNotContain() > fails for new Error on ProductService"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ProductService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "ProductService contains new 'Error' at line 14",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "f8ae12cedfe9",
+   "tests": [
+    "Body analysis conditions (class) > classUseInsteadOf() > no violations when class uses good and avoids bad"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classUseInsteadOf",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "DomainError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "2de40086c8de",
+   "tests": [
+    "Body analysis conditions (class) > classUseInsteadOf() > reports bad usage AND missing good"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classUseInsteadOf",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "DomainError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ProductService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "ProductService contains new 'Error' at line 14 — use new 'DomainError' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ProductService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "ProductService does not contain new 'DomainError'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "ec7a19433a68",
+   "tests": [
+    "Body analysis conditions (class) > multiple elements > checks each class independently"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "classNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ProductService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "ProductService contains call to 'parseInt' at line 7",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

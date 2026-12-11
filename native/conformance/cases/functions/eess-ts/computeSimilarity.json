@@ -1,0 +1,7475 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "computeSimilarity",
+ "modules": [
+  "smells/fingerprint"
+ ],
+ "cases": [
+  {
+   "key": "0272844648c8",
+   "function": "computeSimilarity",
+   "module": "smells/fingerprint",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces 1.0 for two empty fingerprints"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "kinds": [],
+     "texts": [],
+     "calls": [],
+     "nodeCount": 0,
+     "distinctVocabulary": 0
+    },
+    {
+     "kinds": [],
+     "texts": [],
+     "calls": [],
+     "nodeCount": 0,
+     "distinctVocabulary": 0
+    }
+   ],
+   "output": 1,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "14ead0a0f601",
+   "function": "computeSimilarity",
+   "module": "smells/fingerprint",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces high similarity for near-identical bodies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "kinds": [
+      19,
+      353,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      212,
+      80,
+      25,
+      80,
+      21,
+      353,
+      80,
+      22,
+      246,
+      101,
+      21,
+      227,
+      225,
+      54,
+      80,
+      57,
+      227,
+      222,
+      114,
+      80,
+      38,
+      11,
+      22,
+      242,
+      19,
+      353,
+      258,
+      111,
+      215,
+      105,
+      80,
+      21,
+      353,
+      11,
+      22,
+      20,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      80,
+      21,
+      353,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      28,
+      9,
+      22,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      254,
+      107,
+      211,
+      19,
+      353,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      20,
+      20
+     ],
+     "texts": [
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "JSON",
+      {
+       "$undefined": true
+      },
+      "parse",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "raw",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "'object'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "Error",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "'Invalid webhook payload'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "parseInt",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "10",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "calls": [
+      "JSON.parse",
+      "parseInt"
+     ],
+     "nodeCount": 281,
+     "distinctVocabulary": 22
+    },
+    {
+     "kinds": [
+      19,
+      353,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      212,
+      80,
+      25,
+      80,
+      21,
+      353,
+      80,
+      22,
+      246,
+      101,
+      21,
+      227,
+      225,
+      54,
+      80,
+      57,
+      227,
+      222,
+      114,
+      80,
+      38,
+      11,
+      22,
+      242,
+      19,
+      353,
+      258,
+      111,
+      215,
+      105,
+      80,
+      21,
+      353,
+      11,
+      22,
+      20,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      80,
+      21,
+      353,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      28,
+      9,
+      22,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      2,
+      246,
+      101,
+      21,
+      227,
+      80,
+      30,
+      9,
+      22,
+      242,
+      19,
+      353,
+      258,
+      111,
+      215,
+      105,
+      80,
+      21,
+      353,
+      11,
+      22,
+      20,
+      254,
+      107,
+      211,
+      19,
+      353,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      20,
+      20
+     ],
+     "texts": [
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "JSON",
+      {
+       "$undefined": true
+      },
+      "parse",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "raw",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "'object'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "Error",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "'Invalid content type payload'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "identifier",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "total",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "parseInt",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "10",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "cur",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "payload",
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "total",
+      {
+       "$undefined": true
+      },
+      "0",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "Error",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "'Negative amount'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "identifier",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "total",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "cur",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "calls": [
+      "JSON.parse",
+      "parseInt"
+     ],
+     "nodeCount": 303,
+     "distinctVocabulary": 27
+    }
+   ],
+   "output": 0.9273927392739274,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2aa96e4a00ec",
+   "function": "computeSimilarity",
+   "module": "smells/fingerprint",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces 0.0 when one fingerprint is empty and the other is not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "kinds": [],
+     "texts": [],
+     "calls": [],
+     "nodeCount": 0,
+     "distinctVocabulary": 0
+    },
+    {
+     "kinds": [
+      19,
+      353,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      212,
+      80,
+      25,
+      80,
+      21,
+      353,
+      80,
+      22,
+      246,
+      101,
+      21,
+      227,
+      225,
+      54,
+      80,
+      57,
+      227,
+      222,
+      114,
+      80,
+      38,
+      11,
+      22,
+      242,
+      19,
+      353,
+      258,
+      111,
+      215,
+      105,
+      80,
+      21,
+      353,
+      11,
+      22,
+      20,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      80,
+      21,
+      353,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      28,
+      9,
+      22,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      254,
+      107,
+      211,
+      19,
+      353,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      20,
+      20
+     ],
+     "texts": [
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "JSON",
+      {
+       "$undefined": true
+      },
+      "parse",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "raw",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "'object'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "Error",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "'Invalid webhook payload'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "parseInt",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "10",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "calls": [
+      "JSON.parse",
+      "parseInt"
+     ],
+     "nodeCount": 281,
+     "distinctVocabulary": 22
+    }
+   ],
+   "output": 0,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "90f450e7a462",
+   "function": "computeSimilarity",
+   "module": "smells/fingerprint",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces 0.0 when one fingerprint is empty and the other is not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "kinds": [
+      19,
+      353,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      212,
+      80,
+      25,
+      80,
+      21,
+      353,
+      80,
+      22,
+      246,
+      101,
+      21,
+      227,
+      225,
+      54,
+      80,
+      57,
+      227,
+      222,
+      114,
+      80,
+      38,
+      11,
+      22,
+      242,
+      19,
+      353,
+      258,
+      111,
+      215,
+      105,
+      80,
+      21,
+      353,
+      11,
+      22,
+      20,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      80,
+      21,
+      353,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      28,
+      9,
+      22,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      254,
+      107,
+      211,
+      19,
+      353,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      20,
+      20
+     ],
+     "texts": [
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "JSON",
+      {
+       "$undefined": true
+      },
+      "parse",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "raw",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "'object'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "Error",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "'Invalid webhook payload'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "parseInt",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "10",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "calls": [
+      "JSON.parse",
+      "parseInt"
+     ],
+     "nodeCount": 281,
+     "distinctVocabulary": 22
+    },
+    {
+     "kinds": [],
+     "texts": [],
+     "calls": [],
+     "nodeCount": 0,
+     "distinctVocabulary": 0
+    }
+   ],
+   "output": 0,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "92239d50dd3f",
+   "function": "computeSimilarity",
+   "module": "smells/fingerprint",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces 1.0 for the same body compared to itself"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "kinds": [
+      19,
+      353,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      212,
+      80,
+      25,
+      80,
+      21,
+      353,
+      80,
+      22,
+      246,
+      101,
+      21,
+      227,
+      225,
+      54,
+      80,
+      57,
+      227,
+      222,
+      114,
+      80,
+      38,
+      11,
+      22,
+      242,
+      19,
+      353,
+      258,
+      111,
+      215,
+      105,
+      80,
+      21,
+      353,
+      11,
+      22,
+      20,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      80,
+      21,
+      353,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      28,
+      9,
+      22,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      254,
+      107,
+      211,
+      19,
+      353,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      20,
+      20
+     ],
+     "texts": [
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "JSON",
+      {
+       "$undefined": true
+      },
+      "parse",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "raw",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "'object'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "Error",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "'Invalid webhook payload'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "parseInt",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "10",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "calls": [
+      "JSON.parse",
+      "parseInt"
+     ],
+     "nodeCount": 281,
+     "distinctVocabulary": 22
+    },
+    {
+     "kinds": [
+      19,
+      353,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      212,
+      80,
+      25,
+      80,
+      21,
+      353,
+      80,
+      22,
+      246,
+      101,
+      21,
+      227,
+      225,
+      54,
+      80,
+      57,
+      227,
+      222,
+      114,
+      80,
+      38,
+      11,
+      22,
+      242,
+      19,
+      353,
+      258,
+      111,
+      215,
+      105,
+      80,
+      21,
+      353,
+      11,
+      22,
+      20,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      80,
+      21,
+      353,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      28,
+      9,
+      22,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      254,
+      107,
+      211,
+      19,
+      353,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      20,
+      20
+     ],
+     "texts": [
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "JSON",
+      {
+       "$undefined": true
+      },
+      "parse",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "raw",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "'object'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "Error",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "'Invalid webhook payload'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "parseInt",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "10",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "calls": [
+      "JSON.parse",
+      "parseInt"
+     ],
+     "nodeCount": 281,
+     "distinctVocabulary": 22
+    }
+   ],
+   "output": 1,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cf3f63fc3a54",
+   "function": "computeSimilarity",
+   "module": "smells/fingerprint",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces low similarity for completely different bodies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "kinds": [
+      19,
+      353,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      212,
+      80,
+      25,
+      80,
+      21,
+      353,
+      80,
+      22,
+      246,
+      101,
+      21,
+      227,
+      225,
+      54,
+      80,
+      57,
+      227,
+      222,
+      114,
+      80,
+      38,
+      11,
+      22,
+      242,
+      19,
+      353,
+      258,
+      111,
+      215,
+      105,
+      80,
+      21,
+      353,
+      11,
+      22,
+      20,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      214,
+      80,
+      21,
+      353,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      28,
+      9,
+      22,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      235,
+      212,
+      80,
+      25,
+      80,
+      130,
+      154,
+      254,
+      107,
+      211,
+      19,
+      353,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      305,
+      80,
+      28,
+      20,
+      20
+     ],
+     "texts": [
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "JSON",
+      {
+       "$undefined": true
+      },
+      "parse",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "raw",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "'object'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "Error",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "'Invalid webhook payload'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "parseInt",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "10",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "data",
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "id",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "source",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "region",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "channel",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "priority",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "status",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "note",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "tags",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "label",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "owner",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "method",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "calls": [
+      "JSON.parse",
+      "parseInt"
+     ],
+     "nodeCount": 281,
+     "distinctVocabulary": 22
+    },
+    {
+     "kinds": [
+      19,
+      353,
+      244,
+      262,
+      87,
+      353,
+      261,
+      80,
+      64,
+      215,
+      105,
+      212,
+      80,
+      25,
+      80,
+      21,
+      353,
+      11,
+      28,
+      211,
+      19,
+      353,
+      304,
+      80,
+      59,
+      11,
+      28,
+      305,
+      80,
+      28,
+      20,
+      22,
+      254,
+      107,
+      214,
+      212,
+      80,
+      25,
+      80,
+      21,
+      353,
+      80,
+      22,
+      20
+     ],
+     "texts": [
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "formatter",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "Intl",
+      {
+       "$undefined": true
+      },
+      "NumberFormat",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "'en-US'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "style",
+      {
+       "$undefined": true
+      },
+      "'currency'",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "currency",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "formatter",
+      {
+       "$undefined": true
+      },
+      "format",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      },
+      "amount",
+      {
+       "$undefined": true
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "calls": [
+      "formatter.format"
+     ],
+     "nodeCount": 44,
+     "distinctVocabulary": 9
+    }
+   ],
+   "output": 0.10676156583629894,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

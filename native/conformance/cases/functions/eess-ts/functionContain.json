@@ -1,0 +1,46 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "functionContain",
+ "modules": [
+  "conditions/body-analysis-function"
+ ],
+ "cases": [
+  {
+   "key": "a73cbe3f16b1",
+   "function": "functionContain",
+   "module": "conditions/body-analysis-function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/body-analysis-function.test.ts",
+     "test": "functionContain() > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "call",
+      "module": "ts:helpers/matchers",
+      "input": [
+       "parseInt"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "contain call to 'parseInt'",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

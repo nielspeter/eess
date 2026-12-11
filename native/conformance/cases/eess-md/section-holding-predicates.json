@@ -1,0 +1,407 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/section-holding-predicates.test.ts",
+ "corpora": {
+  "b8e46d6565280b5f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/r.md": "# R\n\n## Cited\n\n- [ ] box one\n\nSee `src/a.ts:3`.\n\n## Uncited\n\n- [ ] box two\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/cf671f47b4629f7c",
+   "documents": [
+    {
+     "relPath": "docs/r.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ec43694d736b1c4a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a>\n\n## B\n\n[ok](./a.md)\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d9cc386ae50498d9",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "01da356e561891a2": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## A\n\n- [ ] box\n\nsee <a href=./a.md title=a/b>x</a>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/31b23f3d9b30be15",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "166251df02a3",
+   "tests": [
+    "a holding predicate composes into inSections (plan 0636) > limits a rule over boxes to the depth-2 sections that cite code, through and()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b8e46d6565280b5f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "sectionsAtDepth",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   2
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "sectionsWithCodePointer",
+                  "from": "@nielspeter/eess-md",
+                  "args": []
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b8e46d6565280b5f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are at depth 2 and hold a code pointer should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/r.md:5",
+     "file": "/__eess_text_corpus__/cf671f47b4629f7c/docs/r.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "docs/r.md:5 should not exist (under \"Cited\", line 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e3d6ab8f0950",
+   "tests": [
+    "sectionsWithLink cannot judge a section whose only link is unread (ADR-021) > a rule reports the site at its own line, and neither selects nor drops the section"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ec43694d736b1c4a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "sectionsWithLink",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ec43694d736b1c4a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:1",
+     "file": "/__eess_text_corpus__/d9cc386ae50498d9/docs/p.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "docs/p.md:1 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:7",
+     "file": "/__eess_text_corpus__/d9cc386ae50498d9/docs/p.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "docs/p.md:7 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/d9cc386ae50498d9/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether its section holds a link cannot be judged. Quote `href`'s and `title`'s values: write each in double quotes.",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "7b32998c4c8e",
+   "tests": [
+    "sectionsWithLink cannot judge a section whose only link is unread (ADR-021) > lifted through inSections, an unread link is reported at its site, never dropped"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "01da356e561891a2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "sectionsAtDepth",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   2
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "sectionsWithLink",
+                  "from": "@nielspeter/eess-md",
+                  "args": []
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "01da356e561891a2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are at depth 2 and hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:7",
+     "file": "/__eess_text_corpus__/31b23f3d9b30be15/docs/p.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether its section holds a link cannot be judged. Quote `href`'s and `title`'s values: write each in double quotes.",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  }
+ ]
+}

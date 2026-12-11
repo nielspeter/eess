@@ -1,0 +1,278 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/naming.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "88a1bcf43e4c",
+   "tests": [
+    "naming rules > mustMatchName() > passes when class name matches pattern"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "mustMatchName",
+      "from": "@nielspeter/eess-ts/rules/naming",
+      "args": [
+       {
+        "regex": "Controller$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/naming-class.ts",
+      "start": 54,
+      "end": 121,
+      "line": 4,
+      "name": "OrderController"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "51e51fc2ce2a",
+   "tests": [
+    "naming rules > mustMatchName() > fails when class name does not match pattern"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "mustMatchName",
+      "from": "@nielspeter/eess-ts/rules/naming",
+      "args": [
+       {
+        "regex": "Controller$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/naming-class.ts",
+      "start": 239,
+      "end": 307,
+      "line": 20,
+      "name": "MisnamedService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "MisnamedService",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/naming-class.ts",
+      "line": 20,
+      "kind": "violation",
+      "message": "MisnamedService does not match naming convention /Controller$/",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    17 |   id: string = ''\n    18 | }\n    19 | \n  > 20 | export class MisnamedService {\n    21 |   execute(): void {\n    22 |     // noop\n    23 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "4563e6140ff4",
+   "tests": [
+    "naming rules > mustNotEndWith() > passes when class name does not end with suffix"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "mustNotEndWith",
+      "from": "@nielspeter/eess-ts/rules/naming",
+      "args": [
+       "Entity"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "2910ba2946e2",
+   "tests": [
+    "naming rules > mustNotEndWith() > fails when class name ends with suffix"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "mustNotEndWith",
+      "from": "@nielspeter/eess-ts/rules/naming",
+      "args": [
+       "Entity"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/naming-class.ts",
+      "start": 191,
+      "end": 237,
+      "line": 16,
+      "name": "OrderEntity"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "OrderEntity",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/naming-class.ts",
+      "line": 16,
+      "kind": "violation",
+      "message": "OrderEntity should not end with \"Entity\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    13 |   }\n    14 | }\n    15 | \n  > 16 | export class OrderEntity {\n    17 |   id: string = ''\n    18 | }\n    19 | ",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,2271 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/jsx.test.ts",
+ "projects": {
+  "369fcf3b53eff2c9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div>\n          <button>click</button>\n          <Button>click</Button>\n          <input />\n        </div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c6ebd8bd67ec1470": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div><span>text</span></div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c23091001c69d70b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <my-widget />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "40498d44286d8bc7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div>\n          <Button>click</Button>\n          <Icons.Check />\n        </div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "ae4cacc110dbd01c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div>\n          <Button>click</Button>\n          <Input />\n        </div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "944024113f145ccc": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <Icons.Check />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "398b4650c25cb70c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <motion.div>x</motion.div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "f6cc9e4d78359feb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div>\n          <button onClick={() => {}}>click</button>\n          <span>text</span>\n        </div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "997ff23d29824e9b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div>\n          <input type=\"text\" />\n          <input type=\"submit\" />\n        </div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c53984a1535174c1": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div>\n          <div className=\"error-box\">bad</div>\n          <div className=\"info-box\">ok</div>\n        </div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "05328c81e1a3bdcc": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div><Button>a</Button><Input /></div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "fd49f1f9cae063e6": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div><Button>a</Button></div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "271b6219093208b2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div><MyButton>a</MyButton></div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "33b0c5a77d92af2d": {
+   "tsconfigPath": "/src/components/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./App.tsx"
+    ]
+   },
+   "files": {
+    "/src/components/App.tsx": "const x = <div>hi</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "49622ab73b039ee9": {
+   "tsconfigPath": "/src/pages/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./Home.tsx"
+    ]
+   },
+   "files": {
+    "/src/pages/Home.tsx": "const x = <div>hi</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "4e0aa51b18ff",
+   "tests": [
+    "JSX predicates > areHtmlElements > matches specified HTML tags"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areHtmlElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "button",
+       "input"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 125,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "369fcf3b53eff2c9",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "deadf2ca76e2",
+   "tests": [
+    "JSX predicates > areHtmlElements > matches specified HTML tags"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areHtmlElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "button",
+       "input"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "button",
+     "line": 3,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 35,
+      "end": 57,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "369fcf3b53eff2c9",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "f53ff171f813",
+   "tests": [
+    "JSX predicates > areHtmlElements > matches specified HTML tags"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areHtmlElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "button",
+       "input"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Button",
+     "line": 4,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 68,
+      "end": 90,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "369fcf3b53eff2c9",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "b68beae68fd0",
+   "tests": [
+    "JSX predicates > areHtmlElements > matches specified HTML tags"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areHtmlElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "button",
+       "input"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "input",
+     "line": 5,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 101,
+      "end": 110,
+      "line": 5
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "369fcf3b53eff2c9",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "308cc262bf75",
+   "tests": [
+    "JSX predicates > areHtmlElements > uses STANDARD_HTML_TAGS for common tags"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areHtmlElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "a",
+       "abbr",
+       "address",
+       "area",
+       "article",
+       "aside",
+       "audio",
+       "b",
+       "base",
+       "bdi",
+       "bdo",
+       "blockquote",
+       "body",
+       "br",
+       "button",
+       "canvas",
+       "caption",
+       "cite",
+       "code",
+       "col",
+       "colgroup",
+       "data",
+       "datalist",
+       "dd",
+       "del",
+       "details",
+       "dfn",
+       "dialog",
+       "div",
+       "dl",
+       "dt",
+       "em",
+       "embed",
+       "fieldset",
+       "figcaption",
+       "figure",
+       "footer",
+       "form",
+       "h1",
+       "h2",
+       "h3",
+       "h4",
+       "h5",
+       "h6",
+       "head",
+       "header",
+       "hgroup",
+       "hr",
+       "html",
+       "i",
+       "iframe",
+       "img",
+       "input",
+       "ins",
+       "kbd",
+       "label",
+       "legend",
+       "li",
+       "link",
+       "main",
+       "map",
+       "mark",
+       "menu",
+       "meta",
+       "meter",
+       "nav",
+       "noscript",
+       "object",
+       "ol",
+       "optgroup",
+       "option",
+       "output",
+       "p",
+       "picture",
+       "pre",
+       "progress",
+       "q",
+       "rp",
+       "rt",
+       "ruby",
+       "s",
+       "samp",
+       "script",
+       "search",
+       "section",
+       "select",
+       "slot",
+       "small",
+       "source",
+       "span",
+       "strong",
+       "style",
+       "sub",
+       "summary",
+       "sup",
+       "table",
+       "tbody",
+       "td",
+       "template",
+       "textarea",
+       "tfoot",
+       "th",
+       "thead",
+       "time",
+       "title",
+       "tr",
+       "track",
+       "u",
+       "ul",
+       "var",
+       "video",
+       "wbr"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 47,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c6ebd8bd67ec1470",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "918009e9d9e8",
+   "tests": [
+    "JSX predicates > areHtmlElements > uses STANDARD_HTML_TAGS for common tags"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areHtmlElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "a",
+       "abbr",
+       "address",
+       "area",
+       "article",
+       "aside",
+       "audio",
+       "b",
+       "base",
+       "bdi",
+       "bdo",
+       "blockquote",
+       "body",
+       "br",
+       "button",
+       "canvas",
+       "caption",
+       "cite",
+       "code",
+       "col",
+       "colgroup",
+       "data",
+       "datalist",
+       "dd",
+       "del",
+       "details",
+       "dfn",
+       "dialog",
+       "div",
+       "dl",
+       "dt",
+       "em",
+       "embed",
+       "fieldset",
+       "figcaption",
+       "figure",
+       "footer",
+       "form",
+       "h1",
+       "h2",
+       "h3",
+       "h4",
+       "h5",
+       "h6",
+       "head",
+       "header",
+       "hgroup",
+       "hr",
+       "html",
+       "i",
+       "iframe",
+       "img",
+       "input",
+       "ins",
+       "kbd",
+       "label",
+       "legend",
+       "li",
+       "link",
+       "main",
+       "map",
+       "mark",
+       "menu",
+       "meta",
+       "meter",
+       "nav",
+       "noscript",
+       "object",
+       "ol",
+       "optgroup",
+       "option",
+       "output",
+       "p",
+       "picture",
+       "pre",
+       "progress",
+       "q",
+       "rp",
+       "rt",
+       "ruby",
+       "s",
+       "samp",
+       "script",
+       "search",
+       "section",
+       "select",
+       "slot",
+       "small",
+       "source",
+       "span",
+       "strong",
+       "style",
+       "sub",
+       "summary",
+       "sup",
+       "table",
+       "tbody",
+       "td",
+       "template",
+       "textarea",
+       "tfoot",
+       "th",
+       "thead",
+       "time",
+       "title",
+       "tr",
+       "track",
+       "u",
+       "ul",
+       "var",
+       "video",
+       "wbr"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "span",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 24,
+      "end": 41,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c6ebd8bd67ec1470",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "54b7b0072fab",
+   "tests": [
+    "JSX predicates > areHtmlElements > does not match custom web components like <my-widget>"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areHtmlElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div",
+       "span"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "my-widget",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 23,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c23091001c69d70b",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5c77aab3209c",
+   "tests": [
+    "JSX predicates > areComponents > matches all components when no args"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areComponents",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 98,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "40498d44286d8bc7",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "ed68328cd246",
+   "tests": [
+    "JSX predicates > areComponents > matches all components when no args"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areComponents",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Button",
+     "line": 3,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 35,
+      "end": 57,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "40498d44286d8bc7",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "97983ab4255c",
+   "tests": [
+    "JSX predicates > areComponents > matches all components when no args"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areComponents",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Icons.Check",
+     "line": 4,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 68,
+      "end": 83,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "40498d44286d8bc7",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "48b28374d4ac",
+   "tests": [
+    "JSX predicates > areComponents > matches specific components with args"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areComponents",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Button"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 92,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ae4cacc110dbd01c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "3cd57a07f361",
+   "tests": [
+    "JSX predicates > areComponents > matches specific components with args"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areComponents",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Button"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Button",
+     "line": 3,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 35,
+      "end": 57,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ae4cacc110dbd01c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "89881579ee46",
+   "tests": [
+    "JSX predicates > areComponents > matches specific components with args"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areComponents",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Button"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Input",
+     "line": 4,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 68,
+      "end": 77,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ae4cacc110dbd01c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "d2324e259eb2",
+   "tests": [
+    "JSX predicates > areComponents > matches dotted component with full name"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areComponents",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Icons.Check"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Icons.Check",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 25,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "944024113f145ccc",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "f7ae28da3052",
+   "tests": [
+    "JSX predicates > areComponents > classifies motion.div as component"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areComponents",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "motion.div",
+     "line": 1,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 36,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "398b4650c25cb70c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "f867e9d269d5",
+   "tests": [
+    "JSX predicates > withAttribute > filters to elements that have the named attribute"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withAttribute",
+      "from": "internal:predicates/jsx.ts",
+      "args": [
+       "onClick"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 119,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f6cc9e4d78359feb",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "10339ac42113",
+   "tests": [
+    "JSX predicates > withAttribute > filters to elements that have the named attribute"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withAttribute",
+      "from": "internal:predicates/jsx.ts",
+      "args": [
+       "onClick"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "button",
+     "line": 3,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 35,
+      "end": 76,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f6cc9e4d78359feb",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "42c77e997c4b",
+   "tests": [
+    "JSX predicates > withAttribute > filters to elements that have the named attribute"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withAttribute",
+      "from": "internal:predicates/jsx.ts",
+      "args": [
+       "onClick"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "span",
+     "line": 4,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 87,
+      "end": 104,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f6cc9e4d78359feb",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "9e56eaeadb2c",
+   "tests": [
+    "JSX predicates > withAttributeMatching > filters by string value match"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withAttributeMatching",
+      "from": "internal:predicates/jsx.ts",
+      "args": [
+       "type",
+       "submit"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 105,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "997ff23d29824e9b",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "c88897f95593",
+   "tests": [
+    "JSX predicates > withAttributeMatching > filters by string value match"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withAttributeMatching",
+      "from": "internal:predicates/jsx.ts",
+      "args": [
+       "type",
+       "submit"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "input",
+     "line": 3,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 35,
+      "end": 56,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "997ff23d29824e9b",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "0473868be939",
+   "tests": [
+    "JSX predicates > withAttributeMatching > filters by string value match"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withAttributeMatching",
+      "from": "internal:predicates/jsx.ts",
+      "args": [
+       "type",
+       "submit"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "input",
+     "line": 4,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 67,
+      "end": 90,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "997ff23d29824e9b",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "187808cca043",
+   "tests": [
+    "JSX predicates > withAttributeMatching > filters by regex value match"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withAttributeMatching",
+      "from": "internal:predicates/jsx.ts",
+      "args": [
+       "className",
+       {
+        "regex": "error",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 131,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c53984a1535174c1",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "9bf9c2d2d760",
+   "tests": [
+    "JSX predicates > withAttributeMatching > filters by regex value match"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withAttributeMatching",
+      "from": "internal:predicates/jsx.ts",
+      "args": [
+       "className",
+       {
+        "regex": "error",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 3,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 35,
+      "end": 71,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c53984a1535174c1",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "0daf5f4a5ef8",
+   "tests": [
+    "JSX predicates > withAttributeMatching > filters by regex value match"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withAttributeMatching",
+      "from": "internal:predicates/jsx.ts",
+      "args": [
+       "className",
+       {
+        "regex": "error",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 4,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 82,
+      "end": 116,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c53984a1535174c1",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "89207a38daed",
+   "tests": [
+    "JSX predicates > identity predicates on ArchJsxElement > haveNameMatching works with regex"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^B",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 57,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "05328c81e1a3bdcc",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "1d9e14784aaa",
+   "tests": [
+    "JSX predicates > identity predicates on ArchJsxElement > haveNameMatching works with regex"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^B",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Button",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 24,
+      "end": 42,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "05328c81e1a3bdcc",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "1a50efcb75db",
+   "tests": [
+    "JSX predicates > identity predicates on ArchJsxElement > haveNameMatching works with regex"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^B",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Input",
+     "line": 2,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 42,
+      "end": 51,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "05328c81e1a3bdcc",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "81377b8edd79",
+   "tests": [
+    "JSX predicates > identity predicates on ArchJsxElement > haveNameStartingWith works"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameStartingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "But"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 1,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 39,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fd49f1f9cae063e6",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "1038e610b27e",
+   "tests": [
+    "JSX predicates > identity predicates on ArchJsxElement > haveNameStartingWith works"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameStartingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "But"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Button",
+     "line": 1,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 33,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fd49f1f9cae063e6",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "b76273f0f03d",
+   "tests": [
+    "JSX predicates > identity predicates on ArchJsxElement > haveNameEndingWith works"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Button"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 1,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 43,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "271b6219093208b2",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "d6b3647458cd",
+   "tests": [
+    "JSX predicates > identity predicates on ArchJsxElement > haveNameEndingWith works"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Button"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "MyButton",
+     "line": 1,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 37,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "271b6219093208b2",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "7f1b1bfb997e",
+   "tests": [
+    "JSX predicates > identity predicates on ArchJsxElement > resideInFile works with glob"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/components/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 1,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/src/components/App.tsx",
+      "start": 10,
+      "end": 23,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33b0c5a77d92af2d",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/components/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "493fff067dc7",
+   "tests": [
+    "JSX predicates > identity predicates on ArchJsxElement > resideInFolder works with glob"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/pages"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 1,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/src/pages/Home.tsx",
+      "start": 10,
+      "end": 23,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "49622ab73b039ee9",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/pages/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  }
+ ]
+}

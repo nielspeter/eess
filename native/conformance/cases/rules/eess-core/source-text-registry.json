@@ -1,0 +1,396 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "testFile": "packages/core/tests/source-text-registry.test.ts",
+ "trees": {
+  "ded28b03ff6ff01b": {
+   "root": "/tmp/eess-0632-xZV8P8",
+   "files": {
+    "/tmp/eess-0632-xZV8P8/on-disk.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here",
+    "/tmp/eess-0632-xZV8P8/unread.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here",
+    "/tmp/eess-0632-xZV8P8/virtual-17/a\\b/f.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here",
+    "/tmp/eess-0632-xZV8P8/virtual-18/a\\b/f.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+   },
+   "dirs": [
+    "/tmp/eess-0632-xZV8P8/virtual-1/a\\b"
+   ],
+   "links": {}
+  }
+ },
+ "cases": [
+  {
+   "key": "12a0c645bbba",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "a",
+           "file": "/tmp/eess-0632-xZV8P8/virtual-26/a.md"
+          }
+         ],
+         "label": "document",
+         "identify": {
+          "opaque": "function",
+          "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "document",
+         "identify": {
+          "opaque": "function",
+          "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/rule"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [
+    "ded28b03ff6ff01b"
+   ],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "demo/rule",
+      "element": "a",
+      "file": "/tmp/eess-0632-xZV8P8/virtual-26/a.md",
+      "line": 2,
+      "message": "document \"a\" has no matching document",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "demo/rule",
+      "element": "a",
+      "file": "/tmp/eess-0632-xZV8P8/virtual-26/a.md",
+      "line": 2,
+      "message": "document \"a\" has no matching document",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > CONTROL: without the directive, the finding is reported, and the rule examined something"
+    }
+   ]
+  },
+  {
+   "key": "346a1af1ec86",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "a",
+           "file": "/tmp/eess-0632-xZV8P8/virtual-27/a.md"
+          }
+         ],
+         "label": "document",
+         "identify": {
+          "opaque": "function",
+          "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "document",
+         "identify": {
+          "opaque": "function",
+          "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/rule"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [
+    "ded28b03ff6ff01b"
+   ],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": [],
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > the waiver in the registered text waives a kernel correspondence finding"
+    }
+   ]
+  },
+  {
+   "key": "d8025ffa2cdf",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "warn",
+   "terminal": "warn",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "a",
+           "file": "/tmp/eess-0632-xZV8P8/virtual-28/a.md"
+          }
+         ],
+         "label": "document",
+         "identify": {
+          "opaque": "function",
+          "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "document",
+         "identify": {
+          "opaque": "function",
+          "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/rule"
+       }
+      ]
+     },
+     {
+      "name": "warn",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [
+    "ded28b03ff6ff01b"
+   ],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "demo/rule",
+      "element": "a",
+      "file": "/tmp/eess-0632-xZV8P8/virtual-28/a.md",
+      "line": 2,
+      "message": "document \"a\" has no matching document",
+      "codeFrame": {
+       "$undefined": true
+      }
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-xZV8P8/virtual-28/a.md",
+      "file": "/tmp/eess-0632-xZV8P8/virtual-28/a.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-xZV8P8/virtual-28/a.md' were not read: the rule reported '/tmp/eess-0632-xZV8P8/virtual-28/a.md', which the texts claimed at '/tmp/eess-0632-xZV8P8/virtual-28' do not hold (or spell differently).",
+      "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "demo/rule",
+       "ruleId": "demo/rule",
+       "element": "demo/rule@/tmp/eess-0632-xZV8P8/virtual-28/a.md",
+       "file": "/tmp/eess-0632-xZV8P8/virtual-28/a.md",
+       "line": 0,
+       "message": "This rule's waivers for '/tmp/eess-0632-xZV8P8/virtual-28/a.md' were not read: the rule reported '/tmp/eess-0632-xZV8P8/virtual-28/a.md', which the texts claimed at '/tmp/eess-0632-xZV8P8/virtual-28' do not hold (or spell differently).",
+       "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "severity": "error",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: demo/rule — correspondence\n\n  document \"a\" has no matching document\n  ../../../../../../../../../tmp/eess-0632-xZV8P8/virtual-28/a.md:2 — a\n\nArchitecture Violation [2 of 2]\n\n  Rule: demo/rule\n\n  This rule's waivers for '/tmp/eess-0632-xZV8P8/virtual-28/a.md' were not read: the rule reported '/tmp/eess-0632-xZV8P8/virtual-28/a.md', which the texts claimed at '/tmp/eess-0632-xZV8P8/virtual-28' do not hold (or spell differently).\n  ../../../../../../../../../tmp/eess-0632-xZV8P8/virtual-28/a.md:0 — demo/rule@/tmp/eess-0632-xZV8P8/virtual-28/a.md\n  Fix: To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > a miss is an error even under .warn(): the rule throws"
+    }
+   ]
+  }
+ ]
+}

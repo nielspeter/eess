@@ -1,0 +1,345 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rules/a-box-reads-all-its-own-text.test.ts",
+ "corpora": {
+  "4cc06d3710dde8de": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5BjKkA",
+      "roots": [
+       "plans/**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5BjKkA",
+   "documents": [
+    {
+     "relPath": "plans/README.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/completed/0001-x.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "plans/README.md": "# Plans\n",
+    "plans/completed/0001-x.md": "# Plan 0001: x\n\n## Status\n\n- **State:** Done\n\n## Ledger\n\n- [ ] the parser change — done-otherwise, deferred→plan 0002\n\nDeferred: none\n"
+   },
+   "fileIndex": [
+    "plans/README.md",
+    "plans/completed/0001-x.md"
+   ]
+  },
+  "cc801356ede6e45d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-61TLI3",
+      "roots": [
+       "plans/**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-61TLI3",
+   "documents": [
+    {
+     "relPath": "plans/README.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/completed/0001-x.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "plans/README.md": "# Plans\n",
+    "plans/completed/0001-x.md": "# Plan 0001: x\n\n## Status\n\n- **State:** Done\n\n## Ledger\n\n- [ ] the parser change — done-otherwise\n\n  deferred→plan 0002\n\nDeferred: none\n"
+   },
+   "fileIndex": [
+    "plans/README.md",
+    "plans/completed/0001-x.md"
+   ]
+  },
+  "df0f5e12015dbf5b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-JMs4t7",
+      "roots": [
+       "plans/**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-JMs4t7",
+   "documents": [
+    {
+     "relPath": "plans/README.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/completed/0001-x.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "plans/README.md": "# Plans\n",
+    "plans/completed/0001-x.md": "# Plan 0001: x\n\n## Status\n\n- **State:** Done\n\n## Ledger\n\n- [ ] the parser change — done-otherwise\n  - deferred→plan 0002\n\nDeferred: none\n"
+   },
+   "fileIndex": [
+    "plans/README.md",
+    "plans/completed/0001-x.md"
+   ]
+  },
+  "175eb78357d1ad72": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-lZdPv6",
+      "roots": [
+       "plans/**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-lZdPv6",
+   "documents": [
+    {
+     "relPath": "plans/README.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/completed/0001-x.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "plans/README.md": "# Plans\n",
+    "plans/completed/0001-x.md": "# Plan 0001: x\n\n## Status\n\n- **State:** Done\n\n## Ledger\n\n- [ ] the parser change\n\n  validation-owed: CI on the PR\n\nDeferred: none\n"
+   },
+   "fileIndex": [
+    "plans/README.md",
+    "plans/completed/0001-x.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "328099070da5",
+   "tests": [
+    "a box reads all of its own text (bug 0507) > a deferral on the box’s own line contradicts Deferred: none (the control)"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "4cc06d3710dde8de"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4cc06d3710dde8de"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/deferred-none-lie",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0001-x.md",
+     "file": "/tmp/eess-md-tree-5BjKkA/plans/completed/0001-x.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "'deferred: none' contradicts a box disposed as deferred→<home>",
+     "because": "the out-loud summary must reconcile with the box states, not override them",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "4b2dac4fa5e6",
+   "tests": [
+    "a box reads all of its own text (bug 0507) > a deferral in a second paragraph contradicts it too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "cc801356ede6e45d"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc801356ede6e45d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/deferred-none-lie",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0001-x.md",
+     "file": "/tmp/eess-md-tree-61TLI3/plans/completed/0001-x.md",
+     "line": 13,
+     "kind": "violation",
+     "message": "'deferred: none' contradicts a box disposed as deferred→<home>",
+     "because": "the out-loud summary must reconcile with the box states, not override them",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "094ef0258d0f",
+   "tests": [
+    "a box reads all of its own text (bug 0507) > a deferral in a plain sub-bullet contradicts it too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "df0f5e12015dbf5b"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "df0f5e12015dbf5b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/deferred-none-lie",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0001-x.md",
+     "file": "/tmp/eess-md-tree-JMs4t7/plans/completed/0001-x.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "'deferred: none' contradicts a box disposed as deferred→<home>",
+     "because": "the out-loud summary must reconcile with the box states, not override them",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "2a0a89c11861",
+   "tests": [
+    "a box reads all of its own text (bug 0507) > a disposition written only on a second line is read, not a false red"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "175eb78357d1ad72"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "175eb78357d1ad72"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2,
+   "innerTerminals": 3
+  }
+ ]
+}

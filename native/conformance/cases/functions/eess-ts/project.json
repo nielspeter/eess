@@ -1,0 +1,383 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "project",
+ "modules": [
+  "core/project"
+ ],
+ "cases": [
+  {
+   "key": "260586e211e8",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > error handling > throws a clear error for a non-existent tsconfig"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > error handling > includes the resolved path in the error message"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/does/not/exist/tsconfig.json",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/does/not/exist/tsconfig.json"
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "tsconfig not found: /does/not/exist/tsconfig.json\nProvide a valid path to tsconfig.json, e.g. project('tsconfig.json') or project('./packages/app/tsconfig.json')",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "project"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "50da58df41fa",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a correspondence preset over an input that loaded nothing (bug 0477) > CONTROL: the empty project loads no source file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json",
+     "text": "{\n  \"compilerOptions\": { \"strict\": true, \"noEmit\": true },\n  \"include\": [\"src/**/*.ts\"]\n}\n"
+    },
+    {
+     "op": "realpathSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+     "real": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project"
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+     "entries": [
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+   ],
+   "output": {
+    "tsConfigPath": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json",
+    "_project": {
+     "$notData": "instance of Project"
+    },
+    "getSourceFiles": {
+     "$notData": "function",
+     "source": "getSourceFiles() {\n            return tsMorphProject.getSourceFiles();\n        }"
+    },
+    "getCompilerOptions": {
+     "$notData": "function",
+     "source": "getCompilerOptions() {\n            return tsMorphProject.getCompilerOptions();\n        }"
+    }
+   },
+   "outputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5bcc3c27e672",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > CONTROL: the empty inputs are empty, and the loaded project loads"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+   ],
+   "output": {
+    "tsConfigPath": "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json",
+    "_project": {
+     "$notData": "instance of Project"
+    },
+    "getSourceFiles": {
+     "$notData": "function",
+     "source": "getSourceFiles() {\n            return tsMorphProject.getSourceFiles();\n        }"
+    },
+    "getCompilerOptions": {
+     "$notData": "function",
+     "source": "getCompilerOptions() {\n            return tsMorphProject.getCompilerOptions();\n        }"
+    }
+   },
+   "outputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "683278a44f1c",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > counts documents and diagrams independently, and reports what it skipped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+   ],
+   "output": {
+    "tsConfigPath": "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json",
+    "_project": {
+     "$notData": "instance of Project"
+    },
+    "getSourceFiles": {
+     "$notData": "function",
+     "source": "getSourceFiles() {\n            return tsMorphProject.getSourceFiles();\n        }"
+    },
+    "getCompilerOptions": {
+     "$notData": "function",
+     "source": "getCompilerOptions() {\n            return tsMorphProject.getCompilerOptions();\n        }"
+    }
+   },
+   "outputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "79fcf65b64e0",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/warn-survives-the-test-runner.test.ts",
+     "test": "the generated directory is invisible to the root project > a file written here is not a member of the root ts-morph program"
+    }
+   ],
+   "calls": 1,
+   "tooLarge": 10517254
+  },
+  {
+   "key": "7e219b8d0f65",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > exposes the resolved absolute path as tsConfigPath"
+    }
+   ],
+   "calls": 1,
+   "tooLarge": 4497129
+  },
+  {
+   "key": "80221f6dffd0",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/watch.test.ts",
+     "test": "resetProjectCache > returns a fresh instance after cache reset"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > loads a project from a tsconfig path"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > returns source files matching the tsconfig include"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns the same instance for the same path"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns the same instance for relative and absolute paths to the same file"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns different instances for different tsconfig files"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns a fresh instance after cache reset"
+    }
+   ],
+   "calls": 9,
+   "tooLarge": 4497201
+  },
+  {
+   "key": "96481290b416",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns the same instance for relative and absolute paths to the same file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "tests/fixtures/poc/tsconfig.json"
+   ],
+   "output": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json",
+    "_project": {
+     "$notData": "instance of Project"
+    },
+    "getSourceFiles": {
+     "$notData": "function",
+     "source": "getSourceFiles() {\n\t\t\treturn tsMorphProject.getSourceFiles();\n\t\t}"
+    },
+    "getCompilerOptions": {
+     "$notData": "function",
+     "source": "getCompilerOptions() {\n\t\t\treturn tsMorphProject.getCompilerOptions();\n\t\t}"
+    }
+   },
+   "outputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9e2999f84e7a",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns the same instance for the same path"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+   ],
+   "output": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json",
+    "_project": {
+     "$notData": "instance of Project"
+    },
+    "getSourceFiles": {
+     "$notData": "function",
+     "source": "getSourceFiles() {\n\t\t\treturn tsMorphProject.getSourceFiles();\n\t\t}"
+    },
+    "getCompilerOptions": {
+     "$notData": "function",
+     "source": "getCompilerOptions() {\n\t\t\treturn tsMorphProject.getCompilerOptions();\n\t\t}"
+    }
+   },
+   "outputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c59e7114ba46",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > error handling > includes a hint about valid paths in the error message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/nope/tsconfig.json",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/nope/tsconfig.json"
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "tsconfig not found: /nope/tsconfig.json\nProvide a valid path to tsconfig.json, e.g. project('tsconfig.json') or project('./packages/app/tsconfig.json')",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "project"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d8f2d134e5d7",
+   "function": "project",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns different instances for different tsconfig files"
+    }
+   ],
+   "calls": 1,
+   "tooLarge": 10517196
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "byPropertyNames",
+ "modules": [
+  "builders/correspondence-builder"
+ ],
+ "cases": [
+  {
+   "key": "dd92abd6a26c",
+   "function": "byPropertyNames",
+   "module": "builders/correspondence-builder",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/correspondence-builder.test.ts",
+     "test": "crossProject() > keyFn vocabulary > byPropertyNames() keys a type by each property name (one subject → many keys)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "getProperties": {
+        "$notData": "function",
+        "source": "() => [{ getName: () => \"a\" }, { getName: () => \"b\" }]"
+       }
+      }
+     ],
+     "output": [
+      "a",
+      "b"
+     ],
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  }
+ ]
+}

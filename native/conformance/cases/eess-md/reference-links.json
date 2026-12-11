@@ -1,0 +1,1769 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/reference-links.test.ts",
+ "corpora": {
+  "da8ff64d3a653ae3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nA [full][gone] link, a [collapsed][] one, a [shortcut] one and a [numbered][1] one.\n\nAnd [one that resolves][ok], and [Text][FOO] by a label in another case.\n\n[gone]: ./gone-full.md\n[collapsed]: ./gone-collapsed.md\n[shortcut]: ./gone-shortcut.md\n[1]: ./gone-numbered.md\n[ok]: ./b.md\n[foo]: ./gone-case.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/93c30109645d1814",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "96458a4d8368be40": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [the street][STRASSE].\n\n[straße]: ./gone.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6b08c849ec728a48",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d6becef9146353be": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nFirst [a][d], then [b][d], then [c][d].\n\n[d]: ./gone.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/09014b6a709e502a",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "290c5ff5ec9c06a2": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[a][d] and [b][d].\n\n[d]: ./old/moved.md\n",
+      "docs/new/moved.md": "# Moved\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ec37d20d29ddadbd",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/moved.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fc393c33d1604c85": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[b][ok], and [WIP] and > [!NOTE] text.\n\n[ok]: ./b.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/aa93290a08c15320",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "abafcdf5fe14220f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n**Related to:** [B](./b.md)\n",
+      "docs/b.md": "# B\n\n**Related to:** [A][a]\n\n[a]: ./a.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7bd10f2a0bd8f9b1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a96e0678e93cf011": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n**Related to:** [c](./c.md) and [d][d]\n\n[d]: ./gone.md\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2b44a949fa3d6217",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "db9588c2e698fbaa": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n**Related to:** [b][d], [c][d]\n\n[d]: ./old/b.md\n",
+      "docs/new/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5117f2ce45061a9d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ab2f47a3e219fe49": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [x][d].\n\n[d]: ./gone.md\n[d]: ./b.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e24ad7d0d5f09d41",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "89275b383140304a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [x][d].\n\n[d]: ./b.md\n[d]: ./gone.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8ce451bb2c6cc57c",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d8811e31d9a659db": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [./old/moved.md].\n\n[./old/moved.md]: ./old/moved.md\n",
+      "docs/new/moved.md": "# M\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6fe7ea7ac983f9f0",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/moved.md",
+     "frozen": false
+    }
+   ]
+  },
+  "21eba7bacb77f7f6": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [x][d].\n\n[d]: <./old/a\\>b.md> \"./old/a>b.md\"\n",
+      "docs/new/a>b.md": "# M\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/0ba7c46a9128f62a",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/a>b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e9c5f27b607ece40": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [x][d].\n\n[d]: <./old/moved.md> \"Moved\"\n",
+      "docs/new/moved.md": "# M\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/312a4b55ba72d29f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/moved.md",
+     "frozen": false
+    }
+   ]
+  },
+  "5d2c086ca29a4d06": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n  See [g].\n\n  [g]: ./gone.md\n---\n\n# A\n\n[ok](./b.md)\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a3d37575eac98df6",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ab611dd5730b5e40": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n## With\n\nSee [b][b].\n\n## Without\n\nNo link.\n\n[b]: ./b.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3fa8260ea328496e",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "95662ce21fdc2743": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n**Related to:** [b][d], [c][e]\n\n[d]: ./gone-d.md\n[e]: ./gone-e.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8f40ae1d62fcf91c",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4c6bcc6146c507f3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\ntags: [adr]\n---\n\n# A\n\n[ok](./b.md)\n\n[adr]: ./gone.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7c6a134cdd270623",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "022a7d71f90a5d99": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [x][d].\n\n[d]: ./old/m&amp;amp;\n",
+      "docs/new/m&amp;": "# M\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/cc4b80406a0d50ac",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6cebc92af2681087": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [x][a\\*b].\n\n[a\\*b]: ./gone.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3474ea1c38b841e2",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "49a6eb65ce59",
+   "tests": [
+    "links() reads a reference-style link (bug 0558) > a broken reference link of each form is reported at its definition, naming the label",
+    "links() reads a reference-style link (bug 0558) > examined counts each reference link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "da8ff64d3a653ae3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "da8ff64d3a653ae3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone-full.md",
+     "file": "/__eess_text_corpus__/93c30109645d1814/docs/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "broken link: \"./gone-full.md\" does not resolve to a file in the repo (the definition of [gone])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | And [one that resolves][ok], and [Text][FOO] by a label in another case.\n     6 | \n  >  7 | [gone]: ./gone-full.md\n     8 | [collapsed]: ./gone-collapsed.md\n     9 | [shortcut]: ./gone-shortcut.md\n    10 | [1]: ./gone-numbered.md",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone-collapsed.md",
+     "file": "/__eess_text_corpus__/93c30109645d1814/docs/a.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "broken link: \"./gone-collapsed.md\" does not resolve to a file in the repo (the definition of [collapsed])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | And [one that resolves][ok], and [Text][FOO] by a label in another case.\n     6 | \n     7 | [gone]: ./gone-full.md\n  >  8 | [collapsed]: ./gone-collapsed.md\n     9 | [shortcut]: ./gone-shortcut.md\n    10 | [1]: ./gone-numbered.md\n    11 | [ok]: ./b.md",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone-shortcut.md",
+     "file": "/__eess_text_corpus__/93c30109645d1814/docs/a.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "broken link: \"./gone-shortcut.md\" does not resolve to a file in the repo (the definition of [shortcut])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | [gone]: ./gone-full.md\n     8 | [collapsed]: ./gone-collapsed.md\n  >  9 | [shortcut]: ./gone-shortcut.md\n    10 | [1]: ./gone-numbered.md\n    11 | [ok]: ./b.md\n    12 | [foo]: ./gone-case.md",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone-numbered.md",
+     "file": "/__eess_text_corpus__/93c30109645d1814/docs/a.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "broken link: \"./gone-numbered.md\" does not resolve to a file in the repo (the definition of [1])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 | [gone]: ./gone-full.md\n     8 | [collapsed]: ./gone-collapsed.md\n     9 | [shortcut]: ./gone-shortcut.md\n  > 10 | [1]: ./gone-numbered.md\n    11 | [ok]: ./b.md\n    12 | [foo]: ./gone-case.md\n    13 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone-case.md",
+     "file": "/__eess_text_corpus__/93c30109645d1814/docs/a.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "broken link: \"./gone-case.md\" does not resolve to a file in the repo (the definition of [foo])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 | [shortcut]: ./gone-shortcut.md\n    10 | [1]: ./gone-numbered.md\n    11 | [ok]: ./b.md\n  > 12 | [foo]: ./gone-case.md\n    13 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "ffde31a1f4bd",
+   "tests": [
+    "links() reads a reference-style link (bug 0558) > a label matches its definition by Unicode case fold, as the spec says"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "96458a4d8368be40"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "96458a4d8368be40"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/6b08c849ec728a48/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [straße])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | See [the street][STRASSE].\n    4 | \n  > 5 | [straße]: ./gone.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3c9b648afade",
+   "tests": [
+    "links() reads a reference-style link (bug 0558) > one definition used by several references is one finding, at the definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d6becef9146353be"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d6becef9146353be"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/09014b6a709e502a/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [d])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | First [a][d], then [b][d], then [c][d].\n    4 | \n  > 5 | [d]: ./gone.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "1f419e7125e1",
+   "tests": [
+    "links() reads a reference-style link (bug 0558) > a moved target gets one fix, over the definition’s URL"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "290c5ff5ec9c06a2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "290c5ff5ec9c06a2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/moved.md",
+     "file": "/__eess_text_corpus__/ec37d20d29ddadbd/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./old/moved.md\" does not resolve to a file in the repo (the definition of [d])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | [a][d] and [b][d].\n    4 | \n  > 5 | [d]: ./old/moved.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/ec37d20d29ddadbd/docs/a.md",
+      "start": 30,
+      "end": 44,
+      "replacement": "./new/moved.md",
+      "describe": "rewrite link \"./old/moved.md\" → \"./new/moved.md\""
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "34a87b731ade",
+   "tests": [
+    "links() reads a reference-style link (bug 0558) > a reference link that resolves, and the text of an undefined one, produce nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fc393c33d1604c85"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fc393c33d1604c85"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "55597060c5ee",
+   "tests": [
+    "beLinkedBack() counts a link back written as a reference (bug 0558) > a link back by reference answers the link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "abafcdf5fe14220f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "abafcdf5fe14220f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "19ba409b7793",
+   "tests": [
+    "areLabelled() reads a declaration of reference links (bug 0558) > a reference link in a declaration is selected and resolved, not reported unread"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a96e0678e93cf011"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a96e0678e93cf011"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/2b44a949fa3d6217/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [d])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | **Related to:** [c](./c.md) and [d][d]\n    4 | \n  > 5 | [d]: ./gone.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "403c910c5bda",
+   "tests": [
+    "a reference-style link is judged once, at its definition, by every rule (bug 0558) > beLinkedBack(): two references to one moved definition are one finding, with one fix"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "db9588c2e698fbaa"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "db9588c2e698fbaa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/__eess_text_corpus__/5117f2ce45061a9d/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "./old/b.md does not exist (the definition of [d])",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | **Related to:** [b][d], [c][d]\n    4 | \n  > 5 | [d]: ./old/b.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/5117f2ce45061a9d/docs/a.md",
+      "start": 42,
+      "end": 52,
+      "replacement": "./new/b.md",
+      "describe": "rewrite link \"./old/b.md\" → \"./new/b.md\""
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "9e2a2f1b0ac3",
+   "tests": [
+    "a reference-style link is judged once, at its definition, by every rule (bug 0558) > the first of two matching definitions is the one used, in either order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ab2f47a3e219fe49"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ab2f47a3e219fe49"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/e24ad7d0d5f09d41/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [d])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | See [x][d].\n    4 | \n  > 5 | [d]: ./gone.md\n    6 | [d]: ./b.md\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "eb74ffb960df",
+   "tests": [
+    "a reference-style link is judged once, at its definition, by every rule (bug 0558) > the first of two matching definitions is the one used, in either order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "89275b383140304a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "89275b383140304a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "af0bdfaf5fcc",
+   "tests": [
+    "a fix rewrites the definition’s URL, never its title or label (bug 0558) > a label that equals the URL: the fix is over the URL, after the label"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d8811e31d9a659db"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d8811e31d9a659db"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/moved.md",
+     "file": "/__eess_text_corpus__/6fe7ea7ac983f9f0/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./old/moved.md\" does not resolve to a file in the repo (the definition of [./old/moved.md])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | See [./old/moved.md].\n    4 | \n  > 5 | [./old/moved.md]: ./old/moved.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/6fe7ea7ac983f9f0/docs/a.md",
+      "start": 46,
+      "end": 60,
+      "replacement": "./new/moved.md",
+      "describe": "rewrite link \"./old/moved.md\" → \"./new/moved.md\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "97633b79bdc7",
+   "tests": [
+    "a fix rewrites the definition’s URL, never its title or label (bug 0558) > an escaped URL whose title holds the decoded URL gets no fix, not a fix to the title"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "21eba7bacb77f7f6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "21eba7bacb77f7f6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/a>b.md",
+     "file": "/__eess_text_corpus__/0ba7c46a9128f62a/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./old/a>b.md\" does not resolve to a file in the repo (the definition of [d])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | See [x][d].\n    4 | \n  > 5 | [d]: <./old/a\\>b.md> \"./old/a>b.md\"\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "6a15899d3806",
+   "tests": [
+    "a fix rewrites the definition’s URL, never its title or label (bug 0558) > an angle-bracketed URL with a title: the fix is over the URL"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e9c5f27b607ece40"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e9c5f27b607ece40"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/moved.md",
+     "file": "/__eess_text_corpus__/312a4b55ba72d29f/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./old/moved.md\" does not resolve to a file in the repo (the definition of [d])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | See [x][d].\n    4 | \n  > 5 | [d]: <./old/moved.md> \"Moved\"\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/312a4b55ba72d29f/docs/a.md",
+      "start": 24,
+      "end": 38,
+      "replacement": "./new/moved.md",
+      "describe": "rewrite link \"./old/moved.md\" → \"./new/moved.md\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8d709edcd8d1",
+   "tests": [
+    "front matter that holds a reference-style link is read as Markdown (bug 0558) > a broken reference link in a YAML-shaped first block is reported, as an inline one is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5d2c086ca29a4d06"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5d2c086ca29a4d06"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/a3d37575eac98df6/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [g])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | a: |\n    3 |   See [g].\n    4 | \n  > 5 |   [g]: ./gone.md\n    6 | ---\n    7 | \n    8 | # A",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "4e2324c6b57d",
+   "tests": [
+    "sections().should().haveLink() counts a reference-style link (bug 0558) > the condition form holds for a section whose only link is reference-style"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ab611dd5730b5e40"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ab611dd5730b5e40"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should hold a link",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md:7",
+     "file": "/__eess_text_corpus__/3fa8260ea328496e/docs/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "section \"Without\" holds no link",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | See [b][b].\n     6 | \n  >  7 | ## Without\n     8 | \n     9 | No link.\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "acfffb119db0",
+   "tests": [
+    "PR #282 re-checks (bug 0558) > beLinkedBack(): two broken definitions in one document are two findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "95662ce21fdc2743"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "95662ce21fdc2743"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone-d.md",
+     "file": "/__eess_text_corpus__/8f40ae1d62fcf91c/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "./gone-d.md does not exist (the definition of [d])",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | **Related to:** [b][d], [c][e]\n    4 | \n  > 5 | [d]: ./gone-d.md\n    6 | [e]: ./gone-e.md\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone-e.md",
+     "file": "/__eess_text_corpus__/8f40ae1d62fcf91c/docs/a.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "./gone-e.md does not exist (the definition of [e])",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    3 | **Related to:** [b][d], [c][e]\n    4 | \n    5 | [d]: ./gone-d.md\n  > 6 | [e]: ./gone-e.md\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "63a942e52cf5",
+   "tests": [
+    "PR #282 re-checks (bug 0558) > a YAML list shaped like a reference to a body definition is read as Markdown, its link checked"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4c6bcc6146c507f3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4c6bcc6146c507f3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/7c6a134cdd270623/docs/a.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [adr])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | [ok](./b.md)\n     8 | \n  >  9 | [adr]: ./gone.md\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "a43a527f33cf",
+   "tests": [
+    "PR #282 re-checks (bug 0558) > a destination holding an entity gets no fix, not one over part of it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "022a7d71f90a5d99"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "022a7d71f90a5d99"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/m&amp;",
+     "file": "/__eess_text_corpus__/cc4b80406a0d50ac/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./old/m&amp;\" does not resolve to a file in the repo (the definition of [d])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | See [x][d].\n    4 | \n  > 5 | [d]: ./old/m&amp;amp;\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1cf6d9ce5bff",
+   "tests": [
+    "a finding names a definition’s label as the source writes it (bug 0558) > an escaped label is named with its escape, so the author can find it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6cebc92af2681087"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6cebc92af2681087"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/3474ea1c38b841e2/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [a\\*b])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | See [x][a\\*b].\n    4 | \n  > 5 | [a\\*b]: ./gone.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

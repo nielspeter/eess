@@ -1,0 +1,146 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/helpers/comment-matcher-reports-every-hit.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "d6d5d6679585",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > names the comment line inside a callback, which is a separate code path"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "items"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notHaveCallbackContaining",
+          "from": "internal:conditions/call.ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "comment",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "@ts-ignore"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'items' should not have callback containing comment containing '@ts-ignore'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "items.map",
+     "file": "<EESS>/packages/ts/tests/fixtures/comments/src/callbacks.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "items.map has callback containing comment containing '@ts-ignore' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::<EESS>/packages/ts/tests/fixtures/comments/src/callbacks.ts::run::items.map :: comment containing '@ts-ignore'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the comment matcher reports every hit, once, at the right line (bug 0034) > names the comment line inside a callback, which is a separate code path"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the comment matcher reports every hit, once, at the right line (bug 0034) > names the comment line inside a callback, which is a separate code path": 1
+     }
+    }
+   ]
+  }
+ ]
+}

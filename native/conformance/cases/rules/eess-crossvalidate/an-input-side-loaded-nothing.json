@@ -1,0 +1,1463 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "crossvalidate",
+ "testFile": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+ "trees": {
+  "6f9d1ee52d6fef6e": {
+   "root": "/tmp/eess-0642-feature-88TzH2",
+   "files": {
+    "/tmp/eess-0642-feature-88TzH2/draft.feature": "Feature: A draft\n"
+   },
+   "dirs": [],
+   "links": {}
+  }
+ },
+ "cases": [
+  {
+   "key": "16bab6d52523",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a correspondence preset over an input that loaded nothing (bug 0477) > diagramMatchesCode over an empty diagram and an empty project reports the empty source, once"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "diagramMatchesCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "diagramMatchesCode",
+      "from": "crossvalidate:mermaid-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\n"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "crossval/diagram-completeness",
+      "ruleId": "crossval/diagram-completeness",
+      "element": "crossval/diagram-completeness",
+      "file": "",
+      "line": 0,
+      "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "because": "the diagram and the code must agree on which classes exist",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "74bae9d2d655",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a correspondence preset over an input that loaded nothing (bug 0477) > adrCitationsResolve over an empty corpus and an empty project reports the empty source, once"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+            "roots": [
+             "**/*.md"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "crossval/adr-citations-resolve",
+      "ruleId": "crossval/adr-citations-resolve",
+      "element": "crossval/adr-citations-resolve",
+      "file": "",
+      "line": 0,
+      "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "because": "an ADR that cites a test must cite one that exists",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "72f963a62dd2",
+   "tests": [],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+            "roots": [
+             "**/*.md"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "crossval/adr-citations-resolve",
+      "ruleId": "crossval/adr-citations-resolve",
+      "element": "crossval/adr-citations-resolve",
+      "file": "",
+      "line": 0,
+      "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "because": "an ADR that cites a test must cite one that exists",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": [],
+   "notNaming": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "one input that loaded nothing beside one that loaded (bug 0477) > adrCitationsResolve over an empty corpus and a project that loads reports the empty corpus"
+    }
+   ]
+  },
+  {
+   "key": "3405e0d89f72",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "one input that loaded nothing beside one that loaded (bug 0477) > embeddedDiagramsMatchCode reports an empty project once, however many diagram blocks"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpusFromText",
+          "from": "md:corpus",
+          "args": [
+           {
+            "docs/a.md": "# A\n\n```mermaid\nclassDiagram\nclass Calculator\n```\n\n```mermaid\nclassDiagram\nclass Calculator\n```\n"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "crossval/embedded-diagram",
+      "element": "Calculator",
+      "file": "/__eess_text_corpus__/652fd64014ba0f83/docs/a.md",
+      "line": 3,
+      "message": "diagram class (in docs/a.md) \"Calculator\" has no matching TS class",
+      "codeFrame": {
+       "$undefined": true
+      }
+     },
+     {
+      "rule": "correspondence",
+      "ruleId": "crossval/embedded-diagram",
+      "element": "Calculator",
+      "file": "/__eess_text_corpus__/652fd64014ba0f83/docs/a.md",
+      "line": 8,
+      "message": "diagram class (in docs/a.md) \"Calculator\" has no matching TS class",
+      "codeFrame": {
+       "$undefined": true
+      }
+     },
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "4ca07f3f8881",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > scenarioTestsResolve under expectEmpty reports the empty source, not green"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "f4c931735f4c",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > under the default mode, it throws"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "emitter/source-empty",
+        "ruleId": "emitter/source-empty",
+        "element": "emitter/source-empty",
+        "file": "",
+        "line": 0,
+        "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+        "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "props": {
+       "examined": 0,
+       "sourceEmpty": true,
+       "declaredEmpty": true
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: emitter/source-empty\n\n  this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.\n  Fix: this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: emitter/source-empty\n\n  this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.\n  Fix: this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+   ]
+  },
+  {
+   "key": "8be0fff28c73",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > CONTROL: over a project that loads files, the declaration expires on citations and holds over none"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/expired-declaration",
+      "ruleId": "emitter/expired-declaration",
+      "element": "emitter/expired-declaration",
+      "file": "",
+      "line": 0,
+      "message": "this verdict was declared empty but examined 4 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand.",
+      "suggestion": "this verdict was declared empty but examined 4 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 4
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "909a4651a99f",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > CONTROL: over a project that loads files, the declaration expires on citations and holds over none"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenariosCovered",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenariosCovered",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "include": {
+         "opaque": "function",
+         "source": "() => false"
+        },
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "0ffe3f04dcfd",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > scenariosCovered under expectEmpty, with nothing in scope, reports the empty source"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenariosCovered",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenariosCovered",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "include": {
+         "opaque": "function",
+         "source": "() => false"
+        },
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "5957171ebcc7",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > scenarioExemptionsCurrent reports the empty test side beside the exemptions it counted"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioExemptionsCurrent",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioExemptionsCurrent",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "isExempt": {
+         "opaque": "function",
+         "source": "(s) => s.tags.includes(\"wip\")"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "0a378fcf80d7",
+   "tests": [],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioExemptionsCurrent",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioExemptionsCurrent",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "isExempt": {
+         "opaque": "function",
+         "source": "(s) => s.tags.includes(\"wip\")"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "an exempt scenario should have its exemption removed once a test cites it",
+      "ruleId": "crossval/scenario-exemption-stale",
+      "element": "features/nested/dup.feature › Another dup scenario",
+      "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested/dup.feature",
+      "line": 3,
+      "message": "scenario \"Another dup scenario\" is exempt but tests/fixtures/gherkin-ts/covered/all.cases.ts:8 already cites it",
+      "because": "an exemption that has outlived its reason is a silent hole in the coverage gate",
+      "suggestion": "if the scenario is genuinely done, remove the exempting tag; if the exemption is still intentional (flaky, partial, tracked elsewhere), narrow isExempt to exclude it"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": [],
+   "notNaming": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > CONTROL: over a project that loads files, the declaration and the counts behave as before"
+    }
+   ]
+  },
+  {
+   "key": "93a800c1e798",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > scenariosCovered and scenarioTestsResolve over an empty feature set, under expectEmpty, report it"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenariosCovered",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenariosCovered",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+            "roots": [
+             "**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "43dcc495251b",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > scenariosCovered and scenarioTestsResolve over an empty feature set, under expectEmpty, report it"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+            "roots": [
+             "**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "c7a6c26032d9",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > embeddedDiagramsMatchCode over an empty corpus, under expectEmpty, reports it"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+            "roots": [
+             "**/*.md"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "38070a87fe83",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > scenarioExemptionsCurrent over an empty feature set, under expectEmpty, reports it"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioExemptionsCurrent",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioExemptionsCurrent",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+            "roots": [
+             "**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "isExempt": {
+         "opaque": "function",
+         "source": "(s) => s.tags.includes(\"wip\")"
+        },
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "59f1fb3ff81e",
+   "tests": [],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenariosCovered",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenariosCovered",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "/tmp/eess-0642-feature-88TzH2",
+            "roots": [
+             "**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [
+    "6f9d1ee52d6fef6e"
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": [],
+   "notNaming": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > a feature file with no scenario yet is a loaded source: the declaration holds"
+    }
+   ]
+  },
+  {
+   "key": "392ed4a0bdf4",
+   "tests": [],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "/tmp/eess-0642-feature-88TzH2",
+            "roots": [
+             "**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return",
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [
+    "6f9d1ee52d6fef6e"
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": [],
+   "notNaming": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > a feature file with no scenario yet is a loaded source: the declaration holds"
+    }
+   ]
+  }
+ ]
+}

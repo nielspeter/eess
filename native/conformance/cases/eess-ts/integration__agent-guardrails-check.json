@@ -1,0 +1,449 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/agent-guardrails-check.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "721faa48c42c",
+   "tests": [
+    "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-inline-logic/parseInt",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/mistakes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "parseInt"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-inline-logic/parseInt",
+        "because": "an inline parseInt call is logic that belongs behind a named helper",
+        "suggestion": "extract the parseInt call into a named helper function",
+        "imperative": "Do NOT call parseInt inline — extract it behind a named helper",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-inline-logic/parseInt'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/mistakes.ts\" should not contain call to 'parseInt'",
+     "ruleId": "preset/agent/no-inline-logic/parseInt",
+     "severity": "error",
+     "element": "parseCount",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseCount contains call to 'parseInt' at line 2",
+     "because": "an inline parseInt call is logic that belongs behind a named helper",
+     "suggestion": "extract the parseInt call into a named helper function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts::parseCount::call to 'parseInt'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "78ed5088c6f8",
+   "tests": [
+    "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-generic-errors",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/mistakes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoGenericErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-generic-errors",
+        "because": "a generic Error loses the type/context callers need to handle it",
+        "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+        "imperative": "Do NOT throw new Error() — throw a domain-specific error class",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/mistakes.ts\" should not contain new 'Error'",
+     "ruleId": "preset/agent/no-generic-errors",
+     "severity": "error",
+     "element": "boom",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "boom contains new 'Error' at line 6",
+     "because": "a generic Error loses the type/context callers need to handle it",
+     "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts::boom::new 'Error'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7dd376ec592f",
+   "tests": [
+    "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-copy-paste",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.9
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-copy-paste",
+        "because": "near-identical bodies are copy-paste instead of reuse",
+        "suggestion": "extract the shared logic into one function",
+        "imperative": "Do NOT duplicate a function body — extract the shared logic",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-copy-paste'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.9, minLines >= 5, minDistinctVocabulary >= 8)",
+     "ruleId": "preset/agent/no-copy-paste",
+     "severity": "warn",
+     "element": "dupOne",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "dupOne (<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts:17) is 100% similar to dupTwo (<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts:26) — 1 varying axis: x -> y",
+     "because": "near-identical bodies are copy-paste instead of reuse",
+     "suggestion": "extract the shared logic into one function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts#dupOne::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts#dupTwo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "agentGuardrails through the check pipeline > emits ONE JSON document; errors set the exit, the copy-paste warn does not": [
+   "fn ts:cli/commands/check.ts#runCheck",
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ]
+ }
+}

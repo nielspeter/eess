@@ -1,0 +1,2349 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-dead-discovery-glob-fails.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "fdbb4989693f",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > smells: a dead inFolder glob is a configuration finding",
+    "doctor and the build agree about a dead DISCOVERY glob (review M3) > a dead smells discovery glob is a fault in diagnose() AND at check time"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/no-such-folder/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in **/no-such-folder/** (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/no-such-folder/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's discovery glob inFolder(\"**/no-such-folder/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's discovery glob inFolder(\"**/no-such-folder/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > smells: a dead inFolder glob is a configuration finding",
+      "doctor and the build agree about a dead DISCOVERY glob (review M3) > a dead smells discovery glob is a fault in diagnose() AND at check time"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > smells: a dead inFolder glob is a configuration finding": 1,
+      "doctor and the build agree about a dead DISCOVERY glob (review M3) > a dead smells discovery glob is a fault in diagnose() AND at check time": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e4b27c9ebb2c",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > smells CONTROL: a live inFolder glob produces no configuration finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/duplicate-bodies/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in **/duplicate-bodies/** (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts#parseWebhookOrder::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > smells CONTROL: a live inFolder glob produces no configuration finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > smells CONTROL: a live inFolder glob produces no configuration finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "84e31dc4f7f1",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > graphql resolvers: a dead discovery glob went from 0 findings to 1"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/no-such-resolvers/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "^eval$",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers should not contain call matching /^eval$/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/no-such-resolvers/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's discovery glob resolvers(p, \"**/no-such-resolvers/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's discovery glob resolvers(p, \"**/no-such-resolvers/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > graphql resolvers: a dead discovery glob went from 0 findings to 1"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > graphql resolvers: a dead discovery glob went from 0 findings to 1": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "44dfecdda52f",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > graphql CONTROL: a live glob is not reported as a DEAD one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/duplicate-bodies/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "^eval$",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers should not contain call matching /^eval$/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvers should not contain call matching /^eval$/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 resolvers (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 resolvers (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > graphql CONTROL: a live glob is not reported as a DEAD one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > graphql CONTROL: a live glob is not reported as a DEAD one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0891d727fe96",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/src/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [routes, ghost] should have a matching counterpart in the paired layer",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "75ce16843867",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/src/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveConsistentExports",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "function",
+            "source": "() => [\"X\"]"
+           },
+           {
+            "opaque": "function",
+            "source": "() => []"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [routes, ghost] should have consistent exports between paired layers",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1642b2b58166",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/src/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "never reached",
+           {
+            "opaque": "function",
+            "source": "() => null"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [routes, ghost] should never reached",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fb585771f2c4",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/src/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e1c3b1982d28",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/src/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveConsistentExports",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "function",
+            "source": "(f) => [f.getBaseName()]"
+           },
+           {
+            "opaque": "function",
+            "source": "(f) => [f.getBaseName()]"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [routes, schemas] should have consistent exports between paired layers",
+     "ruleId": null,
+     "severity": "error",
+     "element": "order-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/order-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Symbol \"order-route.ts\" in \"order-route.ts\" (routes) has no counterpart in \"product-schema.ts\" (schemas)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "cross-layer [routes, schemas] should have consistent exports between paired layers",
+     "ruleId": null,
+     "severity": "error",
+     "element": "order-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/order-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Symbol \"order-route.ts\" in \"order-route.ts\" (routes) has no counterpart in \"user-schema.ts\" (schemas)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "cross-layer [routes, schemas] should have consistent exports between paired layers",
+     "ruleId": null,
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Symbol \"user-route.ts\" in \"user-route.ts\" (routes) has no counterpart in \"product-schema.ts\" (schemas)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "cross-layer [routes, schemas] should have consistent exports between paired layers",
+     "ruleId": null,
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Symbol \"user-route.ts\" in \"user-route.ts\" (routes) has no counterpart in \"user-schema.ts\" (schemas)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b1570975e0b1",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/src/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "always satisfied",
+           {
+            "opaque": "function",
+            "source": "() => null"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "71fc50650f31",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > slice OWNS its discovery, so the gate stays out — all-empty"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "matching(\"**/nowhere-at-all/**\") resolved no slices: the prefix \"nowhere-at-all/\" was not found in any of this project's 8 file paths. Compare it against a real path — the segment after the prefix names each slice (a directory when files are nested under it, otherwise each matching file name). A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > slice OWNS its discovery, so the gate stays out — all-empty"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > slice OWNS its discovery, so the gate stays out — all-empty": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2dc8549a5ff3",
+   "tests": [
+    "a dead discovery glob fails at every entry point (plan 0080) > slice OWNS its discovery — one empty entry among populated ones still passes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "real": "**/src/**",
+        "ghost": "**/does-not-exist/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a dead discovery glob fails at every entry point (plan 0080) > slice OWNS its discovery — one empty entry among populated ones still passes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a dead discovery glob fails at every entry point (plan 0080) > slice OWNS its discovery — one empty entry among populated ones still passes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9092797d1357",
+   "tests": [
+    "doctor and the build agree about a dead DISCOVERY glob (review M3) > a dead .layer() glob is a fault in diagnose() AND at check time",
+    "a condition declares discovery ownership, not its builder (plan 0081) > VACUITY: that fixture really does resolve a dead layer",
+    "a condition declares discovery ownership, not its builder (plan 0081) > haveMatchingCounterpart owns it, so its layer-naming finding survives"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "live",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [live, ghost] should have a matching counterpart in the paired layer",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "doctor and the build agree about a dead DISCOVERY glob (review M3) > a dead .layer() glob is a fault in diagnose() AND at check time",
+      "a condition declares discovery ownership, not its builder (plan 0081) > VACUITY: that fixture really does resolve a dead layer",
+      "a condition declares discovery ownership, not its builder (plan 0081) > haveMatchingCounterpart owns it, so its layer-naming finding survives"
+     ],
+     "executions": 3,
+     "byTest": {
+      "doctor and the build agree about a dead DISCOVERY glob (review M3) > a dead .layer() glob is a fault in diagnose() AND at check time": 1,
+      "a condition declares discovery ownership, not its builder (plan 0081) > VACUITY: that fixture really does resolve a dead layer": 1,
+      "a condition declares discovery ownership, not its builder (plan 0081) > haveMatchingCounterpart owns it, so its layer-naming finding survives": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cb2a9463c05b",
+   "tests": [
+    "a condition declares discovery ownership, not its builder (plan 0081) > DEFAULT: an untagged condition is covered by the gate, not exempted"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function",
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "live",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "be untagged, and therefore covered by the gate",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "unnamed",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/src/nowhere-at-all/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's discovery glob layer(\"ghost\", \"**/src/nowhere-at-all/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's discovery glob layer(\"ghost\", \"**/src/nowhere-at-all/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a condition declares discovery ownership, not its builder (plan 0081) > DEFAULT: an untagged condition is covered by the gate, not exempted"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a condition declares discovery ownership, not its builder (plan 0081) > DEFAULT: an untagged condition is covered by the gate, not exempted": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6aef6b9ffc04",
+   "tests": [
+    "a condition declares discovery ownership, not its builder (plan 0081) > haveConsistentExports owns it, so its layer-naming finding survives"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "live",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveConsistentExports",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "function",
+            "source": "() => []"
+           },
+           {
+            "opaque": "function",
+            "source": "() => []"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [live, ghost] should have consistent exports between paired layers",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a condition declares discovery ownership, not its builder (plan 0081) > haveConsistentExports owns it, so its layer-naming finding survives"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a condition declares discovery ownership, not its builder (plan 0081) > haveConsistentExports owns it, so its layer-naming finding survives": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "458845c35972",
+   "tests": [
+    "a condition declares discovery ownership, not its builder (plan 0081) > satisfyPairCondition owns it, so its layer-naming finding survives"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "live",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "a custom pair assertion",
+           {
+            "opaque": "function",
+            "source": "() => null"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [live, ghost] should a custom pair assertion",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a condition declares discovery ownership, not its builder (plan 0081) > satisfyPairCondition owns it, so its layer-naming finding survives"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a condition declares discovery ownership, not its builder (plan 0081) > satisfyPairCondition owns it, so its layer-naming finding survives": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0827a19d0448",
+   "tests": [
+    "a condition declares discovery ownership, not its builder (plan 0081) > the ownership mark cannot be read off a shipped condition, or forged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function",
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "live",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "a copy of every own property a real condition exposes",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "unnamed",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/src/nowhere-at-all/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's discovery glob layer(\"ghost\", \"**/src/nowhere-at-all/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's discovery glob layer(\"ghost\", \"**/src/nowhere-at-all/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a condition declares discovery ownership, not its builder (plan 0081) > the ownership mark cannot be read off a shipped condition, or forged"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a condition declares discovery ownership, not its builder (plan 0081) > the ownership mark cannot be read off a shipped condition, or forged": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "doctor and the build agree about a dead DISCOVERY glob (review M3) > a dead smells discovery glob is a fault in diagnose() AND at check time": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "a dead discovery glob fails at every entry point (plan 0080) > a dead FINAL layer is reported, by all three conditions alike": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "a dead discovery glob fails at every entry point (plan 0080) > CONTROL: every layer live — none of the three reports a configuration finding": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "doctor and the build agree about a dead DISCOVERY glob (review M3) > a dead .layer() glob is a fault in diagnose() AND at check time": [
+   "fn ts:core/diagnose.ts#diagnose",
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "a condition declares discovery ownership, not its builder (plan 0081) > VACUITY: that fixture really does resolve a dead layer": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "a condition declares discovery ownership, not its builder (plan 0081) > haveMatchingCounterpart owns it, so its layer-naming finding survives": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "a condition declares discovery ownership, not its builder (plan 0081) > DEFAULT: an untagged condition is covered by the gate, not exempted": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "a condition declares discovery ownership, not its builder (plan 0081) > haveConsistentExports owns it, so its layer-naming finding survives": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "a condition declares discovery ownership, not its builder (plan 0081) > satisfyPairCondition owns it, so its layer-naming finding survives": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "a condition declares discovery ownership, not its builder (plan 0081) > the ownership mark cannot be read off a shipped condition, or forged": [
+   "fn ts:conditions/cross-layer.ts#haveMatchingCounterpart",
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ]
+ }
+}

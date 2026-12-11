@@ -1,0 +1,79 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__security-modules.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "d98a2899d7e0",
+      "rulesFile": "// eess-ts rule case integration__security-modules#d98a2899d7e0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoEval } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-class.ts\")\n    .should()\n    .satisfy(moduleNoEval()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-class.ts\\\" should not contain call to 'eval'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SecurityViolationClass.evaluate\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"SecurityViolationClass.evaluate contains call to 'eval' at line 8\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b758d87bfb29",
+      "rulesFile": "// eess-ts rule case integration__security-modules#b758d87bfb29, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoEval } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/clean-class.ts\")\n    .should()\n    .satisfy(moduleNoEval()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "14257c4c9507",
+      "rulesFile": "// eess-ts rule case integration__security-modules#14257c4c9507, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoProcessEnv } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-class.ts\")\n    .should()\n    .satisfy(moduleNoProcessEnv()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-class.ts\\\" should not contain access to 'process.env'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SecurityViolationClass.getConfig\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts\",\n      \"line\": 16,\n      \"kind\": \"violation\",\n      \"message\": \"SecurityViolationClass.getConfig contains access to 'process.env' at line 16\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "806a18d2790f",
+      "rulesFile": "// eess-ts rule case integration__security-modules#806a18d2790f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoProcessEnv } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/clean-class.ts\")\n    .should()\n    .satisfy(moduleNoProcessEnv()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "71402aa2d7ca",
+      "rulesFile": "// eess-ts rule case integration__security-modules#71402aa2d7ca, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoConsoleLog } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-class.ts\")\n    .should()\n    .satisfy(moduleNoConsoleLog()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-class.ts\\\" should not contain call to 'console.log'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SecurityViolationClass.debug\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts\",\n      \"line\": 20,\n      \"kind\": \"violation\",\n      \"message\": \"SecurityViolationClass.debug contains call to 'console.log' at line 20\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "261ff8ca0e21",
+      "rulesFile": "// eess-ts rule case integration__security-modules#261ff8ca0e21, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoConsoleLog } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/clean-class.ts\")\n    .should()\n    .satisfy(moduleNoConsoleLog()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

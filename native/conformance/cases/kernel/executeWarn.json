@@ -1,0 +1,329 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "executeWarn",
+ "module": "execute-rule",
+ "cases": [
+  {
+   "key": "00f36a19ede4",
+   "function": "executeWarn",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > does not write a notice when the diff filter suppressed nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    {},
+    {
+     "diff": {
+      "filterToChanged": {
+       "$notData": "function",
+       "source": "(violations) => violations"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Element\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Element\n"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "041a97b58319",
+   "function": "executeWarn",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > fires only once per process across two separate rules"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Other",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    {},
+    {
+     "diff": {
+      "filterToChanged": {
+       "$notData": "function",
+       "source": "() => []"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "044c3742bb60",
+   "function": "executeWarn",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > executeWarn writes an activeNotice to stderr when the diff filter suppressed a finding"
+    },
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > fires only once per process across two separate rules"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    {},
+    {
+     "diff": {
+      "filterToChanged": {
+       "$notData": "function",
+       "source": "() => []"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "[eess] Diff-aware mode is active: this run reports only findings in the files changed. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.\n",
+   "stderrWrites": [
+    "[eess] Diff-aware mode is active: this run reports only findings in the files changed. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.\n"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1b58d68ac0db",
+   "function": "executeWarn",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeWarn — bypassFilters escalation > throws for a bypassFilters violation even under .warn()"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "bypassFilters": true
+     }
+    ],
+    {}
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "a rule description",
+       "element": "Element",
+       "file": "src/thing.ts",
+       "line": 1,
+       "message": "something is wrong",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Element\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Element\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "afc432ff869f",
+   "function": "executeWarn",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeWarn — bypassFilters escalation > does not throw for an ordinary (non-bypassFilters) violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    {}
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Element\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Element\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e71d87fee219",
+   "function": "executeWarn",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeWarn — bypassFilters escalation > throws with ONLY the bypassFilters violations, not the ordinary ones alongside them"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Ordinary",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     },
+     {
+      "rule": "a rule description",
+      "element": "Config",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "bypassFilters": true
+     }
+    ],
+    {}
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "a rule description",
+       "element": "Config",
+       "file": "src/thing.ts",
+       "line": 1,
+       "message": "something is wrong",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Ordinary\n\nArchitecture Violation [2 of 2]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Config\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 2]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Ordinary\n\nArchitecture Violation [2 of 2]\n\n  Rule: a rule description\n\n  something is wrong\n  src/thing.ts:1 — Config\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

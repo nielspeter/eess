@@ -1,0 +1,1530 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/reverse-dependency.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "d83bc3b214df",
+   "tests": [
+    "Reverse dependency conditions > onlyBeImportedVia > catches direct import bypassing barrel"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/internal/helper.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyBeImportedVia",
+      "args": [
+       "**/public/**",
+       "**/internal/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/internal/helper.ts\" should only be imported via \"**/public/**\", \"**/internal/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "helper.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/reverse-deps/src/internal/helper.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "helper.ts is imported by src/bad-consumer.ts which does not match [**/public/**, **/internal/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/internal/helper.ts\" should only be imported via \"**/public/**\", \"**/internal/**\"\n\n  helper.ts is imported by src/bad-consumer.ts which does not match [**/public/**, **/internal/**]\n  tests/fixtures/reverse-deps/src/internal/helper.ts:1 — helper.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/internal/helper.ts\" should only be imported via \"**/public/**\", \"**/internal/**\"\n\n  helper.ts is imported by src/bad-consumer.ts which does not match [**/public/**, **/internal/**]\n  tests/fixtures/reverse-deps/src/internal/helper.ts:1 — helper.ts\n"
+     ],
+     "tests": [
+      "Reverse dependency conditions > onlyBeImportedVia > catches direct import bypassing barrel"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > onlyBeImportedVia > catches direct import bypassing barrel": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f0fa7c7cf3f9",
+   "tests": [
+    "Reverse dependency conditions > onlyBeImportedVia > passes when all importers go through allowed paths"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/public/index.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyBeImportedVia",
+      "args": [
+       "**/src/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > onlyBeImportedVia > passes when all importers go through allowed paths"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > onlyBeImportedVia > passes when all importers go through allowed paths": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "906adc8a9635",
+   "tests": [
+    "Reverse dependency conditions > onlyBeImportedVia > module with no importers passes (vacuously true)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/internal/unused.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyBeImportedVia",
+      "args": [
+       "**/public/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > onlyBeImportedVia > module with no importers passes (vacuously true)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > onlyBeImportedVia > module with no importers passes (vacuously true)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1858bff66b04",
+   "tests": [
+    "Reverse dependency conditions > onlyBeImportedVia > multiple allowed globs — any match is OK"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/internal/helper.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyBeImportedVia",
+      "args": [
+       "**/public/**",
+       "**/bad-consumer.ts"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > onlyBeImportedVia > multiple allowed globs — any match is OK"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > onlyBeImportedVia > multiple allowed globs — any match is OK": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "16201db6d4e2",
+   "tests": [
+    "Reverse dependency conditions > beImported > violation on module with zero importers"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/internal/unused.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beImported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/internal/unused.ts\" should be imported by at least one other module",
+     "ruleId": null,
+     "severity": "error",
+     "element": "unused.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/reverse-deps/src/internal/unused.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "unused.ts is not imported by any other module",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/internal/unused.ts\" should be imported by at least one other module\n\n  unused.ts is not imported by any other module\n  tests/fixtures/reverse-deps/src/internal/unused.ts:1 — unused.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/internal/unused.ts\" should be imported by at least one other module\n\n  unused.ts is not imported by any other module\n  tests/fixtures/reverse-deps/src/internal/unused.ts:1 — unused.ts\n"
+     ],
+     "tests": [
+      "Reverse dependency conditions > beImported > violation on module with zero importers"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > beImported > violation on module with zero importers": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "876b9b3dd7ee",
+   "tests": [
+    "Reverse dependency conditions > beImported > passes on module with at least one importer"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/internal/helper.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beImported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > beImported > passes on module with at least one importer"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > beImported > passes on module with at least one importer": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1392e2f68666",
+   "tests": [
+    "Reverse dependency conditions > beImported > entry points can be excluded via .excluding()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/internal/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beImported",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "unused.ts"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > beImported > entry points can be excluded via .excluding()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > beImported > entry points can be excluded via .excluding()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "48db05bd6593",
+   "tests": [
+    "Reverse dependency conditions > haveNoUnusedExports > violation on export with zero external references",
+    "Reverse dependency conditions > haveNoUnusedExports > an own declaration still reports its declaration line (control for 0265)"
+   ],
+   "terminals": [
+    "check",
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/has-unused-export.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNoUnusedExports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/has-unused-export.ts\" should have no unused exports",
+     "ruleId": null,
+     "severity": "error",
+     "element": "has-unused-export.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/reverse-deps/src/has-unused-export.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "has-unused-export.ts exports \"unusedFunction\" which is not referenced by any other file",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/has-unused-export.ts\" should have no unused exports\n\n  has-unused-export.ts exports \"unusedFunction\" which is not referenced by any other file\n  tests/fixtures/reverse-deps/src/has-unused-export.ts:7 — has-unused-export.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/has-unused-export.ts\" should have no unused exports\n\n  has-unused-export.ts exports \"unusedFunction\" which is not referenced by any other file\n  tests/fixtures/reverse-deps/src/has-unused-export.ts:7 — has-unused-export.ts\n"
+     ],
+     "tests": [
+      "Reverse dependency conditions > haveNoUnusedExports > violation on export with zero external references"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > haveNoUnusedExports > violation on export with zero external references": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > haveNoUnusedExports > an own declaration still reports its declaration line (control for 0265)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > haveNoUnusedExports > an own declaration still reports its declaration line (control for 0265)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "773d27c23074",
+   "tests": [
+    "Reverse dependency conditions > haveNoUnusedExports > passes when all exports are referenced"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/internal/helper.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNoUnusedExports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > haveNoUnusedExports > passes when all exports are referenced"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > haveNoUnusedExports > passes when all exports are referenced": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3f87cc68d44c",
+   "tests": [
+    "Reverse dependency conditions > haveNoUnusedExports > reports a re-exported name at the barrel's own export line, never the declaring file's (bug 0265)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/public/index.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNoUnusedExports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/public/index.ts\" should have no unused exports",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/reverse-deps/src/public/index.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "index.ts exports \"helperTwo\" which is not referenced by any other file",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > haveNoUnusedExports > reports a re-exported name at the barrel's own export line, never the declaring file's (bug 0265)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > haveNoUnusedExports > reports a re-exported name at the barrel's own export line, never the declaring file's (bug 0265)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7c132acedbb1",
+   "tests": [
+    "Reverse dependency conditions > haveNoUnusedExports > the star fixture (a bare `export * from`) reports \"dead\" at the barrel own line 2, not the declaring line 5 (bug 0265)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/barrel-line/star/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/barrel.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNoUnusedExports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/barrel-line/star/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/barrel.ts\" should have no unused exports",
+     "ruleId": null,
+     "severity": "error",
+     "element": "barrel.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/barrel-line/star/src/barrel.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "barrel.ts exports \"dead\" which is not referenced by any other file",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > haveNoUnusedExports > the star fixture (a bare `export * from`) reports \"dead\" at the barrel own line 2, not the declaring line 5 (bug 0265)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > haveNoUnusedExports > the star fixture (a bare `export * from`) reports \"dead\" at the barrel own line 2, not the declaring line 5 (bug 0265)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8b76904c3b13",
+   "tests": [
+    "Reverse dependency conditions > haveNoUnusedExports > the ns fixture (a namespace re-export `export * as L from`) reports \"L\" at the barrel own line 2, not the declaring line 5 (bug 0265)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/barrel-line/ns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/barrel.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNoUnusedExports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/barrel-line/ns/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/barrel.ts\" should have no unused exports",
+     "ruleId": null,
+     "severity": "error",
+     "element": "barrel.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/barrel-line/ns/src/barrel.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "barrel.ts exports \"L\" which is not referenced by any other file",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > haveNoUnusedExports > the ns fixture (a namespace re-export `export * as L from`) reports \"L\" at the barrel own line 2, not the declaring line 5 (bug 0265)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > haveNoUnusedExports > the ns fixture (a namespace re-export `export * as L from`) reports \"L\" at the barrel own line 2, not the declaring line 5 (bug 0265)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "414abcb3e96c",
+   "tests": [
+    "Reverse dependency conditions > haveNoUnusedExports > the alias fixture (an aliased re-export `export { dead as gone } from`) reports \"gone\" at the barrel own line 2, not the declaring line 5 (bug 0265)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/barrel-line/alias/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/barrel.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNoUnusedExports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/barrel-line/alias/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/barrel.ts\" should have no unused exports",
+     "ruleId": null,
+     "severity": "error",
+     "element": "barrel.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/barrel-line/alias/src/barrel.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "barrel.ts exports \"gone\" which is not referenced by any other file",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > haveNoUnusedExports > the alias fixture (an aliased re-export `export { dead as gone } from`) reports \"gone\" at the barrel own line 2, not the declaring line 5 (bug 0265)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > haveNoUnusedExports > the alias fixture (an aliased re-export `export { dead as gone } from`) reports \"gone\" at the barrel own line 2, not the declaring line 5 (bug 0265)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "90a83811f9e6",
+   "tests": [
+    "Reverse dependency conditions > haveNoUnusedExports > re-exports count as references (isolated)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/internal/reexport-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNoUnusedExports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Reverse dependency conditions > haveNoUnusedExports > re-exports count as references (isolated)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > haveNoUnusedExports > re-exports count as references (isolated)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "10a383ecf8ec",
+   "tests": [
+    "Reverse dependency conditions > combined with resideInFolder > scoped beImported works"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/internal/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beImported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/internal/**\" should be imported by at least one other module",
+     "ruleId": null,
+     "severity": "error",
+     "element": "unused.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/reverse-deps/src/internal/unused.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "unused.ts is not imported by any other module",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/internal/**\" should be imported by at least one other module\n\n  unused.ts is not imported by any other module\n  tests/fixtures/reverse-deps/src/internal/unused.ts:1 — unused.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/internal/**\" should be imported by at least one other module\n\n  unused.ts is not imported by any other module\n  tests/fixtures/reverse-deps/src/internal/unused.ts:1 — unused.ts\n"
+     ],
+     "tests": [
+      "Reverse dependency conditions > combined with resideInFolder > scoped beImported works"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Reverse dependency conditions > combined with resideInFolder > scoped beImported works": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "maskMarkdownCodeSpans",
+ "module": "mask-non-comment",
+ "cases": [
+  {
+   "key": "c368d846ddbb",
+   "function": "maskMarkdownCodeSpans",
+   "module": "mask-non-comment",
+   "tests": [
+    {
+     "file": "packages/core/tests/mask-markdown.test.ts",
+     "test": "markdown is masked as markdown, not as JavaScript > a run is closed by a run of the SAME length, per CommonMark"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "see ``a ` b`` and `c` done"
+   ],
+   "output": "see           and     done",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e1912b12b3a8",
+   "function": "maskMarkdownCodeSpans",
+   "module": "mask-non-comment",
+   "tests": [
+    {
+     "file": "packages/core/tests/mask-markdown.test.ts",
+     "test": "markdown is masked as markdown, not as JavaScript > the mask preserves length and line count"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "a `b` c\n```\ninside\n```\nd"
+   ],
+   "output": "a     c\n   \n      \n   \nd",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

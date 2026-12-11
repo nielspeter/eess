@@ -1,0 +1,1862 @@
+{
+ "schema": "eess-dialect-describe/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "cases": [
+  {
+   "label": "eess-mermaid bare",
+   "dialect": "eess-mermaid",
+   "steps": [],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": ""
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid that-only",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": ""
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid should-only",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": ""
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-stereotype-predicate",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveStereotype",
+     "service"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have stereotype <<service>>"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-name-matching",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveNameMatching",
+     {
+      "regex": "^Order.*Service$",
+      "flags": ""
+     }
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have name matching /^Order.*Service$/ should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-name-matching-flags",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveNameMatching",
+     {
+      "regex": "repo\\/x",
+      "flags": "iu"
+     }
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have name matching /repo\\/x/iu should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-name-starting-with",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveNameStartingWith",
+     "Order"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have name starting with 'Order' should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-name-ending-with",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveNameEndingWith",
+     "Service"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have name ending with 'Service' should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-member-named",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveMemberNamed",
+     "repo"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have member named 'repo' should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-method-named",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveMethodNamed",
+     "execute"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have method named 'execute' should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid are-abstract",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "areAbstract"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are abstract should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-at-least-one-method",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveAtLeastOneMethod"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have at least one method should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-no-members",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveNoMembers"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have no members should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid extend-name",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "extendName",
+     "BaseService"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that extend BaseService should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid not-extend-stereotype",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveStereotype",
+     "service"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExtendStereotype",
+     "repository"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have stereotype <<service>> should not extend a class with stereotype <<repository>>"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid extend",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveStereotype",
+     "service"
+    ],
+    [
+     "should"
+    ],
+    [
+     "extend",
+     "BaseService"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have stereotype <<service>> should extend BaseService"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid not-exist",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid have-stereotype-condition",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveNameEndingWith",
+     "Service"
+    ],
+    [
+     "should"
+    ],
+    [
+     "haveStereotype",
+     "service"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have name ending with 'Service' should have stereotype <<service>>"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid not-have-stereotype",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "areAbstract"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notHaveStereotype",
+     "service"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are abstract should not have stereotype <<service>>"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid depend-on",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveStereotype",
+     "service"
+    ],
+    [
+     "should"
+    ],
+    [
+     "dependOn",
+     "OrderRepository"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have stereotype <<service>> should depend on OrderRepository"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid not-depend-on",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveStereotype",
+     "repository"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notDependOn",
+     "OrderService"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have stereotype <<repository>> should not depend on OrderService"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid not-depend-on-stereotype",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveStereotype",
+     "repository"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notDependOnStereotype",
+     "service"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have stereotype <<repository>> should not depend on a class with stereotype <<service>>"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid and-and-should",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveStereotype",
+     "service"
+    ],
+    [
+     "and"
+    ],
+    [
+     "haveNameStartingWith",
+     "O"
+    ],
+    [
+     "should"
+    ],
+    [
+     "extend",
+     "BaseService"
+    ],
+    [
+     "andShould"
+    ],
+    [
+     "notDependOn",
+     "X"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have stereotype <<service>> and have name starting with 'O' should extend BaseService and not depend on X"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid two-shoulds",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "areAbstract"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notHaveStereotype",
+     "x"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are abstract should not exist and not have stereotype <<x>>"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid predicate-after-should",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "areAbstract"
+    ],
+    [
+     "should"
+    ],
+    [
+     "haveNoMembers"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are abstract and have no members should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid that-after-should",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "that"
+    ],
+    [
+     "haveStereotype",
+     "service"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have stereotype <<service>> should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid hand-written",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "satisfy",
+     {
+      "predicate": "are odd"
+     }
+    ],
+    [
+     "should"
+    ],
+    [
+     "satisfy",
+     {
+      "condition": "be fine"
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are odd should be fine"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid hand-written-empty-description",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "satisfy",
+     {
+      "predicate": ""
+     }
+    ],
+    [
+     "should"
+    ],
+    [
+     "satisfy",
+     {
+      "condition": ""
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": ""
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid because",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "areAbstract"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "because",
+     "abstract classes are gone"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are abstract should not exist",
+     "because": "abstract classes are gone"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid because-empty",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "because",
+     ""
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should not exist",
+     "because": ""
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid rule-all-metadata",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "areAbstract"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "m/all",
+       "because": "the reason",
+       "suggestion": "do this",
+       "docs": "https://example.test/docs",
+       "imperative": "MUST do this"
+      }
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are abstract should not exist",
+     "id": "m/all",
+     "because": "the reason",
+     "suggestion": "do this",
+     "docs": "https://example.test/docs",
+     "imperative": "MUST do this"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid rule-id-only",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "m/id"
+      }
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should not exist",
+     "id": "m/id"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid rule-then-because",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "m/x",
+       "because": "first"
+      }
+     }
+    ],
+    [
+     "because",
+     "second"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should not exist",
+     "id": "m/x",
+     "because": "second"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid because-then-rule",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "because",
+     "first"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "m/x",
+       "because": "second"
+      }
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should not exist",
+     "id": "m/x",
+     "because": "second"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid because-then-rule-without-because",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "because",
+     "kept"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "m/x"
+      }
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should not exist",
+     "id": "m/x",
+     "because": "kept"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid rule-empty-because",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "because",
+     "kept"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "m/x",
+       "because": ""
+      }
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should not exist",
+     "id": "m/x",
+     "because": "kept"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid rule-before-should",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "areAbstract"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "m/early",
+       "because": "from the metadata"
+      }
+     }
+    ],
+    [
+     "because",
+     "replaced"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are abstract should not exist",
+     "id": "m/early",
+     "because": "from the metadata"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid rule-empty-because-before-should",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "because",
+     "kept"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "because": ""
+      }
+     }
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should not exist",
+     "because": ""
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid excluding-and-expectations",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "areAbstract"
+    ],
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "excluding",
+     "A",
+     {
+      "regex": "^B",
+      "flags": ""
+     }
+    ],
+    [
+     "expectEmpty"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are abstract should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-mermaid expect-non-empty",
+   "dialect": "eess-mermaid",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "notExist"
+    ],
+    [
+     "expectNonEmpty"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should not exist"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin bare",
+   "dialect": "eess-gherkin",
+   "steps": [],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": ""
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin have-tag",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveTag",
+     "smoke"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have tag @smoke"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin reside-in-feature-file",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "resideInFeatureFile",
+     "features/**/*.feature"
+    ],
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that reside in feature file 'features/**/*.feature' should be unique by title"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin have-unique-titles",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should be unique by title"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin and-and-should",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveTag",
+     "a"
+    ],
+    [
+     "and"
+    ],
+    [
+     "resideInFeatureFile",
+     "*.feature"
+    ],
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ],
+    [
+     "andShould"
+    ],
+    [
+     "satisfy",
+     {
+      "condition": "be short"
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have tag @a and reside in feature file '*.feature' should be unique by title and be short"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin predicate-after-should",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveTag",
+     "a"
+    ],
+    [
+     "should"
+    ],
+    [
+     "haveTag",
+     "b"
+    ],
+    [
+     "haveUniqueTitles"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have tag @a and have tag @b should be unique by title"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin hand-written",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "satisfy",
+     {
+      "predicate": "are tagged"
+     }
+    ],
+    [
+     "should"
+    ],
+    [
+     "satisfy",
+     {
+      "condition": "be named"
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that are tagged should be named"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin because",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ],
+    [
+     "because",
+     "titles are cited"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should be unique by title",
+     "because": "titles are cited"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin rule-all-metadata",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "haveTag",
+     "x"
+    ],
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "g/all",
+       "because": "the reason",
+       "suggestion": "do this",
+       "docs": "https://example.test/docs",
+       "imperative": "MUST do this"
+      }
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "that have tag @x should be unique by title",
+     "id": "g/all",
+     "because": "the reason",
+     "suggestion": "do this",
+     "docs": "https://example.test/docs",
+     "imperative": "MUST do this"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin rule-then-because",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "g/x",
+       "because": "first"
+      }
+     }
+    ],
+    [
+     "because",
+     "second"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should be unique by title",
+     "id": "g/x",
+     "because": "second"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin because-then-rule-without-because",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ],
+    [
+     "because",
+     "kept"
+    ],
+    [
+     "rule",
+     {
+      "object": {
+       "id": "g/x"
+      }
+     }
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should be unique by title",
+     "id": "g/x",
+     "because": "kept"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin rule-before-should",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "rule",
+     {
+      "object": {
+       "id": "g/early",
+       "because": "from the metadata"
+      }
+     }
+    ],
+    [
+     "because",
+     "replaced"
+    ],
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should be unique by title",
+     "id": "g/early",
+     "because": "from the metadata"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin excluding-and-expectations",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ],
+    [
+     "excluding",
+     "a.feature",
+     {
+      "regex": "^b",
+      "flags": ""
+     }
+    ],
+    [
+     "expectNonEmpty"
+    ]
+   ],
+   "answer": {
+    "keys": [
+     "rule",
+     "id",
+     "because",
+     "suggestion",
+     "docs",
+     "imperative"
+    ],
+    "value": {
+     "rule": "should be unique by title"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin rule-without-metadata",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ],
+    [
+     "rule"
+    ]
+   ],
+   "answer": {
+    "threw": {
+     "name": "TypeError",
+     "message": "Cannot read properties of undefined (reading 'because')"
+    }
+   }
+  },
+  {
+   "label": "eess-gherkin satisfy-without-function",
+   "dialect": "eess-gherkin",
+   "steps": [
+    [
+     "that"
+    ],
+    [
+     "satisfy"
+    ],
+    [
+     "should"
+    ],
+    [
+     "haveUniqueTitles"
+    ]
+   ],
+   "answer": {
+    "threw": {
+     "name": "TypeError",
+     "message": "Cannot use 'in' operator to search for 'test' in undefined"
+    }
+   }
+  }
+ ]
+}

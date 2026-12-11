@@ -1,0 +1,9 @@
+{
+ "about": "Cases eess-md-native judges and answers differently from the recorded answer. The runner (proto/eess-native/crates/eess-md-native/tests/md_cases.rs) fails on a differing case that is not listed here. The recorded cases are never edited. `corpora` lists, by `<case file>@<corpus id>`, each recorded corpus whose call meets a stock bug the native release fixes: the runner stages it as stock read it and fails on one that is not listed, or listed and not met.",
+ "implementation": "eess-md-native",
+ "cases": {
+  "builders__unjudged-box-mark#f3fd9e14ab3b": "recording: the test declared a mark `undefined`, and the recorder writes `undefined` as `null`, so this case's plan is the same data as ea5447110019's (`null`), which eess-md answers differently; the native preset reads the recorded `null` (finding 0601)",
+  "selector-fault#29f68a192015": "recording: the test's hand-written condition is `marksAssertsCardinality({ description, evaluate: () => [] })`, and the recorder writes the object without the kernel's cardinality mark, so the case's plan is the same data as an unmarked `() => []` condition, which the stand-in reads as asserting nothing about cardinality; eess-md, holding the mark, reports the selector fault (finding 1003)"
+ },
+ "corpora": {}
+}

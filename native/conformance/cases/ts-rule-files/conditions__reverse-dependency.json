@@ -1,0 +1,169 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/conditions__reverse-dependency.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "d83bc3b214df",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#d83bc3b214df, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/helper.ts\")\n    .should()\n    .onlyBeImportedVia(\"**/public/**\", \"**/internal/**\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/internal/helper.ts\\\" should only be imported via \\\"**/public/**\\\", \\\"**/internal/**\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"helper.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/reverse-deps/src/internal/helper.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"helper.ts is imported by src/bad-consumer.ts which does not match [**/public/**, **/internal/**]\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f0fa7c7cf3f9",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#f0fa7c7cf3f9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/public/index.ts\")\n    .should()\n    .onlyBeImportedVia(\"**/src/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "906adc8a9635",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#906adc8a9635, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/unused.ts\")\n    .should()\n    .onlyBeImportedVia(\"**/public/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/internal/unused.ts\\\" should only be imported via \\\"**/public/**\\\"\",\n      \"subjects\": 1,\n      \"edges\": 0\n    }\n  ],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1858bff66b04",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#1858bff66b04, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/helper.ts\")\n    .should()\n    .onlyBeImportedVia(\"**/public/**\", \"**/bad-consumer.ts\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "16201db6d4e2",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#16201db6d4e2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/unused.ts\")\n    .should()\n    .beImported(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/internal/unused.ts\\\" should be imported by at least one other module\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"unused.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/reverse-deps/src/internal/unused.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"unused.ts is not imported by any other module\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "876b9b3dd7ee",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#876b9b3dd7ee, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/helper.ts\")\n    .should()\n    .beImported(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1392e2f68666",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#1392e2f68666, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/internal/**\")\n    .should()\n    .beImported()\n    .excluding(\"unused.ts\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "48db05bd6593",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#48db05bd6593, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-unused-export.ts\")\n    .should()\n    .haveNoUnusedExports(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-unused-export.ts\\\" should have no unused exports\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"has-unused-export.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/reverse-deps/src/has-unused-export.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"has-unused-export.ts exports \\\"unusedFunction\\\" which is not referenced by any other file\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "773d27c23074",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#773d27c23074, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/helper.ts\")\n    .should()\n    .haveNoUnusedExports(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3f87cc68d44c",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#3f87cc68d44c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/public/index.ts\")\n    .should()\n    .haveNoUnusedExports(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/public/index.ts\\\" should have no unused exports\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"index.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/reverse-deps/src/public/index.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"index.ts exports \\\"helperTwo\\\" which is not referenced by any other file\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7c132acedbb1",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#7c132acedbb1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/barrel-line/star/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/barrel.ts\")\n    .should()\n    .haveNoUnusedExports(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/barrel.ts\\\" should have no unused exports\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"barrel.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/barrel-line/star/src/barrel.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"barrel.ts exports \\\"dead\\\" which is not referenced by any other file\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8b76904c3b13",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#8b76904c3b13, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/barrel-line/ns/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/barrel.ts\")\n    .should()\n    .haveNoUnusedExports(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/barrel.ts\\\" should have no unused exports\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"barrel.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/barrel-line/ns/src/barrel.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"barrel.ts exports \\\"L\\\" which is not referenced by any other file\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "414abcb3e96c",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#414abcb3e96c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/barrel-line/alias/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/barrel.ts\")\n    .should()\n    .haveNoUnusedExports(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/barrel.ts\\\" should have no unused exports\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"barrel.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/barrel-line/alias/src/barrel.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"barrel.ts exports \\\"gone\\\" which is not referenced by any other file\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "90a83811f9e6",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#90a83811f9e6, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/reexport-only.ts\")\n    .should()\n    .haveNoUnusedExports(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "10a383ecf8ec",
+      "rulesFile": "// eess-ts rule case conditions__reverse-dependency#10a383ecf8ec, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/internal/**\")\n    .should()\n    .beImported(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"**/internal/**\\\" should be imported by at least one other module\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"unused.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/reverse-deps/src/internal/unused.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"unused.ts is not imported by any other module\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

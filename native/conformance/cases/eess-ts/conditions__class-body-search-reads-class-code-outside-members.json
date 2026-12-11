@@ -1,0 +1,2570 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/class-body-search-reads-class-code-outside-members.test.ts",
+ "projects": {
+  "bd31dc6e9d4356b8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/app.module.ts"
+    ]
+   },
+   "files": {
+    "/src/app.module.ts": "@Module({ path: process.env.CLASS_DECORATOR })\nexport class AppModule extends Mixin(Base, process.env.HERITAGE) {\n  [process.env.COMPUTED_KEY] = 1\n  @Inject(process.env.MEMBER_DECORATOR) dep = 1\n  withParam(@Inject(process.env.PARAMETER_DECORATOR) x: unknown) { return x }\n  method() { return process.env.METHOD }\n  @Outer(process.env.OUTER)(process.env.INNER) nested = 1\n  @Cached(process.env.ACCESSOR_DECORATOR) get value() { return 1 }\n  constructor(@Inject(process.env.CONSTRUCTOR_PARAMETER) private readonly host: string) {}\n  [process.env.COMPUTED_METHOD]() { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7d0918d75763669d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/heritage.ts"
+    ]
+   },
+   "files": {
+    "/src/heritage.ts": "export class Cast extends (Mixin(Base, process.env.CAST) as unknown as Ctor) {}\nexport class Chain extends mix(Base, process.env.CHAIN).with(Other) {}\nexport class Ternary extends (process.env.LEGACY ? OldBase : NewBase) {}\nexport class Indexed extends mixins[process.env.KIND] {}\nexport class NonNull extends registry.get(process.env.NON_NULL)! {}\n@(process.env.FLAG ? A : B) export class DecoratorTernary {}\n@(Dec(process.env.CHAINED).chained()) export class DecoratorChain {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "2655e56106cb466d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/wiring.ts"
+    ]
+   },
+   "files": {
+    "/src/wiring.ts": "@Validate() export class OnlyDecorated { run() { return 1 } }\nexport class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n@Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\nexport class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\nexport class ComputedName { [validateKey()]() { return 1 } }\nexport class ComputedProperty { [validateKey()] = 1 }\nexport class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\nexport class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\nexport class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\nexport class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }\nexport class Behaves { run() { return validate() } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "a1e8447385170371": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/instead.ts"
+    ]
+   },
+   "files": {
+    "/src/instead.ts": "@Cache(fetch()) export class BannedInDecorator { run() { return httpClient() } }\n@Wire(httpClient()) export class ReplacementInDecorator { run() { return 1 } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "71a54c16f0b61a81": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/ordered.ts"
+    ]
+   },
+   "files": {
+    "/src/ordered.ts": "@Mod(process.env.A)\nexport class Ordered {\n  static {\n    void process.env.B\n  }\n  @Dec(process.env.C)\n  m() {\n    return process.env.D\n  }\n  [process.env.E]() {\n    return process.env.F\n  }\n  @Dec(process.env.G)\n  get value() { return 1 }\n  set value(v: unknown) {\n    void process.env.H\n  }\n  static n(x = process.env.I) { return x }\n  n() {\n    return process.env.J\n  }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "9e6518b076eb0cc6": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/documented.ts"
+    ]
+   },
+   "files": {
+    "/src/documented.ts": "export class Documented {\n  /** TODO: document */\n  @Dec({ a: 1 })\n  method() {\n    // TODO: in the body\n    return 1\n  }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "30bf726e8fcc35e6": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/implements.ts"
+    ]
+   },
+   "files": {
+    "/src/implements.ts": "export class OnlyImplements implements Validating { run() { return 1 } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "c902fd88b7d0",
+   "tests": [
+    "bug 0307: the class body search reads the code a class runs outside its members > noProcessEnv on a class reads decorator arguments, computed member names and the arguments of extends"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0307-positions",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0307-positions"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bd31dc6e9d4356b8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-positions",
+     "severity": "error",
+     "element": "AppModule",
+     "file": "/src/app.module.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AppModule contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Module({ path: process.env.CLASS_DECORATOR })\n    2 | export class AppModule extends Mixin(Base, process.env.HERITAGE) {\n    3 |   [process.env.COMPUTED_KEY] = 1\n    4 |   @Inject(process.env.MEMBER_DECORATOR) dep = 1",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/app.module.ts::AppModule.method::access to 'process.env'#1",
+    "class-body::/src/app.module.ts::AppModule.withParam::access to 'process.env'#1",
+    "class-body::/src/app.module.ts::AppModule.[process.env.COMPUTED_METHOD]::access to 'process.env'#1",
+    "class-body::/src/app.module.ts::AppModule.constructor::access to 'process.env'#1",
+    "class-body::/src/app.module.ts::AppModule.value::access to 'process.env'#1",
+    "class-body::/src/app.module.ts::AppModule.[process.env.COMPUTED_KEY]::access to 'process.env'#1",
+    "class-body::/src/app.module.ts::AppModule.dep::access to 'process.env'#1",
+    "class-body::/src/app.module.ts::AppModule.nested::access to 'process.env'#1",
+    "class-body::/src/app.module.ts::AppModule.nested::access to 'process.env'#2",
+    "class-body::/src/app.module.ts::AppModule::access to 'process.env'#1",
+    "class-body::/src/app.module.ts::AppModule::access to 'process.env'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0307: the class body search reads the code a class runs outside its members > noProcessEnv on a class reads decorator arguments, computed member names and the arguments of extends"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0307: the class body search reads the code a class runs outside its members > noProcessEnv on a class reads decorator arguments, computed member names and the arguments of extends": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "438cad651c5e",
+   "tests": [
+    "bug 0307: the class body search reads the code a class runs outside its members > a must-not-contain rule reads the whole extends and decorator expressions"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0307-whole-expressions",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0307-whole-expressions"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7d0918d75763669d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-whole-expressions",
+     "severity": "error",
+     "element": "Cast",
+     "file": "/src/heritage.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cast contains access to 'process.env' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Cast extends (Mixin(Base, process.env.CAST) as unknown as Ctor) {}\n    2 | export class Chain extends mix(Base, process.env.CHAIN).with(Other) {}\n    3 | export class Ternary extends (process.env.LEGACY ? OldBase : NewBase) {}\n    4 | export class Indexed extends mixins[process.env.KIND] {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-whole-expressions",
+     "severity": "error",
+     "element": "Chain",
+     "file": "/src/heritage.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Chain contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Cast extends (Mixin(Base, process.env.CAST) as unknown as Ctor) {}\n  > 2 | export class Chain extends mix(Base, process.env.CHAIN).with(Other) {}\n    3 | export class Ternary extends (process.env.LEGACY ? OldBase : NewBase) {}\n    4 | export class Indexed extends mixins[process.env.KIND] {}\n    5 | export class NonNull extends registry.get(process.env.NON_NULL)! {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-whole-expressions",
+     "severity": "error",
+     "element": "Ternary",
+     "file": "/src/heritage.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Ternary contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Cast extends (Mixin(Base, process.env.CAST) as unknown as Ctor) {}\n    2 | export class Chain extends mix(Base, process.env.CHAIN).with(Other) {}\n  > 3 | export class Ternary extends (process.env.LEGACY ? OldBase : NewBase) {}\n    4 | export class Indexed extends mixins[process.env.KIND] {}\n    5 | export class NonNull extends registry.get(process.env.NON_NULL)! {}\n    6 | @(process.env.FLAG ? A : B) export class DecoratorTernary {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-whole-expressions",
+     "severity": "error",
+     "element": "Indexed",
+     "file": "/src/heritage.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Indexed contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Cast extends (Mixin(Base, process.env.CAST) as unknown as Ctor) {}\n    2 | export class Chain extends mix(Base, process.env.CHAIN).with(Other) {}\n    3 | export class Ternary extends (process.env.LEGACY ? OldBase : NewBase) {}\n  > 4 | export class Indexed extends mixins[process.env.KIND] {}\n    5 | export class NonNull extends registry.get(process.env.NON_NULL)! {}\n    6 | @(process.env.FLAG ? A : B) export class DecoratorTernary {}\n    7 | @(Dec(process.env.CHAINED).chained()) export class DecoratorChain {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-whole-expressions",
+     "severity": "error",
+     "element": "NonNull",
+     "file": "/src/heritage.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "NonNull contains access to 'process.env' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class Chain extends mix(Base, process.env.CHAIN).with(Other) {}\n    3 | export class Ternary extends (process.env.LEGACY ? OldBase : NewBase) {}\n    4 | export class Indexed extends mixins[process.env.KIND] {}\n  > 5 | export class NonNull extends registry.get(process.env.NON_NULL)! {}\n    6 | @(process.env.FLAG ? A : B) export class DecoratorTernary {}\n    7 | @(Dec(process.env.CHAINED).chained()) export class DecoratorChain {}\n    8 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-whole-expressions",
+     "severity": "error",
+     "element": "DecoratorTernary",
+     "file": "/src/heritage.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "DecoratorTernary contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | export class Ternary extends (process.env.LEGACY ? OldBase : NewBase) {}\n    4 | export class Indexed extends mixins[process.env.KIND] {}\n    5 | export class NonNull extends registry.get(process.env.NON_NULL)! {}\n  > 6 | @(process.env.FLAG ? A : B) export class DecoratorTernary {}\n    7 | @(Dec(process.env.CHAINED).chained()) export class DecoratorChain {}\n    8 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-whole-expressions",
+     "severity": "error",
+     "element": "DecoratorChain",
+     "file": "/src/heritage.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "DecoratorChain contains access to 'process.env' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    4 | export class Indexed extends mixins[process.env.KIND] {}\n    5 | export class NonNull extends registry.get(process.env.NON_NULL)! {}\n    6 | @(process.env.FLAG ? A : B) export class DecoratorTernary {}\n  > 7 | @(Dec(process.env.CHAINED).chained()) export class DecoratorChain {}\n    8 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 7,
+   "identities": [
+    "class-body::/src/heritage.ts::Cast::access to 'process.env'#1",
+    "class-body::/src/heritage.ts::Chain::access to 'process.env'#1",
+    "class-body::/src/heritage.ts::Ternary::access to 'process.env'#1",
+    "class-body::/src/heritage.ts::Indexed::access to 'process.env'#1",
+    "class-body::/src/heritage.ts::NonNull::access to 'process.env'#1",
+    "class-body::/src/heritage.ts::DecoratorTernary::access to 'process.env'#1",
+    "class-body::/src/heritage.ts::DecoratorChain::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0307: the class body search reads the code a class runs outside its members > a must-not-contain rule reads the whole extends and decorator expressions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0307: the class body search reads the code a class runs outside its members > a must-not-contain rule reads the whole extends and decorator expressions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7713a7efce9c",
+   "tests": [
+    "bug 0307: the class body search reads the code a class runs outside its members > a must-contain rule is satisfied only by member code, never by a decorator, a DI token, a computed name or a base class"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0307-must-contain",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "validate",
+                "flags": "i"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0307-must-contain"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2655e56106cb466d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "OnlyDecorated",
+     "file": "/src/wiring.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "OnlyDecorated does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Validate() export class OnlyDecorated { run() { return 1 } }\n    2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "OnlyExtends",
+     "file": "/src/wiring.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OnlyExtends does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Validate() export class OnlyDecorated { run() { return 1 } }\n  > 2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n    5 | export class ComputedName { [validateKey()]() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "DecoratorArgument",
+     "file": "/src/wiring.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "DecoratorArgument does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Validate() export class OnlyDecorated { run() { return 1 } }\n    2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n  > 3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n    5 | export class ComputedName { [validateKey()]() { return 1 } }\n    6 | export class ComputedProperty { [validateKey()] = 1 }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "DiToken",
+     "file": "/src/wiring.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "DiToken does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Validate() export class OnlyDecorated { run() { return 1 } }\n    2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n  > 4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n    5 | export class ComputedName { [validateKey()]() { return 1 } }\n    6 | export class ComputedProperty { [validateKey()] = 1 }\n    7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "ComputedName",
+     "file": "/src/wiring.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "ComputedName does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n  > 5 | export class ComputedName { [validateKey()]() { return 1 } }\n    6 | export class ComputedProperty { [validateKey()] = 1 }\n    7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n    8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "ComputedProperty",
+     "file": "/src/wiring.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "ComputedProperty does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n    5 | export class ComputedName { [validateKey()]() { return 1 } }\n  > 6 | export class ComputedProperty { [validateKey()] = 1 }\n    7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n    8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n    9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "PropertyInjection",
+     "file": "/src/wiring.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "PropertyInjection does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n     5 | export class ComputedName { [validateKey()]() { return 1 } }\n     6 | export class ComputedProperty { [validateKey()] = 1 }\n  >  7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n     8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n     9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\n    10 | export class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "MethodDecorator",
+     "file": "/src/wiring.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "MethodDecorator does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | export class ComputedName { [validateKey()]() { return 1 } }\n     6 | export class ComputedProperty { [validateKey()] = 1 }\n     7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n  >  8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n     9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\n    10 | export class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }\n    11 | export class Behaves { run() { return validate() } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "AccessorDecorator",
+     "file": "/src/wiring.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "AccessorDecorator does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | export class ComputedProperty { [validateKey()] = 1 }\n     7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n     8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n  >  9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\n    10 | export class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }\n    11 | export class Behaves { run() { return validate() } }\n    12 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should contain call matching /validate/i",
+     "ruleId": "test/0307-must-contain",
+     "severity": "error",
+     "element": "MethodParameterDecorator",
+     "file": "/src/wiring.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "MethodParameterDecorator does not contain call matching /validate/i",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n     8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n     9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\n  > 10 | export class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }\n    11 | export class Behaves { run() { return validate() } }\n    12 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 11,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0307: the class body search reads the code a class runs outside its members > a must-contain rule is satisfied only by member code, never by a decorator, a DI token, a computed name or a base class"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0307: the class body search reads the code a class runs outside its members > a must-contain rule is satisfied only by member code, never by a decorator, a DI token, a computed name or a base class": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fef7a1ea3841",
+   "tests": [
+    "bug 0307: the class body search reads the code a class runs outside its members > a must-not-contain rule reports the same calls wherever the class runs them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0307-must-not-contain",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "validate",
+                "flags": "i"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0307-must-not-contain"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2655e56106cb466d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "OnlyDecorated",
+     "file": "/src/wiring.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "OnlyDecorated contains call matching /validate/i at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Validate() export class OnlyDecorated { run() { return 1 } }\n    2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "OnlyExtends",
+     "file": "/src/wiring.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OnlyExtends contains call matching /validate/i at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Validate() export class OnlyDecorated { run() { return 1 } }\n  > 2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n    5 | export class ComputedName { [validateKey()]() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "DecoratorArgument",
+     "file": "/src/wiring.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "DecoratorArgument contains call matching /validate/i at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Validate() export class OnlyDecorated { run() { return 1 } }\n    2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n  > 3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n    5 | export class ComputedName { [validateKey()]() { return 1 } }\n    6 | export class ComputedProperty { [validateKey()] = 1 }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "DiToken",
+     "file": "/src/wiring.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "DiToken contains call matching /validate/i at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Validate() export class OnlyDecorated { run() { return 1 } }\n    2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n  > 4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n    5 | export class ComputedName { [validateKey()]() { return 1 } }\n    6 | export class ComputedProperty { [validateKey()] = 1 }\n    7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "ComputedName",
+     "file": "/src/wiring.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "ComputedName contains call matching /validate/i at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class OnlyExtends extends ValidatedMixin(Base) { run() { return 1 } }\n    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n  > 5 | export class ComputedName { [validateKey()]() { return 1 } }\n    6 | export class ComputedProperty { [validateKey()] = 1 }\n    7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n    8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "ComputedProperty",
+     "file": "/src/wiring.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "ComputedProperty contains call matching /validate/i at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | @Wrap(validate()) export class DecoratorArgument { run() { return 1 } }\n    4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n    5 | export class ComputedName { [validateKey()]() { return 1 } }\n  > 6 | export class ComputedProperty { [validateKey()] = 1 }\n    7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n    8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n    9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "PropertyInjection",
+     "file": "/src/wiring.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "PropertyInjection contains call matching /validate/i at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | export class DiToken { constructor(@Inject(validateToken()) private readonly v: unknown) {} run() { return 1 } }\n     5 | export class ComputedName { [validateKey()]() { return 1 } }\n     6 | export class ComputedProperty { [validateKey()] = 1 }\n  >  7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n     8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n     9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\n    10 | export class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "MethodDecorator",
+     "file": "/src/wiring.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "MethodDecorator contains call matching /validate/i at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | export class ComputedName { [validateKey()]() { return 1 } }\n     6 | export class ComputedProperty { [validateKey()] = 1 }\n     7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n  >  8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n     9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\n    10 | export class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }\n    11 | export class Behaves { run() { return validate() } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "AccessorDecorator",
+     "file": "/src/wiring.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "AccessorDecorator contains call matching /validate/i at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | export class ComputedProperty { [validateKey()] = 1 }\n     7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n     8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n  >  9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\n    10 | export class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }\n    11 | export class Behaves { run() { return validate() } }\n    12 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "MethodParameterDecorator",
+     "file": "/src/wiring.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "MethodParameterDecorator contains call matching /validate/i at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 | export class PropertyInjection { @Inject(validateToken()) dep!: unknown; run() { return 1 } }\n     8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n     9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\n  > 10 | export class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }\n    11 | export class Behaves { run() { return validate() } }\n    12 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call matching /validate/i",
+     "ruleId": "test/0307-must-not-contain",
+     "severity": "error",
+     "element": "Behaves",
+     "file": "/src/wiring.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "Behaves contains call matching /validate/i at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 | export class MethodDecorator { @Guard(validateGuard()) run() { return 1 } }\n     9 | export class AccessorDecorator { @Lazy(validateRef()) get value() { return 1 } }\n    10 | export class MethodParameterDecorator { run(@Arg(validateArg()) x: unknown) { return x } }\n  > 11 | export class Behaves { run() { return validate() } }\n    12 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 11,
+   "identities": [
+    "class-body::/src/wiring.ts::OnlyDecorated::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::OnlyExtends::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::DecoratorArgument::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::DiToken.constructor::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::ComputedName.[validateKey()]::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::ComputedProperty.[validateKey()]::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::PropertyInjection.dep::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::MethodDecorator.run::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::AccessorDecorator.value::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::MethodParameterDecorator.run::call matching /validate/i#1",
+    "class-body::/src/wiring.ts::Behaves.run::call matching /validate/i#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0307: the class body search reads the code a class runs outside its members > a must-not-contain rule reports the same calls wherever the class runs them"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0307: the class body search reads the code a class runs outside its members > a must-not-contain rule reports the same calls wherever the class runs them": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3b0028c71c23",
+   "tests": [
+    "bug 0307: the class body search reads the code a class runs outside its members > useInsteadOf reports a banned call in a decorator, and a replacement only in a decorator does not satisfy it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0307-use-instead-of",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classUseInsteadOf",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "fetch"
+              ]
+             }
+            ]
+           },
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "httpClient"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0307-use-instead-of"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a1e8447385170371",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should use call to 'httpClient' instead of call to 'fetch'",
+     "ruleId": "test/0307-use-instead-of",
+     "severity": "error",
+     "element": "BannedInDecorator",
+     "file": "/src/instead.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BannedInDecorator contains call to 'fetch' at line 1 — use call to 'httpClient' instead",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Cache(fetch()) export class BannedInDecorator { run() { return httpClient() } }\n    2 | @Wire(httpClient()) export class ReplacementInDecorator { run() { return 1 } }\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should use call to 'httpClient' instead of call to 'fetch'",
+     "ruleId": "test/0307-use-instead-of",
+     "severity": "error",
+     "element": "ReplacementInDecorator",
+     "file": "/src/instead.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "ReplacementInDecorator does not contain call to 'httpClient'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Cache(fetch()) export class BannedInDecorator { run() { return httpClient() } }\n  > 2 | @Wire(httpClient()) export class ReplacementInDecorator { run() { return 1 } }\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "class-body::/src/instead.ts::BannedInDecorator::call to 'fetch'#1",
+    null
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0307: the class body search reads the code a class runs outside its members > useInsteadOf reports a banned call in a decorator, and a replacement only in a decorator does not satisfy it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0307: the class body search reads the code a class runs outside its members > useInsteadOf reports a banned call in a decorator, and a replacement only in a decorator does not satisfy it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7aaf4d45306f",
+   "tests": [
+    "bug 0307: the class body search reads the code a class runs outside its members > a finding the walk read before keeps its ordinal, even beside a member of the same name"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0307-ordinals",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0307-ordinals"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "71a54c16f0b61a81",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 20",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 16",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 18",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0307-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains access to 'process.env' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | @Mod(process.env.A)\n    2 | export class Ordered {\n    3 |   static {\n    4 |     void process.env.B",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/ordered.ts::Ordered.m::access to 'process.env'#1",
+    "class-body::/src/ordered.ts::Ordered.[process.env.E]::access to 'process.env'#1",
+    "class-body::/src/ordered.ts::Ordered.n::access to 'process.env'#1",
+    "class-body::/src/ordered.ts::Ordered.value::access to 'process.env'#1",
+    "class-body::/src/ordered.ts::Ordered.n::access to 'process.env'#2",
+    "class-body::/src/ordered.ts::Ordered::access to 'process.env'#1",
+    "class-body::/src/ordered.ts::Ordered.m::access to 'process.env'#2",
+    "class-body::/src/ordered.ts::Ordered.[process.env.E]::access to 'process.env'#2",
+    "class-body::/src/ordered.ts::Ordered.value::access to 'process.env'#2",
+    "class-body::/src/ordered.ts::Ordered::access to 'process.env'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0307: the class body search reads the code a class runs outside its members > a finding the walk read before keeps its ordinal, even beside a member of the same name"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0307: the class body search reads the code a class runs outside its members > a finding the walk read before keeps its ordinal, even beside a member of the same name": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "89ca99e6e006",
+   "tests": [
+    "bug 0307: the class body search reads the code a class runs outside its members > CONTROL — a docstring above a decorator is still not read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0307-docstring",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "comment",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "TODO",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0307-docstring"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9e6518b076eb0cc6",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0307-docstring",
+     "severity": "error",
+     "element": "Documented",
+     "file": "/src/documented.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Documented contains comment matching /TODO/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Documented {\n    2 |   /** TODO: document */\n    3 |   @Dec({ a: 1 })\n    4 |   method() {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/documented.ts::Documented.method::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0307: the class body search reads the code a class runs outside its members > CONTROL — a docstring above a decorator is still not read"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0307: the class body search reads the code a class runs outside its members > CONTROL — a docstring above a decorator is still not read": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6fd72a85740a",
+   "tests": [
+    "bug 0307: the class body search reads the code a class runs outside its members > CONTROL — implements is type-only and is not read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0307-implements",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "expression",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "Validating",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0307-implements"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "30bf726e8fcc35e6",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/Validating/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/Validating/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0307: the class body search reads the code a class runs outside its members > CONTROL — implements is type-only and is not read"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0307: the class body search reads the code a class runs outside its members > CONTROL — implements is type-only and is not read": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,862 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/rule-builder-satisfy.test.ts",
+ "projects": {
+  "5f08b29e5f2ae498": {
+   "tsconfigPath": "/stub/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/stub/a.ts": "export const a = 1\n",
+    "/stub/b.ts": "export const b = 2\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/stub/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "f83052f842fe",
+   "tests": [
+    ".satisfy() with custom predicate > filters elements using a custom predicate"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "is a service",
+           {
+            "opaque": "function",
+            "source": "(el) => el.name.endsWith(\"Service\")"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "always fail",
+           {
+            "opaque": "function",
+            "source": "(els, ctx) => els.map((el) => ({\n\t\t\trule: ctx.rule,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: \"fail\"\n\t\t}))"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that is a service should always fail",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/user.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "fail",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that is a service should always fail",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/order.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "fail",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that is a service should always fail\n\n  fail\n  src/user.ts:1 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that is a service should always fail\n\n  fail\n  src/order.ts:1 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that is a service should always fail\n\n  fail\n  src/user.ts:1 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that is a service should always fail\n\n  fail\n  src/order.ts:1 — OrderService\n"
+     ],
+     "tests": [
+      ".satisfy() with custom predicate > filters elements using a custom predicate"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".satisfy() with custom predicate > filters elements using a custom predicate": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0046f241d390",
+   "tests": [
+    ".satisfy() with custom predicate > dispatches Predicate based on structural type (has test)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "raw predicate",
+        "sources": {
+         "test": "(el) => el.name === \"helperUtil\""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "fail",
+           {
+            "opaque": "function",
+            "source": "(els, ctx) => els.map((el) => ({\n\t\t\trule: ctx.rule,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: \"fail\"\n\t\t}))"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that raw predicate should fail",
+     "ruleId": null,
+     "severity": "error",
+     "element": "helperUtil",
+     "file": "src/util.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "fail",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that raw predicate should fail\n\n  fail\n  src/util.ts:1 — helperUtil\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that raw predicate should fail\n\n  fail\n  src/util.ts:1 — helperUtil\n"
+     ],
+     "tests": [
+      ".satisfy() with custom predicate > dispatches Predicate based on structural type (has test)"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".satisfy() with custom predicate > dispatches Predicate based on structural type (has test)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5384aaa62f8c",
+   "tests": [
+    ".satisfy() with custom condition > evaluates a custom condition against filtered elements"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "have names ending with \"Service\"",
+           {
+            "opaque": "function",
+            "source": "(els, ctx) => els.filter((el) => !el.name.endsWith(\"Service\")).map((el) => ({\n\t\t\trule: ctx.rule,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `\"${el.name}\" does not end with \"Service\"`,\n\t\t\tbecause: ctx.because\n\t\t}))"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "naming convention"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have names ending with \"Service\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "helperUtil",
+     "file": "src/util.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "\"helperUtil\" does not end with \"Service\"",
+     "because": "naming convention",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should have names ending with \"Service\"\n\n  \"helperUtil\" does not end with \"Service\"\n  src/util.ts:1 — helperUtil\n  Why: naming convention\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should have names ending with \"Service\"\n\n  \"helperUtil\" does not end with \"Service\"\n  src/util.ts:1 — helperUtil\n  Why: naming convention\n"
+     ],
+     "tests": [
+      ".satisfy() with custom condition > evaluates a custom condition against filtered elements"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".satisfy() with custom condition > evaluates a custom condition against filtered elements": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "eed55f35f4ae",
+   "tests": [
+    ".satisfy() with custom condition > dispatches Condition based on structural type (has evaluate)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "raw condition",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      ".satisfy() with custom condition > dispatches Condition based on structural type (has evaluate)"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".satisfy() with custom condition > dispatches Condition based on structural type (has evaluate)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9313c9d6c361",
+   "tests": [
+    ".satisfy() with built-in chain methods > custom predicate combines with built-in conditions via andShould()",
+    ".satisfy() with built-in chain methods > works with named selections"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "is a service",
+           {
+            "opaque": "function",
+            "source": "(el) => el.name.endsWith(\"Service\")"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "pass",
+           {
+            "opaque": "function",
+            "source": "() => []"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      ".satisfy() with built-in chain methods > custom predicate combines with built-in conditions via andShould()",
+      ".satisfy() with built-in chain methods > works with named selections"
+     ],
+     "executions": 2,
+     "byTest": {
+      ".satisfy() with built-in chain methods > custom predicate combines with built-in conditions via andShould()": 1,
+      ".satisfy() with built-in chain methods > works with named selections": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b8dcd448996b",
+   "tests": [
+    ".satisfy() with built-in chain methods > works with named selections"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "is a service",
+           {
+            "opaque": "function",
+            "source": "(el) => el.name.endsWith(\"Service\")"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "fail",
+           {
+            "opaque": "function",
+            "source": "(els, ctx) => els.map((el) => ({\n\t\t\trule: ctx.rule,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: \"fail\"\n\t\t}))"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that is a service should fail",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/user.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "fail",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that is a service should fail",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/order.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "fail",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that is a service should fail\n\n  fail\n  src/user.ts:1 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that is a service should fail\n\n  fail\n  src/order.ts:1 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that is a service should fail\n\n  fail\n  src/user.ts:1 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that is a service should fail\n\n  fail\n  src/order.ts:1 — OrderService\n"
+     ],
+     "tests": [
+      ".satisfy() with built-in chain methods > works with named selections"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".satisfy() with built-in chain methods > works with named selections": 1
+     }
+    }
+   ]
+  }
+ ]
+}

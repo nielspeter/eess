@@ -1,0 +1,128 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-cardinality-rule-sees-a-dead-selector.test.ts",
+ "projects": {
+  "7a9c4963d7fa46d1": {
+   "tsconfigPath": "/tmp/eess-0355-JiIMCv/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0355-JiIMCv/repo/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0355-JiIMCv/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-JiIMCv/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-JiIMCv/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "b65ffbd06aa0",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-cardinality-rule-sees-a-dead-selector.test.ts",
+     "test": "bug 0355: a cardinality rule sees a dead selector > the two cases are indistinguishable by the glob and separable only on disk"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-JiIMCv/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7a9c4963d7fa46d1",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "6352e7208efe",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-cardinality-rule-sees-a-dead-selector.test.ts",
+     "test": "bug 0355: a cardinality rule sees a dead selector > the two cases are indistinguishable by the glob and separable only on disk"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-JiIMCv/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/deleted-long-ago/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7a9c4963d7fa46d1",
+     "sourceFiles": 1
+    }
+   ]
+  }
+ ]
+}

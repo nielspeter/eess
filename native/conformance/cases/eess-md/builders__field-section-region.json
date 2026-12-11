@@ -1,0 +1,1041 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/field-section-region.test.ts",
+ "corpora": {
+  "0459f8e1ab4f6c62": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Cnwj0z",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Cnwj0z",
+   "documents": [
+    {
+     "relPath": "bugs/0001.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001.md": "# Bug 0001: x\n\n## Status\n\n- **State:** open\n\n## Feedback\n\n- **Status:** open — the first note\n- **Status:** closed — the second note\n"
+   },
+   "fileIndex": [
+    "bugs/0001.md"
+   ]
+  },
+  "83785bc78cc18207": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-HMLSAd",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-HMLSAd",
+   "documents": [
+    {
+     "relPath": "bugs/0001.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001.md": "# Bug 0001: x\n\n## Symptom\n\nIt breaks.\n"
+   },
+   "fileIndex": [
+    "bugs/0001.md"
+   ]
+  },
+  "4842ef9ad9c54724": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-W77hX0",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-W77hX0",
+   "documents": [
+    {
+     "relPath": "bugs/0001.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001.md": "# Bug 0001: x\n\n### Status\n\n- **State:** open\n"
+   },
+   "fileIndex": [
+    "bugs/0001.md"
+   ]
+  },
+  "479a3e6ce1ba5306": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5kngNn",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5kngNn",
+   "documents": [
+    {
+     "relPath": "bugs/0001.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001.md": "# Bug 0001: x\n\n## Status\n\nOpen.\n\n## Symptom\n\n**State:** open\n"
+   },
+   "fileIndex": [
+    "bugs/0001.md"
+   ]
+  },
+  "e46c5b812d2a269c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-RI1piq",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-RI1piq",
+   "documents": [
+    {
+     "relPath": "bugs/0001.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001.md": "# Bug\n\n## Status\n\n**State:** open\n\n## Status\n\n**State:** fixed\n"
+   },
+   "fileIndex": [
+    "bugs/0001.md"
+   ]
+  },
+  "4aa4aa6fbf825171": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zMCmEj",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zMCmEj",
+   "documents": [
+    {
+     "relPath": "bugs/0001.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001.md": "# Bug\n\n## State: open\n\n## Status\n\n**State:** open\n"
+   },
+   "fileIndex": [
+    "bugs/0001.md"
+   ]
+  },
+  "cb8949e758bcb7a6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-yvFsOg",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-yvFsOg",
+   "documents": [
+    {
+     "relPath": "bugs/0001.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0003.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0004.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001.md": "## Status\n\n**State:** open\n",
+    "bugs/0002.md": "## Status\n\n**State:** open\n",
+    "bugs/0003.md": "## Status\n\n**State:** open\n",
+    "bugs/0004.md": "## Status\n\n**State:** open\n"
+   },
+   "fileIndex": [
+    "bugs/0001.md",
+    "bugs/0002.md",
+    "bugs/0003.md",
+    "bugs/0004.md"
+   ]
+  },
+  "5e94cec362c6fd7e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-v0Kop2",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-v0Kop2",
+   "documents": [
+    {
+     "relPath": "bugs/0001.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001.md": "# Bug\n\n- ## Status\n\n  **State:** open\n"
+   },
+   "fileIndex": [
+    "bugs/0001.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "d58fb3d74937",
+   "tests": [
+    "a field read inside a named section (plan 0505) > adopter 3’s shape resolves inside the section, and conflicts without the region"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0459f8e1ab4f6c62"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0459f8e1ab4f6c62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "6c64806b1a9e",
+   "tests": [
+    "a field read inside a named section (plan 0505) > adopter 3’s shape resolves inside the section, and conflicts without the region"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0459f8e1ab4f6c62"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": null
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0459f8e1ab4f6c62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a State field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/0001.md:5,9,10",
+     "file": "/tmp/eess-md-tree-Cnwj0z/bugs/0001.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "State is given 3 times (line 5 'open', line 9 'open — the first note', line 10 'closed — the second note'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "bc3e55e42439",
+   "tests": [
+    "a field read inside a named section (plan 0505) > no such section is its own cause, never \"no field\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "83785bc78cc18207"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "83785bc78cc18207"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a State field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/0001.md",
+     "file": "/tmp/eess-md-tree-HMLSAd/bugs/0001.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no section \"Status\" to read State from (region)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "4cb04a22dcb8",
+   "tests": [
+    "a field read inside a named section (plan 0505) > a section of the name at another depth is named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4842ef9ad9c54724"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status",
+         "depth": 2
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4842ef9ad9c54724"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a State field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/0001.md",
+     "file": "/tmp/eess-md-tree-W77hX0/bugs/0001.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no section \"Status\" at depth 2 to read State from (region); \"Status\" at line 3 is at depth 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "157ede1e6780",
+   "tests": [
+    "a field read inside a named section (plan 0505) > a State outside the section is reported, as one outside the header is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "479a3e6ce1ba5306"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "479a3e6ce1ba5306"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a State field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/0001.md:9",
+     "file": "/tmp/eess-md-tree-5kngNn/bugs/0001.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "State at line 9 is outside the \"Status\" section (region); move it into the section, or change the region",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d79080533a39",
+   "tests": [
+    "a field read inside a named section (plan 0505) > two Status sections with different values conflict at both lines"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e46c5b812d2a269c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e46c5b812d2a269c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a State field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/0001.md:5,9",
+     "file": "/tmp/eess-md-tree-RI1piq/bugs/0001.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "State is given twice (line 5 'open', line 9 'fixed'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "cf4ef1605a76",
+   "tests": [
+    "a field read inside a named section (plan 0505) > the unnamed-form scan is bounded by the region"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4aa4aa6fbf825171"
+       },
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4aa4aa6fbf825171"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "6f06b1acce4b",
+   "tests": [
+    "a field read inside a named section (plan 0505) > the unnamed-form scan is bounded by the region"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4aa4aa6fbf825171"
+       },
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": null
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4aa4aa6fbf825171"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should match /open/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/0001.md:3",
+     "file": "/tmp/eess-md-tree-zMCmEj/bugs/0001.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "found `## State: open` at line 3, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "422d5d04fd52",
+   "tests": [
+    "a field read inside a named section (plan 0505) > a g-flagged section name reads every record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cb8949e758bcb7a6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": {
+          "regex": "^Status$",
+          "flags": "g"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": {
+          "regex": "^Status$",
+          "flags": "g"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cb8949e758bcb7a6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "2af01d0c6c0e",
+   "tests": [
+    "a field read inside a named section (plan 0505) > a Status heading inside a list item is named by the section-name scan"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5e94cec362c6fd7e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5e94cec362c6fd7e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a State field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/0001.md",
+     "file": "/tmp/eess-md-tree-v0Kop2/bugs/0001.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no section \"Status\" to read State from (region); the heading \"Status\" at line 3 is inside a list item, which does not start a section",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "ebebc781f822",
+   "tests": [
+    "a field read inside a named section (plan 0505) > a Status heading inside a list item is named by the section-name scan"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5e94cec362c6fd7e"
+       },
+       {
+        "label": "State",
+        "aliases": [
+         "Status"
+        ],
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5e94cec362c6fd7e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should match /open/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/0001.md → section \"Status\" (in a list item)",
+     "file": "/tmp/eess-md-tree-v0Kop2/bugs/0001.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"Status\" at line 3 is inside a list item, which does not start a section, so this rule does not read it",
+     "because": null,
+     "suggestion": "move the heading out of the list item, or write it as text",
+     "docs": null,
+     "codeFrame": "    1 | # Bug\n    2 | \n  > 3 | - ## Status\n    4 | \n    5 |   **State:** open\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should match /open/",
+     "ruleId": null,
+     "severity": null,
+     "element": "should match /open/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  }
+ ]
+}

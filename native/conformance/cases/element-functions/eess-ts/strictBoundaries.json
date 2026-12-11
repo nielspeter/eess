@@ -1,0 +1,181 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "strictBoundaries",
+ "projects": {},
+ "cases": [
+  {
+   "key": "802a92bd7af1",
+   "function": "strictBoundaries",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+     "test": "the message is honest in both configurations > TRIPWIRE: no string claims entry-point enforcement the rule does not do"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/boundaries",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/features/*",
+     "shared": [
+      "**/src/shared/**"
+     ],
+     "report": "builders"
+    }
+   ],
+   "output": [
+    {
+     "opaque": "a SliceRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "outputNotData": [
+    "a SliceRuleBuilder built outside the recorder",
+    "a ModuleRuleBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "e0fbc70313da",
+   "function": "strictBoundaries",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries.test.ts",
+     "test": "strictBoundaries preset > override to off suppresses the structural rules"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/boundaries",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/feature-*",
+     "shared": [
+      "**/shared/**"
+     ],
+     "overrides": {
+      "preset/boundaries/no-cross-boundary": "off",
+      "preset/boundaries/no-cycles": "off",
+      "preset/boundaries/shared-isolation": "off"
+     },
+     "report": "builders"
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "e79dbeae55c6",
+   "function": "strictBoundaries",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/init.test.ts",
+     "test": "template option shapes stay valid against the presets > the shape presets accept the generated option objects"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/boundaries",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/features/*",
+     "shared": [
+      "**/src/shared/**"
+     ],
+     "report": "builders"
+    }
+   ],
+   "output": [
+    {
+     "$methods": [
+      "violations"
+     ]
+    },
+    {
+     "$methods": [
+      "violations"
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ]
+  }
+ ]
+}

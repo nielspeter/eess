@@ -1,0 +1,1913 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/smells/anchor-determinism.test.ts",
+ "projects": {
+  "0bc2fb2cd2a9dacc": {
+   "tsconfigPath": "/tmp/eess-0242-GH7U3o/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./a.ts",
+     "./b.ts",
+     "./c.ts",
+     "./d.ts",
+     "./e.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-GH7U3o/a.ts": "export function handle_alpha(items: string[]): string {\n  const label = 'alpha payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-GH7U3o/b.ts": "export function handle_bravo(items: string[]): string {\n  const label = 'bravo payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-GH7U3o/c.ts": "export function handle_charlie(items: string[]): string {\n  const label = 'charlie payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-GH7U3o/d.ts": "export function handle_delta(items: string[]): string {\n  const label = 'delta payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-GH7U3o/e.ts": "export function handle_echo(items: string[]): string {\n  const label = 'echo payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-GH7U3o/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-GH7U3o/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "026ae8d0a7e778f2": {
+   "tsconfigPath": "/tmp/eess-0242-bpsQRB/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./e.ts",
+     "./d.ts",
+     "./c.ts",
+     "./b.ts",
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-bpsQRB/e.ts": "export function handle_echo(items: string[]): string {\n  const label = 'echo payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-bpsQRB/d.ts": "export function handle_delta(items: string[]): string {\n  const label = 'delta payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-bpsQRB/c.ts": "export function handle_charlie(items: string[]): string {\n  const label = 'charlie payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-bpsQRB/b.ts": "export function handle_bravo(items: string[]): string {\n  const label = 'bravo payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-bpsQRB/a.ts": "export function handle_alpha(items: string[]): string {\n  const label = 'alpha payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-bpsQRB/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-bpsQRB/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "7fcd56bb3e083965": {
+   "tsconfigPath": "/tmp/eess-0242-ZyF5q8/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-ZyF5q8/a.ts": "export function handle_alpha(items: string[]): string {\n  const label = 'alpha payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-ZyF5q8/b.ts": "export function handle_bravo(items: string[]): string {\n  const label = 'bravo payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-ZyF5q8/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-ZyF5q8/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "a2ec2141fa81d1d6": {
+   "tsconfigPath": "/tmp/eess-0242-ad23d4/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./b.ts",
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-ad23d4/b.ts": "export function handle_bravo(items: string[]): string {\n  const label = 'bravo payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-ad23d4/a.ts": "export function handle_alpha(items: string[]): string {\n  const label = 'alpha payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-ad23d4/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-ad23d4/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "21e9e4afcb99d13e": {
+   "tsconfigPath": "/tmp/eess-0242-94gMwR/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./a.ts",
+     "./b.ts",
+     "./y.ts",
+     "./z.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-94gMwR/a.ts": "export function handle_alpha(items: string[]): string {\n  const label = 'alpha payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-94gMwR/b.ts": "export function handle_bravo(items: string[]): string {\n  const label = 'bravo payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-94gMwR/y.ts": "export function tally_one(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  return upper.join(',').trim()\n}\n",
+    "/tmp/eess-0242-94gMwR/z.ts": "export function tally_two(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  return upper.join(',').trim()\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-94gMwR/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-94gMwR/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "8fb8bfe792345ac0": {
+   "tsconfigPath": "/tmp/eess-0242-OT8eho/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./z.ts",
+     "./y.ts",
+     "./b.ts",
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-OT8eho/z.ts": "export function tally_two(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  return upper.join(',').trim()\n}\n",
+    "/tmp/eess-0242-OT8eho/y.ts": "export function tally_one(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  return upper.join(',').trim()\n}\n",
+    "/tmp/eess-0242-OT8eho/b.ts": "export function handle_bravo(items: string[]): string {\n  const label = 'bravo payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n",
+    "/tmp/eess-0242-OT8eho/a.ts": "export function handle_alpha(items: string[]): string {\n  const label = 'alpha payload'\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return label + String(total)\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-OT8eho/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-OT8eho/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "306da117453cbb34": {
+   "tsconfigPath": "/tmp/eess-0242-hMhK96/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./other.ts",
+     "./solo.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-hMhK96/other.ts": "export const untouched = (n: number): number => n * 2\n",
+    "/tmp/eess-0242-hMhK96/solo.ts": "// pad\n// pad\n// pad\n// pad\n// pad\n// pad\n// pad\n// pad\nexport function earlyBody(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n\nexport function laterBody(items: string[]): number {\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return total\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-hMhK96/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-hMhK96/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "a6c48cc74c6a3ef0": {
+   "tsconfigPath": "/tmp/eess-0242-Uteq3y/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./a/one.ts",
+     "./a/two.ts",
+     "./z/one.ts",
+     "./z/two.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-Uteq3y/a/one.ts": "export function alphaSide(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  const joined = upper.join(',')\n  return joined.trim()\n}\n",
+    "/tmp/eess-0242-Uteq3y/a/two.ts": "export function betaSide(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  const joined = upper.join(',')\n  return joined.trim()\n}\n",
+    "/tmp/eess-0242-Uteq3y/z/one.ts": "export function shared(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-Uteq3y/z/two.ts": "export function shared(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-Uteq3y/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-Uteq3y/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "e179ed1c45c3f270": {
+   "tsconfigPath": "/tmp/eess-0242-zDy1Y9/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./a/one.ts",
+     "./a/two.ts",
+     "./z/one.ts",
+     "./z/two.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-zDy1Y9/a/one.ts": "export function alphaSide(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  const joined = upper.join(',')\n  return joined.trim()\n}\n",
+    "/tmp/eess-0242-zDy1Y9/a/two.ts": "export function betaSide(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  const joined = upper.join(',')\n  return joined.trim()\n}\n",
+    "/tmp/eess-0242-zDy1Y9/z/one.ts": "export function shared(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-zDy1Y9/z/two.ts": "export function shared(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-zDy1Y9/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-zDy1Y9/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "33ba2413d7e38e26": {
+   "tsconfigPath": "/tmp/eess-0242-9Th1T4/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./z/two.ts",
+     "./z/one.ts",
+     "./a/two.ts",
+     "./a/one.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-9Th1T4/z/two.ts": "export function shared(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-9Th1T4/z/one.ts": "export function shared(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-9Th1T4/a/two.ts": "export function betaSide(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  const joined = upper.join(',')\n  return joined.trim()\n}\n",
+    "/tmp/eess-0242-9Th1T4/a/one.ts": "export function alphaSide(rows: string[]): string {\n  const kept = rows.filter((r) => r.startsWith('x'))\n  const upper = kept.map((r) => r.toUpperCase())\n  const joined = upper.join(',')\n  return joined.trim()\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"**/*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-9Th1T4/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-9Th1T4/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "04b73885d7404767": {
+   "tsconfigPath": "/tmp/eess-0242-site-hJyEID/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0242-site-hJyEID/a.ts": "export function alphaOne(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-site-hJyEID/b.ts": "// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\n// padding\nexport function bravoTwo(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0242-site-hJyEID/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "4eabad513684",
+   "tests": [
+    "a finding reads the same whichever way the walk runs > a CLUSTER shows the same members and the same evidence in either direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/walk",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-GH7U3o/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/walk"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0bc2fb2cd2a9dacc",
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/walk",
+     "severity": "error",
+     "element": "handle_alpha",
+     "file": "/tmp/eess-0242-GH7U3o/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "handle_alpha (/tmp/eess-0242-GH7U3o/a.ts:1) is up to 100% similar to 4 other bodies: handle_bravo (/tmp/eess-0242-GH7U3o/b.ts:1), handle_charlie (/tmp/eess-0242-GH7U3o/c.ts:1), handle_delta (/tmp/eess-0242-GH7U3o/d.ts:1), +1 more — 1 varying axis: 'alpha payload' -> 'bravo payload'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-GH7U3o/b.ts",
+      "/tmp/eess-0242-GH7U3o/c.ts",
+      "/tmp/eess-0242-GH7U3o/d.ts",
+      "/tmp/eess-0242-GH7U3o/e.ts"
+     ]
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "duplicate-cluster::/tmp/eess-0242-GH7U3o/a.ts#handle_alpha::/tmp/eess-0242-GH7U3o/b.ts#handle_bravo::/tmp/eess-0242-GH7U3o/c.ts#handle_charlie::/tmp/eess-0242-GH7U3o/d.ts#handle_delta::/tmp/eess-0242-GH7U3o/e.ts#handle_echo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a finding reads the same whichever way the walk runs > a CLUSTER shows the same members and the same evidence in either direction"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a finding reads the same whichever way the walk runs > a CLUSTER shows the same members and the same evidence in either direction": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4ec1dc0281b0",
+   "tests": [
+    "a finding reads the same whichever way the walk runs > a CLUSTER shows the same members and the same evidence in either direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/walk",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-bpsQRB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/walk"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "026ae8d0a7e778f2",
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/walk",
+     "severity": "error",
+     "element": "handle_alpha",
+     "file": "/tmp/eess-0242-bpsQRB/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "handle_alpha (/tmp/eess-0242-bpsQRB/a.ts:1) is up to 100% similar to 4 other bodies: handle_bravo (/tmp/eess-0242-bpsQRB/b.ts:1), handle_charlie (/tmp/eess-0242-bpsQRB/c.ts:1), handle_delta (/tmp/eess-0242-bpsQRB/d.ts:1), +1 more — 1 varying axis: 'alpha payload' -> 'bravo payload'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-bpsQRB/b.ts",
+      "/tmp/eess-0242-bpsQRB/c.ts",
+      "/tmp/eess-0242-bpsQRB/d.ts",
+      "/tmp/eess-0242-bpsQRB/e.ts"
+     ]
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "duplicate-cluster::/tmp/eess-0242-bpsQRB/a.ts#handle_alpha::/tmp/eess-0242-bpsQRB/b.ts#handle_bravo::/tmp/eess-0242-bpsQRB/c.ts#handle_charlie::/tmp/eess-0242-bpsQRB/d.ts#handle_delta::/tmp/eess-0242-bpsQRB/e.ts#handle_echo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a finding reads the same whichever way the walk runs > a CLUSTER shows the same members and the same evidence in either direction"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a finding reads the same whichever way the walk runs > a CLUSTER shows the same members and the same evidence in either direction": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a2d3a6990615",
+   "tests": [
+    "a finding reads the same whichever way the walk runs > a PAIR reads the same in either direction, axes included"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/walk",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-ZyF5q8/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/walk"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7fcd56bb3e083965",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/walk",
+     "severity": "error",
+     "element": "handle_alpha",
+     "file": "/tmp/eess-0242-ZyF5q8/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "handle_alpha (/tmp/eess-0242-ZyF5q8/a.ts:1) is 100% similar to handle_bravo (/tmp/eess-0242-ZyF5q8/b.ts:1) — 1 varying axis: 'alpha payload' -> 'bravo payload'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-ZyF5q8/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-ZyF5q8/a.ts#handle_alpha::/tmp/eess-0242-ZyF5q8/b.ts#handle_bravo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a finding reads the same whichever way the walk runs > a PAIR reads the same in either direction, axes included"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a finding reads the same whichever way the walk runs > a PAIR reads the same in either direction, axes included": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "45fd43ee6787",
+   "tests": [
+    "a finding reads the same whichever way the walk runs > a PAIR reads the same in either direction, axes included"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/walk",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-ad23d4/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/walk"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a2ec2141fa81d1d6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/walk",
+     "severity": "error",
+     "element": "handle_alpha",
+     "file": "/tmp/eess-0242-ad23d4/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "handle_alpha (/tmp/eess-0242-ad23d4/a.ts:1) is 100% similar to handle_bravo (/tmp/eess-0242-ad23d4/b.ts:1) — 1 varying axis: 'alpha payload' -> 'bravo payload'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-ad23d4/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-ad23d4/a.ts#handle_alpha::/tmp/eess-0242-ad23d4/b.ts#handle_bravo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a finding reads the same whichever way the walk runs > a PAIR reads the same in either direction, axes included"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a finding reads the same whichever way the walk runs > a PAIR reads the same in either direction, axes included": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2a85618f98bf",
+   "tests": [
+    "a finding reads the same whichever way the walk runs > REPORT ORDER is the same in either direction, with no grouping asked for"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/walk",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-94gMwR/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/walk"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "21e9e4afcb99d13e",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/walk",
+     "severity": "error",
+     "element": "handle_alpha",
+     "file": "/tmp/eess-0242-94gMwR/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "handle_alpha (/tmp/eess-0242-94gMwR/a.ts:1) is 100% similar to handle_bravo (/tmp/eess-0242-94gMwR/b.ts:1) — 1 varying axis: 'alpha payload' -> 'bravo payload'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-94gMwR/b.ts"
+     ]
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/walk",
+     "severity": "error",
+     "element": "tally_one",
+     "file": "/tmp/eess-0242-94gMwR/y.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "tally_one (/tmp/eess-0242-94gMwR/y.ts:1) is 100% similar to tally_two (/tmp/eess-0242-94gMwR/z.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-94gMwR/z.ts"
+     ]
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-94gMwR/a.ts#handle_alpha::/tmp/eess-0242-94gMwR/b.ts#handle_bravo",
+    "duplicate-pair::/tmp/eess-0242-94gMwR/y.ts#tally_one::/tmp/eess-0242-94gMwR/z.ts#tally_two"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a finding reads the same whichever way the walk runs > REPORT ORDER is the same in either direction, with no grouping asked for"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a finding reads the same whichever way the walk runs > REPORT ORDER is the same in either direction, with no grouping asked for": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "42fe287fbd55",
+   "tests": [
+    "a finding reads the same whichever way the walk runs > REPORT ORDER is the same in either direction, with no grouping asked for"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/walk",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-OT8eho/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/walk"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8fb8bfe792345ac0",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/walk",
+     "severity": "error",
+     "element": "handle_alpha",
+     "file": "/tmp/eess-0242-OT8eho/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "handle_alpha (/tmp/eess-0242-OT8eho/a.ts:1) is 100% similar to handle_bravo (/tmp/eess-0242-OT8eho/b.ts:1) — 1 varying axis: 'alpha payload' -> 'bravo payload'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-OT8eho/b.ts"
+     ]
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/walk",
+     "severity": "error",
+     "element": "tally_one",
+     "file": "/tmp/eess-0242-OT8eho/y.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "tally_one (/tmp/eess-0242-OT8eho/y.ts:1) is 100% similar to tally_two (/tmp/eess-0242-OT8eho/z.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-OT8eho/z.ts"
+     ]
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-OT8eho/a.ts#handle_alpha::/tmp/eess-0242-OT8eho/b.ts#handle_bravo",
+    "duplicate-pair::/tmp/eess-0242-OT8eho/y.ts#tally_one::/tmp/eess-0242-OT8eho/z.ts#tally_two"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a finding reads the same whichever way the walk runs > REPORT ORDER is the same in either direction, with no grouping asked for"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a finding reads the same whichever way the walk runs > REPORT ORDER is the same in either direction, with no grouping asked for": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "69e058f47bc9",
+   "tests": [
+    "a finding reads the same whichever way the walk runs > a duplicate WITHIN one file shows its members in line order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/walk",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-hMhK96/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/walk"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "306da117453cbb34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/walk",
+     "severity": "error",
+     "element": "earlyBody",
+     "file": "/tmp/eess-0242-hMhK96/solo.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "earlyBody (/tmp/eess-0242-hMhK96/solo.ts:9) is 100% similar to laterBody (/tmp/eess-0242-hMhK96/solo.ts:17) — 1 varying axis: sum -> total",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-hMhK96/solo.ts#earlyBody::/tmp/eess-0242-hMhK96/solo.ts#laterBody"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a finding reads the same whichever way the walk runs > a duplicate WITHIN one file shows its members in line order"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a finding reads the same whichever way the walk runs > a duplicate WITHIN one file shows its members in line order": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "557710daaf32",
+   "tests": [
+    "groupByFolder orders findings by the folder each is reported in > CONTROL — without grouping, the two findings do NOT come out folder-sorted"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/folders",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-Uteq3y/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/folders"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a6c48cc74c6a3ef0",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/folders",
+     "severity": "error",
+     "element": "shared",
+     "file": "/tmp/eess-0242-Uteq3y/z/one.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "shared (/tmp/eess-0242-Uteq3y/z/one.ts:1) is 100% similar to shared (/tmp/eess-0242-Uteq3y/z/two.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-Uteq3y/z/two.ts"
+     ]
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/folders",
+     "severity": "error",
+     "element": "alphaSide",
+     "file": "/tmp/eess-0242-Uteq3y/a/one.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "alphaSide (/tmp/eess-0242-Uteq3y/a/one.ts:1) is 100% similar to betaSide (/tmp/eess-0242-Uteq3y/a/two.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-Uteq3y/a/two.ts"
+     ]
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-Uteq3y/z/one.ts#shared::/tmp/eess-0242-Uteq3y/z/two.ts#shared",
+    "duplicate-pair::/tmp/eess-0242-Uteq3y/a/one.ts#alphaSide::/tmp/eess-0242-Uteq3y/a/two.ts#betaSide"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "groupByFolder orders findings by the folder each is reported in > CONTROL — without grouping, the two findings do NOT come out folder-sorted"
+     ],
+     "executions": 1,
+     "byTest": {
+      "groupByFolder orders findings by the folder each is reported in > CONTROL — without grouping, the two findings do NOT come out folder-sorted": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "82381255eeb8",
+   "tests": [
+    "groupByFolder orders findings by the folder each is reported in > the reported folders come out in order, whichever way the walk runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/folders",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-zDy1Y9/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/folders"
+       }
+      ]
+     },
+     {
+      "name": "groupByFolder",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e179ed1c45c3f270",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/folders",
+     "severity": "error",
+     "element": "alphaSide",
+     "file": "/tmp/eess-0242-zDy1Y9/a/one.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "alphaSide (/tmp/eess-0242-zDy1Y9/a/one.ts:1) is 100% similar to betaSide (/tmp/eess-0242-zDy1Y9/a/two.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-zDy1Y9/a/two.ts"
+     ]
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/folders",
+     "severity": "error",
+     "element": "shared",
+     "file": "/tmp/eess-0242-zDy1Y9/z/one.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "shared (/tmp/eess-0242-zDy1Y9/z/one.ts:1) is 100% similar to shared (/tmp/eess-0242-zDy1Y9/z/two.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-zDy1Y9/z/two.ts"
+     ]
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-zDy1Y9/a/one.ts#alphaSide::/tmp/eess-0242-zDy1Y9/a/two.ts#betaSide",
+    "duplicate-pair::/tmp/eess-0242-zDy1Y9/z/one.ts#shared::/tmp/eess-0242-zDy1Y9/z/two.ts#shared"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "groupByFolder orders findings by the folder each is reported in > the reported folders come out in order, whichever way the walk runs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "groupByFolder orders findings by the folder each is reported in > the reported folders come out in order, whichever way the walk runs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "408297dbfd93",
+   "tests": [
+    "groupByFolder orders findings by the folder each is reported in > the reported folders come out in order, whichever way the walk runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/folders",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-9Th1T4/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/folders"
+       }
+      ]
+     },
+     {
+      "name": "groupByFolder",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33ba2413d7e38e26",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/folders",
+     "severity": "error",
+     "element": "alphaSide",
+     "file": "/tmp/eess-0242-9Th1T4/a/one.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "alphaSide (/tmp/eess-0242-9Th1T4/a/one.ts:1) is 100% similar to betaSide (/tmp/eess-0242-9Th1T4/a/two.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-9Th1T4/a/two.ts"
+     ]
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/folders",
+     "severity": "error",
+     "element": "shared",
+     "file": "/tmp/eess-0242-9Th1T4/z/one.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "shared (/tmp/eess-0242-9Th1T4/z/one.ts:1) is 100% similar to shared (/tmp/eess-0242-9Th1T4/z/two.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-9Th1T4/z/two.ts"
+     ]
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-9Th1T4/a/one.ts#alphaSide::/tmp/eess-0242-9Th1T4/a/two.ts#betaSide",
+    "duplicate-pair::/tmp/eess-0242-9Th1T4/z/one.ts#shared::/tmp/eess-0242-9Th1T4/z/two.ts#shared"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "groupByFolder orders findings by the folder each is reported in > the reported folders come out in order, whichever way the walk runs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "groupByFolder orders findings by the folder each is reported in > the reported folders come out in order, whichever way the walk runs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cd189a89fafe",
+   "tests": [
+    "a duplicate finding points at the body it names > the reported file and line locate the reported element"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/site",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-site-hJyEID/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/site"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "04b73885d7404767",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/site",
+     "severity": "error",
+     "element": "alphaOne",
+     "file": "/tmp/eess-0242-site-hJyEID/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "alphaOne (/tmp/eess-0242-site-hJyEID/a.ts:1) is 100% similar to bravoTwo (/tmp/eess-0242-site-hJyEID/b.ts:21) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-site-hJyEID/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-site-hJyEID/a.ts#alphaOne::/tmp/eess-0242-site-hJyEID/b.ts#bravoTwo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a duplicate finding points at the body it names > the reported file and line locate the reported element"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a duplicate finding points at the body it names > the reported file and line locate the reported element": 1
+     }
+    }
+   ]
+  }
+ ]
+}

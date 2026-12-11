@@ -1,0 +1,3271 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/in-sections.test.ts",
+ "corpora": {
+  "ab43217fcb65f213": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zY76jF",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zY76jF",
+   "documents": [
+    {
+     "relPath": "plans/1.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/1.md": "# Plan 1\n\n**Status:** done\n\n## Acceptance criteria\n\n- [x] parses\n- [ ] runs on Bun — validation-owed: the CI job\n\n### Detail\n\n- [ ] prints its count\n\n## Notes\n\n- [ ] a note left open\n"
+   },
+   "fileIndex": [
+    "plans/1.md"
+   ]
+  },
+  "8296e779f72ee5ea": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-PqHwxs",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-PqHwxs",
+   "documents": [
+    {
+     "relPath": "plans/1.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/1.md": "# Plan 1\n\n**Status:** done\n\n## Acceptance criteria\n\n- [x] parses\n- [ ] runs on Bun — validation-owed: the CI job\n\n### Detail\n\n- [x] prints its count\n\n## Notes\n\n- [ ] a note left open\n"
+   },
+   "fileIndex": [
+    "plans/1.md"
+   ]
+  },
+  "f046490312da083f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-edJZ3f",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-edJZ3f",
+   "documents": [
+    {
+     "relPath": "plans/1.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/1.md": "# Plan 1\n\n**Status:** done\n\n## Acceptance criteria\n\n- [x] parses\n- [ ] runs on Bun — validation-owed: the CI job\n\n### Detail\n\n- [x] prints its count\n\n## Notes\n\n- [ ] a note left open\n"
+   },
+   "fileIndex": [
+    "plans/1.md"
+   ]
+  },
+  "4be8875676c3e4ef": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zNau30",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zNau30",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n## A\n\n### B\n\n- [ ] x\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "ece4854bebecf1e1": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-kyzz8f",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-kyzz8f",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n### B\n\n- [ ] x\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "c70948bf3e162d67": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-VHwvOv",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-VHwvOv",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "- [ ] before\n\n## A\n\n- [ ] inside\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "ac7e5b652c5f3567": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-73Z5l1",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-73Z5l1",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n- ## Acceptance\n\n  - [ ] x\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "284add6adfc7271e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Pnv30K",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Pnv30K",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Acceptance\n\n#### Detail\n\n- [ ] x\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "11d94a7bb64966ec": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-DSq571",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-DSq571",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n- [ ] x\n",
+    "b.md": "## B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "460c6976c25343f9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-6CbjRp",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-6CbjRp",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\ntext\n\n## B\n\n- [ ] x\n",
+    "b.md": "## A\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "f917877d28d39c9b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-GwJpX7",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-GwJpX7",
+   "documents": [
+    {
+     "relPath": "plans/1.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/1.md": "# Plan 1\n\n**Status:** done\n\n## Acceptance criteria\n\n- [x] parses\n- [ ] runs on Bun — validation-owed: the CI job\n\n### Detail\n\n- [ ] prints its count\n\n## Notes\n\n- [ ] a note left open\n"
+   },
+   "fileIndex": [
+    "plans/1.md"
+   ]
+  },
+  "b807a2ed150fc46b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-mnon8m",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-mnon8m",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## acceptance criteria\n\n- [ ] x\n",
+    "b.md": "## Acceptance criteria\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "f7d4ede366846b7a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3tzqVq",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3tzqVq",
+   "documents": [
+    {
+     "relPath": "plans/1.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/1.md": "# P\n\n**Status:** done\n**Status:** open\n\n## Acceptance criteria\n\n- [ ] x\n"
+   },
+   "fileIndex": [
+    "plans/1.md"
+   ]
+  },
+  "b882cff666b2742b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-HtNm2V",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-HtNm2V",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# P\n\n**Status:** done\n**Status:** open\n\n## A\n\n- [ ] x\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "01761d01d632ab2b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Sb9Kil",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Sb9Kil",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n- [ ] x\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "17735655b37379c1": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-JJemI1",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-JJemI1",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n- [ ] x\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "264ccffc112f0b7f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-8c60B1",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-8c60B1",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## B\n\n- [ ] x\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "816bc5feedb25961": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-52QQ5T",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-52QQ5T",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n- [ ] x — validation-owed\n- [ ] y\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "3a86bb1fb9e53d89": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-dVF7Kz",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-dVF7Kz",
+   "documents": [
+    {
+     "relPath": "records/closed/1.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "records/closed/1.md": "# R\n\n- [ ] x — done-otherwise\n\n  deferred→plan 2\n"
+   },
+   "fileIndex": [
+    "records/closed/1.md"
+   ]
+  },
+  "0ad087f4d012992c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-hgnWjR",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-hgnWjR",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "- [ ] owed\n- [ ] owed\n- [ ] owed\n- [ ] owed\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "1997e419d5dba9c5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-cmWgFa",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-cmWgFa",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "- [ ] owed\n- [ ] owed\n- [ ] owed\n- [ ] owed\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "a10cfdd0fbde",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > adopter 1: an open box without the token, under a subsection of the chosen section, reds and names it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ab43217fcb65f213"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveField",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "label": "Status",
+                "forms": [
+                 "bold"
+                ],
+                "oneOf": {
+                 "regex": "^(done|closed)$",
+                 "flags": "i"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "regex": "^Acceptance criteria$",
+                "flags": "i"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveTextMatching",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "regex": "\\bvalidation-owed\\b",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ab43217fcb65f213"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open and are in documents that have a Status field matching /^(done|closed)$/i and are in sections that are named \"/^Acceptance criteria$/i\" and not (have text matching /\\bvalidation-owed\\b/) should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/1.md:12",
+     "file": "/tmp/eess-md-tree-zY76jF/plans/1.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "plans/1.md:12 should not exist (under \"Acceptance criteria\", line 5)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "887df1d853b9",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > adopter 1: green when every acceptance box is checked or validation-owed; Notes left alone"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8296e779f72ee5ea"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveField",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "label": "Status",
+                "forms": [
+                 "bold"
+                ],
+                "oneOf": {
+                 "regex": "^(done|closed)$",
+                 "flags": "i"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "regex": "^Acceptance criteria$",
+                "flags": "i"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveTextMatching",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "regex": "\\bvalidation-owed\\b",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "8296e779f72ee5ea"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "the scopes together matched 1 of 1 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "2a8b0f3adad8",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > adopter 1: green when every acceptance box is checked or validation-owed; Notes left alone"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f046490312da083f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "predicateHaveField",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "label": "Status",
+            "forms": [
+             "bold"
+            ],
+            "oneOf": {
+             "regex": "^(done|closed)$",
+             "flags": "i"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       {
+        "regex": "^Acceptance criteria$",
+        "flags": "i"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       {
+        "regex": "^Acceptance criteria$",
+        "flags": "i"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f046490312da083f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "9ba30a0d6b71",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > the attributed section is the innermost selected one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4be8875676c3e4ef"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsAtDepth",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               2
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4be8875676c3e4ef"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are at depth 2 should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/tmp/eess-md-tree-zNau30/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "a.md:7 should not exist (under \"A\", line 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "b0c93543a8ab",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > the attributed section is the innermost selected one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4be8875676c3e4ef"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "regex": "^(A|B)$",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4be8875676c3e4ef"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"/^(A|B)$/\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/tmp/eess-md-tree-zNau30/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "a.md:7 should not exist (under \"B\", line 5)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "6647d4d78de0",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > across two section scopes, the innermost selected section names the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ece4854bebecf1e1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "A"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "B"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ece4854bebecf1e1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"A\" and are in sections that are named \"B\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/tmp/eess-md-tree-kyzz8f/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a.md:5 should not exist (under \"B\", line 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e91d5f6fe9a9",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > a box before the first heading is in no section"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c70948bf3e162d67"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "A"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c70948bf3e162d67"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"A\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/tmp/eess-md-tree-VHwvOv/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a.md:5 should not exist (under \"A\", line 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "5592d76f02aa",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > a heading in a list is not a section: its box is not selected, and the scan names it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ac7e5b652c5f3567"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Acceptance"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ac7e5b652c5f3567"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"Acceptance\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"Acceptance\" (in a list item)",
+     "file": "/tmp/eess-md-tree-73Z5l1/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"Acceptance\" at line 3 is inside a list item, which does not start a section, so this rule does not read it",
+     "because": null,
+     "suggestion": "move the heading out of the list item, or write it as text",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | - ## Acceptance\n    4 | \n    5 |   - [ ] x\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "inSections(are named \"Acceptance\") selected none of the corpus's 1 sections in 1 documents — the section predicate is dead; fix it, or declare .expectEmpty() if no section is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "822d956fcb86",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > a depth skip nests: a box under #### Detail is under ## Acceptance"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "284add6adfc7271e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Acceptance"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "284add6adfc7271e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"Acceptance\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/tmp/eess-md-tree-Pnv30K/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a.md:5 should not exist (under \"Acceptance\", line 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "91c85a64c484",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > a positive rule whose section scope selects nothing names it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "11d94a7bb64966ec"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Acceptence"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "11d94a7bb64966ec"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"Acceptence\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in sections that are named \"Acceptence\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inSections(are named \"Acceptence\") selected none of the corpus's 2 sections in 2 documents — the section predicate is dead; fix it, or declare .expectEmpty() if no section is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inSections(are named \"Acceptence\") selected none of the corpus's 2 sections in 2 documents — the section predicate is dead; fix it, or declare .expectEmpty() if no section is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inSections(are named \"Acceptence\") selected none of the corpus's 2 sections in 2 documents — the section predicate is dead; fix it, or declare .expectEmpty() if no section is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "1b42e53a8925",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > a live section scope that holds none of the selected elements gives the three counts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "460c6976c25343f9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "A"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "460c6976c25343f9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"A\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in sections that are named \"A\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — the section scope selected 2 sections in 2 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — the section scope selected 2 sections in 2 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "the section scope selected 2 sections in 2 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "2da7a3897ec2",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > on notExist() a misspelt section is green, and its guard reds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f917877d28d39c9b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveField",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "label": "Status",
+                "forms": [
+                 "bold"
+                ],
+                "oneOf": {
+                 "regex": "^(done|closed)$",
+                 "flags": "i"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "regex": "^Acceptence criteria$",
+                "flags": "i"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveTextMatching",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "regex": "\\bvalidation-owed\\b",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f917877d28d39c9b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "inSections(are named \"/^Acceptence criteria$/i\") selected none of the corpus's 4 sections in 1 documents — the section predicate is dead; fix it, or declare .expectEmpty() if no section is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "0deeb517c3a5",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > on notExist() a misspelt section is green, and its guard reds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f917877d28d39c9b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "predicateHaveField",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "label": "Status",
+            "forms": [
+             "bold"
+            ],
+            "oneOf": {
+             "regex": "^(done|closed)$",
+             "flags": "i"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       {
+        "regex": "^Acceptence criteria$",
+        "flags": "i"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       {
+        "regex": "^Acceptence criteria$",
+        "flags": "i"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f917877d28d39c9b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field matching /^(done|closed)$/i and have section \"/^Acceptence criteria$/i\" should have section \"/^Acceptence criteria$/i\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "that have a Status field matching /^(done|closed)$/i and have section \"/^Acceptence criteria$/i\" should have section \"/^Acceptence criteria$/i\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "f18a13f6216e",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > a near miss of the section name is reported by the scan"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b807a2ed150fc46b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Acceptance criteria"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b807a2ed150fc46b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"Acceptance criteria\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"acceptance criteria\" (near miss)",
+     "file": "/tmp/eess-md-tree-mnon8m/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "the heading \"acceptance criteria\" is not the declared section \"Acceptance criteria\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Acceptance criteria\"",
+     "docs": null,
+     "codeFrame": "  > 1 | ## acceptance criteria\n    2 | \n    3 | - [ ] x\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "the section scope selected 1 sections in 1 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "3fc03a77ab48",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > a document whose Status cannot be read leaves its boxes undecided, reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f7d4ede366846b7a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveField",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "label": "Status",
+                "forms": [
+                 "bold"
+                ],
+                "oneOf": {
+                 "regex": "^(done|closed)$",
+                 "flags": "i"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "regex": "^Acceptance criteria$",
+                "flags": "i"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveTextMatching",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "regex": "\\bvalidation-owed\\b",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f7d4ede366846b7a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open and are in documents that have a Status field matching /^(done|closed)$/i and are in sections that are named \"/^Acceptance criteria$/i\" and not (have text matching /\\bvalidation-owed\\b/) should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/1.md:3,4",
+     "file": "/tmp/eess-md-tree-3tzqVq/plans/1.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "4dc50dcfe5d7",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > an undecided section predicate leaves the box undecided, not dropped"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b882cff666b2742b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "inDocuments",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "predicateHaveField",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "label": "Status",
+                    "forms": [
+                     "bold"
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b882cff666b2742b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are in documents that have a Status field should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3,4",
+     "file": "/tmp/eess-md-tree-HtNm2V/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "07ef777a77b8",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > the .excluding() key does not change when a rule gains a section scope"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "01761d01d632ab2b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "a.md:3"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "01761d01d632ab2b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "0f27b7aca911",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > the .excluding() key does not change when a rule gains a section scope"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "01761d01d632ab2b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "A"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "a.md:3"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "01761d01d632ab2b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "14117a0c3692",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > two corpora with the same relPath keep their own verdicts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "17735655b37379c1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "A"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "17735655b37379c1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"A\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/tmp/eess-md-tree-JJemI1/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.md:3 should not exist (under \"A\", line 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f9eebc626067",
+   "tests": [
+    "inSections: the elements inside matching sections (plan 0503) > two corpora with the same relPath keep their own verdicts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "264ccffc112f0b7f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "A"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "264ccffc112f0b7f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "inSections(are named \"A\") selected none of the corpus's 1 sections in 1 documents — the section predicate is dead; fix it, or declare .expectEmpty() if no section is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "a4e677768512",
+   "tests": [
+    "predicateHaveTextMatching (plan 0503) > as a condition, a box whose text does not match is a finding quoting it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "816bc5feedb25961"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTextMatching",
+      "args": [
+       {
+        "regex": "validation-owed",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "816bc5feedb25961"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open should have text matching /validation-owed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:4",
+     "file": "/tmp/eess-md-tree-52QQ5T/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "the box's text does not match /validation-owed/: \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | ## A\n    2 | \n    3 | - [ ] x — validation-owed\n  > 4 | - [ ] y\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "d0d564f54b8b",
+   "tests": [
+    "predicateHaveTextMatching (plan 0503) > done-otherwise hiding a deferral on the box’s second line is selected (bug 0507)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3a86bb1fb9e53d89"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "records/closed/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveTextMatching",
+      "args": [
+       {
+        "regex": "\\bdone-otherwise\\b",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveTextMatching",
+      "args": [
+       {
+        "regex": "deferred\\s*(?:→|->|:)",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3a86bb1fb9e53d89"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that reside in folder records/closed/** and have text matching /\\bdone-otherwise\\b/ and have text matching /deferred\\s*(?:→|->|:)/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "records/closed/1.md:3",
+     "file": "/tmp/eess-md-tree-dVF7Kz/records/closed/1.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "records/closed/1.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3a4298207216",
+   "tests": [
+    "predicateHaveTextMatching (plan 0503) > as a condition, a g-flagged pattern judges every box alike"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0ad087f4d012992c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTextMatching",
+      "args": [
+       {
+        "regex": "owed",
+        "flags": "g"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0ad087f4d012992c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "f90420289268",
+   "tests": [
+    "predicateHaveTextMatching (plan 0503) > as a condition, a g-flagged pattern judges every box alike"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0ad087f4d012992c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTextMatching",
+      "args": [
+       {
+        "regex": "owed",
+        "flags": "y"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0ad087f4d012992c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "6ca40ca7e3be",
+   "tests": [
+    "predicateHaveTextMatching (plan 0503) > a g-flagged pattern reads every box"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1997e419d5dba9c5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveTextMatching",
+      "args": [
+       {
+        "regex": "owed",
+        "flags": "g"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1997e419d5dba9c5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have text matching /owed/g should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-cmWgFa/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.md:1 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have text matching /owed/g should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:2",
+     "file": "/tmp/eess-md-tree-cmWgFa/a.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.md:2 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have text matching /owed/g should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/tmp/eess-md-tree-cmWgFa/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have text matching /owed/g should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:4",
+     "file": "/tmp/eess-md-tree-cmWgFa/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "a.md:4 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "b2c4d4cb11b0",
+   "tests": [
+    "predicateHaveTextMatching (plan 0503) > a g-flagged pattern reads every box"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1997e419d5dba9c5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "predicateHaveTextMatching",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "regex": "owed",
+            "flags": "y"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1997e419d5dba9c5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have text matching /owed/y should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-cmWgFa/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.md:1 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have text matching /owed/y should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:2",
+     "file": "/tmp/eess-md-tree-cmWgFa/a.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.md:2 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have text matching /owed/y should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/tmp/eess-md-tree-cmWgFa/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have text matching /owed/y should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:4",
+     "file": "/tmp/eess-md-tree-cmWgFa/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "a.md:4 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  }
+ ]
+}

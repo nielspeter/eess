@@ -1,0 +1,789 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "applyFixes",
+ "module": "apply-fixes",
+ "cases": [
+  {
+   "key": "077cfe36187a",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > two identical fixes are one edit, applied once"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-fix-BpWlQd/doc.md",
+     "text": "see [x](./old.md) here"
+    }
+   ],
+   "writes": [
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-fix-BpWlQd/doc.md",
+     "text": "see [x](./new.md) here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-BpWlQd/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-BpWlQd/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "r"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-BpWlQd/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-BpWlQd/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "r"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 1,
+    "skipped": 0,
+    "files": [
+     "/tmp/eess-fix-BpWlQd/doc.md"
+    ],
+    "descriptions": [
+     "r"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1fd55a79f463",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > identical edits with different describe text are one edit; the first is reported"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-fix-iWL5Uk/doc.md",
+     "text": "see [x](./old.md) here"
+    }
+   ],
+   "writes": [
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-fix-iWL5Uk/doc.md",
+     "text": "see [x](./new.md) here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-iWL5Uk/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-iWL5Uk/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "one"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-iWL5Uk/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-iWL5Uk/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "two"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 1,
+    "skipped": 0,
+    "files": [
+     "/tmp/eess-fix-iWL5Uk/doc.md"
+    ],
+    "descriptions": [
+     "one"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "295e361914e6",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > dry-run writes nothing but reports what would change"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-fix-6VJjTp/doc.md",
+     "text": "hello world"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-6VJjTp/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-6VJjTp/doc.md",
+       "start": 6,
+       "end": 11,
+       "replacement": "there",
+       "describe": "world→there"
+      }
+     }
+    ],
+    {
+     "write": false
+    }
+   ],
+   "output": {
+    "applied": 1,
+    "skipped": 0,
+    "files": [
+     "/tmp/eess-fix-6VJjTp/doc.md"
+    ],
+    "descriptions": [
+     "world→there"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2f736b490699",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > skips overlapping fixes and leaves the file untouched (never guesses)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-Ai3F1L/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-Ai3F1L/doc.md",
+       "start": 2,
+       "end": 6,
+       "replacement": "A",
+       "describe": "a"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-Ai3F1L/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-Ai3F1L/doc.md",
+       "start": 4,
+       "end": 8,
+       "replacement": "B",
+       "describe": "b"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 0,
+    "skipped": 2,
+    "files": [],
+    "descriptions": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3cf839a396eb",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > applies multiple edits in one file without offset drift"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-fix-8M4Hhn/doc.md",
+     "text": "a AAA b BBB c"
+    }
+   ],
+   "writes": [
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-fix-8M4Hhn/doc.md",
+     "text": "a X b YY c"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-8M4Hhn/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-8M4Hhn/doc.md",
+       "start": 2,
+       "end": 5,
+       "replacement": "X",
+       "describe": "AAA→X"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-8M4Hhn/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-8M4Hhn/doc.md",
+       "start": 8,
+       "end": 11,
+       "replacement": "YY",
+       "describe": "BBB→YY"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 2,
+    "skipped": 0,
+    "files": [
+     "/tmp/eess-fix-8M4Hhn/doc.md"
+    ],
+    "descriptions": [
+     "AAA→X",
+     "BBB→YY"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "43522666ddb8",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > two overlapping fixes with one replacement but different spans are both skipped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-FjNk3D/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-FjNk3D/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "w"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-FjNk3D/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-FjNk3D/doc.md",
+       "start": 10,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "n"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 0,
+    "skipped": 2,
+    "files": [],
+    "descriptions": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9d4230f82658",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > two fixes with one replacement at different spans are two edits, both applied"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-fix-mvL9Da/doc.md",
+     "text": "[a](./old.md) and [b](./old.md)"
+    }
+   ],
+   "writes": [
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-fix-mvL9Da/doc.md",
+     "text": "[a](./new.md) and [b](./new.md)"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-mvL9Da/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-mvL9Da/doc.md",
+       "start": 4,
+       "end": 12,
+       "replacement": "./new.md",
+       "describe": "at 4"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-mvL9Da/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-mvL9Da/doc.md",
+       "start": 22,
+       "end": 30,
+       "replacement": "./new.md",
+       "describe": "at 22"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 2,
+    "skipped": 0,
+    "files": [
+     "/tmp/eess-fix-mvL9Da/doc.md"
+    ],
+    "descriptions": [
+     "at 4",
+     "at 22"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a0a9b9ab822e",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > an identical pair beside a fix that disagrees with it is still dropped, all three"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-oCt6si/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-oCt6si/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "r"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-oCt6si/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-oCt6si/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "r"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-oCt6si/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-oCt6si/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./other.md",
+       "describe": "r"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 0,
+    "skipped": 3,
+    "files": [],
+    "descriptions": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b0891db769fa",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > applies a single edit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-fix-dQsI9c/doc.md",
+     "text": "see [x](./old.md) here"
+    }
+   ],
+   "writes": [
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-fix-dQsI9c/doc.md",
+     "text": "see [x](./new.md) here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-dQsI9c/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-dQsI9c/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "rewrite"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 1,
+    "skipped": 0,
+    "files": [
+     "/tmp/eess-fix-dQsI9c/doc.md"
+    ],
+    "descriptions": [
+     "rewrite"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ca01d8a61385",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > ignores violations without a fix"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "x",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 0,
+    "skipped": 0,
+    "files": [],
+    "descriptions": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d2fe23fcfda9",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > two overlapping fixes with one replacement but different spans are both skipped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-FjNk3D/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-FjNk3D/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "w"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-FjNk3D/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-FjNk3D/doc.md",
+       "start": 8,
+       "end": 12,
+       "replacement": "./new.md",
+       "describe": "e"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 0,
+    "skipped": 2,
+    "files": [],
+    "descriptions": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e93dea43a07c",
+   "function": "applyFixes",
+   "module": "apply-fixes",
+   "tests": [
+    {
+     "file": "packages/core/tests/apply-fixes.test.ts",
+     "test": "applyFixes() > an identical edit in two files is two edits, one in each"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-fix-InDoWl/doc.md",
+     "text": "see [x](./old.md) here"
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-fix-JYMmO6/doc.md",
+     "text": "see [x](./old.md) here"
+    }
+   ],
+   "writes": [
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-fix-InDoWl/doc.md",
+     "text": "see [x](./new.md) here"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-fix-JYMmO6/doc.md",
+     "text": "see [x](./new.md) here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-InDoWl/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-InDoWl/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "r"
+      }
+     },
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "/tmp/eess-fix-JYMmO6/doc.md",
+      "line": 1,
+      "message": "m",
+      "fix": {
+       "file": "/tmp/eess-fix-JYMmO6/doc.md",
+       "start": 8,
+       "end": 16,
+       "replacement": "./new.md",
+       "describe": "r"
+      }
+     }
+    ],
+    {
+     "write": true
+    }
+   ],
+   "output": {
+    "applied": 2,
+    "skipped": 0,
+    "files": [
+     "/tmp/eess-fix-InDoWl/doc.md",
+     "/tmp/eess-fix-JYMmO6/doc.md"
+    ],
+    "descriptions": [
+     "r",
+     "r"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

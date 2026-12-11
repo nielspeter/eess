@@ -1,0 +1,164 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/vocabulary.test.ts",
+ "corpora": {
+  "a1231292f326fca3": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/vocabulary",
+      "roots": [
+       "**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/vocabulary",
+   "documents": [
+    {
+     "relPath": "bad-entity.md",
+     "frozen": false,
+     "sha1": "0484b89adb4352bff2a457f6252b0b7c52609565"
+    },
+    {
+     "relPath": "domain/auth-context/overview.md",
+     "frozen": false,
+     "sha1": "42169fde25cc7a5e812234b9f3a3329051e20314"
+    },
+    {
+     "relPath": "domain/billing-context/overview.md",
+     "frozen": false,
+     "sha1": "d9f99c5c1c34697cfc55140dfa9755096b717a4e"
+    },
+    {
+     "relPath": "entity.md",
+     "frozen": false,
+     "sha1": "d542491f47c20a0b37c86df8794758740801e953"
+    },
+    {
+     "relPath": "meta/glossary.md",
+     "frozen": false,
+     "sha1": "f3f50a4e5ae55e89088348d74aef6f1c5da59243"
+    }
+   ],
+   "fileIndexSize": 5
+  }
+ },
+ "cases": [
+  {
+   "key": "7cb4d2cbc3a7",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/vocabulary.test.ts",
+     "test": "terms().resolveAgainst() > never reads fenced code as a reference"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a1231292f326fca3"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Bounded Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "reference"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.value })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "ordering-context",
+      "raw": " ordering-context",
+      "doc": {
+       "$document": "bad-entity.md",
+       "file": "<EESS>/packages/md/tests/fixtures/vocabulary/bad-entity.md",
+       "frozen": false
+      },
+      "line": 3,
+      "label": "Bounded Context",
+      "form": "pattern"
+     },
+     {
+      "value": "auth-context",
+      "raw": " auth-context",
+      "doc": {
+       "$document": "domain/auth-context/overview.md",
+       "file": "<EESS>/packages/md/tests/fixtures/vocabulary/domain/auth-context/overview.md",
+       "frozen": false
+      },
+      "line": 3,
+      "label": "Bounded Context",
+      "form": "pattern"
+     },
+     {
+      "value": "billing-context",
+      "raw": " billing-context",
+      "doc": {
+       "$document": "domain/billing-context/overview.md",
+       "file": "<EESS>/packages/md/tests/fixtures/vocabulary/domain/billing-context/overview.md",
+       "frozen": false
+      },
+      "line": 3,
+      "label": "Bounded Context",
+      "form": "pattern"
+     },
+     {
+      "value": "billing-context",
+      "raw": " billing-context",
+      "doc": {
+       "$document": "entity.md",
+       "file": "<EESS>/packages/md/tests/fixtures/vocabulary/entity.md",
+       "frozen": false
+      },
+      "line": 3,
+      "label": "Bounded Context",
+      "form": "pattern"
+     }
+    ],
+    "label": "reference",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "a1231292f326fca3"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

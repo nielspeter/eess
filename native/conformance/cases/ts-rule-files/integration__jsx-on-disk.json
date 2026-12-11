@@ -1,0 +1,49 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__jsx-on-disk.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "1f2139a92051",
+      "rulesFile": "// eess-ts rule case integration__jsx-on-disk#1f2139a92051, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, jsxElements, areComponents } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\"))\n    .that()\n    .satisfy(areComponents())\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are component elements should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"<Button>\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/src/pages/Home.tsx\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"<Button> should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"     4 |   return (\\n     5 |     <div className=\\\"page\\\">\\n     6 |       <img src=\\\"/logo.png\\\" />\\n  >  7 |       <Button label=\\\"Go\\\" />\\n     8 |     </div>\\n     9 |   )\\n    10 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b68cfa2c964a",
+      "rulesFile": "// eess-ts rule case integration__jsx-on-disk#b68cfa2c964a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, jsxElements } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\"))\n    .that()\n    .areHtmlElements(\"img\")\n    .should()\n    .haveAttribute(\"alt\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are <img> elements should have attribute \\\"alt\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"<img>\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/src/pages/Home.tsx\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"<img> is missing required attribute \\\"alt\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    3 | export function Home(): JSX.Element {\\n    4 |   return (\\n    5 |     <div className=\\\"page\\\">\\n  > 6 |       <img src=\\\"/logo.png\\\" />\\n    7 |       <Button label=\\\"Go\\\" />\\n    8 |     </div>\\n    9 |   )\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "16f9eb20fade",
+      "rulesFile": "// eess-ts rule case integration__jsx-on-disk#16f9eb20fade, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, jsxElements } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\"))\n    .that()\n    .areHtmlElements(\"script\")\n    .should()\n    .haveAttribute(\"nonce\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are <script> elements should have attribute \\\"nonce\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that are <script> elements should have attribute \\\"nonce\\\"\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

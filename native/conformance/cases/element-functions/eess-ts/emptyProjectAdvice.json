@@ -1,0 +1,102 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "emptyProjectAdvice",
+ "projects": {
+  "e241232936d4a7f9": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "0f1d3b51fb68",
+   "function": "emptyProjectAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/empty-project-advice.test.ts",
+     "test": "emptyProjectAdvice > names the tsconfig path so the reader knows which config to fix"
+    },
+    {
+     "file": "packages/ts/tests/core/empty-project-advice.test.ts",
+     "test": "emptyProjectAdvice > does not end in a period — callers append their own trailing sentence"
+    },
+    {
+     "file": "packages/ts/tests/core/empty-project-advice.test.ts",
+     "test": "emptyProjectAdvice > mentions project references, the commonest real cause of a silently-empty project"
+    }
+   ],
+   "calls": 3,
+   "from": "internal:core/empty-project-advice.ts",
+   "module": "ts:core/empty-project-advice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": "the project loaded 0 source files (/repo/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e241232936d4a7f9",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "bd9103b502cb",
+   "function": "emptyProjectAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "empty-project parity — one string, one place > the doctor's empty-project advice IS the builder's, character for character"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/empty-project-advice.ts",
+   "module": "ts:core/empty-project-advice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": "the project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "isProjectRelative",
+ "modules": [
+  "core/project-relative"
+ ],
+ "cases": [
+  {
+   "key": "ae2e07549641",
+   "function": "isProjectRelative",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace-has-no-single-root.test.ts",
+     "test": "a relative glob resolves per package in a workspace (bug 0035) > a \"..\" segment is a fault, not a project-relative glob"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a \"..\" segment is a fault, not a project-relative glob"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "src/x/**"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ce9bb32eb0ac",
+   "function": "isProjectRelative",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace-has-no-single-root.test.ts",
+     "test": "a relative glob resolves per package in a workspace (bug 0035) > a \"..\" segment is a fault, not a project-relative glob"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a \"..\" segment is a fault, not a project-relative glob"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "../x/**"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ed15845c5566",
+   "function": "isProjectRelative",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace-has-no-single-root.test.ts",
+     "test": "a relative glob resolves per package in a workspace (bug 0035) > a \"..\" segment is a fault, not a project-relative glob"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a \"..\" segment is a fault, not a project-relative glob"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "./x/**"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__hygiene-rules.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "61b47dce749d",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#61b47dce749d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, noDeadModules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/unused.ts\")\n    .should()\n    .satisfy(noDeadModules()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/internal/unused.ts\\\" should be imported by at least one other module\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"unused.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/reverse-deps/src/internal/unused.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"unused.ts is not imported by any other module\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1f8520c86f55",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#1f8520c86f55, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, noDeadModules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-unused-export.ts\")\n    .should()\n    .satisfy(noDeadModules()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "cd78e10df80a",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#cd78e10df80a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, noDeadModules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/unused.ts\")\n    .should()\n    .satisfy(noDeadModules())\n    .excluding(\"unused.ts\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1c2e02152599",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#1c2e02152599, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, noUnusedExports } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-unused-export.ts\")\n    .should()\n    .satisfy(noUnusedExports()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-unused-export.ts\\\" should have no unused exports\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"has-unused-export.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/reverse-deps/src/has-unused-export.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"has-unused-export.ts exports \\\"unusedFunction\\\" which is not referenced by any other file\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "40cbd2699501",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#40cbd2699501, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, noUnusedExports } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/reverse-deps/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/internal/helper.ts\")\n    .should()\n    .satisfy(noUnusedExports()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3cd19b6a502d",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#3cd19b6a502d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noStubComments } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-hack.ts\")\n    .should()\n    .satisfy(noStubComments()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-hack.ts\\\" should not contain comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"getTimeout\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/has-hack.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"getTimeout contains comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/ at line 2\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "87db468d0589",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#87db468d0589, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noStubComments } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/clean.ts\")\n    .should()\n    .satisfy(noStubComments()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e8833fd17b1f",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#e8833fd17b1f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noStubComments } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-hack.ts\")\n    .should()\n    .satisfy(noStubComments(new RegExp(\"NONEXISTENT_PATTERN\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "ba987314e2dd",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#ba987314e2dd, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noEmptyBodies } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/empty-function.ts\")\n    .should()\n    .satisfy(noEmptyBodies()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/empty-function.ts\\\" should not have an empty body\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"emptyStub\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/empty-function.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"emptyStub has an empty body\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in file matching \\\"**/empty-function.ts\\\" should not have an empty body\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"commentOnlyBody\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/empty-function.ts\",\n      \"line\": 5,\n      \"kind\": \"violation\",\n      \"message\": \"commentOnlyBody has an empty body\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in file matching \\\"**/empty-function.ts\\\" should not have an empty body\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"emptyArrow\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/empty-function.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"emptyArrow has an empty body\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3328f24993a8",
+      "rulesFile": "// eess-ts rule case integration__hygiene-rules#3328f24993a8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noEmptyBodies } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/empty-function.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^hasBody$\", \"\"))\n    .should()\n    .satisfy(noEmptyBodies()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

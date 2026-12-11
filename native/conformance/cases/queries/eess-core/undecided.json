@@ -1,0 +1,85 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-core",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/core/tests/undecided.test.ts",
+ "corpora": {},
+ "cases": [
+  {
+   "key": "c254c2beae6a",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a door that hands no findings back refuses (ADR-021 clause 6) > select() throws, naming the first cause"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a door that hands no findings back refuses (ADR-021 clause 6) > select()'s refusal names select(), the door the caller used"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "ItemRules"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "undecided",
+         "test"
+        ],
+        "data": {
+         "description": "have status done"
+        },
+        "sources": {
+         "undecided": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []",
+         "test": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "select",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "identify"
+        ],
+        "data": {
+         "label": "item"
+        },
+        "sources": {
+         "identify": "(i) => ({ name: i.name })"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "ItemRules",
+   "threw": "ArchConfigError: select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. unread.md:3: unread: status cannot be read. Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+   "notData": [
+    "object with functions"
+   ],
+   "unrecorded": [
+    "ItemRules"
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/core"
+  }
+ ]
+}

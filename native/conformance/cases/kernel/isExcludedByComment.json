@@ -1,0 +1,440 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "isExcludedByComment",
+ "module": "exclusion-comments",
+ "cases": [
+  {
+   "key": "01cf78f67e74",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > isExcludedByComment > different ruleId is not excluded"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "element": "x",
+     "file": "/test/file.ts",
+     "line": 2,
+     "message": "violation",
+     "ruleId": "different-rule"
+    },
+    [
+     {
+      "ruleId": "no-any",
+      "reason": "legacy",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ]
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0690893c2710",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "isExcludedByComment > does not match wrong file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "ruleId": "test/rule",
+     "element": "doSomething",
+     "file": "src/bar.ts",
+     "line": 6,
+     "message": "violation"
+    },
+    [
+     {
+      "ruleId": "test/rule",
+      "reason": "intentional",
+      "file": "src/foo.ts",
+      "line": 5,
+      "isBlock": false
+     }
+    ]
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "101a7f315ba8",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "isExcludedByComment > matches violation within block line range"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "ruleId": "test/rule",
+     "element": "doSomething",
+     "file": "src/foo.ts",
+     "line": 7,
+     "message": "violation"
+    },
+    [
+     {
+      "ruleId": "test/rule",
+      "reason": "intentional",
+      "file": "src/foo.ts",
+      "line": 5,
+      "isBlock": true,
+      "endLine": 10
+     }
+    ]
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3919cb1fa33b",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > isExcludedByComment > violation without ruleId is never excluded"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "element": "x",
+     "file": "/test/file.ts",
+     "line": 2,
+     "message": "violation"
+    },
+    [
+     {
+      "ruleId": "no-any",
+      "reason": "legacy",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ]
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3a57942c498d",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "isExcludedByComment > matches single-line exclusion on next line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "ruleId": "test/rule",
+     "element": "doSomething",
+     "file": "src/foo.ts",
+     "line": 6,
+     "message": "violation"
+    },
+    [
+     {
+      "ruleId": "test/rule",
+      "reason": "intentional",
+      "file": "src/foo.ts",
+      "line": 5,
+      "isBlock": false
+     }
+    ]
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3b42e58f210c",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > isExcludedByComment > block exclusion does NOT cover lines outside the block"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "element": "y",
+     "file": "/test/file.ts",
+     "line": 4,
+     "message": "violation",
+     "ruleId": "no-any"
+    },
+    [
+     {
+      "ruleId": "no-any",
+      "reason": "legacy section",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 3
+     }
+    ]
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9afa4c0df910",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > isExcludedByComment > block exclusion covers lines within the block range"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "element": "y",
+     "file": "/test/file.ts",
+     "line": 3,
+     "message": "violation",
+     "ruleId": "no-any"
+    },
+    [
+     {
+      "ruleId": "no-any",
+      "reason": "legacy section",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 4
+     }
+    ]
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a571a3ecfb82",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > isExcludedByComment > different file is not excluded"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "element": "x",
+     "file": "/test/other-file.ts",
+     "line": 2,
+     "message": "violation",
+     "ruleId": "no-any"
+    },
+    [
+     {
+      "ruleId": "no-any",
+      "reason": "legacy",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ]
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b74448a88488",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/exclusion-comments-reach-every-condition.test.ts",
+     "test": "an exclusion comment reaches every condition family (bug 0041) > the public isExcludedByComment still refuses an unstamped violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "src/x.ts",
+     "line": 2,
+     "message": "m"
+    },
+    [
+     {
+      "ruleId": "probe/no-forbidden",
+      "reason": "r",
+      "file": "src/x.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ]
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d376390b0836",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > isExcludedByComment > single-line exclusion does NOT cover a different line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "element": "y",
+     "file": "/test/file.ts",
+     "line": 3,
+     "message": "violation",
+     "ruleId": "no-any"
+    },
+    [
+     {
+      "ruleId": "no-any",
+      "reason": "legacy",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ]
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "db4137f4a0d5",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > isExcludedByComment > single-line exclusion covers the next line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "element": "x",
+     "file": "/test/file.ts",
+     "line": 2,
+     "message": "violation",
+     "ruleId": "no-any"
+    },
+    [
+     {
+      "ruleId": "no-any",
+      "reason": "legacy",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ]
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ec2c3121c618",
+   "function": "isExcludedByComment",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "isExcludedByComment > does not match wrong rule ID"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "test rule",
+     "ruleId": "rule-b",
+     "element": "doSomething",
+     "file": "src/foo.ts",
+     "line": 6,
+     "message": "violation"
+    },
+    [
+     {
+      "ruleId": "rule-a",
+      "reason": "intentional",
+      "file": "src/foo.ts",
+      "line": 5,
+      "isBlock": false
+     }
+    ]
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

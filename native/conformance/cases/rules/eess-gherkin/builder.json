@@ -1,0 +1,868 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "gherkin",
+ "testFile": "packages/gherkin/tests/builder.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "c9c4b9f77e7c",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "scenarios() rule builder > flags every member of a duplicate title within one feature file (red)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ScenarioRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "gherkin:builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "duplicate-titles.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveUniqueTitles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "gherkin/unique-titles"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/gherkin",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by title",
+      "ruleId": "gherkin/unique-titles",
+      "element": "duplicate-titles.feature:2 › Same name",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "line": 2,
+      "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous"
+     },
+     {
+      "rule": "should be unique by title",
+      "ruleId": "gherkin/unique-titles",
+      "element": "duplicate-titles.feature:4 › Same name",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "line": 4,
+      "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by title",
+      "ruleId": "gherkin/unique-titles",
+      "element": "duplicate-titles.feature:2 › Same name",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "line": 2,
+      "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous"
+     },
+     {
+      "rule": "should be unique by title",
+      "ruleId": "gherkin/unique-titles",
+      "element": "duplicate-titles.feature:4 › Same name",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "line": 4,
+      "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "d120c8f4407c",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "scenarios() rule builder > passes the same title in two different feature files"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ScenarioRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "gherkin:builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "same-title-a.feature",
+             "same-title-b.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveUniqueTitles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "gherkin/unique-titles"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/gherkin",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "cae746abc43f",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "scenarios() rule builder > excluding one member of a duplicate pair leaves the other red"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ScenarioRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "gherkin:builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "duplicate-titles.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveUniqueTitles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "gherkin/unique-titles"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "duplicate-titles.feature:4 › Same name"
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/gherkin",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": [
+    {
+     "rule": "should be unique by title",
+     "ruleId": "gherkin/unique-titles",
+     "element": "duplicate-titles.feature:2 › Same name",
+     "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+     "line": 2,
+     "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous"
+    }
+   ],
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by title",
+      "ruleId": "gherkin/unique-titles",
+      "element": "duplicate-titles.feature:2 › Same name",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "line": 2,
+      "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "e59debd58ecf",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "scenarios() rule builder > does not collide two scenarios whose path and title concatenate alike"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ScenarioRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "gherkin:builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "key-collision.feature",
+             "key-collision.feature.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveUniqueTitles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "gherkin/unique-titles"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/gherkin",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "87aa1f05aa8b",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "scenarios() rule builder > passes a corpus with unique titles (green, non-vacuous)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ScenarioRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "gherkin:builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "job-management.feature",
+             "docstring-guard.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveUniqueTitles",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/gherkin",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 4,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 4
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 4
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "7af33594db05",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "scenarios() rule builder > check() throws ArchRuleError on violation"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ScenarioRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "gherkin:builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "duplicate-titles.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveUniqueTitles",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/gherkin",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by title",
+      "element": "duplicate-titles.feature:2 › Same name",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "line": 2,
+      "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous"
+     },
+     {
+      "rule": "should be unique by title",
+      "element": "duplicate-titles.feature:4 › Same name",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "line": 4,
+      "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (2 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "should be unique by title",
+        "element": "duplicate-titles.feature:2 › Same name",
+        "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+        "line": 2,
+        "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous"
+       },
+       {
+        "rule": "should be unique by title",
+        "element": "duplicate-titles.feature:4 › Same name",
+        "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+        "line": 4,
+        "message": "duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+       }
+      ],
+      "props": {
+       "examined": 2
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: should be unique by title\n\n  duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:4; titles must be unique within a feature file, or a citation of one is ambiguous\n  tests/fixtures/duplicate-titles.feature:2 — duplicate-titles.feature:2 › Same name\n\nArchitecture Violation [2 of 2]\n\n  Rule: should be unique by title\n\n  duplicate-titles.feature › Same name has the same title as 1 other: duplicate-titles.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous\n  tests/fixtures/duplicate-titles.feature:4 — duplicate-titles.feature:4 › Same name\n"
+  },
+  {
+   "key": "d9fe7ed99404",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "select() over a feature set that loaded nothing (bug 0642) > a rule over a feature set that loaded nothing is red, even declared empty"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ScenarioRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "gherkin:builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "no-such-folder/**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveUniqueTitles",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/gherkin",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": true,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by title",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "should be unique by title",
+      "file": "",
+      "line": 0,
+      "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by title",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "should be unique by title",
+      "file": "",
+      "line": 0,
+      "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "b3fcfd8ec8a0",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "select() over a feature set that loaded nothing (bug 0642) > a rule over a feature set that loaded nothing is red, even declared empty"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ScenarioRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "gherkin:builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "no-such-folder/**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveUniqueTitles",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/gherkin",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": true,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by title",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "should be unique by title",
+      "file": "",
+      "line": 0,
+      "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "should be unique by title",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "should be unique by title",
+        "file": "",
+        "line": 0,
+        "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+        "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+        "because": {
+         "$undefined": true
+        },
+        "bypassFilters": true
+       }
+      ],
+      "props": {
+       "examined": 0,
+       "sourceEmpty": true,
+       "declaredEmpty": true
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should be unique by title\n\n  this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.\n"
+  }
+ ]
+}

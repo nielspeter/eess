@@ -1,0 +1,5 @@
+{
+ "cases": {
+  "edgesOf#df9ebcc93158": "The node's project was made by workspace() over two packages whose tsconfigs set verbatimModuleSyntax differently (plan 0148). The recorder carries the ts-morph project with its one set of compiler options (the first package's, false), so the replay reads the other package's `import { type Beta }` as erased; eess-ts resolves the option per package. A recording gap, not an engine difference: finding 2201."
+ }
+}

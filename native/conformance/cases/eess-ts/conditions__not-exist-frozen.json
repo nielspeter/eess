@@ -1,0 +1,267 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/not-exist-frozen.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "268e1005b739",
+   "tests": [
+    "a returned notExist() cannot be emptied (bug 0462) > a notExist() someone tried to empty still judges a selection through the public entry"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^OrderService$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "OrderService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a returned notExist() cannot be emptied (bug 0462) > a notExist() someone tried to empty still judges a selection through the public entry"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a returned notExist() cannot be emptied (bug 0462) > a notExist() someone tried to empty still judges a selection through the public entry": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "02884c20dab5",
+   "tests": [
+    "a returned notExist() cannot be emptied (bug 0462) > a no-op condition over an empty selection still reds with examined zero"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^NoSuchClassXyz$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "no-op",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^NoSuchClassXyz$/ should no-op",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^NoSuchClassXyz$/ should no-op",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a returned notExist() cannot be emptied (bug 0462) > a no-op condition over an empty selection still reds with examined zero"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a returned notExist() cannot be emptied (bug 0462) > a no-op condition over an empty selection still reds with examined zero": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2093 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/type-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "719b1704043b",
+   "tests": [
+    "types() integration > enforces no bare string on sortBy property"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveProperty",
+      "args": [
+       "sortBy"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyType",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "sortBy must be a union of string literals, not bare string"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have property \"sortBy\" should have property \"sortBy\" with matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UnsafeOptions",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "property \"sortBy\" has type 'string' which does not match the expected type constraint",
+     "because": "sortBy must be a union of string literals, not bare string",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have property \"sortBy\" should have property \"sortBy\" with matching type\n\n  property \"sortBy\" has type 'string' which does not match the expected type constraint\n  tests/fixtures/poc/src/options.ts:2 — UnsafeOptions\n\n    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }\n  Why: sortBy must be a union of string literals, not bare string\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have property \"sortBy\" should have property \"sortBy\" with matching type\n\n  property \"sortBy\" has type 'string' which does not match the expected type constraint\n  tests/fixtures/poc/src/options.ts:2 — UnsafeOptions\n\n    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }\n  Why: sortBy must be a union of string literals, not bare string\n"
+     ],
+     "tests": [
+      "types() integration > enforces no bare string on sortBy property"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() integration > enforces no bare string on sortBy property": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3ead83247f15",
+   "tests": [
+    "types() integration > passes when all sortBy properties are unions of literals (filtered)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveProperty",
+      "args": [
+       "sortBy"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Safe|^Aliased|^Partial|^Picked|^SingleLiteral|^ExplicitUndefined",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyType",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 6,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "types() integration > passes when all sortBy properties are unions of literals (filtered)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() integration > passes when all sortBy properties are unions of literals (filtered)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1f77a745ec59",
+   "tests": [
+    "types() integration > filters to only interfaces"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInterfaces",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveProperty",
+      "args": [
+       "sortBy"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyType",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are interfaces and have property \"sortBy\" should have property \"sortBy\" with matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UnsafeOptions",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "property \"sortBy\" has type 'string' which does not match the expected type constraint",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are interfaces and have property \"sortBy\" should have property \"sortBy\" with matching type\n\n  property \"sortBy\" has type 'string' which does not match the expected type constraint\n  tests/fixtures/poc/src/options.ts:2 — UnsafeOptions\n\n    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are interfaces and have property \"sortBy\" should have property \"sortBy\" with matching type\n\n  property \"sortBy\" has type 'string' which does not match the expected type constraint\n  tests/fixtures/poc/src/options.ts:2 — UnsafeOptions\n\n    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }\n"
+     ],
+     "tests": [
+      "types() integration > filters to only interfaces"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() integration > filters to only interfaces": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2ccbb3be6bd9",
+   "tests": [
+    "types() integration > filters to only type aliases"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areTypeAliases",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveProperty",
+      "args": [
+       "sortBy"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyType",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "types() integration > filters to only type aliases"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() integration > filters to only type aliases": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f850e361ab07",
+   "tests": [
+    "types() integration > violation message includes the type name and property",
+    "types() integration > named selection reuses predicates across rules"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveProperty",
+      "args": [
+       "sortBy"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyType",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have property \"sortBy\" should have property \"sortBy\" with matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UnsafeOptions",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "property \"sortBy\" has type 'string' which does not match the expected type constraint",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have property \"sortBy\" should have property \"sortBy\" with matching type\n\n  property \"sortBy\" has type 'string' which does not match the expected type constraint\n  tests/fixtures/poc/src/options.ts:2 — UnsafeOptions\n\n    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have property \"sortBy\" should have property \"sortBy\" with matching type\n\n  property \"sortBy\" has type 'string' which does not match the expected type constraint\n  tests/fixtures/poc/src/options.ts:2 — UnsafeOptions\n\n    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }\n"
+     ],
+     "tests": [
+      "types() integration > violation message includes the type name and property",
+      "types() integration > named selection reuses predicates across rules"
+     ],
+     "executions": 2,
+     "byTest": {
+      "types() integration > violation message includes the type name and property": 1,
+      "types() integration > named selection reuses predicates across rules": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "471bf3b7d9dd",
+   "tests": [
+    "types() integration > named selection reuses predicates across rules"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveProperty",
+      "args": [
+       "sortBy"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyType",
+      "args": [
+       "direction",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 8,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "types() integration > named selection reuses predicates across rules"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() integration > named selection reuses predicates across rules": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "455e062376fd",
+   "tests": [
+    "types() integration > supports .because() in the full chain"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveProperty",
+      "args": [
+       "sortBy"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyType",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "untyped sortBy allows invalid column names at runtime"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have property \"sortBy\" should have property \"sortBy\" with matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UnsafeOptions",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "property \"sortBy\" has type 'string' which does not match the expected type constraint",
+     "because": "untyped sortBy allows invalid column names at runtime",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have property \"sortBy\" should have property \"sortBy\" with matching type\n\n  property \"sortBy\" has type 'string' which does not match the expected type constraint\n  tests/fixtures/poc/src/options.ts:2 — UnsafeOptions\n\n    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }\n  Why: untyped sortBy allows invalid column names at runtime\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have property \"sortBy\" should have property \"sortBy\" with matching type\n\n  property \"sortBy\" has type 'string' which does not match the expected type constraint\n  tests/fixtures/poc/src/options.ts:2 — UnsafeOptions\n\n    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }\n  Why: untyped sortBy allows invalid column names at runtime\n"
+     ],
+     "tests": [
+      "types() integration > supports .because() in the full chain"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() integration > supports .because() in the full chain": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9467f53d89f8",
+   "tests": [
+    "types() integration > works with isUnionOfLiterals matcher end-to-end"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Safe",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveProperty",
+      "args": [
+       "sortBy"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyType",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "isUnionOfLiterals",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "types() integration > works with isUnionOfLiterals matcher end-to-end"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() integration > works with isUnionOfLiterals matcher end-to-end": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d831238afcd6",
+   "tests": [
+    "types() member property conditions integration > enforces no forbidden pagination property names"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Pagination",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHavePropertyNamed",
+      "args": [
+       "offset",
+       "pageSize",
+       "page",
+       "size"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^Pagination/ should not have properties named \"offset\", \"pageSize\", \"page\", \"size\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "PaginationBad",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "PaginationBad has forbidden property \"offset\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // --- Name checking fixtures (plan 0030) ---\n    2 | \n  > 3 | export interface PaginationBad {\n    4 |   offset: number\n    5 |   pageSize: number\n    6 |   filter?: string",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^Pagination/ should not have properties named \"offset\", \"pageSize\", \"page\", \"size\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "PaginationBad",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "PaginationBad has forbidden property \"pageSize\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // --- Name checking fixtures (plan 0030) ---\n    2 | \n  > 3 | export interface PaginationBad {\n    4 |   offset: number\n    5 |   pageSize: number\n    6 |   filter?: string",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that have name matching /^Pagination/ should not have properties named \"offset\", \"pageSize\", \"page\", \"size\"\n\n  PaginationBad has forbidden property \"offset\"\n  tests/fixtures/poc/src/members.ts:3 — PaginationBad\n\n    1 | // --- Name checking fixtures (plan 0030) ---\n    2 | \n  > 3 | export interface PaginationBad {\n    4 |   offset: number\n    5 |   pageSize: number\n    6 |   filter?: string\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have name matching /^Pagination/ should not have properties named \"offset\", \"pageSize\", \"page\", \"size\"\n\n  PaginationBad has forbidden property \"pageSize\"\n  tests/fixtures/poc/src/members.ts:3 — PaginationBad\n\n    1 | // --- Name checking fixtures (plan 0030) ---\n    2 | \n  > 3 | export interface PaginationBad {\n    4 |   offset: number\n    5 |   pageSize: number\n    6 |   filter?: string\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that have name matching /^Pagination/ should not have properties named \"offset\", \"pageSize\", \"page\", \"size\"\n\n  PaginationBad has forbidden property \"offset\"\n  tests/fixtures/poc/src/members.ts:3 — PaginationBad\n\n    1 | // --- Name checking fixtures (plan 0030) ---\n    2 | \n  > 3 | export interface PaginationBad {\n    4 |   offset: number\n    5 |   pageSize: number\n    6 |   filter?: string\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have name matching /^Pagination/ should not have properties named \"offset\", \"pageSize\", \"page\", \"size\"\n\n  PaginationBad has forbidden property \"pageSize\"\n  tests/fixtures/poc/src/members.ts:3 — PaginationBad\n\n    1 | // --- Name checking fixtures (plan 0030) ---\n    2 | \n  > 3 | export interface PaginationBad {\n    4 |   offset: number\n    5 |   pageSize: number\n    6 |   filter?: string\n"
+     ],
+     "tests": [
+      "types() member property conditions integration > enforces no forbidden pagination property names"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() member property conditions integration > enforces no forbidden pagination property names": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f3c0ce57b62c",
+   "tests": [
+    "types() member property conditions integration > enforces required property on Config types"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Config",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areInterfaces",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyNamed",
+      "args": [
+       "version"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /Config/ and are interfaces should have properties named \"version\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigMissingVersion",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 21,
+     "kind": "violation",
+     "message": "ConfigMissingVersion is missing required property \"version\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    18 |   debug: boolean\n    19 | }\n    20 | \n  > 21 | export interface ConfigMissingVersion {\n    22 |   name: string\n    23 |   debug: boolean\n    24 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /Config/ and are interfaces should have properties named \"version\"\n\n  ConfigMissingVersion is missing required property \"version\"\n  tests/fixtures/poc/src/members.ts:21 — ConfigMissingVersion\n\n    18 |   debug: boolean\n    19 | }\n    20 | \n  > 21 | export interface ConfigMissingVersion {\n    22 |   name: string\n    23 |   debug: boolean\n    24 | }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /Config/ and are interfaces should have properties named \"version\"\n\n  ConfigMissingVersion is missing required property \"version\"\n  tests/fixtures/poc/src/members.ts:21 — ConfigMissingVersion\n\n    18 |   debug: boolean\n    19 | }\n    20 | \n  > 21 | export interface ConfigMissingVersion {\n    22 |   name: string\n    23 |   debug: boolean\n    24 | }\n"
+     ],
+     "tests": [
+      "types() member property conditions integration > enforces required property on Config types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() member property conditions integration > enforces required property on Config types": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "04ca6420b4d8",
+   "tests": [
+    "types() member property conditions integration > detects god objects via maxProperties"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(SmallInterface|LargeInterface)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "maxProperties",
+      "args": [
+       5
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^(SmallInterface|LargeInterface)$/ should have at most 5 properties",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeInterface",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 68,
+     "kind": "violation",
+     "message": "LargeInterface has 11 properties, max allowed is 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    65 |   b: number\n    66 | }\n    67 | \n  > 68 | export interface LargeInterface {\n    69 |   a: string\n    70 |   b: number\n    71 |   c: boolean",
+     "measured": 11,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts::LargeInterface::properties"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^(SmallInterface|LargeInterface)$/ should have at most 5 properties\n\n  LargeInterface has 11 properties, max allowed is 5\n  tests/fixtures/poc/src/members.ts:68 — LargeInterface\n\n    65 |   b: number\n    66 | }\n    67 | \n  > 68 | export interface LargeInterface {\n    69 |   a: string\n    70 |   b: number\n    71 |   c: boolean\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^(SmallInterface|LargeInterface)$/ should have at most 5 properties\n\n  LargeInterface has 11 properties, max allowed is 5\n  tests/fixtures/poc/src/members.ts:68 — LargeInterface\n\n    65 |   b: number\n    66 | }\n    67 | \n  > 68 | export interface LargeInterface {\n    69 |   a: string\n    70 |   b: number\n    71 |   c: boolean\n"
+     ],
+     "tests": [
+      "types() member property conditions integration > detects god objects via maxProperties"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() member property conditions integration > detects god objects via maxProperties": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "299d15a980eb",
+   "tests": [
+    "types() member property conditions integration > enforces readonly on interfaces"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInterfaces",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(FullyReadonly|PartiallyReadonly|AllMutable)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveOnlyReadonlyProperties",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties",
+     "ruleId": null,
+     "severity": "error",
+     "element": "PartiallyReadonly",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 51,
+     "kind": "violation",
+     "message": "PartiallyReadonly has mutable property \"name\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    48 |   readonly name: string\n    49 | }\n    50 | \n  > 51 | export interface PartiallyReadonly {\n    52 |   readonly id: string\n    53 |   name: string // mutable\n    54 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties",
+     "ruleId": null,
+     "severity": "error",
+     "element": "AllMutable",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 56,
+     "kind": "violation",
+     "message": "AllMutable has mutable property \"id\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    53 |   name: string // mutable\n    54 | }\n    55 | \n  > 56 | export interface AllMutable {\n    57 |   id: string\n    58 |   name: string\n    59 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties",
+     "ruleId": null,
+     "severity": "error",
+     "element": "AllMutable",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 56,
+     "kind": "violation",
+     "message": "AllMutable has mutable property \"name\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    53 |   name: string // mutable\n    54 | }\n    55 | \n  > 56 | export interface AllMutable {\n    57 |   id: string\n    58 |   name: string\n    59 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties\n\n  PartiallyReadonly has mutable property \"name\"\n  tests/fixtures/poc/src/members.ts:51 — PartiallyReadonly\n\n    48 |   readonly name: string\n    49 | }\n    50 | \n  > 51 | export interface PartiallyReadonly {\n    52 |   readonly id: string\n    53 |   name: string // mutable\n    54 | }\n\nArchitecture Violation [2 of 3]\n\n  Rule: that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties\n\n  AllMutable has mutable property \"id\"\n  tests/fixtures/poc/src/members.ts:56 — AllMutable\n\n    53 |   name: string // mutable\n    54 | }\n    55 | \n  > 56 | export interface AllMutable {\n    57 |   id: string\n    58 |   name: string\n    59 | }\n\nArchitecture Violation [3 of 3]\n\n  Rule: that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties\n\n  AllMutable has mutable property \"name\"\n  tests/fixtures/poc/src/members.ts:56 — AllMutable\n\n    53 |   name: string // mutable\n    54 | }\n    55 | \n  > 56 | export interface AllMutable {\n    57 |   id: string\n    58 |   name: string\n    59 | }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties\n\n  PartiallyReadonly has mutable property \"name\"\n  tests/fixtures/poc/src/members.ts:51 — PartiallyReadonly\n\n    48 |   readonly name: string\n    49 | }\n    50 | \n  > 51 | export interface PartiallyReadonly {\n    52 |   readonly id: string\n    53 |   name: string // mutable\n    54 | }\n\nArchitecture Violation [2 of 3]\n\n  Rule: that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties\n\n  AllMutable has mutable property \"id\"\n  tests/fixtures/poc/src/members.ts:56 — AllMutable\n\n    53 |   name: string // mutable\n    54 | }\n    55 | \n  > 56 | export interface AllMutable {\n    57 |   id: string\n    58 |   name: string\n    59 | }\n\nArchitecture Violation [3 of 3]\n\n  Rule: that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties\n\n  AllMutable has mutable property \"name\"\n  tests/fixtures/poc/src/members.ts:56 — AllMutable\n\n    53 |   name: string // mutable\n    54 | }\n    55 | \n  > 56 | export interface AllMutable {\n    57 |   id: string\n    58 |   name: string\n    59 | }\n"
+     ],
+     "tests": [
+      "types() member property conditions integration > enforces readonly on interfaces"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() member property conditions integration > enforces readonly on interfaces": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "308b835b4cb9",
+   "tests": [
+    "types() member property conditions integration > enforces naming convention via notHavePropertyMatching"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(BadPropertyNames|PaginationGood)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHavePropertyMatching",
+      "args": [
+       {
+        "regex": "^(data|info|stuff)$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadPropertyNames",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 38,
+     "kind": "violation",
+     "message": "BadPropertyNames has property \"data\" matching /^(data|info|stuff)$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadPropertyNames",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 38,
+     "kind": "violation",
+     "message": "BadPropertyNames has property \"info\" matching /^(data|info|stuff)$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadPropertyNames",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 38,
+     "kind": "violation",
+     "message": "BadPropertyNames has property \"stuff\" matching /^(data|info|stuff)$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/\n\n  BadPropertyNames has property \"data\" matching /^(data|info|stuff)$/\n  tests/fixtures/poc/src/members.ts:38 — BadPropertyNames\n\n    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/\n\n  BadPropertyNames has property \"info\" matching /^(data|info|stuff)$/\n  tests/fixtures/poc/src/members.ts:38 — BadPropertyNames\n\n    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/\n\n  BadPropertyNames has property \"stuff\" matching /^(data|info|stuff)$/\n  tests/fixtures/poc/src/members.ts:38 — BadPropertyNames\n\n    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/\n\n  BadPropertyNames has property \"data\" matching /^(data|info|stuff)$/\n  tests/fixtures/poc/src/members.ts:38 — BadPropertyNames\n\n    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/\n\n  BadPropertyNames has property \"info\" matching /^(data|info|stuff)$/\n  tests/fixtures/poc/src/members.ts:38 — BadPropertyNames\n\n    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/\n\n  BadPropertyNames has property \"stuff\" matching /^(data|info|stuff)$/\n  tests/fixtures/poc/src/members.ts:38 — BadPropertyNames\n\n    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]\n"
+     ],
+     "tests": [
+      "types() member property conditions integration > enforces naming convention via notHavePropertyMatching"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() member property conditions integration > enforces naming convention via notHavePropertyMatching": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f8009999b21e",
+   "tests": [
+    "types() member property conditions integration > havePropertyMatching passes when property matches pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^HasIdField$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyMatching",
+      "args": [
+       {
+        "regex": "^id$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "types() member property conditions integration > havePropertyMatching passes when property matches pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() member property conditions integration > havePropertyMatching passes when property matches pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "153a39bf7f6b",
+   "tests": [
+    "types() member property conditions integration > havePropertyMatching fails when no property matches pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^MissingIdField$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyMatching",
+      "args": [
+       {
+        "regex": "^id$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^MissingIdField$/ should have a property matching /^id$/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MissingIdField",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 33,
+     "kind": "violation",
+     "message": "MissingIdField has no property matching /^id$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    30 |   name: string\n    31 | }\n    32 | \n  > 33 | export interface MissingIdField {\n    34 |   name: string\n    35 |   email: string\n    36 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^MissingIdField$/ should have a property matching /^id$/\n\n  MissingIdField has no property matching /^id$/\n  tests/fixtures/poc/src/members.ts:33 — MissingIdField\n\n    30 |   name: string\n    31 | }\n    32 | \n  > 33 | export interface MissingIdField {\n    34 |   name: string\n    35 |   email: string\n    36 | }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^MissingIdField$/ should have a property matching /^id$/\n\n  MissingIdField has no property matching /^id$/\n  tests/fixtures/poc/src/members.ts:33 — MissingIdField\n\n    30 |   name: string\n    31 | }\n    32 | \n  > 33 | export interface MissingIdField {\n    34 |   name: string\n    35 |   email: string\n    36 | }\n"
+     ],
+     "tests": [
+      "types() member property conditions integration > havePropertyMatching fails when no property matches pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() member property conditions integration > havePropertyMatching fails when no property matches pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e72d93cbadff",
+   "tests": [
+    "types() member property conditions integration > predicate + condition combo: types with skip should also have limit"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveProperty",
+      "args": [
+       "skip"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "havePropertyNamed",
+      "args": [
+       "limit"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "types() member property conditions integration > predicate + condition combo: types with skip should also have limit"
+     ],
+     "executions": 1,
+     "byTest": {
+      "types() member property conditions integration > predicate + condition combo: types with skip should also have limit": 1
+     }
+    }
+   ]
+  }
+ ]
+}

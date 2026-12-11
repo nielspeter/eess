@@ -1,0 +1,945 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/function-signature.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "123933c17b0f",
+   "tests": [
+    "haveRestParameter > matches function with ...args"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveRestParameter",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "withRest",
+     "line": 3,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 66,
+      "end": 133,
+      "line": 3,
+      "name": "withRest"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "c8b35b2b8984",
+   "tests": [
+    "haveRestParameter > does not match function without rest param"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveRestParameter",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "allRequired",
+     "line": 15,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 266,
+      "end": 339,
+      "line": 15,
+      "name": "allRequired"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "1b5e15473dca",
+   "tests": [
+    "haveRestParameter > matches function with both required and rest param"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveRestParameter",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "withBoth",
+     "line": 19,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 341,
+      "end": 430,
+      "line": 19,
+      "name": "withBoth"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "9ec4a57a04f6",
+   "tests": [
+    "haveOptionalParameter > matches function with optional param"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOptionalParameter",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "withOptional",
+     "line": 7,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 135,
+      "end": 200,
+      "line": 7,
+      "name": "withOptional"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "94c6982d004f",
+   "tests": [
+    "haveOptionalParameter > matches function with default value"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOptionalParameter",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "withDefault",
+     "line": 11,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 202,
+      "end": 264,
+      "line": 11,
+      "name": "withDefault"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "2ec0dc999890",
+   "tests": [
+    "haveOptionalParameter > does not match function with only required params"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOptionalParameter",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "allRequired",
+     "line": 15,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 266,
+      "end": 339,
+      "line": 15,
+      "name": "allRequired"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "46d7487b94ab",
+   "tests": [
+    "haveParameterOfType > matches first param type with isString()"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       {
+        "chain": [
+         {
+          "name": "isString",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "allRequired",
+     "line": 15,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 266,
+      "end": 339,
+      "line": 15,
+      "name": "allRequired"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a9225f4241d3",
+   "tests": [
+    "haveParameterOfType > rejects wrong type"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       {
+        "chain": [
+         {
+          "name": "isNumber",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "allRequired",
+     "line": 15,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 266,
+      "end": 339,
+      "line": 15,
+      "name": "allRequired"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "4673826add08",
+   "tests": [
+    "haveParameterOfType > returns false for out-of-bounds index"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       99,
+       {
+        "chain": [
+         {
+          "name": "isString",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "allRequired",
+     "line": 15,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 266,
+      "end": 339,
+      "line": 15,
+      "name": "allRequired"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "4f9dc9cf2e9e",
+   "tests": [
+    "haveParameterOfType > rest param returns array type — isString() returns false"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       {
+        "chain": [
+         {
+          "name": "isString",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "withRest",
+     "line": 3,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 66,
+      "end": 133,
+      "line": 3,
+      "name": "withRest"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "46d3df26043d",
+   "tests": [
+    "haveParameterOfType > rest param matches with arrayOf(isString())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       {
+        "chain": [
+         {
+          "name": "arrayOf",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "withRest",
+     "line": 3,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 66,
+      "end": 133,
+      "line": 3,
+      "name": "withRest"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a137367d9b68",
+   "tests": [
+    "haveParameterOfType > optional param — isString() matches despite string|undefined"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       {
+        "chain": [
+         {
+          "name": "isString",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "withOptional",
+     "line": 7,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 135,
+      "end": 200,
+      "line": 7,
+      "name": "withOptional"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "ce2256b9e4df",
+   "tests": [
+    "haveParameterOfType > second param type matching"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       1,
+       {
+        "chain": [
+         {
+          "name": "isNumber",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "allRequired",
+     "line": 15,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 266,
+      "end": 339,
+      "line": 15,
+      "name": "allRequired"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a42b46c498e9",
+   "tests": [
+    "haveParameterNameMatching > matches param names by regex"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^item",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "withRest",
+     "line": 3,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 66,
+      "end": 133,
+      "line": 3,
+      "name": "withRest"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "4e6d61cab7ce",
+   "tests": [
+    "haveParameterNameMatching > rejects non-matching names"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^xyz",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "allRequired",
+     "line": 15,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 266,
+      "end": 339,
+      "line": 15,
+      "name": "allRequired"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  }
+ ]
+}

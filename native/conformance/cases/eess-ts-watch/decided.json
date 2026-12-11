@@ -1,0 +1,90 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "suites": {
+  "eess-ts-watch": {
+   "delete-src": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0676, finding 3901): a folder that comes into, goes out of or moves within the watched `src` is a change, by its own name, and a rule file is watched through its folder; here the cycle the deletion starts is named by the last folder removed (`infra`) where stock names its last file (`infra/b.ts`); eess's fixed watch answers the same session identically",
+    "answer": {
+     "cycles": [
+      1,
+      1
+     ],
+     "exit": 0,
+     "signal": null,
+     "stdout": "eess-ts — watching for changes\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: infra\n\n\nWatching for changes...\n",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  a.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/a.ts:1 — a.ts\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\nArchitecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  The project loaded 0 source files (<ROOT>/p/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  arch.rules.ts:1 — that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\n"
+    }
+   },
+   "mkdir-then-file": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0676, finding 3901): a folder that comes into, goes out of or moves within the watched `src` is a change, by its own name, and a rule file is watched through its folder; here the new empty folder `domain/sub` starts a run of its own before its file does (cycles [1, 2], stock [0, 1]); eess's fixed watch answers the same session identically",
+    "answer": {
+     "cycles": [
+      1,
+      2
+     ],
+     "exit": 0,
+     "signal": null,
+     "stdout": "eess-ts — watching for changes\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: domain/sub\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: domain/sub/c.ts\n\n\nWatching for changes...\n",
+     "stderr": "\n✓ eess-ts — 1 rule across 1 file · 0 failing (<TIME>)\n\n✓ eess-ts — 1 rule across 1 file · 0 failing (<TIME>)\nArchitecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  c.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/sub/c.ts:1 — c.ts\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\n"
+    }
+   },
+   "move-in-dir": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0676, finding 3901): a folder that comes into, goes out of or moves within the watched `src` is a change, by its own name, and a rule file is watched through its folder; here the folder moved in (its file's events dropped by Node's watcher, as in stock) starts the run stock missed; eess's fixed watch answers the same session identically",
+    "answer": {
+     "cycles": [
+      1,
+      2
+     ],
+     "exit": 0,
+     "signal": null,
+     "stdout": "eess-ts — watching for changes\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: domain/d\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: domain/d/e.ts\n\n\nWatching for changes...\n",
+     "stderr": "\n✓ eess-ts — 1 rule across 1 file · 0 failing (<TIME>)\nArchitecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  e.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/d/e.ts:1 — e.ts\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\nArchitecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  e.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/d/e.ts:1 — e.ts\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\n"
+    }
+   },
+   "move-out-dir": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0676, finding 3901): a folder that comes into, goes out of or moves within the watched `src` is a change, by its own name, and a rule file is watched through its folder; here the folder moved out of `src` starts a run (`Change detected: infra`), where stock reports nothing and keeps the import it no longer has; eess's fixed watch answers the same session identically",
+    "answer": {
+     "cycles": [
+      1
+     ],
+     "exit": 0,
+     "signal": null,
+     "stdout": "eess-ts — watching for changes\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: infra\n\n\nWatching for changes...\n",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  a.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/a.ts:1 — a.ts\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\n\n✓ eess-ts — 1 rule across 1 file · 0 failing (<TIME>)\n"
+    }
+   },
+   "rename-dir": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0676, finding 3901): a folder that comes into, goes out of or moves within the watched `src` is a change, by its own name, and a rule file is watched through its folder; here the renamed folder starts the run stock's watch never started, the new name's files being dropped by Node's watcher; eess's fixed watch answers the same session identically",
+    "answer": {
+     "cycles": [
+      1,
+      2
+     ],
+     "exit": 0,
+     "signal": null,
+     "stdout": "eess-ts — watching for changes\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: domain/sub2\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: domain/sub2/c.ts\n\n\nWatching for changes...\n",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  c.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/sub/c.ts:1 — c.ts\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\nArchitecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  c.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/sub2/c.ts:1 — c.ts\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\nArchitecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  c.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/sub2/c.ts:1 — c.ts\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\n"
+    }
+   },
+   "rule-modify-after-atomic": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0676, finding 3901): a folder that comes into, goes out of or moves within the watched `src` is a change, by its own name, and a rule file is watched through its folder; here the edit after an atomic save of the rule file re-runs, where stock's watch stayed on the replaced file and saw nothing more; eess's fixed watch answers the same session identically",
+    "answer": {
+     "cycles": [
+      1,
+      2
+     ],
+     "exit": 0,
+     "signal": null,
+     "stdout": "eess-ts — watching for changes\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: arch.rules.ts\n\n\nWatching for changes...\n\u001b[2J\u001b[HChange detected: arch.rules.ts\n\n\nWatching for changes...\n",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  a.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/a.ts:1 — a.ts\n  Why: domain stays pure\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\nArchitecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  a.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/a.ts:1 — a.ts\n  Why: domain stays pure, edited\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\nArchitecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not import from \"**/infra/**\"\n\n  a.ts imports \"<ROOT>/p/src/infra/b.ts\" which matches forbidden [**/infra/**]\n  src/domain/a.ts:1 — a.ts\n  Why: domain stays pure, edited twice\n\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (<TIME>)\n"
+    }
+   }
+  }
+ }
+}

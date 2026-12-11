@@ -1,0 +1,1244 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "notExist",
+ "modules": [
+  "conditions/function",
+  "conditions/jsx",
+  "conditions/call",
+  "conditions/structural"
+ ],
+ "cases": [
+  {
+   "key": "09eb3da55783",
+   "function": "notExist",
+   "module": "conditions/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/function.test.ts",
+     "test": "notExist() > propagates rule from context"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "getName": {
+         "$notData": "function",
+         "source": "() => decl.getName()"
+        },
+        "getSourceFile": {
+         "$notData": "function",
+         "source": "() => decl.getSourceFile()"
+        },
+        "isExported": {
+         "$notData": "function",
+         "source": "() => decl.isExported()"
+        },
+        "isAsync": {
+         "$notData": "function",
+         "source": "() => decl.isAsync()"
+        },
+        "getParameters": {
+         "$notData": "function",
+         "source": "() => decl.getParameters()"
+        },
+        "getReturnType": {
+         "$notData": "function",
+         "source": "() => decl.getReturnType()"
+        },
+        "getBody": {
+         "$notData": "function",
+         "source": "() => decl.getBody()"
+        },
+        "getNode": {
+         "$notData": "function",
+         "source": "() => decl"
+        },
+        "getStartLineNumber": {
+         "$notData": "function",
+         "source": "() => decl.getStartLineNumber()"
+        },
+        "getScope": {
+         "$notData": "function",
+         "source": "() => \"public\""
+        }
+       }
+      ],
+      {
+       "rule": "custom rule"
+      }
+     ],
+     "output": [
+      {
+       "rule": "custom rule",
+       "element": "parseFooOrder",
+       "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+       "line": 2,
+       "message": "parseFooOrder should not exist",
+       "because": {
+        "$undefined": true
+       }
+      }
+     ],
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "2a76032f24b7",
+   "function": "notExist",
+   "module": "conditions/jsx",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/jsx.test.ts",
+     "test": "JSX conditions > notExist > returns violations for each element in the set"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "getName": {
+         "$notData": "function",
+         "source": "() => tagName"
+        },
+        "getSourceFile": {
+         "$notData": "function",
+         "source": "() => el.getSourceFile()"
+        },
+        "isHtmlElement": {
+         "$notData": "function",
+         "source": "() => htmlTag"
+        },
+        "isComponent": {
+         "$notData": "function",
+         "source": "() => !htmlTag"
+        },
+        "getAttribute": {
+         "$notData": "function",
+         "source": "getAttribute(name) {\n\t\t\tconst attr = namedAttrs().find((a) => a.getNameNode().getText() === name);\n\t\t\tif (!attr) return undefined;\n\t\t\tconst init = attr.getInitializer();\n\t\t\tif (!init) return undefined;\n\t\t\tif (__vite_ssr_import_0__.Node.isStringLiteral(init)) return init.getLiteralValue();\n\t\t\treturn init.getText();\n\t\t}"
+        },
+        "hasAttribute": {
+         "$notData": "function",
+         "source": "hasAttribute(name) {\n\t\t\treturn namedAttrs().some((a) => a.getNameNode().getText() === name);\n\t\t}"
+        },
+        "getAttributeNames": {
+         "$notData": "function",
+         "source": "getAttributeNames() {\n\t\t\treturn namedAttrs().map((a) => a.getNameNode().getText());\n\t\t}"
+        },
+        "hasChildren": {
+         "$notData": "function",
+         "source": "() => hasChildren"
+        },
+        "getNode": {
+         "$notData": "function",
+         "source": "() => el"
+        },
+        "getStartLineNumber": {
+         "$notData": "function",
+         "source": "() => el.getStartLineNumber()"
+        }
+       },
+       {
+        "getName": {
+         "$notData": "function",
+         "source": "() => tagName"
+        },
+        "getSourceFile": {
+         "$notData": "function",
+         "source": "() => el.getSourceFile()"
+        },
+        "isHtmlElement": {
+         "$notData": "function",
+         "source": "() => htmlTag"
+        },
+        "isComponent": {
+         "$notData": "function",
+         "source": "() => !htmlTag"
+        },
+        "getAttribute": {
+         "$notData": "function",
+         "source": "getAttribute(name) {\n\t\t\tconst attr = namedAttrs().find((a) => a.getNameNode().getText() === name);\n\t\t\tif (!attr) return undefined;\n\t\t\tconst init = attr.getInitializer();\n\t\t\tif (!init) return undefined;\n\t\t\tif (__vite_ssr_import_0__.Node.isStringLiteral(init)) return init.getLiteralValue();\n\t\t\treturn init.getText();\n\t\t}"
+        },
+        "hasAttribute": {
+         "$notData": "function",
+         "source": "hasAttribute(name) {\n\t\t\treturn namedAttrs().some((a) => a.getNameNode().getText() === name);\n\t\t}"
+        },
+        "getAttributeNames": {
+         "$notData": "function",
+         "source": "getAttributeNames() {\n\t\t\treturn namedAttrs().map((a) => a.getNameNode().getText());\n\t\t}"
+        },
+        "hasChildren": {
+         "$notData": "function",
+         "source": "() => hasChildren"
+        },
+        "getNode": {
+         "$notData": "function",
+         "source": "() => el"
+        },
+        "getStartLineNumber": {
+         "$notData": "function",
+         "source": "() => el.getStartLineNumber()"
+        }
+       }
+      ],
+      {
+       "rule": "test rule",
+       "because": "test reason"
+      }
+     ],
+     "output": [
+      {
+       "rule": "test rule",
+       "ruleId": {
+        "$undefined": true
+       },
+       "element": "<div>",
+       "file": "/test.tsx",
+       "line": 2,
+       "message": "<div> should not exist",
+       "because": "test reason",
+       "suggestion": {
+        "$undefined": true
+       },
+       "docs": {
+        "$undefined": true
+       },
+       "codeFrame": "    1 | \n  > 2 |         const x = <div><span>text</span></div>\n    3 |       "
+      },
+      {
+       "rule": "test rule",
+       "ruleId": {
+        "$undefined": true
+       },
+       "element": "<span>",
+       "file": "/test.tsx",
+       "line": 2,
+       "message": "<span> should not exist",
+       "because": "test reason",
+       "suggestion": {
+        "$undefined": true
+       },
+       "docs": {
+        "$undefined": true
+       },
+       "codeFrame": "    1 | \n  > 2 |         const x = <div><span>text</span></div>\n    3 |       "
+      }
+     ],
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "456967af868f",
+   "function": "notExist",
+   "module": "conditions/call",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/call.test.ts",
+     "test": "call conditions > notExist > returns empty array when no calls match"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [],
+      {
+       "rule": "test rule"
+      }
+     ],
+     "output": []
+    }
+   ]
+  },
+  {
+   "key": "51ecb74a582b",
+   "function": "notExist",
+   "module": "conditions/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/function.test.ts",
+     "test": "notExist() > returns empty array when no functions passed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [],
+      {
+       "rule": "test rule"
+      }
+     ],
+     "output": []
+    }
+   ]
+  },
+  {
+   "key": "5de36fdc8864",
+   "function": "notExist",
+   "module": "conditions/structural",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > returns violation for each existing element"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "$notData": "instance of ClassDeclaration"
+       },
+       {
+        "$notData": "instance of ClassDeclaration"
+       },
+       {
+        "$notData": "instance of ClassDeclaration"
+       }
+      ],
+      {
+       "rule": "test"
+      }
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "ruleId": {
+        "$undefined": true
+       },
+       "element": "A",
+       "file": "/t.ts",
+       "line": 1,
+       "message": "A should not exist",
+       "because": {
+        "$undefined": true
+       },
+       "suggestion": {
+        "$undefined": true
+       },
+       "docs": {
+        "$undefined": true
+       },
+       "codeFrame": "  > 1 | class A {}\n    2 | class B {}\n    3 | class C {}"
+      },
+      {
+       "rule": "test",
+       "ruleId": {
+        "$undefined": true
+       },
+       "element": "B",
+       "file": "/t.ts",
+       "line": 2,
+       "message": "B should not exist",
+       "because": {
+        "$undefined": true
+       },
+       "suggestion": {
+        "$undefined": true
+       },
+       "docs": {
+        "$undefined": true
+       },
+       "codeFrame": "    1 | class A {}\n  > 2 | class B {}\n    3 | class C {}"
+      },
+      {
+       "rule": "test",
+       "ruleId": {
+        "$undefined": true
+       },
+       "element": "C",
+       "file": "/t.ts",
+       "line": 3,
+       "message": "C should not exist",
+       "because": {
+        "$undefined": true
+       },
+       "suggestion": {
+        "$undefined": true
+       },
+       "docs": {
+        "$undefined": true
+       },
+       "codeFrame": "    1 | class A {}\n    2 | class B {}\n  > 3 | class C {}"
+      }
+     ],
+     "inputNotData": [
+      "instance of ClassDeclaration"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "601143d5dc65",
+   "function": "notExist",
+   "module": "conditions/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/function.test.ts",
+     "test": "notExist() > propagates because from context"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "getName": {
+         "$notData": "function",
+         "source": "() => decl.getName()"
+        },
+        "getSourceFile": {
+         "$notData": "function",
+         "source": "() => decl.getSourceFile()"
+        },
+        "isExported": {
+         "$notData": "function",
+         "source": "() => decl.isExported()"
+        },
+        "isAsync": {
+         "$notData": "function",
+         "source": "() => decl.isAsync()"
+        },
+        "getParameters": {
+         "$notData": "function",
+         "source": "() => decl.getParameters()"
+        },
+        "getReturnType": {
+         "$notData": "function",
+         "source": "() => decl.getReturnType()"
+        },
+        "getBody": {
+         "$notData": "function",
+         "source": "() => decl.getBody()"
+        },
+        "getNode": {
+         "$notData": "function",
+         "source": "() => decl"
+        },
+        "getStartLineNumber": {
+         "$notData": "function",
+         "source": "() => decl.getStartLineNumber()"
+        },
+        "getScope": {
+         "$notData": "function",
+         "source": "() => \"public\""
+        }
+       }
+      ],
+      {
+       "rule": "test",
+       "because": "no dupes"
+      }
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "parseFooOrder",
+       "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+       "line": 2,
+       "message": "parseFooOrder should not exist",
+       "because": "no dupes"
+      }
+     ],
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "69658fa01990",
+   "function": "notExist",
+   "module": "conditions/structural",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "against PoC fixtures > notExist with PoC routes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "$notData": "instance of FunctionDeclaration"
+       },
+       {
+        "$notData": "instance of FunctionDeclaration"
+       }
+      ],
+      {
+       "rule": "no parse*Order functions",
+       "because": "use shared parseOrder() utility instead"
+      }
+     ],
+     "output": [
+      {
+       "rule": "no parse*Order functions",
+       "ruleId": {
+        "$undefined": true
+       },
+       "element": "parseFooOrder",
+       "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+       "line": 2,
+       "message": "parseFooOrder should not exist",
+       "because": "use shared parseOrder() utility instead",
+       "suggestion": {
+        "$undefined": true
+       },
+       "docs": {
+        "$undefined": true
+       },
+       "codeFrame": "    1 | // BAD: per-resource parsers (copy-paste pattern)\n  > 2 | export function parseFooOrder(order: string | undefined) {\n    3 |   const isDesc = order?.startsWith('-') ?? false\n    4 |   const field = isDesc ? order!.slice(1) : order\n    5 |   return { field: field ?? 'created_at', direction: isDesc ? 'desc' : 'asc' }"
+      },
+      {
+       "rule": "no parse*Order functions",
+       "ruleId": {
+        "$undefined": true
+       },
+       "element": "parseBarOrder",
+       "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+       "line": 8,
+       "message": "parseBarOrder should not exist",
+       "because": "use shared parseOrder() utility instead",
+       "suggestion": {
+        "$undefined": true
+       },
+       "docs": {
+        "$undefined": true
+       },
+       "codeFrame": "     5 |   return { field: field ?? 'created_at', direction: isDesc ? 'desc' : 'asc' }\n     6 | }\n     7 | \n  >  8 | export function parseBarOrder(order: string | undefined) {\n     9 |   const isDesc = order?.startsWith('-') ?? false\n    10 |   const field = isDesc ? order!.slice(1) : order\n    11 |   return { field: field ?? 'name', direction: isDesc ? 'desc' : 'asc' }"
+      }
+     ],
+     "inputNotData": [
+      "instance of FunctionDeclaration"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "6cfa4a195ed6",
+   "function": "notExist",
+   "module": "conditions/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/function.test.ts",
+     "test": "notExist() > includes \"should not exist\" in violation message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "getName": {
+         "$notData": "function",
+         "source": "() => decl.getName()"
+        },
+        "getSourceFile": {
+         "$notData": "function",
+         "source": "() => decl.getSourceFile()"
+        },
+        "isExported": {
+         "$notData": "function",
+         "source": "() => decl.isExported()"
+        },
+        "isAsync": {
+         "$notData": "function",
+         "source": "() => decl.isAsync()"
+        },
+        "getParameters": {
+         "$notData": "function",
+         "source": "() => decl.getParameters()"
+        },
+        "getReturnType": {
+         "$notData": "function",
+         "source": "() => decl.getReturnType()"
+        },
+        "getBody": {
+         "$notData": "function",
+         "source": "() => decl.getBody()"
+        },
+        "getNode": {
+         "$notData": "function",
+         "source": "() => decl"
+        },
+        "getStartLineNumber": {
+         "$notData": "function",
+         "source": "() => decl.getStartLineNumber()"
+        },
+        "getScope": {
+         "$notData": "function",
+         "source": "() => \"public\""
+        }
+       }
+      ],
+      {
+       "rule": "test rule"
+      }
+     ],
+     "output": [
+      {
+       "rule": "test rule",
+       "element": "parseFooOrder",
+       "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+       "line": 2,
+       "message": "parseFooOrder should not exist",
+       "because": {
+        "$undefined": true
+       }
+      }
+     ],
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "7ab2571cc51a",
+   "function": "notExist",
+   "module": "conditions/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/function.test.ts",
+     "test": "notExist() > produces a violation for every function in the set"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "getName": {
+         "$notData": "function",
+         "source": "() => decl.getName()"
+        },
+        "getSourceFile": {
+         "$notData": "function",
+         "source": "() => decl.getSourceFile()"
+        },
+        "isExported": {
+         "$notData": "function",
+         "source": "() => decl.isExported()"
+        },
+        "isAsync": {
+         "$notData": "function",
+         "source": "() => decl.isAsync()"
+        },
+        "getParameters": {
+         "$notData": "function",
+         "source": "() => decl.getParameters()"
+        },
+        "getReturnType": {
+         "$notData": "function",
+         "source": "() => decl.getReturnType()"
+        },
+        "getBody": {
+         "$notData": "function",
+         "source": "() => decl.getBody()"
+        },
+        "getNode": {
+         "$notData": "function",
+         "source": "() => decl"
+        },
+        "getStartLineNumber": {
+         "$notData": "function",
+         "source": "() => decl.getStartLineNumber()"
+        },
+        "getScope": {
+         "$notData": "function",
+         "source": "() => \"public\""
+        }
+       },
+       {
+        "getName": {
+         "$notData": "function",
+         "source": "() => decl.getName()"
+        },
+        "getSourceFile": {
+         "$notData": "function",
+         "source": "() => decl.getSourceFile()"
+        },
+        "isExported": {
+         "$notData": "function",
+         "source": "() => decl.isExported()"
+        },
+        "isAsync": {
+         "$notData": "function",
+         "source": "() => decl.isAsync()"
+        },
+        "getParameters": {
+         "$notData": "function",
+         "source": "() => decl.getParameters()"
+        },
+        "getReturnType": {
+         "$notData": "function",
+         "source": "() => decl.getReturnType()"
+        },
+        "getBody": {
+         "$notData": "function",
+         "source": "() => decl.getBody()"
+        },
+        "getNode": {
+         "$notData": "function",
+         "source": "() => decl"
+        },
+        "getStartLineNumber": {
+         "$notData": "function",
+         "source": "() => decl.getStartLineNumber()"
+        },
+        "getScope": {
+         "$notData": "function",
+         "source": "() => \"public\""
+        }
+       }
+      ],
+      {
+       "rule": "test rule"
+      }
+     ],
+     "output": [
+      {
+       "rule": "test rule",
+       "element": "parseFooOrder",
+       "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+       "line": 2,
+       "message": "parseFooOrder should not exist",
+       "because": {
+        "$undefined": true
+       }
+      },
+      {
+       "rule": "test rule",
+       "element": "parseBarOrder",
+       "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+       "line": 8,
+       "message": "parseBarOrder should not exist",
+       "because": {
+        "$undefined": true
+       }
+      }
+     ],
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "82a63fd540a7",
+   "function": "notExist",
+   "module": "conditions/structural",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/dead-selector-fails.test.ts",
+     "test": "the cardinality exemption cannot be forged (bug 0050) > a shipped condition leaks no own symbol to copy"
+    },
+    {
+     "file": "packages/ts/tests/conditions/not-exist-frozen.test.ts",
+     "test": "a returned notExist() cannot be emptied (bug 0462) > assigning evaluate on a returned notExist() throws"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "83dbf8504295",
+   "function": "notExist",
+   "module": "conditions/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/function.test.ts",
+     "test": "notExist() > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ab6ef55798f0",
+   "function": "notExist",
+   "module": "conditions/call",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/call.test.ts",
+     "test": "call conditions > notExist > returns a violation for each matching call"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "$made": {
+         "function": "fromCallExpression",
+         "module": "ts:models/arch-call",
+         "input": [
+          {
+           "$notData": "instance of CallExpression"
+          }
+         ]
+        }
+       },
+       {
+        "$made": {
+         "function": "fromCallExpression",
+         "module": "ts:models/arch-call",
+         "input": [
+          {
+           "$notData": "instance of CallExpression"
+          }
+         ]
+        }
+       }
+      ],
+      {
+       "rule": "test rule"
+      }
+     ],
+     "output": [
+      {
+       "rule": "test rule",
+       "element": "app.get",
+       "file": "/test.ts",
+       "line": 1,
+       "message": "app.get should not exist",
+       "because": {
+        "$undefined": true
+       }
+      },
+      {
+       "rule": "test rule",
+       "element": "app.post",
+       "file": "/test.ts",
+       "line": 2,
+       "message": "app.post should not exist",
+       "because": {
+        "$undefined": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "b0347564765a",
+   "function": "notExist",
+   "module": "conditions/structural",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > includes because in violations when provided"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "$notData": "instance of ClassDeclaration"
+       }
+      ],
+      {
+       "rule": "test",
+       "because": "use shared utility"
+      }
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "ruleId": {
+        "$undefined": true
+       },
+       "element": "Foo",
+       "file": "/t.ts",
+       "line": 1,
+       "message": "Foo should not exist",
+       "because": "use shared utility",
+       "suggestion": {
+        "$undefined": true
+       },
+       "docs": {
+        "$undefined": true
+       },
+       "codeFrame": "  > 1 | class Foo {}"
+      }
+     ],
+     "inputNotData": [
+      "instance of ClassDeclaration"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "e7750fd03dd2",
+   "function": "notExist",
+   "module": "conditions/jsx",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/jsx.test.ts",
+     "test": "JSX conditions > notExist > returns no violations when set is empty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [],
+      {
+       "rule": "test rule",
+       "because": "test reason"
+      }
+     ],
+     "output": []
+    }
+   ]
+  },
+  {
+   "key": "ed67bdc242f9",
+   "function": "notExist",
+   "module": "conditions/structural",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > returns no violations when element set is empty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [],
+      {
+       "rule": "test"
+      }
+     ],
+     "output": []
+    }
+   ]
+  },
+  {
+   "key": "faf7507cc56d",
+   "function": "notExist",
+   "module": "conditions/structural",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > violation message says \"should not exist\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not exist",
+     "evaluate": {
+      "$fn": true
+     }
+    },
+    "frozen": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "evaluate",
+     "input": [
+      [
+       {
+        "$notData": "instance of ClassDeclaration"
+       }
+      ],
+      {
+       "rule": "test"
+      }
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "ruleId": {
+        "$undefined": true
+       },
+       "element": "Foo",
+       "file": "/t.ts",
+       "line": 1,
+       "message": "Foo should not exist",
+       "because": {
+        "$undefined": true
+       },
+       "suggestion": {
+        "$undefined": true
+       },
+       "docs": {
+        "$undefined": true
+       },
+       "codeFrame": "  > 1 | class Foo {}"
+      }
+     ],
+     "inputNotData": [
+      "instance of ClassDeclaration"
+     ]
+    }
+   ]
+  }
+ ]
+}

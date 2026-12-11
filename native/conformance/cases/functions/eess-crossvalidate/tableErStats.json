@@ -1,0 +1,559 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "tableErStats",
+ "modules": [
+  "md-mermaid-er"
+ ],
+ "cases": [
+  {
+   "key": "1c3288620439",
+   "function": "tableErStats",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > does not select an untagged fence whose kind is not erDiagram"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "untagged-sequence-only.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "docs": 0,
+    "entities": 0,
+    "attributes": 0
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2559084c1298",
+   "function": "tableErStats",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > does not read an erDiagram in a fence tagged as another language"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "sql-tagged-er.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "docs": 0,
+    "entities": 0,
+    "attributes": 0
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "270447a61277",
+   "function": "tableErStats",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > reads a ```Mermaid erDiagram like a ```mermaid one (bug 0424)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-capitalised-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "docs": 1,
+    "entities": 1,
+    "attributes": 2
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "319a5c450a07",
+   "function": "tableErStats",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > selects an erDiagram behind a %%{init}%% directive and compares it (bug 0210)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-themed-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "docs": 1,
+    "entities": 1,
+    "attributes": 2
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "38178b499b96",
+   "function": "tableErStats",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > does not read an erDiagram in a fence tagged mmd"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "mmd-tagged-er.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "docs": 0,
+    "entities": 0,
+    "attributes": 0
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5b00d95b01db",
+   "function": "tableErStats",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > selects an erDiagram behind a directive closed mid-line and compares it (bug 0429)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-init-mid-line-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "docs": 1,
+    "entities": 1,
+    "attributes": 2
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "64b5a5dbfbd5",
+   "function": "tableErStats",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > is non-vacuous — stats see the compared doc/entities/attributes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "good-entity.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "docs": 1,
+    "entities": 2,
+    "attributes": 2
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b19febe7337f",
+   "function": "tableErStats",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > skips documents without an erDiagram block"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "no-diagram.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "docs": 0,
+    "entities": 0,
+    "attributes": 0
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ff8042d092e2",
+   "function": "tableErStats",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > reports an erDiagram whose kind shares its directive line as a grammar gap (bug 0429)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-init-kind-same-line-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "docs": 1,
+    "entities": 0,
+    "attributes": 0
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

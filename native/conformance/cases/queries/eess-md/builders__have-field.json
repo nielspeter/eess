@@ -1,0 +1,329 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/have-field.test.ts",
+ "corpora": {
+  "19c7be324ece06d3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-TfxYPL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-TfxYPL",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# Plan\n\n**Status:** open\n\n## Feedback\n\n- **Status:** open.\n- **Status:** fixed.\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "3be23e53be99cba2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-vPx6wc",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-vPx6wc",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open, fixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "9bc4fbb19c4a0d92": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-DkvGmr",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-DkvGmr",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "4e3306be3200",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/have-field.test.ts",
+     "test": "the resolver (plan 0469) > one structured occurrence resolves the value"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9bc4fbb19c4a0d92"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "doc"
+     },
+     "sources": {
+      "identify": "(d) => ({ name: d.relPath })"
+     }
+    }
+   ],
+   "builder": "DocsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "$document": "bugs/b.md",
+      "file": "/tmp/eess-md-tree-DkvGmr/bugs/b.md",
+      "frozen": false
+     }
+    ],
+    "label": "doc",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9bc4fbb19c4a0d92"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "4cc186e3aeb5",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/have-field.test.ts",
+     "test": "the resolver (plan 0469) > a split field is one occurrence, never a conflict with itself"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3be23e53be99cba2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "split"
+        ],
+        "data": {
+         "label": "Status",
+         "forms": [
+          "bold",
+          "heading"
+         ]
+        },
+        "sources": {
+         "split": "(v) => v.split(\",\").map((x) => x.trim())"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "doc"
+     },
+     "sources": {
+      "identify": "(d) => ({ name: d.relPath })"
+     }
+    }
+   ],
+   "builder": "DocsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "$document": "bugs/b.md",
+      "file": "/tmp/eess-md-tree-vPx6wc/bugs/b.md",
+      "frozen": false
+     }
+    ],
+    "label": "doc",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "3be23e53be99cba2"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "421655057114",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/have-field.test.ts",
+     "test": "the header region (plan 0469) > a register of bulleted Status items below the header resolves to the header value"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "19c7be324ece06d3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "doc"
+     },
+     "sources": {
+      "identify": "(d) => ({ name: d.relPath })"
+     }
+    }
+   ],
+   "builder": "DocsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "$document": "bugs/b.md",
+      "file": "/tmp/eess-md-tree-TfxYPL/bugs/b.md",
+      "frozen": false
+     }
+    ],
+    "label": "doc",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "19c7be324ece06d3"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

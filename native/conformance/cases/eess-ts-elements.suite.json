@@ -1,0 +1,22 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFiles": 52,
+ "tests": 788,
+ "testsCallingAConditionOrPredicate": 611,
+ "calls": 1749,
+ "callsOutsideATest": 5,
+ "casesAfterDeduplication": 1640,
+ "casesByMethod": {
+  "evaluate": 338,
+  "test": 293,
+  "matches": 1009
+ },
+ "caseFiles": 52,
+ "bytes": 2085985,
+ "recorderErrors": 0
+}

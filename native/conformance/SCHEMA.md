@@ -1,0 +1,960 @@
+# The eess conformance cases — schema `eess-conformance/1`
+
+A case is one rule execution of the reference engine, recorded while its own test suite ran:
+the rule as data, the project it ran on, and everything the engine reported. Any implementation
+can replay a case and compare. The recorded answer is the reference engine's and is never edited.
+
+## Layout
+
+```
+native/conformance/
+  cases/eess-ts/<test file>.json     one file per test file of packages/ts/tests ("/" written "__")
+  cases/eess-ts/known-differences.json   cases a named implementation is known to answer differently
+  cases/eess-ts/decided.json         the cases the native release answers otherwise on purpose, pinned ("Decided answers")
+  cases/eess-ts.suite.json           what the recording run saw: tests, executions, cases
+  record/                            how the cases are recorded (JavaScript; not needed to replay)
+```
+
+## A case file
+
+```jsonc
+{
+  "schema": "eess-conformance/1",
+  "dialect": "eess-ts",
+  "testFile": "packages/ts/tests/builders/module-rule-builder.test.ts",
+  "projects": { "<project id>": Project },   // the projects this file's cases carry
+  "cases": [Case]
+}
+```
+
+### Case
+
+| field | meaning |
+| --- | --- |
+| `key` | 12 hex digits over the case's content. `<file name without .json>#<key>` names a case. |
+| `tests` | The titles of the tests that made this execution (`describe > it`). More than one when several tests ran the same rule on the same project with the same answer: cases are deduplicated within a file. |
+| `terminals` | How it was run: `check`, `warn`, `violations`. |
+| `executions` | How many recorded executions this case stands for. |
+| `id` | The rule's id (`.rule({ id })`), or `null`. |
+| `builder` | The reference engine's builder class, for reading. |
+| `plan` | The rule as data (below), or `null` when its making was not seen. |
+| `notData` | Present when the plan holds something that is not data (a hand-written function, a class instance): what. |
+| `unrecorded` | Present when the builder was made where the recorder does not reach: what. |
+| `handWritten` | Present when the rule is (or holds) a builder whose class the test wrote: `[{ "class", "extends", "defines": [its own methods] }]`, seen by the construct trap of `record/setup.mjs` (`new Sub(…)`, `Sub` extending an eess builder class). Its steps are `{ "name": "new Sub", "handWritten": {…} }`. A replay declines it by design: the class is code, not data. |
+| `projects` | The projects the rule names, in the order met: `{ "kind": "disk", "how": "project"\|"workspace", "tsconfig": [paths] }` or `{ "kind": "files", "id": "<project id>" }`. |
+| `cwd` | The working directory of the reference run. Relative paths in a report are relative to it. |
+| `env` | Present when the recording named the variables Node reads its default locale from (`LC_ALL`, `LC_MESSAGES`, `LANG`; `record/moved.config.mjs`, finding 3600): the reference run's, which order what stock's `localeCompare` orders. The native release orders by UTF-16 code unit under every locale (finding 6096), so a replay reads no `env`, and the cases whose order was the locale's are listed in `known-differences.json`. Not in the case's key. |
+| `findings` | What the reference engine reported, in its order, after the rule's exclusions and exclusion comments, each with the fourteen fields below. `null` when the terminal threw before reporting (`threw` says what, its first line; `threwBy` the class of the error, finding 5801: `ArchConfigError` is eess-ts's refusal, `InvalidOperationError` ts-morph's, raised by the caller's own project for a node it forgot, which no plan or text carries and a replay declines by that). |
+| `examined` | How many units the rule examined (the receipt's count), or `null`. |
+| `walkBudget` | Present when the test set the disk walk's budget through eess-ts's test-only door (`setDiskWalkBudgetForTests`): the entries the walk read before it gave up, which the replay walks with too (finding 5775). In the case's key. |
+| `identities` | eess-ts rule cases (finding 3702): each finding's `identity` (`ArchViolation.identity`, what a baseline keys it on), in the order of `findings`, `null` for a finding without one; present when at least one finding has one, so a case without it gave none. Not a report field and not in the case's key; recorded by `record/setup.mjs`, carried into committed cases by `record/identities-carry.mjs`. |
+| `keys` | eess-ts rule cases (finding 4496): per terminal (`check`, `warn`, `violations`), the keys of each violation the terminal handed its caller, in order (`Object.keys` of each one `violations()` returned or a thrown error carries): the object eess-ts's constructor and its filters built, which a test runner prints of a failing check. Present when the terminal handed at least one; a call given a baseline or a diff hands fewer than its findings and is left out. Not in the case's key; recorded by `record/setup.mjs`, merged by `record/merge.mjs` (`keysVary` counts a key whose calls disagree), carried into committed cases by `record/identities-carry.mjs --field=keys`. |
+| `sourceEmpty`, `declaredEmpty` | The receipt's other evidence, when set. |
+| `acceptedWarnings` | Present when the rule defers named findings (`asSeverity('warn', { accepted })`); for a `check`/`warn` terminal the recorded severity is then the rule's own, without the per-finding escalation. |
+| `runs` | What the terminal calls of this case wrote (finding 3300), one entry per distinct call: `terminal`, `args` (its arguments as plan Values: `[{ "format": "json" }]`, `[]`), `stdout`, `stderr` (the whole text), `stdoutWrites`, `stderrWrites` (each write, in order: one entry per `process.stdout.write`/`process.stderr.write` call or console call, heard whatever the test put in their place), `tests` (the tests that made it), `executions`, `byTest` (how often each test made it), and `broadMatchersAsked` when the plan holds `expression()` matchers (one boolean per matcher, in the plan's depth-first order: whether its `matches()` had run before this call; eess-ts warns on a matcher's first match attempt only, finding 3876). Not in the case's key. |
+
+A case file may also carry `outputNotAccounted: { "<test>": [calls] }`: the tests that made eess calls
+no case of the file accounts for (the recorder's `direct` tally: anything but a builder method or
+terminal, a method of an object a recipe made, a `new` of a builder, or a function whose value is a
+step of a plan the test's cases carry, such as `run`, `runCheck`, `checkAll`). What such a test
+asserts about eess's output may have been written by those calls, so no case of it covers it.
+
+A finding has exactly the fields of `eess-ts check --format json`:
+`rule, ruleId, severity, element, file, line, kind, message, because, suggestion, docs, codeFrame,
+measured, relatedFiles`. Absent values are `null`. A finding about the rule itself has `file: null`
+(the command line would name the rule file there; no rule file exists here).
+
+### Plan
+
+`{ "chain": [Step] }`, the calls as written: the first step is the entry point, each next step a
+method on what the previous returned. The terminal (`check`, `warn`, `violations`) is not a step.
+
+`Step` is `{ "name", "from"?, "args": [Value] }`. `from` is the package entry point that exports
+the name (`@nielspeter/eess-ts`, `@nielspeter/eess-ts/rules/metrics`, `@nielspeter/eess`), or
+`internal:<source path>` for a function the tests reach by a source path and no entry point exports.
+A step the test wrote as `new X(arg)` is recorded as the call of the eess-ts function whose source is
+exactly `return new X(arg)` (`classes(p)` for `new ClassRuleBuilder(p)`; `within(s).functions()` for
+`new ScopedFunctionRuleBuilder(s)`), marked `"constructed": "X"`.
+
+`Value` is JSON, with these shapes for what JSON lacks:
+
+| shape | stands for |
+| --- | --- |
+| `{ "chain": [...] }` | a value built by eess calls (a predicate, a matcher, another builder, a project) |
+| `{ "regex": "...", "flags": "..." }` | a regular expression |
+| `{ "set": [...] }` | a Set |
+| `{ "opaque": "..." }` | something that is not data; the case lists it under `notData`. A function carries `source`: its text as the test runner ran it (types stripped), cut at 4000 characters. An object with functions carries `sources`, one per member. An engine may stand in for a function whose exact text it knows, and must decline any other. |
+
+A project is always `{ "chain": [{ "name": "project" | "workspace", "from": "@nielspeter/eess-ts", "args": [tsconfig path(s)] }] }`,
+whatever the test built it from; a project the test built by hand is `project(tsconfigPath)`.
+
+### Project (carried by the case)
+
+| field | meaning |
+| --- | --- |
+| `tsconfigPath` | Where the project's tsconfig is. |
+| `tsconfig` | A tsconfig to write at `tsconfigPath`, or `null`. It is not `null` when the test built the project by hand (in memory, or by wrapping a ts-morph project): the recorder then wrote one, with the compiler options the reference project had, said as a tsconfig says them, and `files`: exactly the project's source files. It is `null` when the test called `project()`/`workspace()` on tsconfigs of its own: those are among `extra`, as written, with the configs they extend. |
+| `files` | `{ absolute path: text }`: the project's source files. |
+| `extra` | `{ absolute path: text }`: other files the engine may read. For an in-memory file system, every other file in it, and, when its paths lie under a temporary directory that also exists on disk, the text files there (a test's `package.json`, `.git`). For a project in a temporary directory, every other text file under that directory's top folder. Otherwise the `package.json` files from the project's folder down and the non-`node_modules` files its imports resolved to. |
+| `links` | `{ absolute path: target }`: symbolic links under a temporary directory (a package manager's `node_modules` layout). |
+| `dirs` | Empty folders under a temporary directory. |
+| `truncated` | The temporary directory held more than the recorder carries (4000 entries, 4 MB, no binary files). |
+| `originalTsconfig` | The text of the tsconfig the test had at `tsconfigPath`, when there was one. Not replayed. |
+| `memory` | The test held the files in memory. The reference engine then read no exclusion comments (it reads them from disk). |
+| `handBuilt` | The test wrapped a ts-morph project by hand instead of calling `project()`. |
+| `held` | With `handBuilt`: the project as eess-ts's native host sends it (`heldRead`, finding 5775): `tsConfigPath` as the caller gave it, `options` (its `getCompilerOptions()`, a JSON copy: `lib` as written, enums as numbers), `disk` (`false` for a ts-morph project in memory) and `also` (`{ absolute path: text }`, the other files of its ts-morph project); its files are `files`, in order. `onDisk` (finding 5801), when the project's paths name a temporary folder the test also made on the disk: the paths of `extra` read from that disk (a `package.json`); with `dirs` and `links`, what the engine reads from the disk beside the project, as beside a caller's own. A project held in memory (`disk` `false`) is replayed as the engine is given it in production (`held.rs`), at its own paths and with the options sent, not as a staged copy; one with a disk beside it has only that disk staged under `R`, and its paths and the plan's read there as in step 2. A rule that reads types has its host's TypeScript checker: `replay/ts-checker.mjs --held`, over a ts-morph project in memory with the texts and options sent. |
+
+## Paths
+
+Every path under the eess clone is written `<EESS>/...`. Other absolute paths are as the test had
+them (`/src/a.ts` for an in-memory file system, a temporary directory otherwise).
+
+## Replaying a case
+
+1. **A case whose projects are all `disk`**: put the clone's real location for `<EESS>` everywhere,
+   make `cwd` the working directory, judge `plan`, compare with `findings`.
+2. **A case whose projects are all `files`**: choose an empty directory `R`. Put `/__eess__` for
+   `<EESS>` everywhere. Write every file of `extra` and `files` at `R` + its path, `tsconfig`
+   (when not `null`) at `R` + `tsconfigPath`, make every folder of `dirs`, and every link of
+   `links` (an absolute target gets `R` in front). Make `R` + `cwd` the working directory. Put `R` in front of the
+   tsconfig path of every `project()`/`workspace()` in the plan, and in front of every other
+   string of the plan that starts with the top folder of a staged file (a glob or a path the rule
+   wrote absolutely: `/src/**`, `/tmp/x-1/left/a.ts`). Judge it, remove `R` from every
+   string of the answer, compare with `findings`.
+3. Compare the fourteen fields of every finding, in order, and `examined` where it is not `null`.
+4. For a case identical in its findings, replay each of its `runs`: the rule again on a session of
+   its own, then the terminal with its `format` (`check` reports through `reportViolations`, `warn`
+   writes its warnings, `violations` writes only what the filters write), and compare each write,
+   `R` removed from the native ones and `<EESS>` put in the recorded ones; in a staged case a run of
+   `../` counts as one (the staged working directory sits at another depth, so a path relative to it
+   climbs a different number of folders), and in a case judged where the clone is, a run of `../`
+   that climbs from the working directory to the root is the absolute path it names, the recorded
+   one read from where the clone stood when recorded, seven folders deep (`replay/place.rs`,
+   finding 6132). A run whose arguments
+   hold a baseline, a diff or another option is declined by that reason. A run that differs fails
+   unless `known-differences.json` names the case under `outputs`; it never changes the case's
+   verdict on its findings.
+
+An implementation may decline a case (a rule kind it lacks, a value that is not data). A declined
+case is counted by reason and is not a failure. A judged case that differs is a failure.
+
+## What a replay cannot reproduce
+
+- A project a test built by hand is replayed as `project(tsconfig)`. Where the reference engine
+  treats the two differently, the case differs for that reason and not for the rule's.
+- A project staged under `R` has `R` in front of every path. A glob that matches a folder name of
+  `R` sees a different path; a plan string that only looks like a staged path gets `R` too.
+- For an in-memory project the reference engine read nothing from disk: no exclusion comments, no
+  `package.json`, no `node_modules`. A staged copy is on disk.
+
+# The kernel's pure-function cases — schema `eess-kernel-cases/1`
+
+A case is one call a test made to an exported function of the kernel (`packages/core`,
+`@nielspeter/eess` and `@nielspeter/eess/internal`), recorded at that boundary while the test ran:
+the function, its arguments as data, and what it returned or threw. Only the test's own calls are
+recorded (the outermost eess call), not what the kernel calls inside. The recorded answer is the
+kernel's and is never edited.
+
+## Layout
+
+```
+native/conformance/
+  cases/kernel/<function>.json        one file per function (`new X` for a constructor, `X.m` for a method)
+  cases/kernel/known-differences.json cases the Rust kernel is known to answer differently, with the cause
+  cases/kernel/retired.json           functions whose cases are replayed another way, with why and by what
+  cases/kernel/written/<function>.json  cases of a function stock's tests never call, recorded from stock
+                                      over inputs written for it (`record/kernel-walk-files.mjs`;
+                                      `record/kernel-predicate-doors.mjs`: `kleene.test` and
+                                      `kleene.undecided`, finding 6164); the runner reads them beside
+                                      the rest, the suite's merge leaves them
+  cases/kernel.suite.json             what the recording saw: tests, tests recorded, calls, cases, per function
+  cases/kernel.sequences.json         per test file, its kernel calls in order (schema `eess-kernel-sequences/1`)
+  trace/                              how they are recorded (a vitest config, a vite transform, a setup file)
+  inventory/<suite>.json              every test of a suite, classified (schema `eess-test-inventory/1`)
+  inventory/identity.json             the tests that assert object identity or a count of eess's work
+                                      (schema `eess-identity-assertions/1`, trace/identity-merge.mjs)
+```
+
+An inventory entry's `class` is `data case`, `rule`, `gate`, `required TypeScript`, `retire`, `none fits`
+or `by design`. `by design` (finding 4025) is a test whose subject the native engines do not take on by
+design (ADR-025) and none of whose assertions is on what they do: its `byDesign` names the reason
+(`the real Mermaid, run in a Node worker`; `Node loads a rule file or config`), and its `seam` stays the
+one the trace gave, which the merges select by. The scoreboard counts it `by design` with that reason.
+
+Recorded from `packages/core/tests` (every test) and from the `packages/ts/tests` tests the inventory
+assigns to the seam `pure function (kernel)`.
+
+## A case file
+
+`{ "schema": "eess-kernel-cases/1", "function", "module", "cases": [Case] }`
+
+| field | meaning |
+| --- | --- |
+| `key` | 12 hex digits over the case's content; cases are deduplicated over everything recorded. |
+| `function`, `module` | The kernel function (`formatViolations`), the module that exports it (`format`). |
+| `tests` | Every test that made this call: `{ file, test }` (`describe > it`). |
+| `calls` | How many recorded calls this case stands for. |
+| `cwd` | `process.cwd()` during the call. |
+| `env` | The environment variables a kernel function may read (`CI`, `GITHUB_ACTIONS`, `NO_COLOR`, `FORCE_COLOR`, `TERM`, `EESS_*`). |
+| `input` | The arguments, as Values (below). |
+| `output` | What it returned, as a Value. Absent when it threw. |
+| `threw` | What it threw, as a Value (`{ "$error": name, message, props }`). |
+| `inputAfter` | The arguments after the call, when the call changed them. |
+| `stdout`, `stderr` | What the call wrote, when it wrote anything. |
+| `stdoutWrites`, `stderrWrites` | Each write of the call, in order (one entry per `write` call), when it wrote anything (finding 3300). Not in the key; `writesVary: true` when calls of one key split their output differently (the joined text is then compared alone). |
+| `reads` | What it read from disk: `{ op, path, text \| entries \| exists \| stat \| real \| error }`. |
+| `writes` | What it wrote to disk: `{ op, path, text? }`. |
+| `receiver` | For a method: how the object was made, `{ new: Class, input }` or `{ function, input }`; `{ unknown: Class }` when it was made where the recorder does not reach. |
+| `stateful` | The function reads or changes the kernel's module state (`record*`, `reset*`, `*Notice`, …): its answer depends on earlier calls. |
+| `inputNotData`, `outputNotData` | What in the input or output is not data (`function`, `instance of Project`, …). Such a call is not this seam: it is counted, not replayed. |
+| `tooLarge`, `recorderError` | The recording of this call is incomplete. |
+| `tree` | A written `walkFiles` case (finding 5972): the folder tree the call walked, made in a new temporary folder that is its working directory (`cwd` is `<TREE>`, and `<TREE>` in `input` is that folder's path). Each entry `{ path \| hex, kind, to?, mode? }`: `kind` `file` (its text is its path), `dir`, `link` (to `to`, which need not exist) or `fifo`; `hex` the path's bytes, for a name that is not UTF-8; each `mode` (octal) set after every entry is made, deepest first. A replay makes the same tree; a user every folder is open to is declined. |
+
+### Value
+
+JSON, with tagged shapes for what JSON lacks: `{ "$undefined": true }`, `{ "$hole": true }` (an
+array hole), `{ "$number": "NaN" | "Infinity" | "-Infinity" | "-0" }`, `{ "$bigint": "…" }`,
+`{ "$regex": source, "flags", "lastIndex"? }`, `{ "$set": [...] }`, `{ "$map": [[k, v], ...] }`,
+`{ "$date": iso }`, `{ "$error": name, "message", "props"? }` (own fields and the class's getters),
+`{ "$called": [], "returns", "source" }` (a member function of an answer, called once with no
+argument after the call: `trace/setup.mjs`'s `READ_THROUGH`, eess-gherkin's `features()`),
+`{ "$array": [...], "props": {...} }` (an array with own fields: a receipt, `CollectResult`, is the
+violations with its evidence), `{ "$kernelObject": Class }` (a kernel object returned: its methods are
+cases of their own), `{ "$calls": [{ "input", "output" | "threw" }] }` (a function returned that the
+test then called, each call as the test made it, what the calls read added to `reads`:
+`trace/setup.mjs`'s `CALLED_AFTER`, `sourceLookup`), `{ "$notData": what, "source"? }` (a function
+carries its text).
+
+Every path under the eess clone is written `<EESS>/...`.
+
+## Replaying a case
+
+Put the clone's real location for `<EESS>` everywhere, make `cwd` the working directory, call the
+function of the same contract with `input`, compare with `output` or `threw` and, where the function
+writes, `stdout`/`stderr` and each write (`stdoutWrites`/`stderrWrites`, the native session's writes
+since the call began). Key order, and absent against `undefined`/`null`/`false`, are not
+differences. A temporary folder (`/tmp/<name>`) the call named or read, gone since, is staged at its
+recorded path with what `reads` (and the receiver's `reads`) say was there, and removed after the call;
+a case whose `reads` still do not match the disk is declined.
+
+A method's `receiver` may also carry `reads` (what the object read while it was made: a baseline
+file) and `nested: true` (made inside an eess call, eess-ts's `withBaseline` making its `Baseline`).
+
+**Module state.** A case marked `stateful` (or one that reads state the recorder does not name,
+`applyFilters` reading the source-text registry) is replayed after the calls before it in its test
+file that leave state (`reset*`, `record*`, `register*`, `set*`, `activeNotice`, `applyFilters`, the
+report functions, `writeStderr`), one session for the file, as vitest gives each file its own module
+state. `kernel.sequences.json` holds the order: `{ "files": { "<test file>": [entry] } }`, each entry
+with its `test`: `{ "test", "key" }` for a case, `{ "test", "call" }` written out for a call that is
+no case (outside a test, or in a test of another seam), and `{ "test", "registry" }` where the
+source-text registry (ADR-024, realm state on `globalThis`) changed past the kernel since the last
+kernel call (a test forging it, its `afterEach` deleting the key): `{ "$absent": true }` or the key's
+`{ value, writable }`. Only files with such a call or change are written. The kernel's `applyFilters`,
+`registerSourceText` and `sourceLookup` read the registry and no other module state, so they are
+replayed after the registry alone: from the last `registry` entry before them, then the
+`registerSourceText` calls after it. If an earlier call that leaves state has no counterpart, or its
+input is not data, the case is declined with that reason.
+
+**The predicates' JavaScript.** `membership`, `partition` and the written `kleene.test` and
+`kleene.undecided` are replayed twice: by the kernel's runner through its own `run` of the
+instruction list, and by `replay/kernel-predicates.mjs <core package>` through the JavaScript the
+kernel writes for it (`predicatesSource`), run in Node as the core package loads it, each case's
+predicates built again from the data they carry as one program (finding 6164). It prints
+identical, decided and different, and the shapes of the text it ran (subroutines written as
+functions, blocks inside them and in the main routine); a difference, a case it cannot build, or a
+shape no case reaches fails it.
+
+**Retired.** A case whose function `retired.json` lists, every test of which is in that entry's
+`testFile`, is counted as retired: not judged, not declined. The entry says why and what replays it. A case may be declined (no
+counterpart, not data, module state, writes files); a declined case is counted by reason and is not a
+failure. A judged case that differs is a failure unless `known-differences.json` names it with its cause.
+
+# A property pool — schema `eess-property-pool/1`
+
+A test that proves a property by enumeration (every expression of a space, checked against brute
+force) is recorded as its pool: every member the test checks, what the test's ground truth says of
+it, and the reference engine's verdict. It is recorded by running the test's own functions over the
+test's own pool, in the test module, while the test runs (`trace/pool.config.mjs`); nothing in the
+clone is edited.
+
+```
+cases/eess-ts/pools/glob-evaluator-soundness.json   packages/ts/tests/core/glob-evaluator-soundness.test.ts
+```
+
+`{ schema, testFile, property, maxNodes, universeBits, universe, sites: { live, dead }, enumerated,
+skippedOverThreeFreeLeaves, checked, falseReds, missed, cases: [Case] }`, one case per line:
+
+| field | meaning |
+| --- | --- |
+| `expr` | The expression as the test shows it (`not(and(live, opaque))`). |
+| `nodes` | How many combinator nodes it has. |
+| `expression` | The expression as data, each free leaf (`live`, `opaque`) with its index `i` (the free-leaf assignment). |
+| `freeLeaves` | How many free leaves it has. |
+| `alwaysEmpty` | The brute-force verdict: it selects nothing for every assignment of its free leaves over the four-element universe. |
+| `witness` | When not always empty, the first assignment (one 4-bit set per free leaf, in the test's order) under which it selects something. |
+| `globTree` | The tree eess built for it (`combineGlobs`, `negateGlobs`, `globNode`); a site leaf written by name, `{ "site": "live" \| "dead", "polarity"? }`; `null` when eess built none (an opaque expression). |
+| `dead` | eess's verdict (`isDeadGlobTree` over the test's universe). |
+
+Replaying: build the implementation's tree for `expression`, compare it with `globTree`, redo the brute
+force, and check soundness (no `dead` where not `alwaysEmpty`) and completeness (`dead` wherever
+`alwaysEmpty`). `crates/eess-ts-native/tests/glob_soundness.rs` does this.
+
+# The dialects' pure-function cases — schema `eess-function-cases/1`
+
+A case is one call a test made to an exported function of a dialect package (eess-ts, eess-md,
+eess-mermaid, eess-crossvalidate, eess-gherkin), recorded at that boundary as the kernel's are
+(`TRACE_FUNCTIONS=1`): the same fields as `eess-kernel-cases/1`, and `package`. Recorded from the
+tests each suite's inventory assigns to the seam `pure function (dialect)`.
+
+```
+cases/functions/eess-<package>/<function>.json        one file per function the package exports
+cases/functions/eess-<package>/known-differences.json cases a native crate is known to answer differently
+cases/functions/functions.suite.json                  what the recording saw, per suite and per function
+```
+
+(Under `cases/functions/`, not `cases/eess-<package>/`, which holds the rule-level cases.) A file is
+`{ schema, package, function, modules, cases }`. Replayed by `crates/<package>-native/tests/function_cases.rs`
+as the kernel's are; a case that reads or writes the disk, or has module state, is declined.
+
+**eess-mermaid and eess-crossvalidate** (`TRACE_PKG=mermaid|crossvalidate` only, trace/setup.mjs) write
+two kinds of value as data that the other suites write as not data:
+
+- a Langium syntax tree (`parseClassDiagram`, `parseErDiagram`): each node is its own properties
+  without Langium's links up (`$container`, `$containerProperty`, `$containerIndex`, `$document`), its
+  CST node as `{ "line": $cstNode.range.start.line }`, a cross-reference as `{ "$refText" }`;
+- an input the test made with `corpus`, `corpusFromText`, `project`, `workspace`, `features` or
+  `diagram` and handed to another function (a tree too) is the call that made it:
+  `{ "$made": { "function", "module", "input", "trees"? } }`, `trees` every temporary folder `input`
+  names as it was right after the call (`{ root, files: { path: text }, dirs, links }`).
+
+The mermaid runner parses a `$made` tree's text again natively; the crossvalidate runner makes a
+`$made` input again (`tests/binding_support`) after staging its `trees`, and judges a binding handed a
+function the test wrote only when the function's text is one it knows (`KNOWN_FUNCTIONS`).
+
+**eess-ts** (`TRACE_PKG=ts` only, trace/setup.mjs `TS_DATA`, finding 3400) writes what an eess-ts
+function hands back holding functions as data:
+
+- a plain object with functions (a matcher `call('x')`, a condition `notExist()`, a predicate
+  `areAsync()`): `{ "$members": { field: value, member: { "$fn": true } }, "frozen"?: true,
+  "symbols"?: [..] }` (whether it is frozen and its own symbol keys, which tests assert); a function
+  (a type matcher `isString()`, a key function `byName()`): `{ "$fn": true }`;
+- every call the test then makes of one of those functions, in the case: `returnedCalls: [{ member,
+  input, output | threw, stdout?, stderr?, inputNotData?, outputNotData? }]` (`member` empty for the
+  function itself); one whose input is a ts-morph node is `{ member, leftTo }` when the elements or
+  element-function cases hold that call for the same test (trace/functions-merge.mjs checks), else
+  kept whole and the case is declined; a call in another test than the one that made the value is
+  a case of its own, `{ function: "{maker}.member", madeInAnotherTest: true }`, declined;
+- such a value handed to another eess function is the call that made it (`{ "$made": { function,
+  module, input } }`).
+
+A call handed a ts-morph node that the element-function recorder wrote for the same test is left to
+it (`callsLeftToTheElementRecorder`; record/ts-query-merge.mjs takes the element calls of `pure
+function (dialect)` tests too). The runner judges `$members` with `made::made` and each
+`returnedCalls` entry it maps (`evaluate([])` through `elements_only::judge`).
+
+# The gate cases — schema `eess-gate-cases/1`
+
+A case is one mutation of the eess repository and the REAL JavaScript gate's whole answer on it: the
+mutation's label, the edit as data, the gate's arguments, and its stdout, stderr and exit code. The
+mutations are the three mutation harnesses' own (`md-corpus/compare.mjs mutations`,
+`md-ledger/compare.mjs mutations`, `eess-crossvalidate-native/compare.mjs mutations`); the recorder
+runs only the JavaScript side, and a native gate replays the cases with no Node. The recorded answer
+is the real gate's and is never edited.
+
+```
+cases/gates/corpus.json              node scripts/check-corpus.mjs     ↔ eess-md-native corpus <root>
+cases/gates/ledger.json              node <eess>/scripts/check-ledger.mjs ↔ eess-md-native ledger <root>
+cases/gates/crossval.json            node <eess>/scripts/check-crossval.mjs ↔ eess-crossvalidate-native
+cases/gates/known-differences.json   runs a native gate is known to answer differently, with the cause
+cases/gates/gates.suite.json         what the recording saw: commit, the clone's state, counts, sizes, times
+record/gates.mjs                     the recorder (Node; not needed to replay)
+replay/gates.rs                      the replay, shared by the two crates' tests/gate_mutations.rs
+```
+
+## A case file
+
+```jsonc
+{
+  "schema": "eess-gate-cases/1",
+  "suite": "corpus" | "ledger" | "crossval",
+  "harness": "<the harness command whose mutations these are>",
+  "implementation": "eess-md-native" | "eess-crossvalidate-native",
+  "eess": { "commit": "<40 hex>", "staged": [paths] | "every tracked file", "nodeModules": bool },
+  "gate": { "js": [...], "jsFrom": "...", "native": ["<binary>", ...args with "<ROOT>"] },
+  "blank": { "pattern": "<Rust regex>", "replacement": "${1}(T)" } | null,
+  "rootToken": "<ROOT>",
+  "baseline": [Run],            // the unmutated copy
+  "cases": [Case]
+}
+```
+
+**The copy.** `git archive <commit> -- <staged>` of the eess clone, extracted into an empty directory
+(every tracked file when `staged` is not a list): the harness's own file set, at the commit, whatever
+the clone's working tree holds. With `nodeModules`, `node_modules` is a link to the clone's (the real
+gate needs it; the native gates do not read it). The copy's absolute path is the root: the native
+command line gets it for `<ROOT>`, runs with the root as its working directory, and every occurrence
+of the root in stdout and stderr is written `<ROOT>` before comparing (the recorder did the same).
+
+### Case
+
+| field | meaning |
+| --- | --- |
+| `index` | The mutation's position in its harness's list (md-corpus: `MUTATIONS` then `EXTRA`). |
+| `label` | The harness's name for it; unique in a suite. A run is named `<label> · <args or "text">`. |
+| `rule`, `tolerated`, `extra` | md-corpus only: the rule family, whether the rule should let it pass, whether it is from `mutations-extra.mjs`. |
+| `env` | Environment variables the gate runs with (crossval: `EESS_CROSSVAL_GHERKIN_ROOT`). |
+| `edit` | The edit, as operations on the copy, in order (below). Read off the mutated copy against the base, not from the mutation's own calls. |
+| `unstaged` | Present instead of `edit` and `runs` when the mutation could not be applied (the harness's "not applied"): why. A replay fails on it. |
+| `runs` | `[Run]`, one per format the harness runs this mutation in: corpus and ledger the terminal format and `--format json`; crossval the terminal format, `--format json` for every third mutation and `--format github` for every fourth, as its compare.mjs does. |
+
+### Edit operations
+
+| `op` | fields | what a replay does |
+| --- | --- | --- |
+| `removeDir` | `path` | removes the directory and all it holds |
+| `remove` | `path` | removes the file |
+| `mkdir` | `path` | makes the (possibly empty) directory |
+| `copy` | `path`, `from` | writes the base's file `from` at `path` (a move is `remove` + `copy`; a new file with the bytes of a base file is a `copy`) |
+| `symlink` | `path`, `targetInBase` \| `target` | a link to the base's own `targetInBase` (absolute), or to `target` as recorded |
+| `patch` | `path`, `hunks: [{ at, remove, insert }]` | the base's file with, per hunk in order, the bytes `remove` at byte offset `at` (of the base) replaced by `insert`. Hunks are Myers' shortest edit over code points, those under 8 code points apart merged, so each is whole UTF-8 text; a file that is not UTF-8, or more than 4000 edits, is one splice (the common prefix and suffix kept), with `removeBase64`/`insertBase64` when not UTF-8. The replay checks the base holds every `remove`. |
+| `write` | `path`, `text` \| `base64` | a new file with these bytes |
+
+### Run
+
+| field | meaning |
+| --- | --- |
+| `args` | Arguments after the gate's own: `[]`, `["--format", "json"]`, `["--format", "github"]`. |
+| `exit` | The real gate's exit code. |
+| `stdout` | The real gate's stdout, `<ROOT>` for the root. |
+| `stderr` | What the native gate's stderr must be: the real gate's, `<ROOT>` for the root, and with `compare: "blanked"` the elapsed time blanked by `blank` (the first match only, as the harness's `String.replace`). |
+| `compare` | `blanked` (stderr compared after blanking the native's the same way), `exact`. |
+| `refusal`, `stderrJs` | corpus only, when `corpus()` threw and nothing caught it: the error's own line, and the real gate's whole stderr with Node's stack. `stderr` is then the harness's rule: what eess wrote before the throw, then the error line (no stack: it names JavaScript frames). |
+
+## Replaying
+
+Stage the base once per suite and commit; per case, a copy of it whose files are hard links, the
+`edit` applied (a file is replaced, never written in place); run the native gate per run; compare
+`exit`, `stdout` and `stderr` byte for byte as above. A run that differs fails unless
+`known-differences.json` names it (`{ "suites": { "<suite>": { "<label> · <args>": "<cause>" } } }`);
+a case that cannot be staged (no commit in the clone, a patch whose removed text is not in the base,
+`unstaged`) fails. `cargo test --offline --profile quick -p eess-md-native -p eess-crossvalidate-native --test gate_mutations`.
+
+## Re-recording
+
+`node proto/conformance/record/gates.mjs` (all three suites; `corpus`, `ledger`, `crossval` for one;
+`--only <text>` writes a partial file in the scratch directory instead; `--repatch` rewrites the
+recorded files' `patch` operations as hunks without running a gate) records against the clone's
+HEAD: run it when eess changes (a new commit, new or changed mutations in a harness), then the replay.
+The real gates' code is the clone's built packages (`<EESS_ROOT>/packages/*/dist` through
+`<EESS_ROOT>/node_modules`) and, for ledger and crossval, `<EESS_ROOT>/scripts/`; `gates.suite.json`
+keeps the clone's `git status` when recorded (empty: a dirty tree is refused).
+
+# Conditions and predicates on elements — schema `eess-elements/1`
+
+A case is one call an eess-ts test made itself of a condition, a predicate or a matcher, on elements
+it picked: `condition.evaluate(elements, context)`, `predicate.test(element)`, `matcher.matches(node)`
+(and `.undecided(element)`, which no test of 8595143 calls). Recorded by `record/elements-setup.mjs`,
+a second setup file after `record/setup.mjs` (whose factory wrappers give every condition its recipe):
+
+```
+CONFORMANCE_OUT=<dir> npx vitest run --config proto/conformance/record/elements.config.mjs [test files]   (cwd <EESS_ROOT>/packages/ts)
+node proto/conformance/record/elements-merge.mjs <dir>
+```
+
+```
+cases/eess-ts-elements/<test file>.json      one file per test file of packages/ts/tests ("/" written "__")
+cases/eess-ts-elements/known-differences.json   cases this engine is known to answer differently (none yet)
+cases/eess-ts-elements.suite.json            what the recording run saw
+```
+
+A case file is `{ "schema": "eess-elements/1", "dialect": "eess-ts", "testFile", "projects": { "<id>": Project }, "cases": [Case] }`;
+`Project` is the carried project of `eess-conformance/1` above.
+
+| field | meaning |
+| --- | --- |
+| `key`, `tests`, `executions` | As in `eess-conformance/1`: 12 hex digits over the content, the tests that made the call, how many calls it stands for. |
+| `method` | `evaluate`, `test`, `matches` or `undecided`. |
+| `plan` | The condition's or predicate's recipe, `{ "chain": [Step] }` (a `Plan` as above, with no project at its head): `onlyImportFrom('**/domain/**')` is `{ "chain": [{ "name": "onlyImportFrom", "from": "@nielspeter/eess-ts", "args": ["**/domain/**"] }] }`. `null` when the test wrote the object itself. |
+| `unrecorded` | Present when `plan` is `null`: what the object was (`a hand-made object`). |
+| `notData` | As in `eess-conformance/1`: the recipe holds something that is not data. |
+| `elements` | The list `evaluate` was given, or the one element `test`/`matches` was given, each as below. |
+| `elementsNotAList` | Present when `evaluate` was given something that is not a list. |
+| `context` | `evaluate`'s second argument (`{ rule, ruleId?, because?, suggestion?, docs?, identifyByArgument? }`), as given. |
+| `projects` | The elements' projects, as `projects` of `eess-conformance/1`, each with `load`: the `project(tsconfig)`/`workspace([tsconfigs])` step that loads it. A ts-morph project the test made from a tsconfig (or that an eess `project()`/`workspace()` made) is referred to on disk when it holds exactly that tsconfig's files, unchanged; otherwise its files are carried. |
+| `recipeProjects` | The projects the recipe itself names (a condition that takes one). |
+| `cwd` | The working directory of the reference run. |
+| `answer` | eess-ts's answer: `{ "violations": [Violation] }` for `evaluate`, `{ "value": true\|false }` for `test` and `matches`, `{ "undecided": … }`, `{ "threw": "<first line>" }`, or `{ "notData": … }` for a return value that is not data. |
+
+An element is one of:
+
+| shape | stands for |
+| --- | --- |
+| `{ "node": Node, "project": i }` | a ts-morph node (a `SourceFile`, a `ClassDeclaration`, …) of `projects[i]` |
+| `{ "wrapper": "function"\|"call"\|"jsx", "name", "line", "node": Node, "project": i }` | an eess-ts model (`ArchFunction`, `ArchCall`, `ArchJsxElement`): its own `getName()` and `getStartLineNumber()`, and the node `getNode()` gives |
+| `{ "opaque": "<what>" }` | anything else (a test double, a number): not data |
+
+`Node` is `{ "kind": getKindName(), "file": the source file's path, "start": getStart() (UTF-16, no leading trivia), "end": getEnd(), "line": getStartLineNumber(), "name"?: getName() }`.
+
+A `Violation` is what the condition returned, before any filter: the fourteen fields of a finding
+less `severity` (a condition stamps none), `kind` from `bypassFilters`.
+
+**Replaying** (`crates/eess-ts-native/tests/element_cases.rs`): stage the projects as an
+`eess-conformance/1` case's (`<EESS>` and `R` likewise, in the plan, the elements, `load`); read the
+recipe as a rule over the elements' kind (`modules(p).should().<recipe>` for a condition,
+`…that().<recipe>` for a predicate); find each element among that kind's subjects (a file by path; a
+class, type, function or JSX element by name and line; a call by where it starts); judge the rule on
+exactly those subjects, with none of a rule's gates about its selection, the elements one at a time
+when they were not given in the project's order; compare the thirteen fields of every violation in
+order, or the boolean. A call this engine cannot read is declined by a named reason.
+
+# Which eess tree is recorded and replayed
+
+One variable, `EESS_ROOT`, for every recorder (`eess-root.mjs`) and every replay; by default
+`eess-main/` beside this repository, a clone of eess `main` installed and built as eess's CI does it
+(`npm ci`, `npm run build`, `npm rebuild`). The old clone `eess/` is still usable by setting
+`EESS_ROOT=…/eess`. A recorder refuses a tree whose `git status` is not empty, with a message; every
+suite file names the commit and that its tree was clean (`eess: { commit, clean }`). The harness
+scripts the run recorders call name the old clone by path: the recorders run a copy of each harness
+folder with those paths written as `EESS_ROOT` (`record/runs-lib.mjs`, `harnessDir`).
+
+# How the recordings were made (2026-11-29, eess main 8595143)
+
+```
+TRACE_FUNCTIONS=1 TRACE_PKG=<p> TRACE_OUT=<dir>/<p> npx vitest run --config proto/conformance/trace/vitest.config.mjs [files]   (cwd <EESS_ROOT>/packages/<p>)
+node trace/kernel-merge.mjs cases/kernel inventory <dir>/core <dir>/ts
+node trace/functions-merge.mjs cases/functions inventory <dir>/ts <dir>/md <dir>/mermaid <dir>/crossvalidate <dir>/gherkin
+POOL_OUT=cases/eess-ts/pools/glob-evaluator-soundness.json npx vitest run --config proto/conformance/trace/pool.config.mjs   (cwd <EESS_ROOT>/packages/ts)
+```
+
+`core` ran whole; every other suite ran only the test files holding a test of the seams recorded, so a
+suite's `callsInOtherTests` and `callsOutsideATest` count those files only.
+(On 8595143 every suite ran whole, for the inventory: `node trace/static.mjs <p> <file>` and
+`SHADOW_TESTS=<eess-ts shadow run>/tests.json node trace/inventory.mjs <p> <dir>/<p> <static> inventory/<p>.json`;
+the merges were given each trace with only the lines of the test files holding a seam test, which is
+the same input: kernel.suite.json's counts came out identical.)
+The identity record (finding 3004): every suite whole, `TRACE_IDENTITY=1 TRACE_PKG=<p>
+TRACE_OUT=<dir>/<p> npx vitest run --config proto/conformance/trace/vitest.config.mjs`, then `node
+trace/identity-merge.mjs <dir> inventory/identity.json`. Per test it lists the identity assertions the
+run saw (`identity`: matcher, line, each side's kind and whether an eess call handed it back), the spy
+counts (`counts`) and `toBeInstanceOf` (`instanceOf`), and a `class`: `a` identity is the point, `b`
+incidental, `c` objects the test made itself (`kind: "count"` for a memo asserted by a count, added by
+hand from what `node trace/identity-static.mjs counts` lists; `equality` lists `===` and `Object.is` on
+objects in assertions, which the run cannot see). A test that asserts on a spy on the console or on process.stdout or
+stderr carries `output` (each assertion: matcher, `spy` target, `calls` then, `replaced` when the spy
+ran a replacement) and `spies`; the scoreboard counts it replayed only when every such assertion is in
+what its cases compare (finding 3250): every case's runner compares that stream, a replaced console
+call was heard by its recorder, and the assertion is that nothing or something was written, which the
+recorded output shows (a count of writes, or one write's arguments, only where its cases compare each
+write: kernel, eess-crossvalidate rule and eess-ts rule cases, finding 3300, and the writes they
+recorded add up to the spy's calls). An eess-ts rule case covers an output assertion only for a test
+not under `outputNotAccounted`, whose runs were recorded and judged identical. Output the test caught
+and asserted on without a spy matcher is `output` entries with `matcher: "captured"` (`assertion`,
+`made`: `whole` for a stream's whole text or one eess call's, `part` for a write, a line or a piece;
+finding 3251): covered only when `whole`, every case compares the spied streams, and a console spy's
+calls were heard. `scalars` are the numbers and booleans a test that caught output asserted, for reading. The scoreboard counts a test of class `a` or `b` partly replayed, never replayed.
+The core trace was run again for the registry entries and `$calls` (finding 3100) and merged with that
+eess-ts trace, cut to the test files holding a test of `pure function (kernel)` or `pure function
+(dialect)`, the cut that reproduces the earlier cases exactly.
+
+The moved tests (finding 5208, 2026-12-05): the query recorder over the test files of the moved
+tests, merged with `ts-query-merge.mjs <dir> ts --partial --moved=<tsv>` (a test the list names
+gives cases whatever seam the inventory gives it); and `record/moved/*.test.ts`, scenarios through
+stock eess-ts's public surface for a behaviour no test of eess's suite runs as a rule, recorded by
+`CONFORMANCE_OUT=<dir> npx vitest run --config proto/conformance/record/moved.config.mjs` (cwd
+`<EESS_ROOT>/packages/ts`) and `node record/merge.mjs <dir> <scratch cases dir>`, its file copied
+to `cases/eess-ts/moved__<name>.json`. `record/moved/locale-order.test.ts` is recorded once per default
+locale (`LANG=<locale> … locale-order`; its cases carry `env`) and copied to
+`cases/eess-ts/moved__locale-order.<locale>.json`, the test file's path written as it is from this
+repository's `proto/` (`../native/conformance/…`) where it was recorded from another checkout.
+
+## Run cases (`eess-run-cases/1`)
+
+The recorded runs of slices 2 to 4 (mermaid, gherkin, the eess-ts command line, crossval, the real projects) have their own schema: [`SCHEMA-runs.md`](SCHEMA-runs.md).
+
+# Builder queries and element functions — schemas `eess-query-cases/1`, `eess-element-function-cases/1`
+
+Two seams no rule-execution recorder sees, recorded by `record/ts-query-setup.mjs` (eess-ts,
+eess-mermaid, eess-crossvalidate; eess-md, the kernel and eess-gherkin by `record/md-query-setup.mjs`):
+
+- a **builder query**: the test asks a builder something without running it (a method that does not
+  hand back a builder: `subjects()`, `examinedUnits()`, `describeRule()`, `assertionAdvice()`), hands
+  a builder to a function (`diagnose([rule])`), or a builder step throws;
+- an **element function**: the test hands a dialect function parsed elements (a ts-morph node or
+  project: `edgesOf(sourceFile)`, `extractCallbacks(call)`; a parser's node: `fromDiagram(ast)`).
+
+```
+QUERY_PKG=<ts|mermaid|crossvalidate> QUERY_OUT=<dir> npx vitest run --config proto/conformance/record/ts-query.config.mjs [test files]   (cwd <EESS_ROOT>/packages/<p>)
+node proto/conformance/record/ts-query-merge.mjs <dir> <p> [--partial]   (--partial: a recording of some test files; only their cases are replaced)
+cases/queries/eess-<p>/<test file>.json            one file per test file ("/" written "__")
+cases/element-functions/eess-<p>/<function>.json   one file per function (`{diskSet}.classify` written `diskSet.classify`)
+cases/queries/eess-<p>.suite.json                  what the recording saw, both seams, per function
+```
+
+Only tests the inventory assigns to `builder query` or `element function (…)` give cases (for eess-ts
+also a `pure function (dialect)` test's element call, finding 3400); for eess-md
+also (`record/md-query-merge.mjs`) a `pure function (dialect)` test's call of an eess function it
+hands a corpus, other arguments data (or a method of an object of functions such a call answered:
+`citedPaths(c, mode).classify(p)`), which `trace/functions-merge.mjs` leaves out of the function
+cases (`callsLeftToTheQueryRecorder`), and every query line of a `condition or predicate on elements`
+test (`predicate.test(element)`, the element written whole; its `corpora` is empty). A file is
+`{ schema, package, testFile | function, projects: { "<id>": Project }, cases: [Case] }`; a `Project`
+is `eess-conformance/1`'s carried project, or, for an element's ts-morph project, `{ "kind": "disk",
+"tsconfigPath" }` (it holds exactly that tracked tsconfig's files, unchanged) or `{ "kind": "morph",
+"files": { path: text }, "tsconfigPath", "compilerOptions" (as a tsconfig says them), "memory" }`.
+
+| field | meaning |
+| --- | --- |
+| `key`, `tests`, `calls` | 12 hex digits over the content; every test that made it (`{ file, test }`); how many calls it stands for. |
+| `function` | The query (`subjects`), the function (`diagnose`, `edgesOf`), `{maker}.method` for a method of an object a function made, or the step that threw. |
+| `builder`, `plan` | For a method: the receiver's class and recipe (`{ "chain": [Step] }`, the `Plan` of `eess-conformance/1`); `null` with `unrecorded` when the builder was made where the recorder does not reach. |
+| `args` | The arguments as plan Values. A ts-morph node is `{ "$node": getKindName(), "file", "start", "end" (UTF-16, `getStart()` without leading trivia), "line", "name"? }`. |
+| `output` / `threw` | The answer as a Value: nodes as above; an `ArchFunction` as `{ "$function": { "name", "line", "async", "exported" } }` (what its getters say); an `ArchCall` as `{ "$call": "CallExpression", "file", "start", "end", "line", "name", "object"?, "method" }` and an `ArchJsxElement` as `{ "$jsx": "JsxElement" \| "JsxSelfClosingElement", "file", "start", "end", "line", "name" }` (its node's kind and span, as a node's); another object with methods as its data plus `"$methods": [names]`; `{ "$undefined": true }`. `threw` is `{ "$error", "message" }`. |
+| `projects` | A query's: the plan's projects (`eess-conformance/1`). |
+| `morphProjects` | An element function's: the ids of the ts-morph projects its nodes come from (their files are the source text the nodes are located in). |
+| `notData`, `outputNotData` | What in the input or the answer is not data. |
+| `cwd` | The working directory of the reference run. |
+
+**Replaying.** A query: stage the plan's projects as an `eess-conformance/1` case's, read the plan as
+a rule, ask the native query of the same contract, compare with `output`. An element function: load
+the node's project (on disk, or its files staged under `R` with a tsconfig listing exactly them), find
+the node's file by path and the element by its span, call the native counterpart, compare. Absent,
+`null` and `{ "$undefined": true }` are the same. Runners: `crates/<package>-native/tests/query_cases.rs`
+and `element_function_cases.rs` (`QUERY_CASES`, `ELEMENT_CASES`, `CONFORMANCE_REPORT`); a judged case
+that differs fails unless `known-differences.json` (`{ "cases": { "<function>#<key>": cause } }`) names it.
+
+# The dialects' rule executions — schema `eess-dialect-rule-cases/1`
+
+A case is one rule a test of eess-mermaid, eess-gherkin, eess-crossvalidate or the kernel (`core`) ran itself, recorded by
+`record/dialect-rules-setup.mjs` (the recipe of `record/md-query-setup.mjs`, the trace transform):
+
+- a **terminal** (`check`, `warn`, `violations`) the test called on a rule builder: the builder's
+  making as a plan (`classes(diagram(…)).that()…`, `scenarios(features({…}))…`), the receipt the
+  terminal judged (`evidencedViolations()`), what `applyFilters` kept, the value returned or the error
+  thrown, and everything written to stdout and stderr during the call;
+- a **call** of an exported function of the suite's own package handed an input eess made (a
+  crossvalidate binding: `adrCitationsResolve(corpus(…), project(…), options)`): the call as a plan,
+  its inputs by how eess made them, the answer and the output, as for a terminal.
+
+```
+RULES_PKG=<mermaid|gherkin|crossvalidate|core> RULES_OUT=<dir> npx vitest run --config proto/conformance/record/dialect-rules.config.mjs   (cwd <EESS_ROOT>/packages/<p>)
+node proto/conformance/record/dialect-rules-merge.mjs <dir> <p>
+cases/rules/eess-<p>/<test file>.json     one file per test file ("/" written "__")
+cases/rules/eess-<p>.suite.json           what the recording saw: tests of the seam, named, not named and why
+```
+
+Only tests the inventory assigns to `rule execution` (for crossvalidate also `element function (…)`,
+whose bindings are the same calls) give cases. A case names a test (`tests`) only when every eess call
+the test made itself is one a case accounts for: a factory whose value a recorded rule reads, a
+builder step or terminal (or `new` of a builder class the test wrote, `handWritten` in the plan), a
+recorded call, reading the error a recorded call threw (finding 2300's rule); otherwise the test is under `notNaming` and the suite file's `notNamed`, with those calls. A
+file is `{ schema, package, testFile, trees: { "<id>": Tree }, cases: [Case] }`.
+
+| field | meaning |
+| --- | --- |
+| `key`, `tests`, `executions` | 12 hex digits over the content; the tests it names (`{ file, test }`); how many runs it stands for. |
+| `kind`, `function`, `terminal`, `builder` | `terminal` or `call`; what the scoreboard names the case by (`<function>#<key>`): the terminal or the function. |
+| `plan` | `{ "chain": [Step] }` (a Step as `eess-conformance/1`'s: `{ name, from, args }`, `from` the trace label `<package>:<module>`); a terminal's chain ends with the terminal and its arguments. An argument eess made is `{ "chain": [...] }`; a regex `{ regex, flags }`; `undefined` `{ "undefined": true }`; a function `{ "opaque": "function", "source" }`. |
+| `notData`, `unrecorded`, `handWritten` | What in the plan is not data; a builder made where the recorder does not reach; a builder class the test wrote. |
+| `trees` | Ids of the temporary folders the inputs name, carried in the file (`{ root, files: { path: text \| { base64 } }, dirs, links, truncated? }`), as they were before the run. |
+| `evidence` | A terminal's receipt: `examined`, `sourceEmpty`, `declaredEmpty`, `deadGlob`, `undecided`. |
+| `filtered` | A terminal's findings after `applyFilters`. |
+| `returned` / `threw` | The answer in the tracer's tagged JSON: a receipt as `{ "$array": [violations], "props": { examined, … } }`; an error as `{ "$error", "message", "props": { "name", "violations" } }`. |
+| `stdout`, `stderr` | Everything written during the call. |
+| `stdoutWrites`, `stderrWrites` | Each write during the call, in order (a console call is one write; a stream write a console call made is not another). Not in the key; `writesVary: true` when runs of one key split their output differently (finding 3300). |
+| `cwd`, `env` | The working directory; whether the run's output could be coloured (`stdoutTTY`, `FORCE_COLOR`, `NO_COLOR`, `GITHUB_ACTIONS`). |
+
+**Replaying.** `crates/<package>-native/tests/rule_cases.rs` (`eess-kernel-native` for `core`, whose
+cases are all built on a class or functions the test wrote and are declined by that reason), with what they share in
+`crates/eess-gherkin-native/tests/rule_support/` (the mermaid and crossvalidate runners include it by
+path): stage the trees under a scratch folder (every path under a carried folder moved below it), set
+the working directory, build the rule from the plan on the native builder (`rules::Rule`,
+`builder::ScenarioRule`) or call the native binding (`tests/binding_support`), and compare the answer,
+stdout, stderr (each write too, where the case records them and `writesVary` is absent) and the
+receipt's evidence. Compared as data: key order, a field absent, `undefined`,
+`null` or `false`, and `3` against `3.0` are not differences. A case is judged or declined by a named
+reason; a judged case that differs fails unless `known-differences.json` names it. `RULE_CASES`,
+`EESS_ROOT`, `CONFORMANCE_REPORT`.
+
+
+# The seam's requests and answers — schema `eess-plan/1`
+
+What a host hands eess's native libraries and what it gets back (ADR-025 clauses 3, 5 and 14;
+findings 4150, 4161, 4178), as a JSON Schema: [`eess-plan-1.schema.json`](eess-plan-1.schema.json).
+A request is an envelope (`version`, `dialect`, `op`, `cwd`, `env`) around the request that dialect's
+command line or `serve` link reads; what a plan itself holds stays the dialect's, pinned by the cases
+above. An answer is one of three shapes, told apart by one key:
+
+```jsonc
+{ "stdout": "…", "stderr": "…", "exit": 0 }   // judged: exactly what the command writes on each
+                                               // stream (a serve operation: its answer line), and
+                                               // its exit status; the host writes stderr on its own
+{ "declined": "<reason>", "detail": "…" }      // a reason from the closed list in the schema
+{ "fault": "panic" | "earlier-panic", "detail": "…", "at"?: "file:line:col" }
+```
+
+A library's `version()` names the plan formats it reads (`reads`); a request in any other is declined
+`plan-version-not-read`, naming both. `eess-plan/0`, the spike's unversioned envelope, is not read. A
+change to what a request or an answer means is a new version, in a new file beside this one.
+`handle-already-judging` (finding 5048) was added to the closed list of declines without one: it
+answers a request that got no answer before (a host function that asked the handle judging it
+waited for itself for ever), and no answer the library gave changed.
+Replayed by `native/crates/eess-seam/tests/seam/plan_schema.rs`: every request the seam
+judges there validates as `request`, every answer it gives as `answer`, a request it turns away for
+its shape does not validate, and the schema's closed lists are the seam's own.
+
+
+# The YAML verdicts — schema `eess-yaml-verdicts/1`
+
+What eess-md says of a line-1 `---` block from its YAML alone (`yamlRefusal`,
+`packages/md/src/model/prose.ts`), recorded from the `yaml` package eess-md reads it with:
+`cases/yaml/verdicts.json`, recorded by `record/yaml-verdicts.mjs` (the package of `eess-main`,
+which must be 2.9.0, the version the port follows).
+
+```jsonc
+{ "schema": "eess-yaml-verdicts/1", "package": "yaml 2.9.0",
+  "cases": [{ "block": "a: 1\na: 2", "refusal": "its YAML does not parse (DUPLICATE_KEY at line 3)" }] }
+```
+
+`refusal` is `its YAML does not parse (<code> at line <n>)` (the package's first error, its line
+counted in the document with the block's `---` at line 1), `it is not a YAML mapping`, `it holds no
+key`, or `null` for a block that is front matter. The blocks reach the paths of the port
+(`crates/eess-md-native/src/yaml/`, finding 4693) that eess's documents do not (finding 5115).
+Replayed by `crates/eess-md-native/tests/yaml_verdicts.rs` through `front_matter::yaml_refusal`.
+
+# The Mermaid verdicts — schema `eess-mermaid-verdicts/1`
+
+What eess-mermaid's outcome table makes of what Mermaid threw on a block (finding 5956, E25):
+`cases/mermaid-verdicts/verdicts.json`, recorded by `record/mermaid-verdicts.mjs` from stock
+8595143's own `verdictFor` and `blockLine` (`packages/mermaid/dist/mermaid-js/create-mermaid-parser.js`
+of `eess-main`, run from a copy whose two relative imports are made absolute and which exports the
+two; neither is exported). Each case is one block and one fact, as eess-mermaid's worker posts it:
+
+```jsonc
+{ "schema": "eess-mermaid-verdicts/1", "eess": "<stock commit>", "mermaid": "11.17.2",
+  "cases": [{ "key": "<12 hex digits over text, fact and index>", "origin": "real" | "real, eess-main" | "written",
+    "text": "flowchart TD\n  C --> --> D",
+    "fact": { "shape", "locFirstLine", "hashLine", "langiumLines", "yamlLine", "yamlText", "message" },
+    "index": 3,
+    "verdict": { "outcome": "invalid", "message": "…", "line": 2, "remedy": "…" },  // or
+    "threw": { "name": "MermaidParserFailure", "message": "…", "remedy": "…", "blockIndex": 3 },
+    "blockLine": { "line": 2, "reported": 2 } }] }
+```
+
+`real` facts are what stock's worker (with `eess-main`'s `mermaid`) posted for blocks the recorder
+names (stock's outcome table, canaries and line canaries, each shape) and for every ```` ```mermaid ````
+block of `eess-main`'s Markdown; `written` ones are each shape with each line it can carry (none, 0,
+past the block, a fraction, a negative) and YAML given as the frontmatter or not, over blocks of
+every preamble reason. Replayed by `crates/eess-mermaid-native/tests/mermaid_verdicts.rs` through
+`verdict::verdict_for`, `verdict::block_line` and the seam's answer, `verdict::verdicts_answer`.
+
+# What a dialect's builder says of a rule — schema `eess-dialect-describe/1`
+
+What eess-mermaid's `classes()` and eess-gherkin's `scenarios()` builders say of a rule as declared
+(`describeRule()`, finding 6053): `cases/dialect-describe/describe.json`, recorded by
+`record/dialect-describe.mjs` from stock 8595143's built packages. Each case is the calls after the
+entry point, each `[name, ...args]`, an argument a text, a pattern `{ regex, flags }`, an object
+literal `{ object }`, or a function the adopter wrote, `{ predicate: <description> }` (`test`) or
+`{ condition: <description> }` (`evaluate`):
+
+```jsonc
+{ "schema": "eess-dialect-describe/1", "eess": { "commit": "<stock commit>", "clean": true },
+  "cases": [{ "label": "eess-mermaid extend", "dialect": "eess-mermaid" | "eess-gherkin",
+    "steps": [["that"], ["haveStereotype", "service"], ["should"], ["extend", "BaseService"]],
+    "answer": { "keys": ["rule", "id", "because", "suggestion", "docs", "imperative"],
+                "value": { "rule": "that have stereotype <<service>> should extend BaseService" } } }] }
+```
+
+`keys` are the answer's own, an `undefined` member among them; `value` is it as JSON writes it (or
+`threw`, `{ name, message }`). `record/dialect-describe.mjs --replay <tree>` makes every case again
+of another tree's built packages; `crates/eess-mermaid-native/tests/describe_cases.rs` and
+`crates/eess-gherkin-native/tests/describe_cases.rs` write each case's steps into a plan as the
+host's recorder does and compare `value` with the seam's answer (`plan::describe_answer`).
+
+# Calls only a host can make again — schema `eess-host-cases/1`
+
+Some calls of eess-ts's own tests take the caller's own functions or objects (a rule object written
+by hand, a diff filter, a workspace changed in memory), which no data case can carry. Each is a
+named scenario in `record/ts-host-scenarios.mjs`, made as the test makes it, of a built eess-ts
+package; `record/ts-host-cases.mjs` records stock eess's answer into `cases/host/eess-ts.json`:
+
+```json
+{ "schema": "eess-host-cases/1", "package": "eess-ts", "commit": "<eess commit>",
+  "scenarios": "record/ts-host-scenarios.mjs",
+  "cases": [{ "key": "<scenario>", "answer": { "value"?: …, "stderr": "…", "threw"?: { "name", "message" } } }] }
+```
+
+`<EESS>` stands for the clone's folder; each scenario runs in `<eess>/packages/ts`, as the tests do.
+`replay/ts-host-cases.mjs <eess-ts package> [<eess clone>]` makes every scenario again of the native
+package (its library named by `EESS_BINDING_PATH`) and compares each answer whole; a difference
+listed in `cases/host/known-differences.json` (by `<file>#<key>`, with its finding and cause) is
+counted apart. The same runner replays, through the host's TypeScript checker, the
+`eess-ts-elements` and `diagnose()` query cases whose recipe reads a type. The Rust runners
+(`conformance.rs`, `element_cases.rs`, `query_cases.rs`) judge those too, with
+`replay/ts-checker.mjs` as the host's checker over stock's ts-morph project of the case's tsconfig
+(finding 5806): every eess-ts user has one, so none is declined `needs the type checker`.
+
+eess-md's are `cases/host/eess-md.json` (findings 4991, 4992, 4993): the scenarios of
+`record/md-host-scenarios.mjs` (a caller's `normalize`, a preset's writes), recorded by
+`record/md-host-cases.mjs` from stock eess-md, each run in `/` with stdout not a terminal. Its
+answer is `{ value?, stderrWrites, threw?, handed }`: `stderrWrites` each write on stderr, `handed`
+the values the caller's function was handed, each once, sorted. A scenario whose input is data
+also records `input`: `{ preset, root, files, options }` (a preset over a text corpus) or
+`{ condition, root, files, path, title, answers }` (`agreeWithPath`, `answers` what `normalize`
+returned for each value as a host hands it, tagged as `host.rs` names it).
+`replay/md-host-cases.mjs <eess-md package> [<eess clone>]` makes every scenario again of the native
+package through its host; `crates/eess-md-native/tests/host_cases.rs` makes every case with an
+`input` again natively, with no host (its own for `answers`), and compares each answer whole.
+
+# Rule cases as a user runs them — schema `eess-rule-file-cases/1`
+
+The `cases/eess-ts/` rule cases replay a plan against the engine directly. An eess-ts user runs a
+rule otherwise: a rule file, `eess-ts check`, TypeScript's checker in the process. So each selected
+case (a plan, every project on disk, a working directory that exists: the 1,328 cases
+`proto/binding-spike/bench/ts-cases.mjs` judges) is written as a rule file
+(`record/ts-rule-files-lib.mjs`: `export default [ <the chain> ]`, each step's function imported from
+its entry point, or, where the entry does not export it (a function a preset uses inside, a subpath the
+package does not export), from the one built file that does; a function value written as its
+recorded text) and judged by stock eess-ts's own
+command line, `eess-ts check <RULES>/case.rules.mjs --format json`, in the case's working directory;
+`record/ts-rule-files.mjs` records the answers (finding 5500):
+
+```json
+{ "schema": "eess-rule-file-cases/1", "dialect": "eess-ts", "source": "cases/eess-ts/<file>.json",
+  "eess": { "commit", "clean" }, "node": "<version>",
+  "command": ["eess-ts", "check", "<RULES>/case.rules.mjs", "--format", "json"],
+  "cases": [{ "key": "<the source case's key>", "rulesFile": "<the rule file's text>",
+              "answer": { "exit", "stdout", "stderr" }, "testFindings": "same" | "different" | "no report" }],
+  "notCarried": [{ "key", "why" }] }
+```
+
+- `cases/ts-rule-files/<file>.json`, one file per `cases/eess-ts/<file>.json`; a case is named
+  `<file>.json#<key>`, the key of the source case, whose `cwd` (and `env`, when it has one) the run
+  takes.
+- `rulesFile` is written with `<EESS>` for the eess tree's folder; a run writes it with the tree's
+  real folder, in a folder of its own whose `node_modules` is the judging tree's (so it imports that
+  tree's eess-ts). In `answer`, the rule files' folder is `<RULES>` (absolute or relative to the
+  working directory), the eess tree's folder `<EESS>`, and timings (`"ms"`) are blanked.
+- `testFindings` says whether the report's findings (the fourteen fields) equal the source case's
+  `findings`: for reading only, never compared. A rule file differs from the test's call where the
+  test's function names a value the test defined (`SRC_PREFIX`): stock then reports the rule file as
+  not evaluated, and that is the recorded answer.
+- `notCarried`: a plan a rule file cannot carry (a builder class the test wrote, a value that is an
+  instance, a function whose text was cut), by its reason; neither recorded nor replayed.
+- `cases/ts-rule-files/written__<name>.json`: rule files written by hand where no eess-ts test
+  holds the rule (`record/ts-rule-files-written.mjs`, its `source`; the structural conditions handed
+  to a `functions()` rule, finding 5561, and by `satisfy` to every builder family, finding 5605),
+  recorded from stock the same way; each case carries its
+  own `cwd` (with `<EESS>`), and the replay reads them with the rest.
+- `replay/ts-rule-files.mjs <native eess tree> [<eess clone>]` runs every rule file through the
+  native tree's `eess-ts check` (its host, its checker, the library `EESS_BINDING_PATH` names) over
+  the same eess clone and compares exit code, stdout and stderr whole. A case is identical,
+  declined (by the reason of `eess-native declined …`), known (listed in
+  `cases/ts-rule-files/known-differences.json` by `<file>.json#<key>`, with its `finding` and
+  `cause`), or different; any declined or different case fails the replay. Before it runs a case,
+  the replay fails, naming each, where a rule-file case (or a case not carried) names a key its
+  source no longer holds, or a selected source case is named by none (finding 5837): the eess-ts
+  suite was recorded again, and `cases/ts-rule-files/` must be too.
+
+## Retired by removed API (`eess-removed-api/1`)
+
+`cases/removed-api.json` (written by `record/removed-api.mjs`, finding 6072) lists the recorded
+cases whose rule uses eess-ts API the native release removed: the ten builder aliases (`aliases`,
+each with the form to write instead) and `fromArrowVariableDeclaration` (`functions`). Under
+`eess-ts` and `ts-rule-files`, cases by `<file>#<key>`; under `ts-projects`, rule ids of the run
+cases' rule files (the adopter's too). A replay counts each as retired by its `reason` and does not
+judge it (`conformance.rs`, `replay/ts-rule-files.mjs`, `replay/runs.rs`); the recorded answers
+stay as recorded. A retired eess-ts case whose tests test something else than the alias names its
+`replacedBy`: the same plan with each alias written as its current form, recorded from stock as a
+rule file into `cases/ts-rule-files/written__current-forms.json` (each case's `from` names the
+retired cases, its `cwd` and `env` theirs).
+
+# Decided answers — `decided.json` (finding 6127)
+
+Every expected answer a runner compares names its oracle:
+
+- **stock 8595143**: the recorded case, eess's own answer, never edited and never recorded again
+  from native;
+- **an outside tool at a version** (the `yaml` package, `graphql`'s `buildSchema`, picomatch 4.0.4,
+  TypeScript's checker), named by its case file;
+- **an eess record that decided a change** (`decided.json`): where the native release answers
+  otherwise than stock on purpose (a stock bug fixed, a renamed error, a refusal by name), the new
+  answer is pinned beside the stock case, with the record that decided it.
+
+`known-differences.json` holds only the limits of the replay: a decline, a recording artefact, an
+open gap, each with its record. It holds no intended change, and an entry it shares with
+`decided.json` fails the runner.
+
+## Layout
+
+```
+cases/<dir>/known-differences.json   the limits of the replay, by key, with the cause
+cases/<dir>/decided.json             the intended changes, keyed as the list beside it keys them
+```
+
+`decided.json` mirrors its list's sections: `cases` (and `outputs`, `corpora`), `suites.<suite>`,
+`files.<case file>`, or the top level for a list keyed there (`ts-rule-files`). The host list is
+keyed at its top and judged by three replays, so its answers are sectioned by replay
+(`replay/ts-host-cases.mjs`, `replay/md-host-cases.mjs`, `host_cases`). An adopter's local list
+(`.harness-data/slices/adopter-cases/`) has its `decided.json` beside it, never in git. A crate's
+own pool keeps its pins the same way (`eess-kernel-native/tests/eess_pool/decided.json`, section
+`filters`, by scenario index: the whole answer, `kept`, `stderr`, `suppressions` and `same`,
+finding 6128; `picomatch_pool/decided.json`, sections `pools.cases` and `pools.mutants.json`, by
+`<glob> (dot <dot>)`: each path the kernel answers otherwise than picomatch, with its answer, in the
+pool's order, finding 6129).
+
+```jsonc
+{
+  "about": "…",
+  "cases": {
+    "<key>": {
+      "record": "finding 6086",   // the record that decided the change: `finding NNNN`, a file in work/findings
+      "cause": "…",               // the known entry's cause, as it was
+      "answer": <native's answer, as the runner compares it>
+      // or "answers": [ … ] when the runner compares the key more than once, in its order
+    }
+  }
+}
+```
+
+The answer is what the runner compares with stock's, in the runner's own normal form: for a run
+case (`runs.rs`) the fields it read (`exit`, `stdout`, `stderr`, `answer`, `file`; for `rules` each
+rule's `count` and `sha256`, as the recording keeps them), for a gate run `exit`, `stdout`, `stderr`;
+for a rule case its findings (and `examined`, `identities`, `keys`), for a function case the
+canonical value, for a rule-file case `exit`, `stdout`, `stderr`; for a dialect rule case the native
+side of each field that differs; for an eess-md corpus (`corpora`) the stock bugs its recorded call
+meets.
+
+## Replaying
+
+A comparison of a decided key passes when it differs from stock and native's answer equals the
+pinned one as JSON text does: the same values, each object's keys in the same order (finding 6128;
+serde_json's `==` ignores key order, so `replay/decided.rs` compares in order, as
+`replay/decided.mjs` compares `JSON.stringify`). The runner fails a decided entry that:
+
+- has no record (`record` missing, not `finding NNNN`, or naming no record);
+- equals stock's answer (native answers as stock did: the pin is no change);
+- no longer matches native's answer (`DECIDED ANSWER CHANGED`, naming the record and the first
+  difference);
+- is not judged, or, on a complete run, names no comparison the runner makes (no longer used).
+
+Each runner prints its comparisons as identical, decided (per record), known, and not judged
+(`replay/known.rs`, `replay/decided.rs`, `replay/decided.mjs`; `runs.rs` and `gates.rs` in their
+summary line).
+
+Both answers are compared with the eess clone the runner reads (`EESS_ROOT`) written `<EESS>`, so a
+pin that names a file of the clone holds wherever the clone is; a run case's texts are compared the
+same way (`runs.rs`; its hashed and JSON answers stay as recorded). A record is read from the lab's
+`work/findings` above the cases, or, where the cases were moved out of the lab (into eess's
+`native/conformance`), from `lab-records.json` beside them: each lab record's number and state at
+the commit they were moved from (finding 6131).
+
+## Changing a decided answer
+
+A pinned answer may be produced from native only in the change that makes the engine change,
+under the record that decides it: its entry is edited there, and the diff of `decided.json` shows
+that record's effect, comparison by comparison. Recording the pins again from native is refused:
+`decide.mjs` pins only a comparison a known list holds as intended (its cause says `intended` or
+`fixed in the native release`, and its first record is one of the deciding records it lists), and
+refuses a key already pinned. A run with `DECIDE_FROM_NATIVE=<file>` writes native's answer to every
+differing comparison a known list holds; `node proto/conformance/decide.mjs <file>` then moves the
+intended ones into `decided.json`.

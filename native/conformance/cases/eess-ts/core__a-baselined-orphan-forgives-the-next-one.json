@@ -1,0 +1,324 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-baselined-orphan-forgives-the-next-one.test.ts",
+ "projects": {
+  "7d42206a4b1681fd": {
+   "tsconfigPath": "/proj/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts",
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/proj/src/c.ts": "import { b } from './b/index'\nexport const c = typeof b\n",
+    "/proj/src/a/index.ts": "export const a = 1\n",
+    "/proj/src/b/index.ts": "import { c } from '../c'\nexport const b = c\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/proj/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "0442a29948c51f70": {
+   "tsconfigPath": "/proj/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts",
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/proj/src/c.ts": "import { a } from './a/index'\nexport const c = typeof a\n",
+    "/proj/src/a/index.ts": "import { c } from '../c'\nexport const a = c\n",
+    "/proj/src/b/index.ts": "export const b = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/proj/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "00a5a0cb3182",
+   "tests": [
+    "bug 0159: a baselined orphan forgives the next orphan of the same name > KNOWN GAP — fixing the baselined orphan and adding another leaves the build green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0159-cross-run",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/proj/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noDeadModules",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0159-cross-run"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7d42206a4b1681fd",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should be imported by at least one other module",
+     "ruleId": "test/0159-cross-run",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/proj/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts is not imported by any other module",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0159: a baselined orphan forgives the next orphan of the same name > KNOWN GAP — fixing the baselined orphan and adding another leaves the build green"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0159: a baselined orphan forgives the next orphan of the same name > KNOWN GAP — fixing the baselined orphan and adding another leaves the build green": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "62ace2b1788e",
+   "tests": [
+    "bug 0159: a baselined orphan forgives the next orphan of the same name > KNOWN GAP — fixing the baselined orphan and adding another leaves the build green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0159-cross-run",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/proj/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noDeadModules",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0159-cross-run"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0442a29948c51f70",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should be imported by at least one other module",
+     "ruleId": "test/0159-cross-run",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/proj/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts is not imported by any other module",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0159: a baselined orphan forgives the next orphan of the same name > KNOWN GAP — fixing the baselined orphan and adding another leaves the build green"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0159: a baselined orphan forgives the next orphan of the same name > KNOWN GAP — fixing the baselined orphan and adding another leaves the build green": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0159: a baselined orphan forgives the next orphan of the same name > KNOWN GAP — fixing the baselined orphan and adding another leaves the build green": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ]
+ }
+}

@@ -1,0 +1,236 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "uniqueByCondition",
+ "module": "unique-by",
+ "cases": [
+  {
+   "key": "0c76c4a3fd96",
+   "function": "uniqueByCondition",
+   "module": "unique-by",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > the condition it returns is frozen"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "key": {
+      "$notData": "function",
+      "source": "(x) => x.key"
+     },
+     "what": "key",
+     "locate": {
+      "$notData": "function",
+      "source": "(x) => ({\n\t\t\t\tname: x.name,\n\t\t\t\tat: x.file\n\t\t\t})"
+     },
+     "toViolation": {
+      "$notData": "function",
+      "source": "() => ({\n\t\t\t\trule: \"\",\n\t\t\t\telement: \"\",\n\t\t\t\tfile: \"\",\n\t\t\t\tline: 0,\n\t\t\t\tmessage: \"\"\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "description": "be unique by key",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, ctx) => {\n            const groups = new Map();\n            for (const e of elements) {\n                const k = opts.key(e);\n                const group = groups.get(k);\n                if (group)\n                    group.push(e);\n                else\n                    groups.set(k, [e]);\n            };\n            const tail = opts.why === undefined ? '' : `; ${opts.why}`;\n            const out = [];\n            for (const group of groups.values()) {\n                if (group.length < 2)\n                    continue;\n                for (const [i, e] of group.entries()) {\n                    const others = group\n                        .filter((_, j) => j !== i)\n                        .map((o) => opts.locate(o).at)\n                        .sort(byLocation);\n                    // A group of k members gives k findings; listing all k-1 others in each would be k² text.\n                    const listed = others.slice(0, LISTED).join(', ');\n                    const more = others.length > LISTED ? ` and ${String(others.length - LISTED)} more` : '';\n                    const count = `${String(others.length)} other${others.length === 1 ? '' : 's'}`;\n                    const msg = `${opts.locate(e).name} has the same ${opts.what} as ${count}: ${listed}${more}${tail}`;\n                    out.push(opts.toViolation(e, msg, ctx));\n                }\n            };\n            return out;\n        }"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "73651694cc22",
+   "function": "uniqueByCondition",
+   "module": "unique-by",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > a group of three gives three findings, each naming the other two"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > two distinct groups are reported separately"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > all-distinct keys are green, every value examined"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > compares keys exactly: 066 and 0066 are distinct"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > compares keys exactly: A and a are distinct"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > compares keys exactly: 7 and 7-space are distinct"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > one element is green, with examined 1"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > zero elements is the kernel zero-examined finding, not a pass"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > why is appended when given and absent when not"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > a group of twelve lists ten other locations and 1 more in each of its twelve findings"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > the others are listed by location, whatever order the elements load in (bug 0526)"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > above ten others, the ten named are the first by location, not the first loaded (bug 0526)"
+    }
+   ],
+   "calls": 20,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "key": {
+      "$notData": "function",
+      "source": "(w) => w.key"
+     },
+     "what": "key",
+     "locate": {
+      "$notData": "function",
+      "source": "(w) => ({\n\t\t\t\tname: w.name,\n\t\t\t\tat: `${w.file}:${String(w.line)}`\n\t\t\t})"
+     },
+     "toViolation": {
+      "$notData": "function",
+      "source": "(w, message, ctx) => ({\n\t\t\t\trule: ctx.rule,\n\t\t\t\truleId: ctx.ruleId,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: w.file,\n\t\t\t\tline: w.line,\n\t\t\t\tmessage\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "description": "be unique by key",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, ctx) => {\n            const groups = new Map();\n            for (const e of elements) {\n                const k = opts.key(e);\n                const group = groups.get(k);\n                if (group)\n                    group.push(e);\n                else\n                    groups.set(k, [e]);\n            };\n            const tail = opts.why === undefined ? '' : `; ${opts.why}`;\n            const out = [];\n            for (const group of groups.values()) {\n                if (group.length < 2)\n                    continue;\n                for (const [i, e] of group.entries()) {\n                    const others = group\n                        .filter((_, j) => j !== i)\n                        .map((o) => opts.locate(o).at)\n                        .sort(byLocation);\n                    // A group of k members gives k findings; listing all k-1 others in each would be k² text.\n                    const listed = others.slice(0, LISTED).join(', ');\n                    const more = others.length > LISTED ? ` and ${String(others.length - LISTED)} more` : '';\n                    const count = `${String(others.length)} other${others.length === 1 ? '' : 's'}`;\n                    const msg = `${opts.locate(e).name} has the same ${opts.what} as ${count}: ${listed}${more}${tail}`;\n                    out.push(opts.toViolation(e, msg, ctx));\n                }\n            };\n            return out;\n        }"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8ea00e76425e",
+   "function": "uniqueByCondition",
+   "module": "unique-by",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > why is appended when given and absent when not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "key": {
+      "$notData": "function",
+      "source": "(w) => w.key"
+     },
+     "what": "key",
+     "why": "a citation is ambiguous",
+     "locate": {
+      "$notData": "function",
+      "source": "(w) => ({\n\t\t\t\tname: w.name,\n\t\t\t\tat: `${w.file}:${String(w.line)}`\n\t\t\t})"
+     },
+     "toViolation": {
+      "$notData": "function",
+      "source": "(w, message, ctx) => ({\n\t\t\t\trule: ctx.rule,\n\t\t\t\truleId: ctx.ruleId,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: w.file,\n\t\t\t\tline: w.line,\n\t\t\t\tmessage\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "description": "be unique by key",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, ctx) => {\n            const groups = new Map();\n            for (const e of elements) {\n                const k = opts.key(e);\n                const group = groups.get(k);\n                if (group)\n                    group.push(e);\n                else\n                    groups.set(k, [e]);\n            };\n            const tail = opts.why === undefined ? '' : `; ${opts.why}`;\n            const out = [];\n            for (const group of groups.values()) {\n                if (group.length < 2)\n                    continue;\n                for (const [i, e] of group.entries()) {\n                    const others = group\n                        .filter((_, j) => j !== i)\n                        .map((o) => opts.locate(o).at)\n                        .sort(byLocation);\n                    // A group of k members gives k findings; listing all k-1 others in each would be k² text.\n                    const listed = others.slice(0, LISTED).join(', ');\n                    const more = others.length > LISTED ? ` and ${String(others.length - LISTED)} more` : '';\n                    const count = `${String(others.length)} other${others.length === 1 ? '' : 's'}`;\n                    const msg = `${opts.locate(e).name} has the same ${opts.what} as ${count}: ${listed}${more}${tail}`;\n                    out.push(opts.toViolation(e, msg, ctx));\n                }\n            };\n            return out;\n        }"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b4d7f16525c3",
+   "function": "uniqueByCondition",
+   "module": "unique-by",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > a key that throws propagates rather than passing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "key": {
+      "$notData": "function",
+      "source": "() => {\n\t\t\tthrow new Error(\"no key here\");\n\t\t}"
+     },
+     "what": "key",
+     "locate": {
+      "$notData": "function",
+      "source": "(w) => ({\n\t\t\t\tname: w.name,\n\t\t\t\tat: `${w.file}:${String(w.line)}`\n\t\t\t})"
+     },
+     "toViolation": {
+      "$notData": "function",
+      "source": "(w, message, ctx) => ({\n\t\t\t\trule: ctx.rule,\n\t\t\t\truleId: ctx.ruleId,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: w.file,\n\t\t\t\tline: w.line,\n\t\t\t\tmessage\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "description": "be unique by key",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, ctx) => {\n            const groups = new Map();\n            for (const e of elements) {\n                const k = opts.key(e);\n                const group = groups.get(k);\n                if (group)\n                    group.push(e);\n                else\n                    groups.set(k, [e]);\n            };\n            const tail = opts.why === undefined ? '' : `; ${opts.why}`;\n            const out = [];\n            for (const group of groups.values()) {\n                if (group.length < 2)\n                    continue;\n                for (const [i, e] of group.entries()) {\n                    const others = group\n                        .filter((_, j) => j !== i)\n                        .map((o) => opts.locate(o).at)\n                        .sort(byLocation);\n                    // A group of k members gives k findings; listing all k-1 others in each would be k² text.\n                    const listed = others.slice(0, LISTED).join(', ');\n                    const more = others.length > LISTED ? ` and ${String(others.length - LISTED)} more` : '';\n                    const count = `${String(others.length)} other${others.length === 1 ? '' : 's'}`;\n                    const msg = `${opts.locate(e).name} has the same ${opts.what} as ${count}: ${listed}${more}${tail}`;\n                    out.push(opts.toViolation(e, msg, ctx));\n                }\n            };\n            return out;\n        }"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

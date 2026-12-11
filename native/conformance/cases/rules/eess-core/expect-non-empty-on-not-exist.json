@@ -1,0 +1,350 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "testFile": "packages/core/tests/expect-non-empty-on-not-exist.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "3752777ed76c",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "nothing"
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "not exist",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.map((w) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: \"\",\n\t\t\t\tline: 0,\n\t\t\t\tmessage: `${w.name} should not exist`\n\t\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named \"nothing\" should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named \"nothing\" should not exist",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named \"nothing\" should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named \"nothing\" should not exist",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/expect-non-empty-on-not-exist.test.ts",
+     "test": ".expectNonEmpty() on a notExist() rule can never pass (bug 0466) > an empty selection fails the declaration"
+    }
+   ]
+  },
+  {
+   "key": "80725e3e272a",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "not exist",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.map((w) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: \"\",\n\t\t\t\tline: 0,\n\t\t\t\tmessage: `${w.name} should not exist`\n\t\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\" should not exist",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha should not exist"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\" should not exist",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha should not exist"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/expect-non-empty-on-not-exist.test.ts",
+     "test": ".expectNonEmpty() on a notExist() rule can never pass (bug 0466) > a non-empty selection fails the condition"
+    }
+   ]
+  },
+  {
+   "key": "60f56bc478d4",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "nothing"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "not exist",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.map((w) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: \"\",\n\t\t\t\tline: 0,\n\t\t\t\tmessage: `${w.name} should not exist`\n\t\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/expect-non-empty-on-not-exist.test.ts",
+     "test": ".expectNonEmpty() on a notExist() rule can never pass (bug 0466) > without the declaration, the empty selection passes"
+    }
+   ]
+  }
+ ]
+}

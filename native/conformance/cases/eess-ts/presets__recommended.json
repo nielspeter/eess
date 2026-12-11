@@ -1,0 +1,4374 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/recommended.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5e7868386557",
+   "tests": [
+    "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids",
+    "recommended preset > the default include matches source files under src/",
+    "recommended preset > the default include does NOT reach files outside src/",
+    "recommended preset > catches eval and the Function constructor as errors",
+    "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)",
+    "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)",
+    "recommended preset > override to \"error\" promotes a warn rule",
+    "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)",
+    "recommended preset > CONTROL: a correct override id produces no finding, and takes effect",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 10,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "runEval",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "runEval contains call to 'eval' at line 2",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::runEval::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids",
+      "recommended preset > the default include matches source files under src/",
+      "recommended preset > the default include does NOT reach files outside src/",
+      "recommended preset > catches eval and the Function constructor as errors",
+      "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)",
+      "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)",
+      "recommended preset > override to \"error\" promotes a warn rule",
+      "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)",
+      "recommended preset > CONTROL: a correct override id produces no finding, and takes effect",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all"
+     ],
+     "executions": 10,
+     "byTest": {
+      "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids": 1,
+      "recommended preset > the default include matches source files under src/": 1,
+      "recommended preset > the default include does NOT reach files outside src/": 1,
+      "recommended preset > catches eval and the Function constructor as errors": 1,
+      "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)": 1,
+      "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)": 1,
+      "recommended preset > override to \"error\" promotes a warn rule": 1,
+      "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)": 1,
+      "recommended preset > CONTROL: a correct override id produces no finding, and takes effect": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b90aad649dd9",
+   "tests": [
+    "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids",
+    "recommended preset > the default include matches source files under src/",
+    "recommended preset > the default include does NOT reach files outside src/",
+    "recommended preset > catches eval and the Function constructor as errors",
+    "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)",
+    "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)",
+    "recommended preset > override to \"off\" omits that specific builder",
+    "recommended preset > override to \"error\" promotes a warn rule",
+    "recommended preset > override to \"warn\" downgrades an error rule",
+    "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)",
+    "recommended preset > CONTROL: a correct override id produces no finding, and takes effect",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 12,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain Function constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "makeFn",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "makeFn contains Function constructor at line 6",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "define the function directly instead of building it from a string",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::makeFn::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids",
+      "recommended preset > the default include matches source files under src/",
+      "recommended preset > the default include does NOT reach files outside src/",
+      "recommended preset > catches eval and the Function constructor as errors",
+      "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)",
+      "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)",
+      "recommended preset > override to \"off\" omits that specific builder",
+      "recommended preset > override to \"error\" promotes a warn rule",
+      "recommended preset > override to \"warn\" downgrades an error rule",
+      "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)",
+      "recommended preset > CONTROL: a correct override id produces no finding, and takes effect",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all"
+     ],
+     "executions": 12,
+     "byTest": {
+      "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids": 1,
+      "recommended preset > the default include matches source files under src/": 1,
+      "recommended preset > the default include does NOT reach files outside src/": 1,
+      "recommended preset > catches eval and the Function constructor as errors": 1,
+      "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)": 1,
+      "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)": 1,
+      "recommended preset > override to \"off\" omits that specific builder": 1,
+      "recommended preset > override to \"error\" promotes a warn rule": 1,
+      "recommended preset > override to \"warn\" downgrades an error rule": 1,
+      "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)": 1,
+      "recommended preset > CONTROL: a correct override id produces no finding, and takes effect": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "db1e70bf3cfd",
+   "tests": [
+    "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids",
+    "recommended preset > the default include matches source files under src/",
+    "recommended preset > the default include does NOT reach files outside src/",
+    "recommended preset > catches eval and the Function constructor as errors",
+    "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)",
+    "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)",
+    "recommended preset > override to \"off\" omits that specific builder",
+    "recommended preset > override to \"error\" promotes a warn rule",
+    "recommended preset > override to \"warn\" downgrades an error rule",
+    "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 11,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "preset/recommended/no-silent-catch",
+     "severity": "warn",
+     "element": "swallow",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": "a silent catch hides failures",
+     "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+     "docs": null,
+     "codeFrame": "     9 | export function swallow(): void {\n    10 |   try {\n    11 |     risky()\n  > 12 |   } catch {\n    13 |     // silently swallowed\n    14 |   }\n    15 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::swallow::silent catch#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids",
+      "recommended preset > the default include matches source files under src/",
+      "recommended preset > the default include does NOT reach files outside src/",
+      "recommended preset > catches eval and the Function constructor as errors",
+      "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)",
+      "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)",
+      "recommended preset > override to \"off\" omits that specific builder",
+      "recommended preset > override to \"error\" promotes a warn rule",
+      "recommended preset > override to \"warn\" downgrades an error rule",
+      "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all"
+     ],
+     "executions": 11,
+     "byTest": {
+      "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids": 1,
+      "recommended preset > the default include matches source files under src/": 1,
+      "recommended preset > the default include does NOT reach files outside src/": 1,
+      "recommended preset > catches eval and the Function constructor as errors": 1,
+      "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)": 1,
+      "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)": 1,
+      "recommended preset > override to \"off\" omits that specific builder": 1,
+      "recommended preset > override to \"error\" promotes a warn rule": 1,
+      "recommended preset > override to \"warn\" downgrades an error rule": 1,
+      "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "56b420a1060d",
+   "tests": [
+    "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids",
+    "recommended preset > the default include matches source files under src/",
+    "recommended preset > the default include does NOT reach files outside src/",
+    "recommended preset > catches eval and the Function constructor as errors",
+    "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)",
+    "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)",
+    "recommended preset > override to \"off\" omits that specific builder",
+    "recommended preset > override to \"warn\" downgrades an error rule",
+    "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)",
+    "recommended preset > CONTROL: a correct override id produces no finding, and takes effect",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 11,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "noop",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "noop has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids",
+      "recommended preset > the default include matches source files under src/",
+      "recommended preset > the default include does NOT reach files outside src/",
+      "recommended preset > catches eval and the Function constructor as errors",
+      "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)",
+      "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)",
+      "recommended preset > override to \"off\" omits that specific builder",
+      "recommended preset > override to \"warn\" downgrades an error rule",
+      "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)",
+      "recommended preset > CONTROL: a correct override id produces no finding, and takes effect",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all"
+     ],
+     "executions": 11,
+     "byTest": {
+      "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids": 1,
+      "recommended preset > the default include matches source files under src/": 1,
+      "recommended preset > the default include does NOT reach files outside src/": 1,
+      "recommended preset > catches eval and the Function constructor as errors": 1,
+      "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)": 1,
+      "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)": 1,
+      "recommended preset > override to \"off\" omits that specific builder": 1,
+      "recommended preset > override to \"warn\" downgrades an error rule": 1,
+      "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)": 1,
+      "recommended preset > CONTROL: a correct override id produces no finding, and takes effect": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9073127017d8",
+   "tests": [
+    "recommended preset > the default include does NOT reach files outside src/"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/scripts/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/scripts/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "scriptEval",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/scripts/gen.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "scriptEval contains call to 'eval' at line 3",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/scripts/gen.ts::scriptEval::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > the default include does NOT reach files outside src/"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > the default include does NOT reach files outside src/": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cff00a5aee83",
+   "tests": [
+    "recommended preset > the default include does NOT reach files outside src/"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/scripts/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > the default include does NOT reach files outside src/"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > the default include does NOT reach files outside src/": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "433ff039cab5",
+   "tests": [
+    "recommended preset > the default include does NOT reach files outside src/"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/scripts/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > the default include does NOT reach files outside src/"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > the default include does NOT reach files outside src/": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cf8585d742e1",
+   "tests": [
+    "recommended preset > the default include does NOT reach files outside src/"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/scripts/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > the default include does NOT reach files outside src/"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > the default include does NOT reach files outside src/": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5d4541f8cf0c",
+   "tests": [
+    "recommended preset > produces zero violations on clean code"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > produces zero violations on clean code"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > produces zero violations on clean code": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "93418c17b080",
+   "tests": [
+    "recommended preset > produces zero violations on clean code"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > produces zero violations on clean code"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > produces zero violations on clean code": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "186b70a75920",
+   "tests": [
+    "recommended preset > produces zero violations on clean code"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > produces zero violations on clean code"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > produces zero violations on clean code": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5dd657990334",
+   "tests": [
+    "recommended preset > produces zero violations on clean code"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > produces zero violations on clean code"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > produces zero violations on clean code": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ffd3aacae106",
+   "tests": [
+    "recommended preset > override to \"error\" promotes a warn rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "error",
+     "element": "noop",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "noop has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > override to \"error\" promotes a warn rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > override to \"error\" promotes a warn rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "26b44c625d66",
+   "tests": [
+    "recommended preset > override to \"warn\" downgrades an error rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "warn",
+     "element": "runEval",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "runEval contains call to 'eval' at line 2",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::runEval::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "recommended preset > override to \"warn\" downgrades an error rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "recommended preset > override to \"warn\" downgrades an error rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "42f97cd55d0e",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead"
+     ],
+     "executions": 3,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "75cffd711080",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead"
+     ],
+     "executions": 4,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count": 2,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a306f4f97930",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count"
+     ],
+     "executions": 3,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "f2391bed3870",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/types-only.ts\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "error",
+     "element": "preset/recommended/no-empty-bodies",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 4 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "This rule examined 0 subjects (the project loaded 4 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead"
+     ],
+     "executions": 3,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7f3d65b8c773",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-eval",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "that reside in file matching \"**/types-only.ts\" should not contain call to 'eval'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options asserted this rule examines nothing, and it examined 1 subject.",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "Remove expectEmpty: ['preset/recommended/no-eval'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count"
+     ],
+     "executions": 2,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ca583f93b005",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-function-constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "that reside in file matching \"**/types-only.ts\" should not contain Function constructor",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options asserted this rule examines nothing, and it examined 1 subject.",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "Remove expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "814a40ea3b0b",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-silent-catch",
+     "ruleId": "preset/recommended/no-silent-catch",
+     "severity": "error",
+     "element": "that reside in file matching \"**/types-only.ts\" should not have silent catch blocks (catch must reference the error)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options asserted this rule examines nothing, and it examined 1 subject.",
+     "because": "a silent catch hides failures",
+     "suggestion": "Remove expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4b2a02d5856d",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs",
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count"
+     ],
+     "executions": 2,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs": 1,
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a55ddc33d47d",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-eval",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "**/nowhere-at-all/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error"
+     ],
+     "executions": 2,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "8a1ef8e68900",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-function-constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "**/nowhere-at-all/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error"
+     ],
+     "executions": 2,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "5850da318b6b",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-silent-catch",
+     "ruleId": "preset/recommended/no-silent-catch",
+     "severity": "error",
+     "element": "**/nowhere-at-all/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "a silent catch hides failures",
+     "suggestion": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error"
+     ],
+     "executions": 2,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "d6ad98b76516",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-empty-bodies",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "error",
+     "element": "**/nowhere-at-all/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error"
+     ],
+     "executions": 2,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "4ba7e70ff515",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-eval",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options asserted this rule examines nothing, and it examined 3 subjects.",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "Remove expectEmpty: ['preset/recommended/no-eval'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "runEval",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "runEval contains call to 'eval' at line 2",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    null,
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::runEval::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails"
+     ],
+     "executions": 1,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "207ba9a84e7c",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-function-constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "that reside in file matching \"**/src/**\" should not contain Function constructor",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options asserted this rule examines nothing, and it examined 3 subjects.",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "Remove expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain Function constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "makeFn",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "makeFn contains Function constructor at line 6",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "define the function directly instead of building it from a string",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    null,
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::makeFn::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails"
+     ],
+     "executions": 1,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "86447bfff002",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-silent-catch",
+     "ruleId": "preset/recommended/no-silent-catch",
+     "severity": "error",
+     "element": "that reside in file matching \"**/src/**\" should not have silent catch blocks (catch must reference the error)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options asserted this rule examines nothing, and it examined 3 subjects.",
+     "because": "a silent catch hides failures",
+     "suggestion": "Remove expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "preset/recommended/no-silent-catch",
+     "severity": "warn",
+     "element": "swallow",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": "a silent catch hides failures",
+     "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+     "docs": null,
+     "codeFrame": "     9 | export function swallow(): void {\n    10 |   try {\n    11 |     risky()\n  > 12 |   } catch {\n    13 |     // silently swallowed\n    14 |   }\n    15 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    null,
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::swallow::silent catch#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails"
+     ],
+     "executions": 1,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4dbfcb2b2fc5",
+   "tests": [
+    "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-empty-bodies",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "error",
+     "element": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options asserted this rule examines nothing, and it examined 6 subjects.",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "Remove expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "noop",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "noop has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails"
+     ],
+     "executions": 1,
+     "byTest": {
+      "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "recommended preset > is a thin floor — exactly four rules (2 error, 2 warn) with preset/recommended/* ids": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > the default include matches source files under src/": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > the default include does NOT reach files outside src/": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > catches eval and the Function constructor as errors": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > silent-catch and empty-bodies are warnings (reported, non-failing)": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > rules carry agent-facing metadata (because/suggestion/imperative)": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > override to \"error\" promotes a warn rule": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > an unrecognized override id FAILS, it does not merely warn (bug 0038)": [
+   "fn core:collect-result.js#collectResult",
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > CONTROL: a correct override id produces no finding, and takes effect": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "expectEmpty reaches the rules a preset constructs (plan 0089) > CONTROL: no declaration, real corpus — no configuration findings at all": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > override to \"off\" omits that specific builder": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > override to \"warn\" downgrades an error rule": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "recommended preset > produces zero violations on clean code": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "expectEmpty reaches the rules a preset constructs (plan 0089) > the carrier reaches EVERY rule the preset constructs": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring one rule clears ONLY that rule — by NAME, not by count": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "expectEmpty reaches the rules a preset constructs (plan 0089) > a rule switched off is NOT constructed, so declaring it is dead": [
+   "fn core:collect-result.js#collectResult",
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "expectEmpty reaches the rules a preset constructs (plan 0089) > a DEAD glob is not declarable — the carrier does not silence a config error": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "expectEmpty reaches the rules a preset constructs (plan 0089) > declaring is not a mute button — a declaration that is FALSE fails": [
+   "fn ts:presets/recommended.ts#recommended"
+  ]
+ }
+}

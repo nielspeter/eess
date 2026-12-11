@@ -1,0 +1,130 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "setGraphQLLoaderForTests",
+ "modules": [
+  "graphql/schema-loader"
+ ],
+ "cases": [
+  {
+   "key": "144cf7647fc2",
+   "function": "setGraphQLLoaderForTests",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > reports the underlying cause when graphql throws during its own module init"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "function",
+     "source": "() => {\n\t\t\tthrow new SyntaxError(\"Unexpected token in graphql/index.js\");\n\t\t}"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "192db50d0ca2",
+   "function": "setGraphQLLoaderForTests",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > reports the underlying cause for a corrupt install (MODULE_NOT_FOUND naming an internal file, not graphql itself)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "function",
+     "source": "() => {\n\t\t\tthrow Object.assign(new Error(\"Cannot find module './language/kinds.js'\"), { code: \"MODULE_NOT_FOUND\" });\n\t\t}"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "72bb9e70ce7a",
+   "function": "setGraphQLLoaderForTests",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > resetGraphQLLoaderForTests() restores the real loader"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "function",
+     "source": "() => {\n\t\t\tthrow new Error(\"stub — should never be reachable after reset\");\n\t\t}"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ae56eeb97f26",
+   "function": "setGraphQLLoaderForTests",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > reports \"not installed\" when graphql itself cannot be found"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "function",
+     "source": "() => {\n\t\t\tthrow Object.assign(new Error(\"Cannot find module 'graphql'\"), { code: \"MODULE_NOT_FOUND\" });\n\t\t}"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

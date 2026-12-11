@@ -1,0 +1,787 @@
+{
+ "schema": "eess-preset-expansions/1",
+ "dialect": "eess-ts",
+ "preset": "dataLayerIsolation",
+ "projects": {},
+ "cases": [
+  {
+   "key": "b748505a8e05",
+   "preset": "dataLayerIsolation",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "1. unknown override keys > dataLayerIsolation: one unknown key"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "repositories": "**/repositories/**",
+     "baseClass": "BaseRepository",
+     "overrides": {
+      "preset/data/extend-bse": "error"
+     },
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'preset/data/extend-bse'",
+        "ruleId": "preset/override/preset/data/extend-bse",
+        "element": "preset/data/extend-bse",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/data/extend-bse' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "classes",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/repositories/**",
+            "repositories"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "extend",
+       "args": [
+        "BaseRepository"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/data/extend-base",
+         "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+         "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+         "imperative": "Do NOT define a repository that does not extend the base repository",
+         "declarationSpelling": "expectEmpty: ['preset/data/extend-base'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "[eess] Override key 'preset/data/extend-bse' does not match any rule in this preset. Available rules: preset/data/extend-base, preset/data/typed-errors\n",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset override 'preset/data/extend-bse'",
+       "ruleId": "preset/override/preset/data/extend-bse",
+       "element": "preset/data/extend-bse",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'preset/data/extend-bse' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should extend \"BaseRepository\"",
+       "ruleId": "preset/data/extend-base",
+       "element": "OrderRepository",
+       "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts",
+       "line": 2,
+       "message": "OrderRepository does not extend \"BaseRepository\"",
+       "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+       "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+       "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+       "severity": "error"
+      },
+      {
+       "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should extend \"BaseRepository\"",
+       "ruleId": "preset/data/extend-base",
+       "element": "OrderRepository",
+       "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad/bad-repo.ts",
+       "line": 2,
+       "message": "OrderRepository does not extend \"BaseRepository\"",
+       "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+       "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+       "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+       "identity": "OrderRepository::OrderRepository does not extend \"BaseRepository\"#1",
+       "severity": "error"
+      }
+     ],
+     "examined": 5
+    }
+   }
+  },
+  {
+   "key": "ee6253e63929",
+   "preset": "dataLayerIsolation",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "1. unknown override keys > dataLayerIsolation: one unknown key, builders"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "repositories": "**/repositories/**",
+     "requireTypedErrors": true,
+     "overrides": {
+      "preset/data/typed-error": "warn"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'preset/data/typed-error'",
+        "ruleId": "preset/override/preset/data/typed-error",
+        "element": "preset/data/typed-error",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/data/typed-error' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "classes",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/repositories/**",
+            "repositories"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notContain",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "newExpr",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "Error"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/data/typed-errors",
+         "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+         "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+         "imperative": "Do NOT throw new Error() in a repository — throw a domain error type",
+         "declarationSpelling": "expectEmpty: ['preset/data/typed-errors'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "[eess] Override key 'preset/data/typed-error' does not match any rule in this preset. Available rules: preset/data/extend-base, preset/data/typed-errors\n",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "2f181e0934ec",
+   "preset": "dataLayerIsolation",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "1. unknown override keys > dataLayerIsolation: two unknown keys and nothing enabled"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "repositories": "**/repositories/**",
+     "overrides": {
+      "second": "warn",
+      "first": "error"
+     },
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'second'",
+        "ruleId": "preset/override/second",
+        "element": "second",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'second' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       },
+       {
+        "rule": "preset override 'first'",
+        "ruleId": "preset/override/first",
+        "element": "first",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'first' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    }
+   ],
+   "stderr": "[eess] Override key 'second' does not match any rule in this preset. Available rules: preset/data/extend-base, preset/data/typed-errors\n[eess] Override key 'first' does not match any rule in this preset. Available rules: preset/data/extend-base, preset/data/typed-errors\n",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset override 'second'",
+       "ruleId": "preset/override/second",
+       "element": "second",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'second' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset override 'first'",
+       "ruleId": "preset/override/first",
+       "element": "first",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'first' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 0
+    }
+   }
+  },
+  {
+   "key": "c8331347c219",
+   "preset": "dataLayerIsolation",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "3. an override finding and an expectEmpty finding in one call > dataLayerIsolation: both, and constructs-nothing silent"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "repositories": "**/repositories/**",
+     "overrides": {
+      "preset/data/typo": "error"
+     },
+     "expectEmpty": [
+      "preset/data/typed-errors"
+     ],
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'preset/data/typo'",
+        "ruleId": "preset/override/preset/data/typo",
+        "element": "preset/data/typo",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/data/typo' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/data/typed-errors'",
+        "ruleId": "preset/expect-empty/preset/data/typed-errors",
+        "element": "preset/data/typed-errors",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/data/typed-errors', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    }
+   ],
+   "stderr": "[eess] Override key 'preset/data/typo' does not match any rule in this preset. Available rules: preset/data/extend-base, preset/data/typed-errors\n",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset override 'preset/data/typo'",
+       "ruleId": "preset/override/preset/data/typo",
+       "element": "preset/data/typo",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'preset/data/typo' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset expectEmpty 'preset/data/typed-errors'",
+       "ruleId": "preset/expect-empty/preset/data/typed-errors",
+       "element": "preset/data/typed-errors",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/data/typed-errors', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 0
+    }
+   }
+  },
+  {
+   "key": "5a831384c402",
+   "preset": "dataLayerIsolation",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "5. configuration findings in the throw and warn modes > dataLayerIsolation: constructs-nothing, the default throw"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "repositories": "**/repositories/**"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset/data/constructs-nothing",
+        "ruleId": "preset/data/constructs-nothing",
+        "element": "preset/data/constructs-nothing",
+        "file": "",
+        "line": 0,
+        "message": "dataLayerIsolation(...) satisfied every required option and constructed 0 rules — every rule it can build sits behind an optional flag, and none was set, so this call enforces nothing while every gate reports it as healthy.",
+        "because": "a preset that constructs no rules has nothing for the fail-closed floor to reach — a function returning [] never calls collectViolations(), so no per-rule guard sees it",
+        "suggestion": "Set at least one of: baseClass, requireTypedErrors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    }
+   ],
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: preset/data/constructs-nothing\n\n  dataLayerIsolation(...) satisfied every required option and constructed 0 rules — every rule it can build sits behind an optional flag, and none was set, so this call enforces nothing while every gate reports it as healthy.\n  Why: a preset that constructs no rules has nothing for the fail-closed floor to reach — a function returning [] never calls collectViolations(), so no per-rule guard sees it\n  Fix: Set at least one of: baseClass, requireTypedErrors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "aggregating": false,
+   "delivered": {
+    "threw": {
+     "name": "ArchRuleError",
+     "message": "Architecture violation (1 found)",
+     "violations": [
+      {
+       "rule": "preset/data/constructs-nothing",
+       "ruleId": "preset/data/constructs-nothing",
+       "element": "preset/data/constructs-nothing",
+       "file": "",
+       "line": 0,
+       "message": "dataLayerIsolation(...) satisfied every required option and constructed 0 rules — every rule it can build sits behind an optional flag, and none was set, so this call enforces nothing while every gate reports it as healthy.",
+       "because": "a preset that constructs no rules has nothing for the fail-closed floor to reach — a function returning [] never calls collectViolations(), so no per-rule guard sees it",
+       "suggestion": "Set at least one of: baseClass, requireTypedErrors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "c2626c4e9528",
+   "preset": "dataLayerIsolation",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "5. configuration findings in the throw and warn modes > dataLayerIsolation: an unknown key, report 'warn' in the JSON format"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "repositories": "**/repositories/**",
+     "baseClass": "BaseRepository",
+     "overrides": {
+      "preset/data/typo": "off"
+     },
+     "report": "warn",
+     "format": "json"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'preset/data/typo'",
+        "ruleId": "preset/override/preset/data/typo",
+        "element": "preset/data/typo",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/data/typo' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "classes",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/repositories/**",
+            "repositories"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "extend",
+       "args": [
+        "BaseRepository"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/data/extend-base",
+         "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+         "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+         "imperative": "Do NOT define a repository that does not extend the base repository",
+         "declarationSpelling": "expectEmpty: ['preset/data/extend-base'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "[eess] Override key 'preset/data/typo' does not match any rule in this preset. Available rules: preset/data/extend-base, preset/data/typed-errors\n",
+   "aggregating": false,
+   "delivered": {
+    "threw": {
+     "name": "ArchRuleError",
+     "message": "Architecture violation (1 found)",
+     "violations": [
+      {
+       "rule": "preset override 'preset/data/typo'",
+       "ruleId": "preset/override/preset/data/typo",
+       "element": "preset/data/typo",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'preset/data/typo' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/data/extend-base, preset/data/typed-errors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

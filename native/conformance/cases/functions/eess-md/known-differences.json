@@ -1,0 +1,7 @@
+{
+ "about": "Cases eess-md-native judges and answers differently from the recorded answer. The runner (crates/eess-md-native/tests/function_cases.rs) fails on a differing case that is not listed here. The recorded cases are never edited.",
+ "implementation": "eess-md-native",
+ "cases": {
+  "3757023c66a4": "module state the recording does not flag: the test forged the kernel's source-text registry on globalThis (shape 99) before calling corpusFromText, and the native loader keeps no registry (finding 0602)"
+ }
+}

@@ -1,0 +1,197 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "rootOf",
+ "projects": {
+  "a94c63a03fb08a51": {
+   "kind": "morph",
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/shared-types/global.d.ts": "export {}",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts": "export const alphaApi = 1\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts": "export const betaApi = 1\n"
+   },
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+   "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "strict": true
+   },
+   "memory": false
+  },
+  "2c3385e2ae513310": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json"
+  },
+  "26cc7b5c159e4a23": {
+   "kind": "morph",
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/src/api/outer.ts": "export const outerApi = 1\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/zpkg/src/api/handler.ts": "export const zApi = 1\n"
+   },
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/workspace-roots/tsconfig.json",
+   "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "strict": true
+   },
+   "memory": false
+  },
+  "00f6b559399d0d98": {
+   "kind": "morph",
+   "files": {
+    "/src/domain/a.ts": "export const a = 1"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "15a94def0e75",
+   "function": "rootOf",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a file outside every registered root of a real workspace() is unresolved, not silently the tie-break winner"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/project-relative",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/shared-types/global.d.ts",
+     "start": 0,
+     "end": 9,
+     "line": 1
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a94c63a03fb08a51"
+   ]
+  },
+  {
+   "key": "ad53ca72911d",
+   "function": "rootOf",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > CONTROL: a single-tsconfig project registers exactly one root"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/project-relative",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts",
+     "start": 0,
+     "end": 26,
+     "line": 1
+    }
+   ],
+   "output": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "2c3385e2ae513310"
+   ]
+  },
+  {
+   "key": "d66c58a2bbac",
+   "function": "rootOf",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a NESTED package resolves against its own root, not the outer one"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/project-relative",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/zpkg/src/api/handler.ts",
+     "start": 0,
+     "end": 22,
+     "line": 1
+    }
+   ],
+   "output": "<EESS>/packages/ts/tests/fixtures/workspace-roots/zpkg",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "26cc7b5c159e4a23"
+   ]
+  },
+  {
+   "key": "da5d09a5ad5a",
+   "function": "rootOf",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > skips normalization when the project has no tsconfig to be relative to"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/project-relative",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "/src/domain/a.ts",
+     "start": 0,
+     "end": 18,
+     "line": 1
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "00f6b559399d0d98"
+   ]
+  },
+  {
+   "key": "f8707947c779",
+   "function": "rootOf",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a NESTED package resolves against its own root, not the outer one"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/project-relative",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/src/api/outer.ts",
+     "start": 0,
+     "end": 26,
+     "line": 1
+    }
+   ],
+   "output": "<EESS>/packages/ts/tests/fixtures/workspace-roots",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "26cc7b5c159e4a23"
+   ]
+  }
+ ]
+}

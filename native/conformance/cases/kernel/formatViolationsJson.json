@@ -1,0 +1,473 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "formatViolationsJson",
+ "module": "format-json",
+ "cases": [
+  {
+   "key": "0786bc9a34e6",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/edge-coverage.test.ts",
+     "test": "the notice a reader actually sees > is an empty array when every allowlist was exercised, not an absent key"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    []
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1e633c013d9d",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-json.test.ts",
+     "test": "formatViolationsJson > formats single violation as JSON with correct fields"
+    },
+    {
+     "file": "packages/ts/tests/core/format-json.test.ts",
+     "test": "formatViolationsJson > uses null for missing optional values (because, suggestion)"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MyService.getTotal\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 42,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "368814b8258f",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-json.test.ts",
+     "test": "formatViolationsJson > serializes severity and summary error/warning counts"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "A",
+      "severity": "error"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "B",
+      "severity": "warn"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "C"
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 2,\n    \"warnings\": 1,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"A\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 42,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"B\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 42,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"C\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 42,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "49ca639d1a63",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-fileless-finding-has-no-location.test.ts",
+     "test": "a fileless finding renders no location (bug 0047) > json CONTROL: a real violation keeps its location"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "arch/example",
+      "ruleId": "arch/example",
+      "element": "UserService.getTotal",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call"
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"arch/example\",\n      \"ruleId\": \"arch/example\",\n      \"severity\": \"error\",\n      \"element\": \"UserService.getTotal\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 42,\n      \"kind\": \"violation\",\n      \"message\": \"bad call\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4c2daaa3b089",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-metadata.test.ts",
+     "test": "RuleMetadata > JSON format includes all metadata fields"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "src/MyService.getTotal.ts",
+      "line": 1,
+      "message": "violation: MyService.getTotal",
+      "element": "MyService.getTotal",
+      "ruleId": "test/json-rule",
+      "suggestion": "do better",
+      "docs": "https://example.com/docs"
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": \"test/json-rule\",\n      \"severity\": \"error\",\n      \"element\": \"MyService.getTotal\",\n      \"file\": \"src/MyService.getTotal.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"violation: MyService.getTotal\",\n      \"because\": null,\n      \"suggestion\": \"do better\",\n      \"docs\": \"https://example.com/docs\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6c19742cff8b",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-json.test.ts",
+     "test": "formatViolationsJson > formats multiple violations with correct count"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 1,
+      "message": "bad call to parseInt",
+      "element": "A"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 2,
+      "message": "bad call to parseInt",
+      "element": "B"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 3,
+      "message": "bad call to parseInt",
+      "element": "C"
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"A\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"B\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"C\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "70a74a371c54",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-fileless-finding-has-no-location.test.ts",
+     "test": "a fileless finding renders no location (bug 0047) > json: file and line are null, not \"\" and 1"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "arch/example",
+      "ruleId": "arch/example",
+      "element": "arch/example",
+      "file": "",
+      "line": 1,
+      "message": "this rule enforces nothing",
+      "suggestion": "widen the selector",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"arch/example\",\n      \"ruleId\": \"arch/example\",\n      \"severity\": \"error\",\n      \"element\": \"arch/example\",\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": \"this rule enforces nothing\",\n      \"because\": null,\n      \"suggestion\": \"widen the selector\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7bfb3eb1334f",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-json.test.ts",
+     "test": "formatViolationsJson > output is parseable JSON with optional fields"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal",
+      "because": "security risk",
+      "suggestion": "use Number()"
+     }
+    ],
+    "test reason"
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"test reason\",\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MyService.getTotal\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 42,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": \"security risk\",\n      \"suggestion\": \"use Number()\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9d315d4ef9d4",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > carries the rationale into --format json, which returned null before"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "correspondence",
+       "ruleId": "r",
+       "element": "GHOST",
+       "file": "<selection>",
+       "line": 0,
+       "message": "index row \"GHOST\" has no matching file",
+       "codeFrame": {
+        "$undefined": true
+       },
+       "because": "the rationale",
+       "suggestion": "the remedy"
+      }
+     ],
+     "props": {
+      "examined": 1
+     }
+    }
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": 1\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"correspondence\",\n      \"ruleId\": \"r\",\n      \"severity\": \"error\",\n      \"element\": \"GHOST\",\n      \"file\": \"<selection>\",\n      \"line\": 0,\n      \"kind\": \"violation\",\n      \"message\": \"index row \\\"GHOST\\\" has no matching file\",\n      \"because\": \"the rationale\",\n      \"suggestion\": \"the remedy\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cb0bd72d83cc",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-json.test.ts",
+     "test": "formatViolationsJson > includes reason when provided"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ],
+    "use helper instead"
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"use helper instead\",\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MyService.getTotal\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 42,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cfd5420759c7",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-fileless-finding-has-no-location.test.ts",
+     "test": "a fileless finding renders no location (bug 0047) > the exported contract type matches what is actually emitted"
+    },
+    {
+     "file": "packages/ts/tests/core/a-fileless-finding-has-no-location.test.ts",
+     "test": "a fileless finding renders no location (bug 0047) > json: the two kinds are distinguishable by a field, not by inference"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "arch/example",
+      "ruleId": "arch/example",
+      "element": "arch/example",
+      "file": "",
+      "line": 1,
+      "message": "this rule enforces nothing",
+      "suggestion": "widen the selector",
+      "bypassFilters": true
+     },
+     {
+      "rule": "arch/example",
+      "ruleId": "arch/example",
+      "element": "UserService.getTotal",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call"
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"arch/example\",\n      \"ruleId\": \"arch/example\",\n      \"severity\": \"error\",\n      \"element\": \"arch/example\",\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": \"this rule enforces nothing\",\n      \"because\": null,\n      \"suggestion\": \"widen the selector\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"arch/example\",\n      \"ruleId\": \"arch/example\",\n      \"severity\": \"error\",\n      \"element\": \"UserService.getTotal\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 42,\n      \"kind\": \"violation\",\n      \"message\": \"bad call\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d47b53891c18",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-json.test.ts",
+     "test": "formatViolationsJson > includes codeFrame when present (agent loop payload)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal",
+      "codeFrame": "  > 42 | parseInt(x)"
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"test rule\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MyService.getTotal\",\n      \"file\": \"/project/src/service.ts\",\n      \"line\": 42,\n      \"kind\": \"violation\",\n      \"message\": \"bad call to parseInt\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 42 | parseInt(x)\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9d019fb8bfab",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "mutation gaps (finding 6130) > formatViolationsJson: a configuration finding with no file whose members are of other kinds"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": 7,
+      "file": "",
+      "line": "two",
+      "message": "m",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"r\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": 7,\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": \"m\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ccda2151e6b7",
+   "function": "formatViolationsJson",
+   "module": "format-json",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "mutation gaps (finding 6130) > formatViolationsJson: a configuration finding with no file whose members are of other kinds"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "",
+      "line": "two",
+      "message": null,
+      "bypassFilters": true
+     },
+     {
+      "rule": "r",
+      "element": 7,
+      "file": "docs/a.md",
+      "line": "two",
+      "message": "m",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"r\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"e\",\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": null,\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"r\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": 7,\n      \"file\": \"docs/a.md\",\n      \"line\": \"two\",\n      \"kind\": \"configuration\",\n      \"message\": \"m\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

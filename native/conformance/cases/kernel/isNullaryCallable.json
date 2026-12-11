@@ -1,0 +1,145 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "isNullaryCallable",
+ "module": "type-guards",
+ "cases": [
+  {
+   "key": "416807f4da18",
+   "function": "isNullaryCallable",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isNullaryCallable > accepts a function"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$notData": "function",
+     "source": "function named() {}"
+    }
+   ],
+   "output": true,
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5352991a49d3",
+   "function": "isNullaryCallable",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isNullaryCallable > rejects non-functions"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    1
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b1df25d8ad70",
+   "function": "isNullaryCallable",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isNullaryCallable > accepts a function"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$notData": "function",
+     "source": "() => 1"
+    }
+   ],
+   "output": true,
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d7c046196f4b",
+   "function": "isNullaryCallable",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isNullaryCallable > narrows so the result can be called with no arguments, no cast needed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$notData": "function",
+     "source": "() => \"ok\""
+    }
+   ],
+   "output": true,
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e72c0c686c51",
+   "function": "isNullaryCallable",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isNullaryCallable > rejects non-functions"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    null
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f0f6d13fb433",
+   "function": "isNullaryCallable",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isNullaryCallable > rejects non-functions"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {}
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,949 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/orphan-exclusions.test.ts",
+ "projects": {
+  "a21b52a2d577dcf2": {
+   "tsconfigPath": "/tmp/ts-archunit-orphan-7vsRyN/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/live.ts",
+     "./src/plain.ts",
+     "./src/stale.ts"
+    ]
+   },
+   "files": {
+    "/tmp/ts-archunit-orphan-7vsRyN/src/live.ts": "// eess-exclude arch/live: deliberate\nexport const b = 1\n",
+    "/tmp/ts-archunit-orphan-7vsRyN/src/plain.ts": "export const c = 1\n",
+    "/tmp/ts-archunit-orphan-7vsRyN/src/stale.ts": "// eess-exclude arch/renamed-away: was valid before the rename\nexport const a = 1\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "ad934745a8c3cdff": {
+   "tsconfigPath": "/tmp/ts-archunit-orphan-clean-V4M1TP/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/ts-archunit-orphan-clean-V4M1TP/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "5ce1a70d9b9db365": {
+   "tsconfigPath": "/tmp/ts-archunit-orphan-many-UtlELG/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/one.ts",
+     "./src/two.ts"
+    ]
+   },
+   "files": {
+    "/tmp/ts-archunit-orphan-many-UtlELG/src/one.ts": "// eess-exclude arch/gone: a\nexport const a = 1\n// eess-exclude arch/gone: b\nexport const b = 2\n",
+    "/tmp/ts-archunit-orphan-many-UtlELG/src/two.ts": "// eess-exclude arch/gone: c\nexport const c = 3\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "6e0d693ddeb87fa6": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "// eess-exclude arch/gone: stale\nexport const a = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "b685062abe09",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > names the stale one, by identity"
+    },
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > the scope caveat appears only when the caller admits a partial view"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-7vsRyN/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "arch/live"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "ruleId": "arch/renamed-away",
+     "file": "/tmp/ts-archunit-orphan-7vsRyN/src/stale.ts",
+     "line": 1,
+     "advice": "This exclusion names 'arch/renamed-away', which no rule declares — so it suppresses nothing and the rule it was meant to waive is being enforced here. Either correct the id to a rule that exists, or delete the comment. The commonest cause is a rule that was renamed: nothing reports this at check time, because a comment is only read in a file that already produced a finding for that rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a21b52a2d577dcf2",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "7a410c44aedd",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > CONTROL: a declared id is not reported"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-7vsRyN/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "arch/live"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-7vsRyN/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "arch/renamed-away"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a21b52a2d577dcf2",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "e6fc9ac05d27",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > when NO rule declares an id, reports ONE aggregate finding — not silence"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-7vsRyN/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "ruleId": "(none declared)",
+     "file": "/tmp/ts-archunit-orphan-7vsRyN/src/live.ts",
+     "line": 1,
+     "advice": "No rule declares an id, so **every** inline `// eess-exclude` comment in this project is inert — a comment can only match a rule that carries `.rule({ id })`. Add ids to the rules these comments name, or delete the comments. Reported once rather than per comment: one cause, one finding."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a21b52a2d577dcf2",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "b43edbf16891",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > …and nothing at all when there are no directives either"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-clean-V4M1TP/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ad934745a8c3cdff",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "fc57ee04fd64",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > parses only the files that mention the literal — the reject, asserted by counting"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-7vsRyN/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "arch/live"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "onFileScanned": {
+      "opaque": "function",
+      "source": "(wasParsed) => {\n\t\t\tseen++;\n\t\t\tif (wasParsed) parsed++;\n\t\t}"
+     }
+    }
+   ],
+   "output": [
+    {
+     "ruleId": "arch/renamed-away",
+     "file": "/tmp/ts-archunit-orphan-7vsRyN/src/stale.ts",
+     "line": 1,
+     "advice": "This exclusion names 'arch/renamed-away', which no rule declares — so it suppresses nothing and the rule it was meant to waive is being enforced here. Either correct the id to a rule that exists, or delete the comment. The commonest cause is a rule that was renamed: nothing reports this at check time, because a comment is only read in a file that already produced a finding for that rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a21b52a2d577dcf2",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "d8415e897945",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > the scope caveat appears only when the caller admits a partial view"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-7vsRyN/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "arch/live"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "ruleFilesChecked": 1
+    }
+   ],
+   "output": [
+    {
+     "ruleId": "arch/renamed-away",
+     "file": "/tmp/ts-archunit-orphan-7vsRyN/src/stale.ts",
+     "line": 1,
+     "advice": "Checked against 1 rule file only — if this id is declared in a rule file that was not inspected, this report is a false positive and the comment is working. Pass every rule file to be sure. This exclusion names 'arch/renamed-away', which no rule declares — so it suppresses nothing and the rule it was meant to waive is being enforced here. Either correct the id to a rule that exists, or delete the comment. The commonest cause is a rule that was renamed: nothing reports this at check time, because a comment is only read in a file that already produced a finding for that rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a21b52a2d577dcf2",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "87d1eca14237",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > the scope caveat appears only when the caller admits a partial view"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-7vsRyN/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "arch/live"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "ruleFilesChecked": 2,
+     "ruleFilesTotal": 2
+    }
+   ],
+   "output": [
+    {
+     "ruleId": "arch/renamed-away",
+     "file": "/tmp/ts-archunit-orphan-7vsRyN/src/stale.ts",
+     "line": 1,
+     "advice": "This exclusion names 'arch/renamed-away', which no rule declares — so it suppresses nothing and the rule it was meant to waive is being enforced here. Either correct the id to a rule that exists, or delete the comment. The commonest cause is a rule that was renamed: nothing reports this at check time, because a comment is only read in a file that already produced a finding for that rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a21b52a2d577dcf2",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "336224c9d13f",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > reports each distinct orphan, and does not collapse them"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-many-UtlELG/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "arch/live"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "ruleId": "arch/gone",
+     "file": "/tmp/ts-archunit-orphan-many-UtlELG/src/one.ts",
+     "line": 1,
+     "advice": "This exclusion names 'arch/gone', which no rule declares — so it suppresses nothing and the rule it was meant to waive is being enforced here. Either correct the id to a rule that exists, or delete the comment. The commonest cause is a rule that was renamed: nothing reports this at check time, because a comment is only read in a file that already produced a finding for that rule."
+    },
+    {
+     "ruleId": "arch/gone",
+     "file": "/tmp/ts-archunit-orphan-many-UtlELG/src/one.ts",
+     "line": 3,
+     "advice": "This exclusion names 'arch/gone', which no rule declares — so it suppresses nothing and the rule it was meant to waive is being enforced here. Either correct the id to a rule that exists, or delete the comment. The commonest cause is a rule that was renamed: nothing reports this at check time, because a comment is only read in a file that already produced a finding for that rule."
+    },
+    {
+     "ruleId": "arch/gone",
+     "file": "/tmp/ts-archunit-orphan-many-UtlELG/src/two.ts",
+     "line": 1,
+     "advice": "This exclusion names 'arch/gone', which no rule declares — so it suppresses nothing and the rule it was meant to waive is being enforced here. Either correct the id to a rule that exists, or delete the comment. The commonest cause is a rule that was renamed: nothing reports this at check time, because a comment is only read in a file that already produced a finding for that rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5ce1a70d9b9db365",
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "2ade5befd8ee",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > works on an in-memory project — the read used to lose these silently"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/src/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "arch/live"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "ruleId": "arch/gone",
+     "file": "/src/a.ts",
+     "line": 1,
+     "advice": "This exclusion names 'arch/gone', which no rule declares — so it suppresses nothing and the rule it was meant to waive is being enforced here. Either correct the id to a rule that exists, or delete the comment. The commonest cause is a rule that was renamed: nothing reports this at check time, because a comment is only read in a file that already produced a finding for that rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6e0d693ddeb87fa6",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "93b46e6a69e6",
+   "function": "orphanExclusions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/orphan-exclusions.test.ts",
+     "test": "orphan exclusion comments are reported (bug 0044) > a subset of rules produces FALSE orphans — the documented footgun"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/orphan-exclusions",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/ts-archunit-orphan-7vsRyN/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFile",
+        "args": [
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "arch/renamed-away"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "ruleId": "arch/live",
+     "file": "/tmp/ts-archunit-orphan-7vsRyN/src/live.ts",
+     "line": 1,
+     "advice": "This exclusion names 'arch/live', which no rule declares — so it suppresses nothing and the rule it was meant to waive is being enforced here. Either correct the id to a rule that exists, or delete the comment. The commonest cause is a rule that was renamed: nothing reports this at check time, because a comment is only read in a file that already produced a finding for that rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a21b52a2d577dcf2",
+     "sourceFiles": 3
+    }
+   ]
+  }
+ ]
+}

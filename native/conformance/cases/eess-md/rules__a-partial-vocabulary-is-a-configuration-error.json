@@ -1,0 +1,818 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rules/a-partial-vocabulary-is-a-configuration-error.test.ts",
+ "corpora": {
+  "32a5762886d37a13": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-aDp5mi"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-aDp5mi",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  },
+  "d333a6550f0232fa": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-bMuOFK"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-bMuOFK",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  },
+  "f472f69a9b40427a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-QMNDsR"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-QMNDsR",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  },
+  "ebfd0e2dcdcf83d4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-gCsRRW"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-gCsRRW",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  },
+  "e6ef813e29fc554e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-rWlz84"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-rWlz84",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  },
+  "9f25576a3e3fde23": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-qTIZke"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-qTIZke",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  },
+  "48a5521082b2bf4c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-IJNVWz"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-IJNVWz",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "f795aad1d134",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > states without terminalStates is a configuration error naming both options"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "32a5762886d37a13"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "Open",
+         "Done",
+         "Won't-do",
+         "Promoted"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "32a5762886d37a13"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: honestyAtClose was given `states` without `terminalStates`. The two declare one vocabulary — `states` lists every State: token, `terminalStates` the ones that mean closed — and a half takes the other from the defaults, which can leave a closing token outside the terminal set: its records are never t",
+   "innerTerminals": 0
+  },
+  {
+   "key": "5b5efc15f8c5",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > terminalStates without states is a configuration error too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "d333a6550f0232fa"
+       },
+       {
+        "terminalStates": [
+         "Promoted"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d333a6550f0232fa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: honestyAtClose was given `terminalStates` without `states`. The two declare one vocabulary — `states` lists every State: token, `terminalStates` the ones that mean closed — and a half takes the other from the defaults, which can leave a closing token outside the terminal set: its records are never t",
+   "innerTerminals": 0
+  },
+  {
+   "key": "9d05fd3f94fa",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > ledgerStats refuses the same partial pair, so the denominator cannot disagree"
+   ],
+   "terminals": [
+    "ledgerStats"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "f472f69a9b40427a"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "Open",
+         "Done",
+         "Won't-do",
+         "Promoted"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f472f69a9b40427a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: ledgerStats was given `states` without `terminalStates`. The two declare one vocabulary — `states` lists every State: token, `terminalStates` the ones that mean closed — and a half takes the other from the defaults, which can leave a closing token outside the terminal set: its records are never trea",
+   "innerTerminals": 0
+  },
+  {
+   "key": "1902466c8ff6",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > the remedy for terminalStates alone is corrective too: states as the full vocabulary"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "ebfd0e2dcdcf83d4"
+       },
+       {
+        "terminalStates": [
+         "Done",
+         "Promoted"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ebfd0e2dcdcf83d4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: honestyAtClose was given `terminalStates` without `states`. The two declare one vocabulary — `states` lists every State: token, `terminalStates` the ones that mean closed — and a half takes the other from the defaults, which can leave a closing token outside the terminal set: its records are never t",
+   "innerTerminals": 0
+  },
+  {
+   "key": "ea6618518386",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > the remedy for terminalStates alone is corrective too: states as the full vocabulary"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "e6ef813e29fc554e"
+       },
+       {
+        "states": [
+         "Done",
+         "Promoted"
+        ],
+        "terminalStates": [
+         "Done",
+         "Promoted"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e6ef813e29fc554e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/proposals/promoted/0001-p.md",
+     "file": "/tmp/ledger-0284-rWlz84/work/proposals/promoted/0001-p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Promoted but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/proposals/promoted/0001-p.md",
+     "file": "/tmp/ledger-0284-rWlz84/work/proposals/promoted/0001-p.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "5696012b6e6c",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > the remedy the error names is corrective: the victim is classified done and its box reports"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "9f25576a3e3fde23"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "Open",
+         "Done",
+         "Won't-do",
+         "Promoted"
+        ],
+        "terminalStates": [
+         "Done",
+         "Won't-do",
+         "Promoted"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9f25576a3e3fde23"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/proposals/promoted/0001-p.md",
+     "file": "/tmp/ledger-0284-qTIZke/work/proposals/promoted/0001-p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Promoted but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/proposals/promoted/0001-p.md",
+     "file": "/tmp/ledger-0284-qTIZke/work/proposals/promoted/0001-p.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "14b50fc67a66",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > the remedy the error names is corrective: the victim is classified done and its box reports"
+   ],
+   "terminals": [
+    "ledgerStats"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "9f25576a3e3fde23"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "Open",
+         "Done",
+         "Won't-do",
+         "Promoted"
+        ],
+        "terminalStates": [
+         "Done",
+         "Won't-do",
+         "Promoted"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9f25576a3e3fde23"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "output": {
+    "scanned": 2,
+    "withReadableState": 2,
+    "unreadableState": 0,
+    "doneItems": 2
+   },
+   "innerTerminals": 0
+  },
+  {
+   "key": "6d49317b94ec",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > neither option, both options, and an empty terminal set stay accepted"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "48a5521082b2bf4c"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "48a5521082b2bf4c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unknown-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/proposals/promoted/0001-p.md",
+     "file": "/tmp/ledger-0284-IJNVWz/work/proposals/promoted/0001-p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Promoted is not a state this corpus declares — expected one of Draft, Ready, Open, Done, Won't-do. An unreadable state cannot be checked against its folder, so it is reported rather than skipped.",
+     "because": "a state nobody can read is a check that silently stops running",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "da5f668684f6",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > neither option, both options, and an empty terminal set stay accepted"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "48a5521082b2bf4c"
+       },
+       {
+        "states": [
+         "Draft"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "48a5521082b2bf4c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unknown-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/proposals/promoted/0001-p.md",
+     "file": "/tmp/ledger-0284-IJNVWz/work/proposals/promoted/0001-p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Promoted is not a state this corpus declares — expected one of Draft, Done. An unreadable state cannot be checked against its folder, so it is reported rather than skipped.",
+     "because": "a state nobody can read is a check that silently stops running",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d7c7324d9528",
+   "tests": [
+    "bug 0284: states and terminalStates are declared together or not at all > neither option, both options, and an empty terminal set stay accepted"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "48a5521082b2bf4c"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "Open",
+         "Done",
+         "Won't-do",
+         "Promoted"
+        ],
+        "terminalStates": [],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "48a5521082b2bf4c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/proposals/completed/0002-q.md",
+     "file": "/tmp/ledger-0284-IJNVWz/work/proposals/completed/0002-q.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but filed in a done-folder — move it back to the active lane or close it out.",
+     "because": "a done-folder item marked as not-done is a silent placement corruption",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  }
+ ]
+}

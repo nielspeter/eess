@@ -1,0 +1,204 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/rules/ledger-reads-the-callers-label.test.ts",
+ "corpora": {
+  "14308553d851dc62": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-status",
+      "roots": [
+       "plans/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-status",
+   "documents": [
+    {
+     "relPath": "plans/0002-status-done-live.md",
+     "frozen": false,
+     "sha1": "1182529427b915a562e150b2a4600d7abcb679be"
+    },
+    {
+     "relPath": "plans/0004-state-done-live.md",
+     "frozen": false,
+     "sha1": "2d2981c24126c44d792133f8e6cffad7c9c14dbd"
+    },
+    {
+     "relPath": "plans/completed/0001-status-done-open-box.md",
+     "frozen": true,
+     "sha1": "d50b996faaa78f97aeba28aad078d34e115b54e0"
+    },
+    {
+     "relPath": "plans/completed/0003-state-done-open-box.md",
+     "frozen": true,
+     "sha1": "61f25c85f409823fab7c7c30c4ef8c531030a4df"
+    },
+    {
+     "relPath": "plans/completed/0005-status-draft-completed.md",
+     "frozen": true,
+     "sha1": "4d02441e01c2a25a58fb50a14c3f0577e3a960c3"
+    }
+   ],
+   "fileIndexSize": 5
+  }
+ },
+ "cases": [
+  {
+   "key": "fc4ab1455eeb",
+   "function": "honestyAtClose",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/ledger-reads-the-callers-label.test.ts",
+     "test": "honestyAtClose reads the caller’s label (bug 0444) > an empty or blank label is refused, not read as nothing"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "label": " ",
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: honestyAtClose was given an empty `label` or alias. Name the label your records write their state under, e.g. label: 'Status'.",
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "cdd33cbded57",
+   "function": "ledgerStats",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/ledger-reads-the-callers-label.test.ts",
+     "test": "honestyAtClose reads the caller’s label (bug 0444) > ledgerStats reads the same label"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {}
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "scanned": 5,
+    "withReadableState": 2,
+    "unreadableState": 0,
+    "doneItems": 4
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3dd2af1fd125",
+   "function": "ledgerStats",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/ledger-reads-the-callers-label.test.ts",
+     "test": "honestyAtClose reads the caller’s label (bug 0444) > ledgerStats reads the same label"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "label": "Status"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "scanned": 5,
+    "withReadableState": 3,
+    "unreadableState": 0,
+    "doneItems": 4
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "7fc0d546598e",
+   "function": "ledgerStats",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/ledger-reads-the-callers-label.test.ts",
+     "test": "honestyAtClose reads the caller’s label (bug 0444) > ledgerStats reads the same label"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "aliases": [
+         "Status"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "scanned": 5,
+    "withReadableState": 5,
+    "unreadableState": 0,
+    "doneItems": 5
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

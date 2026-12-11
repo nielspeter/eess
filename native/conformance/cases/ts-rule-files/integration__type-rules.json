@@ -1,0 +1,179 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__type-rules.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "719b1704043b",
+      "rulesFile": "// eess-ts rule case integration__type-rules#719b1704043b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveProperty(\"sortBy\")\n    .should()\n    .havePropertyType(\"sortBy\", not(isString()))\n    .because(\"sortBy must be a union of string literals, not bare string\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have property \\\"sortBy\\\" should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnsafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type 'string' which does not match the expected type constraint\",\n      \"because\": \"sortBy must be a union of string literals, not bare string\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: bare string — the type checker should flag this\\n  > 2 | export interface UnsafeOptions {\\n    3 |   sortBy?: string\\n    4 |   direction?: 'asc' | 'desc'\\n    5 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3ead83247f15",
+      "rulesFile": "// eess-ts rule case integration__type-rules#3ead83247f15, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveProperty(\"sortBy\")\n    .and()\n    .haveNameMatching(new RegExp(\"^Safe|^Aliased|^Partial|^Picked|^SingleLiteral|^ExplicitUndefined\", \"\"))\n    .should()\n    .havePropertyType(\"sortBy\", not(isString())),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1f77a745ec59",
+      "rulesFile": "// eess-ts rule case integration__type-rules#1f77a745ec59, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areInterfaces()\n    .and()\n    .haveProperty(\"sortBy\")\n    .should()\n    .havePropertyType(\"sortBy\", not(isString())),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are interfaces and have property \\\"sortBy\\\" should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnsafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type 'string' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: bare string — the type checker should flag this\\n  > 2 | export interface UnsafeOptions {\\n    3 |   sortBy?: string\\n    4 |   direction?: 'asc' | 'desc'\\n    5 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "2ccbb3be6bd9",
+      "rulesFile": "// eess-ts rule case integration__type-rules#2ccbb3be6bd9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areTypeAliases()\n    .and()\n    .haveProperty(\"sortBy\")\n    .should()\n    .havePropertyType(\"sortBy\", not(isString())),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f850e361ab07",
+      "rulesFile": "// eess-ts rule case integration__type-rules#f850e361ab07, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveProperty(\"sortBy\")\n    .should()\n    .havePropertyType(\"sortBy\", not(isString())),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have property \\\"sortBy\\\" should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnsafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type 'string' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: bare string — the type checker should flag this\\n  > 2 | export interface UnsafeOptions {\\n    3 |   sortBy?: string\\n    4 |   direction?: 'asc' | 'desc'\\n    5 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "471bf3b7d9dd",
+      "rulesFile": "// eess-ts rule case integration__type-rules#471bf3b7d9dd, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveProperty(\"sortBy\")\n    .should()\n    .havePropertyType(\"direction\", not(isString())),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "455e062376fd",
+      "rulesFile": "// eess-ts rule case integration__type-rules#455e062376fd, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveProperty(\"sortBy\")\n    .should()\n    .havePropertyType(\"sortBy\", not(isString()))\n    .because(\"untyped sortBy allows invalid column names at runtime\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have property \\\"sortBy\\\" should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnsafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type 'string' which does not match the expected type constraint\",\n      \"because\": \"untyped sortBy allows invalid column names at runtime\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: bare string — the type checker should flag this\\n  > 2 | export interface UnsafeOptions {\\n    3 |   sortBy?: string\\n    4 |   direction?: 'asc' | 'desc'\\n    5 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "9467f53d89f8",
+      "rulesFile": "// eess-ts rule case integration__type-rules#9467f53d89f8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isUnionOfLiterals } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^Safe\", \"\"))\n    .and()\n    .haveProperty(\"sortBy\")\n    .should()\n    .havePropertyType(\"sortBy\", isUnionOfLiterals()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d831238afcd6",
+      "rulesFile": "// eess-ts rule case integration__type-rules#d831238afcd6, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^Pagination\", \"\"))\n    .should()\n    .notHavePropertyNamed(\"offset\", \"pageSize\", \"page\", \"size\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^Pagination/ should not have properties named \\\"offset\\\", \\\"pageSize\\\", \\\"page\\\", \\\"size\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"PaginationBad\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"PaginationBad has forbidden property \\\"offset\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // --- Name checking fixtures (plan 0030) ---\\n    2 | \\n  > 3 | export interface PaginationBad {\\n    4 |   offset: number\\n    5 |   pageSize: number\\n    6 |   filter?: string\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /^Pagination/ should not have properties named \\\"offset\\\", \\\"pageSize\\\", \\\"page\\\", \\\"size\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"PaginationBad\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"PaginationBad has forbidden property \\\"pageSize\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // --- Name checking fixtures (plan 0030) ---\\n    2 | \\n  > 3 | export interface PaginationBad {\\n    4 |   offset: number\\n    5 |   pageSize: number\\n    6 |   filter?: string\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f3c0ce57b62c",
+      "rulesFile": "// eess-ts rule case integration__type-rules#f3c0ce57b62c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"Config\", \"\"))\n    .and()\n    .areInterfaces()\n    .should()\n    .havePropertyNamed(\"version\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /Config/ and are interfaces should have properties named \\\"version\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ConfigMissingVersion\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 21,\n      \"kind\": \"violation\",\n      \"message\": \"ConfigMissingVersion is missing required property \\\"version\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    18 |   debug: boolean\\n    19 | }\\n    20 | \\n  > 21 | export interface ConfigMissingVersion {\\n    22 |   name: string\\n    23 |   debug: boolean\\n    24 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "04ca6420b4d8",
+      "rulesFile": "// eess-ts rule case integration__type-rules#04ca6420b4d8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^(SmallInterface|LargeInterface)$\", \"\"))\n    .should()\n    .maxProperties(5),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^(SmallInterface|LargeInterface)$/ should have at most 5 properties\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"LargeInterface\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 68,\n      \"kind\": \"violation\",\n      \"message\": \"LargeInterface has 11 properties, max allowed is 5\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    65 |   b: number\\n    66 | }\\n    67 | \\n  > 68 | export interface LargeInterface {\\n    69 |   a: string\\n    70 |   b: number\\n    71 |   c: boolean\",\n      \"measured\": 11,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "299d15a980eb",
+      "rulesFile": "// eess-ts rule case integration__type-rules#299d15a980eb, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areInterfaces()\n    .and()\n    .haveNameMatching(new RegExp(\"^(FullyReadonly|PartiallyReadonly|AllMutable)$\", \"\"))\n    .should()\n    .haveOnlyReadonlyProperties(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"PartiallyReadonly\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 51,\n      \"kind\": \"violation\",\n      \"message\": \"PartiallyReadonly has mutable property \\\"name\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    48 |   readonly name: string\\n    49 | }\\n    50 | \\n  > 51 | export interface PartiallyReadonly {\\n    52 |   readonly id: string\\n    53 |   name: string // mutable\\n    54 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"AllMutable\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 56,\n      \"kind\": \"violation\",\n      \"message\": \"AllMutable has mutable property \\\"id\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    53 |   name: string // mutable\\n    54 | }\\n    55 | \\n  > 56 | export interface AllMutable {\\n    57 |   id: string\\n    58 |   name: string\\n    59 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that are interfaces and have name matching /^(FullyReadonly|PartiallyReadonly|AllMutable)$/ should have only readonly properties\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"AllMutable\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 56,\n      \"kind\": \"violation\",\n      \"message\": \"AllMutable has mutable property \\\"name\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    53 |   name: string // mutable\\n    54 | }\\n    55 | \\n  > 56 | export interface AllMutable {\\n    57 |   id: string\\n    58 |   name: string\\n    59 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "308b835b4cb9",
+      "rulesFile": "// eess-ts rule case integration__type-rules#308b835b4cb9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^(BadPropertyNames|PaginationGood)$\", \"\"))\n    .should()\n    .notHavePropertyMatching(new RegExp(\"^(data|info|stuff)$\", \"\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BadPropertyNames\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 38,\n      \"kind\": \"violation\",\n      \"message\": \"BadPropertyNames has property \\\"data\\\" matching /^(data|info|stuff)$/\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    35 |   email: string\\n    36 | }\\n    37 | \\n  > 38 | export interface BadPropertyNames {\\n    39 |   data: unknown\\n    40 |   info: string\\n    41 |   stuff: number[]\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BadPropertyNames\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 38,\n      \"kind\": \"violation\",\n      \"message\": \"BadPropertyNames has property \\\"info\\\" matching /^(data|info|stuff)$/\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    35 |   email: string\\n    36 | }\\n    37 | \\n  > 38 | export interface BadPropertyNames {\\n    39 |   data: unknown\\n    40 |   info: string\\n    41 |   stuff: number[]\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /^(BadPropertyNames|PaginationGood)$/ should not have properties matching /^(data|info|stuff)$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BadPropertyNames\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 38,\n      \"kind\": \"violation\",\n      \"message\": \"BadPropertyNames has property \\\"stuff\\\" matching /^(data|info|stuff)$/\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    35 |   email: string\\n    36 | }\\n    37 | \\n  > 38 | export interface BadPropertyNames {\\n    39 |   data: unknown\\n    40 |   info: string\\n    41 |   stuff: number[]\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f8009999b21e",
+      "rulesFile": "// eess-ts rule case integration__type-rules#f8009999b21e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^HasIdField$\", \"\"))\n    .should()\n    .havePropertyMatching(new RegExp(\"^id$\", \"\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "153a39bf7f6b",
+      "rulesFile": "// eess-ts rule case integration__type-rules#153a39bf7f6b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^MissingIdField$\", \"\"))\n    .should()\n    .havePropertyMatching(new RegExp(\"^id$\", \"\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^MissingIdField$/ should have a property matching /^id$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MissingIdField\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 33,\n      \"kind\": \"violation\",\n      \"message\": \"MissingIdField has no property matching /^id$/\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    30 |   name: string\\n    31 | }\\n    32 | \\n  > 33 | export interface MissingIdField {\\n    34 |   name: string\\n    35 |   email: string\\n    36 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e72d93cbadff",
+      "rulesFile": "// eess-ts rule case integration__type-rules#e72d93cbadff, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveProperty(\"skip\")\n    .should()\n    .havePropertyNamed(\"limit\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

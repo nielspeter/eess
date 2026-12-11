@@ -1,0 +1,8287 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/conditions/agree-with-folder.test.ts",
+ "corpora": {
+  "7e2ab596324b5890": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-epz3qC",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-epz3qC",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/other/0009-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n",
+    "work/other/0009-x.md": "# R\n\n**State:** Fixed\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md",
+    "work/other/0009-x.md"
+   ]
+  },
+  "66db750bf5122db6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-VgoL2h",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-VgoL2h",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0010-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0010-x.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0010-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "c4feebf2c7c46463": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-pqhVEv",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-pqhVEv",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0011-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/0011-x.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/0011-x.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "fb684bd2ce344d13": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zt2b8f",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zt2b8f",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0012-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0012-x.md": "# R\n\n**State:** Shipped\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0012-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "384414c99c3b1d8e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-KQdDf6",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-KQdDf6",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/other/0013-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n",
+    "work/other/0013-x.md": "# R\n\n**State:** Shipped\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md",
+    "work/other/0013-x.md"
+   ]
+  },
+  "12a25694378d8003": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-YiEJrq",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-YiEJrq",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0014-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0014-x.md": "# R\n\n**Status:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0014-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "cab4846923a20c73": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-iNNpuF",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-iNNpuF",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0014-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0014-x.md": "# R\n\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0014-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "7ef6558935d41948": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-amictC",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-amictC",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0015-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0015-x.md": "# R\n\nState: Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0015-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "b988325ea41a2660": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-1YPNCO",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-1YPNCO",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/other/0016-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n",
+    "work/other/0016-x.md": "# R\n\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md",
+    "work/other/0016-x.md"
+   ]
+  },
+  "9885b880b719deff": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ts41uB",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ts41uB",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0017-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0018-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0019-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0017-x.md": "# R\n\n**State:** Fixed\n\n**State:** Draft\n",
+    "work/bugs/fixed/0018-x.md": "# R\n\n**State:** \n",
+    "work/bugs/fixed/0019-x.md": "# R\n\n## State: Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0017-x.md",
+    "work/bugs/fixed/0018-x.md",
+    "work/bugs/fixed/0019-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "574c995162ab18ce": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-dbtKyD",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-dbtKyD",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/other/0030-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n",
+    "work/other/0030-x.md": "# R\n\n**State:** Fixed\n\n**State:** Draft\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md",
+    "work/other/0030-x.md"
+   ]
+  },
+  "2c43ad6da6d1ce35": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-qQMggb",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-qQMggb",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0020-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0020-x.md": "# R\n\n**State:** Fixed\n\nState: Draft\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0020-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "ee8f708739b54eaf": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-XV4oYO",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-XV4oYO",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "d5c028cea98711bc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-rX8pUV",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-rX8pUV",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0031-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/0031-x.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/0031-x.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "25cf3a08181ea420": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-EhEVDD",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-EhEVDD",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "6a9ee76d7e741c3f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-w0stIT",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-w0stIT",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/notes.txt": "not markdown\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/notes.txt"
+   ]
+  },
+  "ac1f3b3552d8142d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-TpgDed",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-TpgDed",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "605dac38a82c56f1": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-DzWotz",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-DzWotz",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0021-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0021-x.md": "# R\n\n**State:** Ready\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0021-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "182be7fa980bf68d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-M5eU5e",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-M5eU5e",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "09c9966c885f9984": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-i7YrQl",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-i7YrQl",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "d1f01b9849f96240": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-h3C53a",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-h3C53a",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "613a02038c23c2a0": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-OApktT",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-OApktT",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "6092ba46dc2479d8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-8vgCU1",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-8vgCU1",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "426c3bd4a5046d44": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-V77ZHY",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-V77ZHY",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "66d423c84f0ef100": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-53QgSL",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-53QgSL",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "959e775e49d0b92f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-E70Du0",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-E70Du0",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "f9d1ac8cd51f4b32": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-wzdvih",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-wzdvih",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0022-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0022-x.md": "# R\n\n**State:** fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0022-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "3fce6fb81c308f94": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ObJrwC",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": [
+       "work/bugs/fixed/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ObJrwC",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/bugs/fixed/0023-x.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0023-x.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0023-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "d3784f84a40c2ea1": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-7kIj9T",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-7kIj9T",
+   "documents": [
+    {
+     "relPath": "work/bugs/fixed/c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/other/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/other/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/fixed/c.md": "# R\n\n**State:** Fixed\n",
+    "work/other/a.md": "# R\n\n**State:** Fixd\n",
+    "work/other/b.md": "# R\n\n**State:** Fixd\n"
+   },
+   "fileIndex": [
+    "work/bugs/fixed/c.md",
+    "work/other/a.md",
+    "work/other/b.md"
+   ]
+  },
+  "d93812609e485063": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-FZxuNf",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-FZxuNf",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0025-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/fixed/0025-x.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/fixed/0025-x.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "91438e1d3dff57d9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-PGlSXj",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-PGlSXj",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "c82703ad3e25b8eb": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-F1EL7w",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-F1EL7w",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "ca0f6b77c45604d7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-xqNgkw",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-xqNgkw",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "25613db0d545d63f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-kUhDww",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-kUhDww",
+   "documents": [
+    {
+     "relPath": "work/bugs/0001-live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/fixed/0002-done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/rejected/0003-no.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/bugs/0001-live.md": "# R\n\n**State:** Draft\n",
+    "work/bugs/fixed/0002-done.md": "# R\n\n**State:** Fixed\n",
+    "work/bugs/rejected/0003-no.md": "# R\n\n**State:** Rejected\n"
+   },
+   "fileIndex": [
+    "work/bugs/0001-live.md",
+    "work/bugs/fixed/0002-done.md",
+    "work/bugs/rejected/0003-no.md"
+   ]
+  },
+  "27c9cb7e87460dbd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-vW4TWb",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-vW4TWb",
+   "documents": [
+    {
+     "relPath": "done/x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "w/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "w/c.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "done/x.md": "# R\n\n**State:** Done\n",
+    "w/a.md": "# R\n\n**State:** Draft\n",
+    "w/c.md": "# R\n\n**State:** Open\n"
+   },
+   "fileIndex": [
+    "done/x.md",
+    "w/a.md",
+    "w/c.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "f74e07147b59",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F1: a closed record outside every bound folder, value to folder only"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7e2ab596324b5890"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7e2ab596324b5890"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/other/0009-x.md:3",
+     "file": "/tmp/eess-md-tree-epz3qC/work/other/0009-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`Fixed` (State, line 3) belongs in work/bugs/fixed/**; work/other/0009-x.md is in none of its folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "9a89110b0256",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F1: a closed record outside every bound folder, value to folder only"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7e2ab596324b5890"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7e2ab596324b5890"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/other/0009-x.md:3",
+     "file": "/tmp/eess-md-tree-epz3qC/work/other/0009-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`Fixed` (State, line 3) belongs in work/bugs/fixed/**; work/other/0009-x.md is in none of its folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "d522dcd2b514",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F1: a closed record outside every bound folder, value to folder only"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7e2ab596324b5890"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7e2ab596324b5890"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "d6260ac76b14",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F2: a live value in a done folder belongs outside it, in every direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "66db750bf5122db6"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "66db750bf5122db6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0010-x.md:3",
+     "file": "/tmp/eess-md-tree-VgoL2h/work/bugs/fixed/0010-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Draft` (State, line 3) belongs outside work/bugs/fixed/**, work/bugs/rejected/**; work/bugs/fixed/0010-x.md is in Fixed's folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "c9ed0c5deefe",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F2: a live value in a done folder belongs outside it, in every direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "66db750bf5122db6"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "66db750bf5122db6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0010-x.md:3",
+     "file": "/tmp/eess-md-tree-VgoL2h/work/bugs/fixed/0010-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Draft` (State, line 3) belongs outside work/bugs/fixed/**, work/bugs/rejected/**; work/bugs/fixed/0010-x.md is in Fixed's folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "2ce84b574ac2",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F2: a live value in a done folder belongs outside it, in every direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "66db750bf5122db6"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "66db750bf5122db6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0010-x.md:3",
+     "file": "/tmp/eess-md-tree-VgoL2h/work/bugs/fixed/0010-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Draft` (State, line 3) belongs outside work/bugs/fixed/**, work/bugs/rejected/**; work/bugs/fixed/0010-x.md is in Fixed's folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "93e6a081afa9",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F2: a closed value in a live folder belongs in its done folder, once even under both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c4feebf2c7c46463"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c4feebf2c7c46463"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/0011-x.md:3",
+     "file": "/tmp/eess-md-tree-pqhVEv/work/bugs/0011-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Fixed` (State, line 3) belongs in work/bugs/fixed/**; work/bugs/0011-x.md is in Draft's folders ('rest'). Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "2f9075343d45",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F2: a closed value in a live folder belongs in its done folder, once even under both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c4feebf2c7c46463"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c4feebf2c7c46463"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/0011-x.md:3",
+     "file": "/tmp/eess-md-tree-pqhVEv/work/bugs/0011-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Fixed` (State, line 3) belongs in work/bugs/fixed/**; work/bugs/0011-x.md is in Draft's folders ('rest'). Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "08f0c0561469",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F2: a closed value in a live folder belongs in its done folder, once even under both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c4feebf2c7c46463"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c4feebf2c7c46463"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/0011-x.md:3",
+     "file": "/tmp/eess-md-tree-pqhVEv/work/bugs/0011-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Fixed` (State, line 3) belongs in work/bugs/fixed/**; work/bugs/0011-x.md is in Draft's folders ('rest'). Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "94cbbf811921",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F3: a value in no group, in a bound folder, is an unknown spelling in every direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fb684bd2ce344d13"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fb684bd2ce344d13"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0012-x.md:3",
+     "file": "/tmp/eess-md-tree-zt2b8f/work/bugs/fixed/0012-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`Shipped` at line 3 is none of the declared values (Draft, Ready, Parked, Fixed, Rejected); fix the spelling, or add it to a group",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "50545aebe81f",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F3: a value in no group, in a bound folder, is an unknown spelling in every direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fb684bd2ce344d13"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fb684bd2ce344d13"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0012-x.md:3",
+     "file": "/tmp/eess-md-tree-zt2b8f/work/bugs/fixed/0012-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`Shipped` at line 3 is none of the declared values (Draft, Ready, Parked, Fixed, Rejected); fix the spelling, or add it to a group",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "5bfcd57eff15",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F3: a value in no group, in a bound folder, is an unknown spelling in every direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fb684bd2ce344d13"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fb684bd2ce344d13"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0012-x.md:3",
+     "file": "/tmp/eess-md-tree-zt2b8f/work/bugs/fixed/0012-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`Shipped` at line 3 is none of the declared values (Draft, Ready, Parked, Fixed, Rejected); fix the spelling, or add it to a group",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "5979776c657e",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F3: a value in no group outside every bound folder is not this rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "384414c99c3b1d8e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "384414c99c3b1d8e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "79e34f4e96db",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F3: a value in no group outside every bound folder is not this rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "384414c99c3b1d8e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "384414c99c3b1d8e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "448b54611a71",
+   "tests": [
+    "agreeWithFolder: a value in the wrong folder (F1, F2, F3) > F3: a value in no group outside every bound folder is not this rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "384414c99c3b1d8e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "384414c99c3b1d8e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "1bf1aae245b3",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F4: a done-folder record with no State, folder to value only, with the resolver message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "12a25694378d8003"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "12a25694378d8003"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0014-x.md",
+     "file": "/tmp/eess-md-tree-YiEJrq/work/bugs/fixed/0014-x.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "work/bugs/fixed/0014-x.md is in Fixed's folders and has no State field (read as bold); its labels: Status",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "a28267d6e915",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F4: a done-folder record with no State, folder to value only, with the resolver message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "12a25694378d8003"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "12a25694378d8003"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0014-x.md",
+     "file": "/tmp/eess-md-tree-YiEJrq/work/bugs/fixed/0014-x.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "work/bugs/fixed/0014-x.md is in Fixed's folders and has no State field (read as bold); its labels: Status",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "355d1318d5bc",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F4: a done-folder record with no State, folder to value only, with the resolver message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "12a25694378d8003"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "12a25694378d8003"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "db0358021a0f",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F4: a record with no value is judged, so a selection of only such records is not judged none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cab4846923a20c73"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/bugs/fixed/0014-x.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cab4846923a20c73"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file work/bugs/fixed/0014-x.md should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0014-x.md",
+     "file": "/tmp/eess-md-tree-iNNpuF/work/bugs/fixed/0014-x.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "work/bugs/fixed/0014-x.md is in Fixed's folders and has no State field (read as bold); it carries no wrapped label",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1ce25c20cb67",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F4: a plain State line carries the plain-line hint"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7ef6558935d41948"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7ef6558935d41948"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0015-x.md",
+     "file": "/tmp/eess-md-tree-amictC/work/bugs/fixed/0015-x.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "work/bugs/fixed/0015-x.md is in Fixed's folders and has no State field (read as bold); line 3 has `State: Fixed`, a plain line this rule does not read: add 'plain' to forms, or write it as `**State:** v`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "f41be65e3336",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F4: an unbound record with no value is not reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b988325ea41a2660"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b988325ea41a2660"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "407da07360ad",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F4: an unbound record with no value is not reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b988325ea41a2660"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b988325ea41a2660"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "7dc3841b787a",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F4: an unbound record with no value is not reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b988325ea41a2660"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b988325ea41a2660"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "144564a9bb38",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F5: a value given twice, empty, or in an unread form is withheld, never judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9885b880b719deff"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9885b880b719deff"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0017-x.md:3,5",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0017-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Fixed', line 5 'Draft'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0018-x.md:3",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0018-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State at line 3 has no value this rule can read",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0019-x.md:3",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0019-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "found `## State: Fixed` at line 3, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "ef11586c1698",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F5: a value given twice, empty, or in an unread form is withheld, never judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9885b880b719deff"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9885b880b719deff"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0017-x.md:3,5",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0017-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Fixed', line 5 'Draft'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0018-x.md:3",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0018-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State at line 3 has no value this rule can read",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0019-x.md:3",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0019-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "found `## State: Fixed` at line 3, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "efdb46d7155f",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F5: a value given twice, empty, or in an unread form is withheld, never judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9885b880b719deff"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9885b880b719deff"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0017-x.md:3,5",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0017-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Fixed', line 5 'Draft'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0018-x.md:3",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0018-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State at line 3 has no value this rule can read",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0019-x.md:3",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0019-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "found `## State: Fixed` at line 3, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "ebe447852ad3",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F5: a value given twice, empty, or in an unread form is withheld, never judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9885b880b719deff"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/bugs/fixed/001[789]-x.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9885b880b719deff"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file work/bugs/fixed/001[789]-x.md should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0017-x.md:3,5",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0017-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Fixed', line 5 'Draft'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file work/bugs/fixed/001[789]-x.md should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0018-x.md:3",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0018-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State at line 3 has no value this rule can read",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file work/bugs/fixed/001[789]-x.md should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0019-x.md:3",
+     "file": "/tmp/eess-md-tree-ts41uB/work/bugs/fixed/0019-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "found `## State: Fixed` at line 3, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file work/bugs/fixed/001[789]-x.md should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → State",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "selected 3 documents, judged none: the field read no value (check its label, forms or region)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "8802d95cff93",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F5: an unbound value that cannot be read is reported value to folder, not folder to value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "574c995162ab18ce"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "574c995162ab18ce"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/other/0030-x.md:3,5",
+     "file": "/tmp/eess-md-tree-dbtKyD/work/other/0030-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Fixed', line 5 'Draft'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "4b5fb32d7498",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F5: an unbound value that cannot be read is reported value to folder, not folder to value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "574c995162ab18ce"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "574c995162ab18ce"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/other/0030-x.md:3,5",
+     "file": "/tmp/eess-md-tree-dbtKyD/work/other/0030-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Fixed', line 5 'Draft'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "1f90ff1bb736",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > F5: an unbound value that cannot be read is reported value to folder, not folder to value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "574c995162ab18ce"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "574c995162ab18ce"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "0941ab043a69",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > a resolved value carries its side causes wherever the document is judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2c43ad6da6d1ce35"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold",
+          "plain"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2c43ad6da6d1ce35"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0020-x.md:5",
+     "file": "/tmp/eess-md-tree-qQMggb/work/bugs/fixed/0020-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "prose says State 'Draft', but the field at line 3 says 'Fixed'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "39999420c783",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > a resolved value carries its side causes wherever the document is judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2c43ad6da6d1ce35"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold",
+          "plain"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2c43ad6da6d1ce35"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0020-x.md:5",
+     "file": "/tmp/eess-md-tree-qQMggb/work/bugs/fixed/0020-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "prose says State 'Draft', but the field at line 3 says 'Fixed'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "c515705c4e02",
+   "tests": [
+    "agreeWithFolder: no value, or one that cannot be read (F4, F5) > a resolved value carries its side causes wherever the document is judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2c43ad6da6d1ce35"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold",
+          "plain"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2c43ad6da6d1ce35"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0020-x.md:5",
+     "file": "/tmp/eess-md-tree-qQMggb/work/bugs/fixed/0020-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "prose says State 'Draft', but the field at line 3 says 'Fixed'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "d571088d5b08",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F6: two groups binding one folder is one finding per pair, and not suppressible"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ee8f708739b54eaf"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready"
+          ],
+          "folders": [
+           "work/bugs/**"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ee8f708739b54eaf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Draft and Fixed",
+     "file": "/tmp/eess-md-tree-XV4oYO/work/bugs/fixed/0002-done.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "work/bugs/** (Draft, Ready) and work/bugs/fixed/** (Fixed) both bind 1 document(s), first work/bugs/fixed/0002-done.md; bind each folder to one group, or make one group 'rest'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Draft and Rejected",
+     "file": "/tmp/eess-md-tree-XV4oYO/work/bugs/rejected/0003-no.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "work/bugs/** (Draft, Ready) and work/bugs/rejected/** (Rejected, Parked) both bind 1 document(s), first work/bugs/rejected/0003-no.md; bind each folder to one group, or make one group 'rest'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "a89cf253794c",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F6: two groups binding one folder is one finding per pair, and not suppressible"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ee8f708739b54eaf"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready"
+          ],
+          "folders": [
+           "work/bugs/**"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ee8f708739b54eaf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Draft and Fixed",
+     "file": "/tmp/eess-md-tree-XV4oYO/work/bugs/fixed/0002-done.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "work/bugs/** (Draft, Ready) and work/bugs/fixed/** (Fixed) both bind 1 document(s), first work/bugs/fixed/0002-done.md; bind each folder to one group, or make one group 'rest'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Draft and Rejected",
+     "file": "/tmp/eess-md-tree-XV4oYO/work/bugs/rejected/0003-no.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "work/bugs/** (Draft, Ready) and work/bugs/rejected/** (Rejected, Parked) both bind 1 document(s), first work/bugs/rejected/0003-no.md; bind each folder to one group, or make one group 'rest'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "55e15840dc2d",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F7: a dead folder glob is one finding naming it, and no F1 per record, in every direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d5c028cea98711bc"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fxed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d5c028cea98711bc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Fixed's folder work/bugs/fxed/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Fixed's folder work/bugs/fxed/** matches no path in the corpus; if it is a typo, correct it; if the folder has no record yet, file the first one there, or leave the group out",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "30e009095ed1",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F7: a dead folder glob is one finding naming it, and no F1 per record, in every direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d5c028cea98711bc"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fxed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d5c028cea98711bc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Fixed's folder work/bugs/fxed/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Fixed's folder work/bugs/fxed/** matches no path in the corpus; if it is a typo, correct it; if the folder has no record yet, file the first one there, or leave the group out",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "14e113b2b2c7",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F7: a dead folder glob is one finding naming it, and no F1 per record, in every direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d5c028cea98711bc"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": [
+           "work/bugs/*.md"
+          ]
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fxed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d5c028cea98711bc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Fixed's folder work/bugs/fxed/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Fixed's folder work/bugs/fxed/** matches no path in the corpus; if it is a typo, correct it; if the folder has no record yet, file the first one there, or leave the group out",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "a3375bec25fc",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F7: a glob that can never match says why, by the selector diagnosis"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "25cf3a08181ea420"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "/work/bugs/fixed/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "25cf3a08181ea420"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/rejected/0003-no.md:3",
+     "file": "/tmp/eess-md-tree-EhEVDD/work/bugs/rejected/0003-no.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`Rejected` at line 3 is none of the declared values (Draft, Fixed); fix the spelling, or add it to a group",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Fixed's folder /work/bugs/fixed/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Fixed's folder /work/bugs/fixed/**: a leading `/` can never match a path relative to the corpus's `cwd`. Write the glob as `work/bugs/fixed/**`.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "30c1458981ea",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F8: a group whose folders hold no document judges nothing, folder to value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6a9ee76d7e741c3f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6a9ee76d7e741c3f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Rejected's folders",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Rejected's folders hold no document in the corpus; the group judges nothing",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "e5927ab73563",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F8: a group whose folders hold no document judges nothing, folder to value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6a9ee76d7e741c3f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6a9ee76d7e741c3f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Rejected's folders",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Rejected's folders hold no document in the corpus; the group judges nothing",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "72193fa3d99a",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F8: a group whose folders hold no document judges nothing, folder to value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6a9ee76d7e741c3f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6a9ee76d7e741c3f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "40886c7eee64",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > F8: computed over the corpus, so a narrowed selection still declares every group"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ac1f3b3552d8142d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/bugs/fixed/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ac1f3b3552d8142d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "c427d8773484",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > 'rest' binds a nested lane's live side with no overlap, and two are refused"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "605dac38a82c56f1"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "605dac38a82c56f1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0021-x.md:3",
+     "file": "/tmp/eess-md-tree-DzWotz/work/bugs/fixed/0021-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Ready` (State, line 3) belongs outside work/bugs/fixed/**, work/bugs/rejected/**; work/bugs/fixed/0021-x.md is in Fixed's folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "c66cbc5df4f3",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > 'rest' binds a nested lane's live side with no overlap, and two are refused"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "605dac38a82c56f1"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": "rest"
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "605dac38a82c56f1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "agreeWithFolder: groups[1].folders is 'rest', and so is groups[0]: at most one group binds the rest"
+  },
+  {
+   "key": "48c7e0951db0",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > refuses no groups when the rule runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "182be7fa980bf68d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "182be7fa980bf68d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "agreeWithFolder: groups is empty; declare each group of values and the folders they belong in"
+  },
+  {
+   "key": "65dcfccadaaf",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > refuses a group with no values when the rule runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "09c9966c885f9984"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [],
+          "folders": [
+           "a/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "09c9966c885f9984"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "agreeWithFolder: groups[0].values is empty; a group names the values it holds"
+  },
+  {
+   "key": "50bba2f2e830",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > refuses an empty folder list when the rule runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d1f01b9849f96240"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "A"
+          ],
+          "folders": []
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d1f01b9849f96240"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "agreeWithFolder: groups[0].folders is empty; name the group's folder globs, or 'rest'"
+  },
+  {
+   "key": "9103d14c27fc",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > refuses an empty value when the rule runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "613a02038c23c2a0"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           " "
+          ],
+          "folders": [
+           "a/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "613a02038c23c2a0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "agreeWithFolder: groups[0].values holds an empty value"
+  },
+  {
+   "key": "fa14858b2bec",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > refuses a value in two groups when the rule runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6092ba46dc2479d8"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "A"
+          ],
+          "folders": [
+           "a/**"
+          ]
+         },
+         {
+          "values": [
+           "A"
+          ],
+          "folders": [
+           "b/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6092ba46dc2479d8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "agreeWithFolder: groups[1].values: 'A' is also in groups[0]; a value belongs to one group"
+  },
+  {
+   "key": "af7169d3dd56",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > refuses one glob in two groups when the rule runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "426c3bd4a5046d44"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "A"
+          ],
+          "folders": [
+           "a/**"
+          ]
+         },
+         {
+          "values": [
+           "B"
+          ],
+          "folders": [
+           "a/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "426c3bd4a5046d44"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "agreeWithFolder: groups[1].folders: 'a/**' is also groups[0]'s; a folder binds one group"
+  },
+  {
+   "key": "a0d0e6c92c0d",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > refuses an unknown direction when the rule runs, as a JavaScript caller can write one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "66d423c84f0ef100"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-rigth"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "66d423c84f0ef100"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "agreeWithFolder: direction must be one of left-to-right, right-to-left, both; it has no default"
+  },
+  {
+   "key": "4730b8fde0e5",
+   "tests": [
+    "agreeWithFolder: the declaration (F6, F7, F8, refusals) > a value in two groups after normalize is refused"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "959e775e49d0b92f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "normalize"
+        ],
+        "data": {
+         "field": {
+          "label": "State",
+          "forms": [
+           "bold"
+          ]
+         },
+         "groups": [
+          {
+           "values": [
+            "fixed"
+           ],
+           "folders": [
+            "a/**"
+           ]
+          },
+          {
+           "values": [
+            "Fixed"
+           ],
+           "folders": [
+            "b/**"
+           ]
+          }
+         ],
+         "direction": "both"
+        },
+        "sources": {
+         "normalize": "(v) => v.toLowerCase()"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "959e775e49d0b92f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "agreeWithFolder: groups[1].values: 'Fixed' is also in groups[0] after normalize; a value belongs to one group"
+  },
+  {
+   "key": "e09c9850a95e",
+   "tests": [
+    "agreeWithFolder: values, frozen records and evidence > normalize applies to the value read and to every declared value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f9d1ac8cd51f4b32"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "normalize"
+        ],
+        "data": {
+         "field": {
+          "label": "State",
+          "forms": [
+           "bold"
+          ]
+         },
+         "groups": [
+          {
+           "values": [
+            "Draft",
+            "Ready",
+            "Parked"
+           ],
+           "folders": "rest"
+          },
+          {
+           "values": [
+            "Fixed"
+           ],
+           "folders": [
+            "work/bugs/fixed/**"
+           ]
+          },
+          {
+           "values": [
+            "Rejected"
+           ],
+           "folders": [
+            "work/bugs/rejected/**"
+           ]
+          }
+         ],
+         "direction": "both"
+        },
+        "sources": {
+         "normalize": "(v) => v.toLowerCase()"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f9d1ac8cd51f4b32"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "8a1b17177de6",
+   "tests": [
+    "agreeWithFolder: values, frozen records and evidence > normalize applies to the value read and to every declared value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f9d1ac8cd51f4b32"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f9d1ac8cd51f4b32"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0022-x.md:3",
+     "file": "/tmp/eess-md-tree-wzdvih/work/bugs/fixed/0022-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`fixed` at line 3 is none of the declared values (Draft, Ready, Parked, Fixed, Rejected); fix the spelling, or add it to a group",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "d91544e07a58",
+   "tests": [
+    "agreeWithFolder: values, frozen records and evidence > a frozen record in a bound folder is judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3fce6fb81c308f94"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3fce6fb81c308f94"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0023-x.md:3",
+     "file": "/tmp/eess-md-tree-ObJrwC/work/bugs/fixed/0023-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Draft` (State, line 3) belongs outside work/bugs/fixed/**, work/bugs/rejected/**; work/bugs/fixed/0023-x.md is in Fixed's folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "9ea3958676c0",
+   "tests": [
+    "agreeWithFolder: values, frozen records and evidence > a selection whose values no group names, outside every bound folder, is judged none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d3784f84a40c2ea1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/other/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d3784f84a40c2ea1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder work/other/** should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → State",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "2 selected documents carry values no group names (Fixd) and sit in no group's folders: declare them in a 'rest' group, or select a folder a group binds",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "9ef24af41332",
+   "tests": [
+    "agreeWithFolder: values, frozen records and evidence > the description names the field and the direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d93812609e485063"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d93812609e485063"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0025-x.md:3",
+     "file": "/tmp/eess-md-tree-FZxuNf/work/bugs/fixed/0025-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Draft` (State, line 3) belongs outside work/bugs/fixed/**, work/bugs/rejected/**; work/bugs/fixed/0025-x.md is in Fixed's folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "f907d1dc4dcd",
+   "tests": [
+    "agreeWithFolder: values, frozen records and evidence > the description names the field and the direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d93812609e485063"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d93812609e485063"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0025-x.md:3",
+     "file": "/tmp/eess-md-tree-FZxuNf/work/bugs/fixed/0025-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Draft` (State, line 3) belongs outside work/bugs/fixed/**, work/bugs/rejected/**; work/bugs/fixed/0025-x.md is in Fixed's folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "3ffc8bbfb015",
+   "tests": [
+    "agreeWithFolder: values, frozen records and evidence > the description names the field and the direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d93812609e485063"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d93812609e485063"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/bugs/fixed/0025-x.md:3",
+     "file": "/tmp/eess-md-tree-FZxuNf/work/bugs/fixed/0025-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "wrong folder: `Draft` (State, line 3) belongs outside work/bugs/fixed/**, work/bugs/rejected/**; work/bugs/fixed/0025-x.md is in Fixed's folders. Move it or change the value.",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "189879b8abb8",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a misspelt label alone is red, and no suppression removes it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "91438e1d3dff57d9"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "Sate",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "91438e1d3dff57d9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (Sate, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Sate",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "selected 3 documents, judged none: the field read no value (check its label, forms or region)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "f84e6c40f489",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a misspelt label alone is red, and no suppression removes it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "91438e1d3dff57d9"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "Sate",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "91438e1d3dff57d9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (Sate, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Sate",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "selected 3 documents, judged none: the field read no value (check its label, forms or region)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "ae6e87be271f",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a misspelt label on a rule declared empty: the declaration expires, and the finding stands"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c82703ad3e25b8eb"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "Sate",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c82703ad3e25b8eb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (Sate, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Sate",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "selected 3 documents, judged none: the field read no value (check its label, forms or region)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their folder (Sate, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "should agree with their folder (Sate, value → folder)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declared .expectEmpty() but examined 3 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+     "because": null,
+     "suggestion": "this rule declared .expectEmpty() but examined 3 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "declaredEmpty": true
+  },
+  {
+   "key": "9fd9a492f343",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a misspelt label beside another condition is red, and examined is the selection"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ca0f6b77c45604d7"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "Sate",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(d) => d.relPath"
+       },
+       "path"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ca0f6b77c45604d7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (Sate, value → folder) and be unique by path",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Sate",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "selected 3 documents, judged none: the field read no value (check its label, forms or region)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "a3b39fcd6c34",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a misspelt label beside a good agreement is red on its own"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "25613db0d545d63f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "Sate",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Ready",
+           "Parked"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Fixed"
+          ],
+          "folders": [
+           "work/bugs/fixed/**"
+          ]
+         },
+         {
+          "values": [
+           "Rejected"
+          ],
+          "folders": [
+           "work/bugs/rejected/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "25613db0d545d63f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their folder (State, value → folder) and agree with their folder (Sate, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → Sate",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "selected 3 documents, judged none: the field read no value (check its label, forms or region)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "e6d4def0f6ae",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a live folder whose values no group names reads as undeclared values, not a misspelt label"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27c9cb7e87460dbd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "w/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Done"
+          ],
+          "folders": [
+           "done/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "27c9cb7e87460dbd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder w/** should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → State",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "2 selected documents carry values no group names (Draft, Open) and sit in no group's folders: declare them in a 'rest' group, or select a folder a group binds",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "fca666ad541a",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a live folder whose values no group names reads as undeclared values, not a misspelt label"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27c9cb7e87460dbd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "w/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Done"
+          ],
+          "folders": [
+           "done/**"
+          ]
+         }
+        ],
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "27c9cb7e87460dbd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder w/** should agree with their folder (State, value → folder)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → State",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "2 selected documents carry values no group names (Draft, Open) and sit in no group's folders: declare them in a 'rest' group, or select a folder a group binds",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "78477be0dead",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a live folder whose values no group names reads as undeclared values, not a misspelt label"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27c9cb7e87460dbd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "w/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Done"
+          ],
+          "folders": [
+           "done/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "27c9cb7e87460dbd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder w/** should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → State",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "2 selected documents carry values no group names (Draft, Open) and sit in no group's folders: declare them in a 'rest' group, or select a folder a group binds",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "d55e5f9e1150",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a live folder whose values no group names reads as undeclared values, not a misspelt label"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27c9cb7e87460dbd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "w/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Done"
+          ],
+          "folders": [
+           "done/**"
+          ]
+         }
+        ],
+        "direction": "right-to-left"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "27c9cb7e87460dbd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder w/** should agree with their folder (State, folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → State",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "2 selected documents carry values no group names (Draft, Open) and sit in no group's folders: declare them in a 'rest' group, or select a folder a group binds",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "1bb44506ba9a",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a live folder whose values no group names reads as undeclared values, not a misspelt label"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27c9cb7e87460dbd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "w/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Done"
+          ],
+          "folders": [
+           "done/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "27c9cb7e87460dbd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder w/** should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → State",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "2 selected documents carry values no group names (Draft, Open) and sit in no group's folders: declare them in a 'rest' group, or select a folder a group binds",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "eef90bc71ede",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a live folder whose values no group names reads as undeclared values, not a misspelt label"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27c9cb7e87460dbd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "w/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Done"
+          ],
+          "folders": [
+           "done/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "27c9cb7e87460dbd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder w/** should agree with their folder (State, value → folder and folder → value)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithFolder → State",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "2 selected documents carry values no group names (Draft, Open) and sit in no group's folders: declare them in a 'rest' group, or select a folder a group binds",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "6e781f3d75b1",
+   "tests": [
+    "agreeWithFolder: an agreement that judged none > a live folder whose values no group names reads as undeclared values, not a misspelt label"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27c9cb7e87460dbd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "w/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithFolder",
+      "args": [
+       {
+        "field": {
+         "label": "State",
+         "forms": [
+          "bold"
+         ]
+        },
+        "groups": [
+         {
+          "values": [
+           "Draft",
+           "Open"
+          ],
+          "folders": "rest"
+         },
+         {
+          "values": [
+           "Done"
+          ],
+          "folders": [
+           "done/**"
+          ]
+         }
+        ],
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "27c9cb7e87460dbd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  }
+ ]
+}

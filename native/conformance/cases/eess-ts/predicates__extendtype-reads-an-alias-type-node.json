@@ -1,0 +1,513 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/extendtype-reads-an-alias-type-node.test.ts",
+ "projects": {
+  "d9e9a3c2ebfb39d3": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/aliases.ts",
+     "./src/base.ts"
+    ]
+   },
+   "files": {
+    "/src/aliases.ts": "import type { BaseConfig, Mid, Other } from './base'\nimport type { BaseConfig as BC } from './base'\nexport type Intersection = BaseConfig & { b: 1 }\nexport type IntersectionFirstOther = Other & BaseConfig\nexport type ViaAlias = BC & { c: 1 }\nexport type ViaChain = Mid & { d: 1 }\nexport type Plain = BaseConfig\nexport type Wrapped = Partial<BaseConfig>\nexport type Holds = { inner: BaseConfig }\nexport type Unrelated = Other & { e: 1 }\nimport type { Missing } from 'not-installed'\nexport type Unresolved = Missing & { f: 1 }\nexport type Parenthesised = (BaseConfig & { g: 1 })\nexport type Nested = { h: 1 } & (Mid & { i: 1 })\nexport type Either = BaseConfig | Other\n",
+    "/src/base.ts": "export interface BaseConfig {\n  a: number\n}\nexport interface Mid extends BaseConfig {}\nexport interface Other {\n  o: number\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "414eff71356a",
+   "tests": [
+    "bug 0376: extendType reads a type alias by its type node > selects an intersection alias that names the type, wherever it sits in the intersection",
+    "bug 0376: extendType reads a type alias by its type node > selects an intersection member written through an aliased import or reaching the type by its chain",
+    "bug 0376: extendType reads a type alias by its type node > keeps what matched before, and does not select a type that only holds the named one",
+    "bug 0376: extendType reads a type alias by its type node > looks through parentheses and nested intersections, and does not read a union"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "test/0376-BaseConfig",
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendType",
+      "args": [
+       "BaseConfig"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0376-BaseConfig"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d9e9a3c2ebfb39d3",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0376-BaseConfig",
+     "severity": "error",
+     "element": "Intersection",
+     "file": "/src/aliases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Intersection should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { BaseConfig, Mid, Other } from './base'\n    2 | import type { BaseConfig as BC } from './base'\n  > 3 | export type Intersection = BaseConfig & { b: 1 }\n    4 | export type IntersectionFirstOther = Other & BaseConfig\n    5 | export type ViaAlias = BC & { c: 1 }\n    6 | export type ViaChain = Mid & { d: 1 }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0376-BaseConfig",
+     "severity": "error",
+     "element": "IntersectionFirstOther",
+     "file": "/src/aliases.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "IntersectionFirstOther should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { BaseConfig, Mid, Other } from './base'\n    2 | import type { BaseConfig as BC } from './base'\n    3 | export type Intersection = BaseConfig & { b: 1 }\n  > 4 | export type IntersectionFirstOther = Other & BaseConfig\n    5 | export type ViaAlias = BC & { c: 1 }\n    6 | export type ViaChain = Mid & { d: 1 }\n    7 | export type Plain = BaseConfig",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0376-BaseConfig",
+     "severity": "error",
+     "element": "ViaAlias",
+     "file": "/src/aliases.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "ViaAlias should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | import type { BaseConfig as BC } from './base'\n    3 | export type Intersection = BaseConfig & { b: 1 }\n    4 | export type IntersectionFirstOther = Other & BaseConfig\n  > 5 | export type ViaAlias = BC & { c: 1 }\n    6 | export type ViaChain = Mid & { d: 1 }\n    7 | export type Plain = BaseConfig\n    8 | export type Wrapped = Partial<BaseConfig>",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0376-BaseConfig",
+     "severity": "error",
+     "element": "ViaChain",
+     "file": "/src/aliases.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "ViaChain should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | export type Intersection = BaseConfig & { b: 1 }\n    4 | export type IntersectionFirstOther = Other & BaseConfig\n    5 | export type ViaAlias = BC & { c: 1 }\n  > 6 | export type ViaChain = Mid & { d: 1 }\n    7 | export type Plain = BaseConfig\n    8 | export type Wrapped = Partial<BaseConfig>\n    9 | export type Holds = { inner: BaseConfig }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0376-BaseConfig",
+     "severity": "error",
+     "element": "Plain",
+     "file": "/src/aliases.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Plain should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | export type IntersectionFirstOther = Other & BaseConfig\n     5 | export type ViaAlias = BC & { c: 1 }\n     6 | export type ViaChain = Mid & { d: 1 }\n  >  7 | export type Plain = BaseConfig\n     8 | export type Wrapped = Partial<BaseConfig>\n     9 | export type Holds = { inner: BaseConfig }\n    10 | export type Unrelated = Other & { e: 1 }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0376-BaseConfig",
+     "severity": "error",
+     "element": "Wrapped",
+     "file": "/src/aliases.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "Wrapped should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | export type ViaAlias = BC & { c: 1 }\n     6 | export type ViaChain = Mid & { d: 1 }\n     7 | export type Plain = BaseConfig\n  >  8 | export type Wrapped = Partial<BaseConfig>\n     9 | export type Holds = { inner: BaseConfig }\n    10 | export type Unrelated = Other & { e: 1 }\n    11 | import type { Missing } from 'not-installed'",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0376-BaseConfig",
+     "severity": "error",
+     "element": "Parenthesised",
+     "file": "/src/aliases.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "Parenthesised should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    10 | export type Unrelated = Other & { e: 1 }\n    11 | import type { Missing } from 'not-installed'\n    12 | export type Unresolved = Missing & { f: 1 }\n  > 13 | export type Parenthesised = (BaseConfig & { g: 1 })\n    14 | export type Nested = { h: 1 } & (Mid & { i: 1 })\n    15 | export type Either = BaseConfig | Other\n    16 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0376-BaseConfig",
+     "severity": "error",
+     "element": "Nested",
+     "file": "/src/aliases.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "Nested should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    11 | import type { Missing } from 'not-installed'\n    12 | export type Unresolved = Missing & { f: 1 }\n    13 | export type Parenthesised = (BaseConfig & { g: 1 })\n  > 14 | export type Nested = { h: 1 } & (Mid & { i: 1 })\n    15 | export type Either = BaseConfig | Other\n    16 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0376-BaseConfig",
+     "severity": "error",
+     "element": "Mid",
+     "file": "/src/base.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Mid should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export interface BaseConfig {\n    2 |   a: number\n    3 | }\n  > 4 | export interface Mid extends BaseConfig {}\n    5 | export interface Other {\n    6 |   o: number\n    7 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 9,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0376: extendType reads a type alias by its type node > selects an intersection alias that names the type, wherever it sits in the intersection",
+      "bug 0376: extendType reads a type alias by its type node > selects an intersection member written through an aliased import or reaching the type by its chain",
+      "bug 0376: extendType reads a type alias by its type node > keeps what matched before, and does not select a type that only holds the named one",
+      "bug 0376: extendType reads a type alias by its type node > looks through parentheses and nested intersections, and does not read a union"
+     ],
+     "executions": 4,
+     "byTest": {
+      "bug 0376: extendType reads a type alias by its type node > selects an intersection alias that names the type, wherever it sits in the intersection": 1,
+      "bug 0376: extendType reads a type alias by its type node > selects an intersection member written through an aliased import or reaching the type by its chain": 1,
+      "bug 0376: extendType reads a type alias by its type node > keeps what matched before, and does not select a type that only holds the named one": 1,
+      "bug 0376: extendType reads a type alias by its type node > looks through parentheses and nested intersections, and does not read a union": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c4b04b8d7dfa",
+   "tests": [
+    "bug 0376: extendType reads a type alias by its type node > reads a member by its written name when it cannot be resolved"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0376-Missing",
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendType",
+      "args": [
+       "Missing"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0376-Missing"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d9e9a3c2ebfb39d3",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend type \"Missing\" should not exist",
+     "ruleId": "test/0376-Missing",
+     "severity": "error",
+     "element": "Unresolved",
+     "file": "/src/aliases.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "Unresolved should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 | export type Holds = { inner: BaseConfig }\n    10 | export type Unrelated = Other & { e: 1 }\n    11 | import type { Missing } from 'not-installed'\n  > 12 | export type Unresolved = Missing & { f: 1 }\n    13 | export type Parenthesised = (BaseConfig & { g: 1 })\n    14 | export type Nested = { h: 1 } & (Mid & { i: 1 })\n    15 | export type Either = BaseConfig | Other",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0376: extendType reads a type alias by its type node > reads a member by its written name when it cannot be resolved"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0376: extendType reads a type alias by its type node > reads a member by its written name when it cannot be resolved": 1
+     }
+    }
+   ]
+  }
+ ]
+}

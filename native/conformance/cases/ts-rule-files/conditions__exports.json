@@ -1,0 +1,109 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/conditions__exports.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "2a9d1d608600",
+      "rulesFile": "// eess-ts rule case conditions__exports#2a9d1d608600, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-default.ts\")\n    .should()\n    .notHaveDefaultExport(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-default.ts\\\" should not have a default export\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"has-default.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/exports/src/has-default.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"has-default.ts has a default export\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "552d3c564b86",
+      "rulesFile": "// eess-ts rule case conditions__exports#552d3c564b86, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/no-default.ts\")\n    .should()\n    .notHaveDefaultExport(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "863311898730",
+      "rulesFile": "// eess-ts rule case conditions__exports#863311898730, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-default.ts\")\n    .should()\n    .haveDefaultExport(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a99335824521",
+      "rulesFile": "// eess-ts rule case conditions__exports#a99335824521, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/no-default.ts\")\n    .should()\n    .haveDefaultExport(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/no-default.ts\\\" should have a default export\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"no-default.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/exports/src/no-default.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"no-default.ts does not have a default export\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "885f0301d902",
+      "rulesFile": "// eess-ts rule case conditions__exports#885f0301d902, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/single-export.ts\")\n    .should()\n    .haveMaxExports(1),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "528789d38f8f",
+      "rulesFile": "// eess-ts rule case conditions__exports#528789d38f8f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/multi-export.ts\")\n    .should()\n    .haveMaxExports(1),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/multi-export.ts\\\" should have at most 1 export(s)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"multi-export.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/exports/src/multi-export.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"multi-export.ts has 3 named export(s), exceeding the limit of 1\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": 3,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "2c6445948476",
+      "rulesFile": "// eess-ts rule case conditions__exports#2c6445948476, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/multi-export.ts\")\n    .should()\n    .haveMaxExports(3),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "72eb59b3f174",
+      "rulesFile": "// eess-ts rule case conditions__exports#72eb59b3f174, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-default.ts\")\n    .should()\n    .haveMaxExports(0),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "9347103f876a",
+      "rulesFile": "// eess-ts rule case conditions__exports#9347103f876a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/**\")\n    .should()\n    .haveMaxExports(2),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"**/src/**\\\" should have at most 2 export(s)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"multi-export.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/exports/src/multi-export.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"multi-export.ts has 3 named export(s), exceeding the limit of 2\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": 3,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

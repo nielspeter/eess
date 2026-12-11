@@ -1,0 +1,894 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/rule-chain.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "8edd38dcd74f",
+   "tests": [
+    "rule chain integration (PoC fixtures) > passes a rule that all source files have exports"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SourceFileRuleBuilder",
+   "handWritten": [
+    {
+     "class": "SourceFileRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "containExport",
+      "fileNameContains",
+      "getElements",
+      "haveClassNamed"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new SourceFileRuleBuilder",
+      "handWritten": {
+       "class": "SourceFileRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "containExport",
+        "fileNameContains",
+        "getElements",
+        "haveClassNamed"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "containExport",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 10,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "rule chain integration (PoC fixtures) > passes a rule that all source files have exports"
+     ],
+     "executions": 1,
+     "byTest": {
+      "rule chain integration (PoC fixtures) > passes a rule that all source files have exports": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "884c7b627ac3",
+   "tests": [
+    "rule chain integration (PoC fixtures) > fails a rule that every file has a class named \"NonExistent\""
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SourceFileRuleBuilder",
+   "handWritten": [
+    {
+     "class": "SourceFileRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "containExport",
+      "fileNameContains",
+      "getElements",
+      "haveClassNamed"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new SourceFileRuleBuilder",
+      "handWritten": {
+       "class": "SourceFileRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "containExport",
+        "fileNameContains",
+        "getElements",
+        "haveClassNamed"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveClassNamed",
+      "args": [
+       "NonExistent"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "bad-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in bad-service.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "base-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in base-service.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "decorated.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in decorated.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "domain.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/domain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in domain.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "edge-cases.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in edge-cases.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "good-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in good-service.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "members.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in members.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "options.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in options.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "routes.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in routes.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "signature-variants.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in signature-variants.ts",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 10,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in bad-service.ts\n  tests/fixtures/poc/src/bad-service.ts:1 — bad-service.ts\n\nArchitecture Violation [2 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in base-service.ts\n  tests/fixtures/poc/src/base-service.ts:1 — base-service.ts\n\nArchitecture Violation [3 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in decorated.ts\n  tests/fixtures/poc/src/decorated.ts:1 — decorated.ts\n\nArchitecture Violation [4 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in domain.ts\n  tests/fixtures/poc/src/domain.ts:1 — domain.ts\n\nArchitecture Violation [5 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in edge-cases.ts\n  tests/fixtures/poc/src/edge-cases.ts:1 — edge-cases.ts\n\nArchitecture Violation [6 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in good-service.ts\n  tests/fixtures/poc/src/good-service.ts:1 — good-service.ts\n\nArchitecture Violation [7 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in members.ts\n  tests/fixtures/poc/src/members.ts:1 — members.ts\n\nArchitecture Violation [8 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in options.ts\n  tests/fixtures/poc/src/options.ts:1 — options.ts\n\nArchitecture Violation [9 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in routes.ts\n  tests/fixtures/poc/src/routes.ts:1 — routes.ts\n\nArchitecture Violation [10 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in signature-variants.ts\n  tests/fixtures/poc/src/signature-variants.ts:1 — signature-variants.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in bad-service.ts\n  tests/fixtures/poc/src/bad-service.ts:1 — bad-service.ts\n\nArchitecture Violation [2 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in base-service.ts\n  tests/fixtures/poc/src/base-service.ts:1 — base-service.ts\n\nArchitecture Violation [3 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in decorated.ts\n  tests/fixtures/poc/src/decorated.ts:1 — decorated.ts\n\nArchitecture Violation [4 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in domain.ts\n  tests/fixtures/poc/src/domain.ts:1 — domain.ts\n\nArchitecture Violation [5 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in edge-cases.ts\n  tests/fixtures/poc/src/edge-cases.ts:1 — edge-cases.ts\n\nArchitecture Violation [6 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in good-service.ts\n  tests/fixtures/poc/src/good-service.ts:1 — good-service.ts\n\nArchitecture Violation [7 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in members.ts\n  tests/fixtures/poc/src/members.ts:1 — members.ts\n\nArchitecture Violation [8 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in options.ts\n  tests/fixtures/poc/src/options.ts:1 — options.ts\n\nArchitecture Violation [9 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in routes.ts\n  tests/fixtures/poc/src/routes.ts:1 — routes.ts\n\nArchitecture Violation [10 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in signature-variants.ts\n  tests/fixtures/poc/src/signature-variants.ts:1 — signature-variants.ts\n"
+     ],
+     "tests": [
+      "rule chain integration (PoC fixtures) > fails a rule that every file has a class named \"NonExistent\""
+     ],
+     "executions": 1,
+     "byTest": {
+      "rule chain integration (PoC fixtures) > fails a rule that every file has a class named \"NonExistent\"": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "48c5a2d5dfb4",
+   "tests": [
+    "rule chain integration (PoC fixtures) > filters files with predicates before evaluating conditions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SourceFileRuleBuilder",
+   "handWritten": [
+    {
+     "class": "SourceFileRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "containExport",
+      "fileNameContains",
+      "getElements",
+      "haveClassNamed"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new SourceFileRuleBuilder",
+      "handWritten": {
+       "class": "SourceFileRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "containExport",
+        "fileNameContains",
+        "getElements",
+        "haveClassNamed"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "fileNameContains",
+      "args": [
+       "base-service"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveClassNamed",
+      "args": [
+       "BaseService"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "rule chain integration (PoC fixtures) > filters files with predicates before evaluating conditions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "rule chain integration (PoC fixtures) > filters files with predicates before evaluating conditions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fe308e45fdac",
+   "tests": [
+    "rule chain integration (PoC fixtures) > chains because() with check()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SourceFileRuleBuilder",
+   "handWritten": [
+    {
+     "class": "SourceFileRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "containExport",
+      "fileNameContains",
+      "getElements",
+      "haveClassNamed"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new SourceFileRuleBuilder",
+      "handWritten": {
+       "class": "SourceFileRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "containExport",
+        "fileNameContains",
+        "getElements",
+        "haveClassNamed"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveClassNamed",
+      "args": [
+       "NonExistent"
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "every file should define this class"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "bad-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in bad-service.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "base-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in base-service.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "decorated.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in decorated.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "domain.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/domain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in domain.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "edge-cases.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in edge-cases.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "good-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in good-service.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "members.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in members.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "options.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in options.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "routes.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in routes.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have class named \"NonExistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "signature-variants.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Expected class \"NonExistent\" in signature-variants.ts",
+     "because": "every file should define this class",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 10,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in bad-service.ts\n  tests/fixtures/poc/src/bad-service.ts:1 — bad-service.ts\n  Why: every file should define this class\n\nArchitecture Violation [2 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in base-service.ts\n  tests/fixtures/poc/src/base-service.ts:1 — base-service.ts\n  Why: every file should define this class\n\nArchitecture Violation [3 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in decorated.ts\n  tests/fixtures/poc/src/decorated.ts:1 — decorated.ts\n  Why: every file should define this class\n\nArchitecture Violation [4 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in domain.ts\n  tests/fixtures/poc/src/domain.ts:1 — domain.ts\n  Why: every file should define this class\n\nArchitecture Violation [5 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in edge-cases.ts\n  tests/fixtures/poc/src/edge-cases.ts:1 — edge-cases.ts\n  Why: every file should define this class\n\nArchitecture Violation [6 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in good-service.ts\n  tests/fixtures/poc/src/good-service.ts:1 — good-service.ts\n  Why: every file should define this class\n\nArchitecture Violation [7 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in members.ts\n  tests/fixtures/poc/src/members.ts:1 — members.ts\n  Why: every file should define this class\n\nArchitecture Violation [8 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in options.ts\n  tests/fixtures/poc/src/options.ts:1 — options.ts\n  Why: every file should define this class\n\nArchitecture Violation [9 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in routes.ts\n  tests/fixtures/poc/src/routes.ts:1 — routes.ts\n  Why: every file should define this class\n\nArchitecture Violation [10 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in signature-variants.ts\n  tests/fixtures/poc/src/signature-variants.ts:1 — signature-variants.ts\n  Why: every file should define this class\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in bad-service.ts\n  tests/fixtures/poc/src/bad-service.ts:1 — bad-service.ts\n  Why: every file should define this class\n\nArchitecture Violation [2 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in base-service.ts\n  tests/fixtures/poc/src/base-service.ts:1 — base-service.ts\n  Why: every file should define this class\n\nArchitecture Violation [3 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in decorated.ts\n  tests/fixtures/poc/src/decorated.ts:1 — decorated.ts\n  Why: every file should define this class\n\nArchitecture Violation [4 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in domain.ts\n  tests/fixtures/poc/src/domain.ts:1 — domain.ts\n  Why: every file should define this class\n\nArchitecture Violation [5 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in edge-cases.ts\n  tests/fixtures/poc/src/edge-cases.ts:1 — edge-cases.ts\n  Why: every file should define this class\n\nArchitecture Violation [6 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in good-service.ts\n  tests/fixtures/poc/src/good-service.ts:1 — good-service.ts\n  Why: every file should define this class\n\nArchitecture Violation [7 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in members.ts\n  tests/fixtures/poc/src/members.ts:1 — members.ts\n  Why: every file should define this class\n\nArchitecture Violation [8 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in options.ts\n  tests/fixtures/poc/src/options.ts:1 — options.ts\n  Why: every file should define this class\n\nArchitecture Violation [9 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in routes.ts\n  tests/fixtures/poc/src/routes.ts:1 — routes.ts\n  Why: every file should define this class\n\nArchitecture Violation [10 of 10]\n\n  Rule: should have class named \"NonExistent\"\n\n  Expected class \"NonExistent\" in signature-variants.ts\n  tests/fixtures/poc/src/signature-variants.ts:1 — signature-variants.ts\n  Why: every file should define this class\n"
+     ],
+     "tests": [
+      "rule chain integration (PoC fixtures) > chains because() with check()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "rule chain integration (PoC fixtures) > chains because() with check()": 1
+     }
+    }
+   ]
+  }
+ ]
+}

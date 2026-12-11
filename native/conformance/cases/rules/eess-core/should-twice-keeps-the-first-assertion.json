@@ -1,0 +1,552 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "testFile": "packages/core/tests/should-twice-keeps-the-first-assertion.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "bcdab8689b9d",
+   "tests": [
+    {
+     "file": "packages/core/tests/should-twice-keeps-the-first-assertion.test.ts",
+     "test": "a second .should() keeps the first assertion (bug 0156, kernel side) > VACUITY: each condition alone reports at least one violation"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "contain \"z\"",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.filter((w) => !w.name.includes(needle)).map((w) => ({\n\t\t\trule: context.rule,\n\t\t\telement: w.name,\n\t\t\tfile: \"\",\n\t\t\tline: 0,\n\t\t\tmessage: `${w.name} does not contain \"${needle}\"`\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should contain \"z\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"z\""
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should contain \"z\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"z\""
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "903c301e9483",
+   "tests": [
+    {
+     "file": "packages/core/tests/should-twice-keeps-the-first-assertion.test.ts",
+     "test": "a second .should() keeps the first assertion (bug 0156, kernel side) > VACUITY: each condition alone reports at least one violation"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "contain \"q\"",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.filter((w) => !w.name.includes(needle)).map((w) => ({\n\t\t\trule: context.rule,\n\t\t\telement: w.name,\n\t\t\tfile: \"\",\n\t\t\tline: 0,\n\t\t\tmessage: `${w.name} does not contain \"${needle}\"`\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"q\""
+     },
+     {
+      "rule": "should contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"q\""
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"q\""
+     },
+     {
+      "rule": "should contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"q\""
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "e3f221a32780",
+   "tests": [
+    {
+     "file": "packages/core/tests/should-twice-keeps-the-first-assertion.test.ts",
+     "test": "a second .should() keeps the first assertion (bug 0156, kernel side) > reports BOTH assertions — the first is not discarded"
+    },
+    {
+     "file": "packages/core/tests/should-twice-keeps-the-first-assertion.test.ts",
+     "test": "a second .should() keeps the first assertion (bug 0156, kernel side) > accumulates exactly as .andShould() does — the two spellings agree"
+    }
+   ],
+   "executions": 2,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "contain \"z\"",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.filter((w) => !w.name.includes(needle)).map((w) => ({\n\t\t\trule: context.rule,\n\t\t\telement: w.name,\n\t\t\tfile: \"\",\n\t\t\tline: 0,\n\t\t\tmessage: `${w.name} does not contain \"${needle}\"`\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "contain \"q\"",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.filter((w) => !w.name.includes(needle)).map((w) => ({\n\t\t\trule: context.rule,\n\t\t\telement: w.name,\n\t\t\tfile: \"\",\n\t\t\tline: 0,\n\t\t\tmessage: `${w.name} does not contain \"${needle}\"`\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"q\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"q\""
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"q\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"q\""
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "0f70f93aae60",
+   "tests": [
+    {
+     "file": "packages/core/tests/should-twice-keeps-the-first-assertion.test.ts",
+     "test": "a second .should() keeps the first assertion (bug 0156, kernel side) > accumulates exactly as .andShould() does — the two spellings agree"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "contain \"z\"",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.filter((w) => !w.name.includes(needle)).map((w) => ({\n\t\t\trule: context.rule,\n\t\t\telement: w.name,\n\t\t\tfile: \"\",\n\t\t\tline: 0,\n\t\t\tmessage: `${w.name} does not contain \"${needle}\"`\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "contain \"q\"",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.filter((w) => !w.name.includes(needle)).map((w) => ({\n\t\t\trule: context.rule,\n\t\t\telement: w.name,\n\t\t\tfile: \"\",\n\t\t\tline: 0,\n\t\t\tmessage: `${w.name} does not contain \"${needle}\"`\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"q\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"q\""
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"z\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha does not contain \"q\""
+     },
+     {
+      "rule": "should contain \"z\" and contain \"q\"",
+      "element": "beta",
+      "file": "",
+      "line": 0,
+      "message": "beta does not contain \"q\""
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  }
+ ]
+}

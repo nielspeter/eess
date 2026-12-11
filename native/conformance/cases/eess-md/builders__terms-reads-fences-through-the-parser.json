@@ -1,0 +1,1383 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/terms-reads-fences-through-the-parser.test.ts",
+ "corpora": {
+  "98bedfa03f32f5ad": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-UBPXZJ",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-UBPXZJ",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n````md\n```\n````\n\n**Context:** Real\n\n```text\nlater\n```\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "3690df641757d24e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-REBVjA",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-REBVjA",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n~~~~md\n~~~\n~~~~\n\n**Context:** Real\n\n~~~text\nlater\n~~~\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "ed51910f5c4dd685": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-R4X1Us",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-R4X1Us",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n````md\n```\n**Context:** Example\n```\n````\n\n**Context:** Known\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "d6d0e240c969a290": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-rhoFQF",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-rhoFQF",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n~~~~md\n~~~\n**Context:** Example\n~~~\n~~~~\n\n**Context:** Known\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "c578783d60bf1eb7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-TmbqeA",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-TmbqeA",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n- note:\n  ```md\n  **Context:** Example\n- another note\n\n**Context:** Known\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "223dc37243ecaf52": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-Pe2hxS",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-Pe2hxS",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n<details>\n<summary>example</summary>\n```md\n**Context:** Example\n```\n</details>\n\n**Context:** Known\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "e07c59e367fda9db": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-77gXcX",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-77gXcX",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n<div>\n<summary>example</summary>\n```md\n**Context:** Example\n```\n</div>\n\n**Context:** Known\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "b23db87d1c92edb2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-DsE5A0",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-DsE5A0",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n<details>\n<summary>example</summary>\n  ```md\n  **Context:** Example\n  ```\n</details>\n\n**Context:** Known\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "946f83f2cd3e1390": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-Tm8IE5",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-Tm8IE5",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n<details>\n<summary>example</summary>\n    ```md\n    **Context:** Example\n    ```\n</details>\n\n**Context:** Known\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "43db765a28451159": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-4bMid0",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-4bMid0",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n<details>\n<summary>example</summary>\n\t```md\n\t**Context:** Example\n\t```\n</details>\n\n**Context:** Known\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "a517e09319aff16f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-afBTfI",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-afBTfI",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n<details>\n<summary>example</summary>\n````md\n```\n**Context:** Example\n````\n</details>\n\n**Context:** Known\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "4e78ce10ba8dbc3d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-sKW93A",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-sKW93A",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n- note:\n  ```md\n  an example\n\n  **Context:** Real\n\nAfter the list.\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  },
+  "8226d49d8f72aadf": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/terms-fences-CdnK6t",
+      "roots": [
+       "*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/terms-fences-CdnK6t",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "anchor.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# x\n\n```md\nan example\n\n**Context:** Real\n",
+    "anchor.md": "**Context:** Known\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "anchor.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "969fd2ea7323",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference below a longer fence holding a lone shorter run is read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "98bedfa03f32f5ad"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "98bedfa03f32f5ad"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "98bedfa03f32f5ad"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/tmp/terms-fences-UBPXZJ/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "'Real' does not resolve against the vocabulary (1 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "2fe06ff50aa5",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference below a longer fence holding a lone shorter run is read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3690df641757d24e"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "3690df641757d24e"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3690df641757d24e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/tmp/terms-fences-REBVjA/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "'Real' does not resolve against the vocabulary (1 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "e2ca7fa5a6ab",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference inside a closed fence of any length is an example and is not read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ed51910f5c4dd685"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "ed51910f5c4dd685"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ed51910f5c4dd685"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "6feb888c1402",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference inside a closed fence of any length is an example and is not read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d6d0e240c969a290"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "d6d0e240c969a290"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d6d0e240c969a290"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "bec8b6946ff0",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference inside a closed fence of any length is an example and is not read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c578783d60bf1eb7"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "c578783d60bf1eb7"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c578783d60bf1eb7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/tmp/terms-fences-TmbqeA/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "'Example' does not resolve against the vocabulary (1 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "3e95c9278723",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference inside a fence written in an HTML block is an example"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "223dc37243ecaf52"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "223dc37243ecaf52"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "223dc37243ecaf52"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "0910532477d6",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference inside a fence written in an HTML block is an example"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e07c59e367fda9db"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "e07c59e367fda9db"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e07c59e367fda9db"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "7b1cbb673379",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference inside a fence written in an HTML block is an example"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b23db87d1c92edb2"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "b23db87d1c92edb2"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b23db87d1c92edb2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "99d57adc42f8",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference inside a fence written in an HTML block is an example"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "946f83f2cd3e1390"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "946f83f2cd3e1390"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "946f83f2cd3e1390"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "88b9aab872b0",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference inside a fence written in an HTML block is an example"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "43db765a28451159"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "43db765a28451159"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "43db765a28451159"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "029092ab36ad",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference inside a fence written in an HTML block is an example"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a517e09319aff16f"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "a517e09319aff16f"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a517e09319aff16f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "b74df1b8a975",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference after a fence its list item leaves unclosed is still read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4e78ce10ba8dbc3d"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "4e78ce10ba8dbc3d"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4e78ce10ba8dbc3d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/tmp/terms-fences-sKW93A/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "'Real' does not resolve against the vocabulary (1 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "9b8386136606",
+   "tests": [
+    "bug 0287: terms() pairs fences with the markdown parser > a reference after a fence that never closes is still read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8226d49d8f72aadf"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Context:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "8226d49d8f72aadf"
+           },
+           {
+            "terms": [
+             "Known"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8226d49d8f72aadf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:6",
+     "file": "/tmp/terms-fences-CdnK6t/a.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "'Real' does not resolve against the vocabulary (1 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

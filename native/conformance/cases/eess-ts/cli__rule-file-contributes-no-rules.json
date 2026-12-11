@@ -1,0 +1,467 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/cli/rule-file-contributes-no-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "ae812d743e0f",
+   "tests": [
+    "a rule file that contributes no rules > fails instead of printing a green tick over zero rules",
+    "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc-clean/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc-clean/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule file that contributes no rules > fails instead of printing a green tick over zero rules",
+      "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a rule file that contributes no rules > fails instead of printing a green tick over zero rules": 1,
+      "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4f95d3345a32",
+   "tests": [
+    "a rule file that contributes no rules > fails instead of printing a green tick over zero rules",
+    "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc-clean/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc-clean/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule file that contributes no rules > fails instead of printing a green tick over zero rules",
+      "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a rule file that contributes no rules > fails instead of printing a green tick over zero rules": 1,
+      "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f6cc0115f7aa",
+   "tests": [
+    "a rule file that contributes no rules > fails instead of printing a green tick over zero rules",
+    "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc-clean/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc-clean/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule file that contributes no rules > fails instead of printing a green tick over zero rules",
+      "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a rule file that contributes no rules > fails instead of printing a green tick over zero rules": 1,
+      "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fa04dcf6bd47",
+   "tests": [
+    "a rule file that contributes no rules > fails instead of printing a green tick over zero rules",
+    "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc-clean/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc-clean/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule file that contributes no rules > fails instead of printing a green tick over zero rules",
+      "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a rule file that contributes no rules > fails instead of printing a green tick over zero rules": 1,
+      "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a rule file that contributes no rules > fails instead of printing a green tick over zero rules": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "a rule file that contributes no rules > stays green when the file does contribute rules and they all pass": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ]
+ }
+}

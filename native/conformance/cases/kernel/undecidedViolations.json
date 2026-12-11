@@ -1,0 +1,159 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "undecidedViolations",
+ "module": "undecided",
+ "cases": [
+  {
+   "key": "6aabc8db8228",
+   "function": "undecidedViolations",
+   "module": "undecided",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "undecidedViolations and refuseUndecided > one finding per cause, none already reported"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "file": "/docs/a.md",
+      "line": 3,
+      "element": "a.md",
+      "message": "status cannot be read"
+     },
+     {
+      "file": "/docs/b.md",
+      "line": 1,
+      "element": "b.md",
+      "message": "status cannot be read"
+     }
+    ],
+    {
+     "rule": "documents should have a status"
+    },
+    [
+     {
+      "file": "/docs/a.md",
+      "line": 3,
+      "element": "a.md",
+      "message": "status cannot be read",
+      "rule": "r",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "documents should have a status",
+     "element": "b.md",
+     "file": "/docs/b.md",
+     "line": 1,
+     "message": "status cannot be read",
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d91c2c5364c7",
+   "function": "undecidedViolations",
+   "module": "undecided",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "undecidedViolations and refuseUndecided > one finding per cause, none already reported"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "rule": "documents should have a status",
+     "ruleId": "docs/status",
+     "because": "a reader needs it",
+     "docs": "https://x"
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fab70fd18a6a",
+   "function": "undecidedViolations",
+   "module": "undecided",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "undecidedViolations and refuseUndecided > one finding per cause, none already reported"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "file": "/docs/a.md",
+      "line": 3,
+      "element": "a.md",
+      "message": "status cannot be read"
+     },
+     {
+      "file": "/docs/a.md",
+      "line": 3,
+      "element": "a.md",
+      "message": "status cannot be read"
+     },
+     {
+      "file": "/docs/b.md",
+      "line": 1,
+      "element": "b.md",
+      "message": "status cannot be read"
+     }
+    ],
+    {
+     "rule": "documents should have a status",
+     "ruleId": "docs/status",
+     "because": "a reader needs it",
+     "docs": "https://x"
+    }
+   ],
+   "output": [
+    {
+     "rule": "documents should have a status",
+     "ruleId": "docs/status",
+     "element": "a.md",
+     "file": "/docs/a.md",
+     "line": 3,
+     "message": "status cannot be read",
+     "because": "a reader needs it",
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://x",
+     "bypassFilters": true
+    },
+    {
+     "rule": "documents should have a status",
+     "ruleId": "docs/status",
+     "element": "b.md",
+     "file": "/docs/b.md",
+     "line": 1,
+     "message": "status cannot be read",
+     "because": "a reader needs it",
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://x",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

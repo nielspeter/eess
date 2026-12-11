@@ -1,0 +1,350 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "allDescendants",
+ "modules": [
+  "core/descendant-cache"
+ ],
+ "cases": [
+  {
+   "key": "69e8430c0b69",
+   "function": "allDescendants",
+   "module": "core/descendant-cache",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > walks a body once however many broad matchers ask"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > does not conflate two nodes"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > sees an edit, and only in the edited file"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > re-walks when the cached nodes were forgotten under it"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > hands back the cached array itself, not a copy"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > is cleared by resetProjectCache(), and still invalidates afterwards"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > does not serve a broad query from the by-kind map, or the reverse"
+    }
+   ],
+   "calls": 15,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of FunctionDeclaration"
+    }
+   ],
+   "output": [
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Block"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of ExpressionStatement"
+    },
+    {
+     "$notData": "instance of CallExpression"
+    },
+    {
+     "$notData": "instance of PropertyAccessExpression"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of NumericLiteral"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Node"
+    }
+   ],
+   "inputNotData": [
+    "instance of FunctionDeclaration"
+   ],
+   "outputNotData": [
+    "instance of SyntaxList",
+    "instance of Node",
+    "instance of Identifier",
+    "instance of Block",
+    "instance of ExpressionStatement",
+    "instance of CallExpression",
+    "instance of PropertyAccessExpression",
+    "instance of NumericLiteral"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9dafaf5471a8",
+   "function": "allDescendants",
+   "module": "core/descendant-cache",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > does not conflate two nodes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of FunctionDeclaration"
+    }
+   ],
+   "output": [
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Block"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of ExpressionStatement"
+    },
+    {
+     "$notData": "instance of CallExpression"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of StringLiteral"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Node"
+    }
+   ],
+   "inputNotData": [
+    "instance of FunctionDeclaration"
+   ],
+   "outputNotData": [
+    "instance of SyntaxList",
+    "instance of Node",
+    "instance of Identifier",
+    "instance of Block",
+    "instance of ExpressionStatement",
+    "instance of CallExpression",
+    "instance of StringLiteral"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "af5a1b7ff7a9",
+   "function": "allDescendants",
+   "module": "core/descendant-cache",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > sees an edit, and only in the edited file"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > is cleared by resetProjectCache(), and still invalidates afterwards"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of FunctionDeclaration"
+    }
+   ],
+   "output": [
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Block"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of ExpressionStatement"
+    },
+    {
+     "$notData": "instance of CallExpression"
+    },
+    {
+     "$notData": "instance of PropertyAccessExpression"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of NumericLiteral"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of ExpressionStatement"
+    },
+    {
+     "$notData": "instance of CallExpression"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of SyntaxList"
+    },
+    {
+     "$notData": "instance of StringLiteral"
+    },
+    {
+     "$notData": "instance of Node"
+    },
+    {
+     "$notData": "instance of Node"
+    }
+   ],
+   "inputNotData": [
+    "instance of FunctionDeclaration"
+   ],
+   "outputNotData": [
+    "instance of SyntaxList",
+    "instance of Node",
+    "instance of Identifier",
+    "instance of Block",
+    "instance of ExpressionStatement",
+    "instance of CallExpression",
+    "instance of PropertyAccessExpression",
+    "instance of NumericLiteral",
+    "instance of StringLiteral"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

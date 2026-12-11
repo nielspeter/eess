@@ -1,0 +1,102 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "isCI",
+ "module": "environment",
+ "cases": [
+  {
+   "key": "ee32e6426403",
+   "function": "isCI",
+   "module": "environment",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/environment.test.ts",
+     "test": "isCI > returns true when CI=true"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color",
+    "CI": "true"
+   }
+  },
+  {
+   "key": "42dcf1e36f99",
+   "function": "isCI",
+   "module": "environment",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "mutation gaps (finding 6130) > isCI: neither variable, GitHub Actions alone, and neither true"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color",
+    "GITHUB_ACTIONS": "true"
+   }
+  },
+  {
+   "key": "65f724c498f1",
+   "function": "isCI",
+   "module": "environment",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "mutation gaps (finding 6130) > isCI: neither variable, GitHub Actions alone, and neither true"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color",
+    "GITHUB_ACTIONS": "false",
+    "CI": "false"
+   }
+  },
+  {
+   "key": "90840ea1992c",
+   "function": "isCI",
+   "module": "environment",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "mutation gaps (finding 6130) > isCI: neither variable, GitHub Actions alone, and neither true"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color",
+    "CI": "1"
+   }
+  },
+  {
+   "key": "dad0b80c1aa8",
+   "function": "isCI",
+   "module": "environment",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "mutation gaps (finding 6130) > isCI: neither variable, GitHub Actions alone, and neither true"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

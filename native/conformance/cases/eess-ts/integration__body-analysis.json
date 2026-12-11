@@ -1,0 +1,1094 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/body-analysis.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "364a2770ad59",
+   "tests": [
+    "Integration: body analysis via fluent API > classes extending BaseService should not contain call to parseInt"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "use this.normalizeCount() instead"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService contains call to 'parseInt' at line 7",
+     "because": "use this.normalizeCount() instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 19",
+     "because": "use this.normalizeCount() instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 29",
+     "because": "use this.normalizeCount() instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.getTotal::call to 'parseInt'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withNesting::call to 'parseInt'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::call to 'parseInt'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt'\n\n  ProductService contains call to 'parseInt' at line 7\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n  Why: use this.normalizeCount() instead\n\nArchitecture Violation [2 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt'\n\n  EdgeCaseService contains call to 'parseInt' at line 19\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n  Why: use this.normalizeCount() instead\n\nArchitecture Violation [3 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt'\n\n  EdgeCaseService contains call to 'parseInt' at line 29\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n  Why: use this.normalizeCount() instead\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt'\n\n  ProductService contains call to 'parseInt' at line 7\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n  Why: use this.normalizeCount() instead\n\nArchitecture Violation [2 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt'\n\n  EdgeCaseService contains call to 'parseInt' at line 19\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n  Why: use this.normalizeCount() instead\n\nArchitecture Violation [3 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt'\n\n  EdgeCaseService contains call to 'parseInt' at line 29\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n  Why: use this.normalizeCount() instead\n"
+     ],
+     "tests": [
+      "Integration: body analysis via fluent API > classes extending BaseService should not contain call to parseInt"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Integration: body analysis via fluent API > classes extending BaseService should not contain call to parseInt": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "54991341b4aa",
+   "tests": [
+    "Integration: body analysis via fluent API > classes extending BaseService should not contain new Error"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "use DomainError for domain-specific errors"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should not contain new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService contains new 'Error' at line 14",
+     "because": "use DomainError for domain-specific errors",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains new 'Error' at line 32",
+     "because": "use DomainError for domain-specific errors",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.findById::new 'Error'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::new 'Error'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that extend \"BaseService\" should not contain new 'Error'\n\n  ProductService contains new 'Error' at line 14\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n  Why: use DomainError for domain-specific errors\n\nArchitecture Violation [2 of 2]\n\n  Rule: that extend \"BaseService\" should not contain new 'Error'\n\n  EdgeCaseService contains new 'Error' at line 32\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n  Why: use DomainError for domain-specific errors\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that extend \"BaseService\" should not contain new 'Error'\n\n  ProductService contains new 'Error' at line 14\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n  Why: use DomainError for domain-specific errors\n\nArchitecture Violation [2 of 2]\n\n  Rule: that extend \"BaseService\" should not contain new 'Error'\n\n  EdgeCaseService contains new 'Error' at line 32\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n  Why: use DomainError for domain-specific errors\n"
+     ],
+     "tests": [
+      "Integration: body analysis via fluent API > classes extending BaseService should not contain new Error"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Integration: body analysis via fluent API > classes extending BaseService should not contain new Error": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ab5ef7d40fe1",
+   "tests": [
+    "Integration: body analysis via fluent API > useInsteadOf combines both checks"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "useInsteadOf",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "DomainError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService contains new 'Error' at line 14 — use new 'DomainError' instead",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService does not contain new 'DomainError'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains new 'Error' at line 32 — use new 'DomainError' instead",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService does not contain new 'DomainError'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.findById::new 'Error'#1",
+    null,
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::new 'Error'#1",
+    null
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 4]\n\n  Rule: that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'\n\n  ProductService contains new 'Error' at line 14 — use new 'DomainError' instead\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [2 of 4]\n\n  Rule: that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'\n\n  ProductService does not contain new 'DomainError'\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [3 of 4]\n\n  Rule: that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'\n\n  EdgeCaseService contains new 'Error' at line 32 — use new 'DomainError' instead\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [4 of 4]\n\n  Rule: that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'\n\n  EdgeCaseService does not contain new 'DomainError'\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 4]\n\n  Rule: that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'\n\n  ProductService contains new 'Error' at line 14 — use new 'DomainError' instead\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [2 of 4]\n\n  Rule: that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'\n\n  ProductService does not contain new 'DomainError'\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [3 of 4]\n\n  Rule: that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'\n\n  EdgeCaseService contains new 'Error' at line 32 — use new 'DomainError' instead\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [4 of 4]\n\n  Rule: that extend \"BaseService\" should use new 'DomainError' instead of new 'Error'\n\n  EdgeCaseService does not contain new 'DomainError'\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n"
+     ],
+     "tests": [
+      "Integration: body analysis via fluent API > useInsteadOf combines both checks"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Integration: body analysis via fluent API > useInsteadOf combines both checks": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0b3f2c755d2e",
+   "tests": [
+    "Integration: body analysis via fluent API > andShould chains multiple body conditions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService contains call to 'parseInt' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 19",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 29",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService contains new 'Error' at line 14",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains new 'Error' at line 32",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.getTotal::call to 'parseInt'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withNesting::call to 'parseInt'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::call to 'parseInt'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.findById::new 'Error'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::new 'Error'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  ProductService contains call to 'parseInt' at line 7\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [2 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  EdgeCaseService contains call to 'parseInt' at line 19\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [3 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  EdgeCaseService contains call to 'parseInt' at line 29\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [4 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  ProductService contains new 'Error' at line 14\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [5 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  EdgeCaseService contains new 'Error' at line 32\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  ProductService contains call to 'parseInt' at line 7\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [2 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  EdgeCaseService contains call to 'parseInt' at line 19\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [3 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  EdgeCaseService contains call to 'parseInt' at line 29\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [4 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  ProductService contains new 'Error' at line 14\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [5 of 5]\n\n  Rule: that extend \"BaseService\" should not contain call to 'parseInt' and not contain new 'Error'\n\n  EdgeCaseService contains new 'Error' at line 32\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n"
+     ],
+     "tests": [
+      "Integration: body analysis via fluent API > andShould chains multiple body conditions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Integration: body analysis via fluent API > andShould chains multiple body conditions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1e42fbe46dc3",
+   "tests": [
+    "Integration: body analysis via fluent API > regex matchers work through the builder"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "^parse",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should not contain call matching /^parse/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService contains call matching /^parse/ at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call matching /^parse/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call matching /^parse/ at line 19",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call matching /^parse/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call matching /^parse/ at line 29",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.getTotal::call matching /^parse/#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withNesting::call matching /^parse/#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::call matching /^parse/#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call matching /^parse/\n\n  ProductService contains call matching /^parse/ at line 7\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [2 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call matching /^parse/\n\n  EdgeCaseService contains call matching /^parse/ at line 19\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [3 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call matching /^parse/\n\n  EdgeCaseService contains call matching /^parse/ at line 29\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call matching /^parse/\n\n  ProductService contains call matching /^parse/ at line 7\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [2 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call matching /^parse/\n\n  EdgeCaseService contains call matching /^parse/ at line 19\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [3 of 3]\n\n  Rule: that extend \"BaseService\" should not contain call matching /^parse/\n\n  EdgeCaseService contains call matching /^parse/ at line 29\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n"
+     ],
+     "tests": [
+      "Integration: body analysis via fluent API > regex matchers work through the builder"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Integration: body analysis via fluent API > regex matchers work through the builder": 1
+     }
+    }
+   ]
+  }
+ ]
+}

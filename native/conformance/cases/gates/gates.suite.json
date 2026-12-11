@@ -1,0 +1,69 @@
+{
+ "schema": "eess-gate-cases/1",
+ "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "recorded": "2026-11-29T14:53:13.930Z",
+ "node": "v24.22.0",
+ "command": "node proto/conformance/record/gates.mjs",
+ "gateCode": "the clone's built packages (<EESS_ROOT>/packages/*/dist through <EESS_ROOT>/node_modules, built from the commit) and, for ledger and crossval, <EESS_ROOT>/scripts/; the clone's working tree when recorded is below (clean)",
+ "cloneStatus": [],
+ "suites": {
+  "ledger": {
+   "suite": "ledger",
+   "mutations": 106,
+   "recorded": 106,
+   "unstaged": 0,
+   "runs": 214,
+   "red": 70,
+   "refusals": 0,
+   "bytes": 375095,
+   "editBytes": 53037,
+   "seconds": {
+    "base": 0.1,
+    "wall": 745.2,
+    "jsSummed": 4216.9
+   },
+   "jobs": 6,
+   "load": "48.34 27.97 21.80"
+  },
+  "crossval": {
+   "suite": "crossval",
+   "mutations": 57,
+   "recorded": 57,
+   "unstaged": 0,
+   "runs": 94,
+   "red": 49,
+   "refusals": 0,
+   "bytes": 214547,
+   "editBytes": 13571,
+   "seconds": {
+    "base": 0.2,
+    "wall": 163.4,
+    "jsSummed": 871
+   },
+   "jobs": 6,
+   "load": "22.87 24.72 21.53"
+  },
+  "corpus": {
+   "suite": "corpus",
+   "mutations": 208,
+   "recorded": 208,
+   "unstaged": 0,
+   "runs": 418,
+   "red": 179,
+   "refusals": 6,
+   "bytes": 1571357,
+   "editBytes": 54327,
+   "seconds": {
+    "base": 0.2,
+    "wall": 2146.8,
+    "jsSummed": 12566
+   },
+   "jobs": 6,
+   "load": "19.75 20.76 19.17"
+  }
+ }
+}

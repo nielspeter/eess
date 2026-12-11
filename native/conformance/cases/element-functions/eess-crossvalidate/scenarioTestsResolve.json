@@ -1,0 +1,637 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "scenarioTestsResolve",
+ "projects": {},
+ "cases": [
+  {
+   "key": "26b61bcbbafb",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > fails on a dangling path, an ambiguous suffix, and a missing scenario (red ×3)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (3 found)"
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "3ea6fde8dc84",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > resolves a citation whose scenario title contains a backtick (bug 0104)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "quoted-features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "66277ef92547",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > sees it.only and the test() alias, not just plain it()"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "6e1896d7b15d",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > scenarioTestsResolve under expectEmpty reports the empty source, not green"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return",
+     "expectEmpty": true
+    }
+   ],
+   "output": [
+    {
+     "rule": "emitter/source-empty",
+     "ruleId": "emitter/source-empty",
+     "element": "emitter/source-empty",
+     "file": "",
+     "line": 0,
+     "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+     "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "8b6b8b0f2294",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > scenariosCovered and scenarioTestsResolve over an empty feature set, under expectEmpty, report it"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+         "roots": [
+          "**/*.feature"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return",
+     "expectEmpty": true
+    }
+   ],
+   "output": [
+    {
+     "rule": "emitter/source-empty",
+     "ruleId": "emitter/source-empty",
+     "element": "emitter/source-empty",
+     "file": "",
+     "line": 0,
+     "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+     "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "9621c851784e",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > passes when every citing test resolves to a real scenario (green)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "a4146948accb",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > a feature file with no scenario yet is a loaded source: the declaration holds"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "/tmp/eess-0642-feature-u48wBp",
+         "roots": [
+          "**/*.feature"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return",
+     "expectEmpty": true
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "af6630376d7c",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > CONTROL: over a project that loads files, the declaration expires on citations and holds over none"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return",
+     "expectEmpty": true
+    }
+   ],
+   "output": [
+    {
+     "rule": "emitter/expired-declaration",
+     "ruleId": "emitter/expired-declaration",
+     "element": "emitter/expired-declaration",
+     "file": "",
+     "line": 0,
+     "message": "this verdict was declared empty but examined 4 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand.",
+     "suggestion": "this verdict was declared empty but examined 4 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "de619d4a1e6b",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > under the default mode, it throws"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "expectEmpty": true
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)"
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "e77c6a2382aa",
+   "function": "scenarioTestsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > report: return hands violations back without writing to stderr (ADR-008)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": [
+    {
+     "rule": "tests that cite a scenario should cite one that exists",
+     "ruleId": "crossval/scenario-tests-resolve",
+     "element": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/ambiguous.cases.ts:4",
+     "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/ambiguous.cases.ts",
+     "line": 4,
+     "message": "cites `dup.feature` — ambiguous, matches 2 feature files (features/dup.feature, features/nested/dup.feature)",
+     "because": "an ambiguous citation cannot be mechanically resolved; cite a longer suffix"
+    },
+    {
+     "rule": "tests that cite a scenario should cite one that exists",
+     "ruleId": "crossval/scenario-tests-resolve",
+     "element": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/bad-title.cases.ts:4",
+     "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/bad-title.cases.ts",
+     "line": 4,
+     "message": "cites 'No Such Scenario' in `features/checkout.feature` — no such scenario in that feature file",
+     "because": "a renamed or deleted scenario must not silently orphan the test that proves it"
+    },
+    {
+     "rule": "tests that cite a scenario should cite one that exists",
+     "ruleId": "crossval/scenario-tests-resolve",
+     "element": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/dangling.cases.ts:4",
+     "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/dangling.cases.ts",
+     "line": 4,
+     "message": "cites `ghost.feature` — no such feature file in the set",
+     "because": "a test citing a missing behavior spec is a dangling reference"
+    }
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  }
+ ]
+}

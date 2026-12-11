@@ -1,0 +1,65 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "{diskSet}.matchesOnlyFiles",
+ "projects": {
+  "effb84c9ae7b05fa": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "5e618df381cb",
+   "function": "{diskSet}.matchesOnlyFiles",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+     "test": "bugs 0363 + 0364: one owner for the route and the remedy > a set with no evidence refuses the kind question too"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/anything/**"
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "effb84c9ae7b05fa",
+     "sourceFiles": 0
+    }
+   ]
+  }
+ ]
+}

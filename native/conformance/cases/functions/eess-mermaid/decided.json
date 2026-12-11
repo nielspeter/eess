@@ -1,0 +1,35 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "cases": {
+  "530fde0c902d": {
+   "record": "finding 6075",
+   "cause": "finding 6075 (D-R2): the native release renames eess-mermaid's `MermaidUnitParseError` to `MermaidParseError` and its message `MermaidUnit parse failed:` to `eess-mermaid parse failed:` (the old product name); stock 8595143's recorded answer keeps the old name. An intended difference: the recorded answer is stock's and is not edited",
+   "answer": {
+    "threw": {
+     "message": "eess-mermaid parse failed:\nlexer:2:7 unexpected character: ->1<- at offset: 19, skipped 1 characters.",
+     "name": "MermaidParseError"
+    }
+   }
+  },
+  "87d01b9905c0": {
+   "record": "finding 6075",
+   "cause": "finding 6075 (D-R2): the native release renames eess-mermaid's `MermaidUnitParseError` to `MermaidParseError` and its message `MermaidUnit parse failed:` to `eess-mermaid parse failed:` (the old product name); stock 8595143's recorded answer keeps the old name. An intended difference: the recorded answer is stock's and is not edited",
+   "answer": {
+    "threw": {
+     "message": "eess-mermaid parse failed:\nparser: Expecting token of type 'classDiagram' but found `graph`.\nparser: Expecting: one of these possible Token sequences:\n  1. [<|--]\n  2. [<|..]\n  3. [--|>]\n  4. [..|>]\n  5. [-->]\n  6. [..>]\n  7. [*--]\n  8. [o--]\n  9. [--]\nbut found: 'TD'",
+     "name": "MermaidParseError"
+    }
+   }
+  },
+  "b613ae92a62e": {
+   "record": "finding 6075",
+   "cause": "finding 6075 (D-R2): the native release renames eess-mermaid's `MermaidUnitParseError` to `MermaidParseError` and its message `MermaidUnit parse failed:` to `eess-mermaid parse failed:` (the old product name); stock 8595143's recorded answer keeps the old name. An intended difference: the recorded answer is stock's and is not edited",
+   "answer": {
+    "threw": {
+     "message": "eess-mermaid parse failed:\nparser: Expecting token of type '}' but found `{`.\nparser: Expecting token of type 'ID' but found ``.",
+     "name": "MermaidParseError"
+    }
+   }
+  }
+ }
+}

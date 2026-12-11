@@ -1,0 +1,4487 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "walkFiles",
+ "module": "file-walk",
+ "source": "record/kernel-walk-files.mjs",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "cases": [
+  {
+   "key": "af247884f3c2",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "the whole tree, nothing ignored"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    ".",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    ".env",
+    ".git/HEAD",
+    ".hidden/.git/config",
+    ".hidden/h.md",
+    "10.md",
+    "9.md",
+    "B.md",
+    "Z.md",
+    "_u.md",
+    "a/z.md",
+    "a b.md",
+    "a-b.md",
+    "a.b/y.md",
+    "a.md",
+    "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+    "deep/a/b/m.md",
+    "deep/a/node_modules/n.md",
+    "e.md",
+    "é.md",
+    "listonly/f.md",
+    "node_modules/pkg/index.js",
+    "other/o.md",
+    "sub/.git/z",
+    "sub/inner/w.md",
+    "sub/node_modules/y.js",
+    "sub/x.md",
+    "x�.md",
+    "é.md"
+   ]
+  },
+  {
+   "key": "b3d8fc791210",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "the whole tree, node_modules and .git ignored at every depth"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    ".",
+    ".",
+    {
+     "$set": [
+      "node_modules",
+      ".git"
+     ]
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    ".env",
+    ".hidden/h.md",
+    "10.md",
+    "9.md",
+    "B.md",
+    "Z.md",
+    "_u.md",
+    "a/z.md",
+    "a b.md",
+    "a-b.md",
+    "a.b/y.md",
+    "a.md",
+    "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+    "deep/a/b/m.md",
+    "e.md",
+    "é.md",
+    "listonly/f.md",
+    "other/o.md",
+    "sub/inner/w.md",
+    "sub/x.md",
+    "x�.md",
+    "é.md"
+   ]
+  },
+  {
+   "key": "8d5a1a7c1c6d",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder name ignored that is deeper than the top"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    ".",
+    ".",
+    {
+     "$set": [
+      "b",
+      "inner"
+     ]
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    ".env",
+    ".git/HEAD",
+    ".hidden/.git/config",
+    ".hidden/h.md",
+    "10.md",
+    "9.md",
+    "B.md",
+    "Z.md",
+    "_u.md",
+    "a/z.md",
+    "a b.md",
+    "a-b.md",
+    "a.b/y.md",
+    "a.md",
+    "deep/a/node_modules/n.md",
+    "e.md",
+    "é.md",
+    "listonly/f.md",
+    "node_modules/pkg/index.js",
+    "other/o.md",
+    "sub/.git/z",
+    "sub/node_modules/y.js",
+    "sub/x.md",
+    "x�.md",
+    "é.md"
+   ]
+  },
+  {
+   "key": "9502819b5e6c",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a file name in the ignore list does not hide the file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    ".",
+    ".",
+    {
+     "$set": [
+      "a.md",
+      "fifo",
+      "link-dir"
+     ]
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    ".env",
+    ".git/HEAD",
+    ".hidden/.git/config",
+    ".hidden/h.md",
+    "10.md",
+    "9.md",
+    "B.md",
+    "Z.md",
+    "_u.md",
+    "a/z.md",
+    "a b.md",
+    "a-b.md",
+    "a.b/y.md",
+    "a.md",
+    "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+    "deep/a/b/m.md",
+    "deep/a/node_modules/n.md",
+    "e.md",
+    "é.md",
+    "listonly/f.md",
+    "node_modules/pkg/index.js",
+    "other/o.md",
+    "sub/.git/z",
+    "sub/inner/w.md",
+    "sub/node_modules/y.js",
+    "sub/x.md",
+    "x�.md",
+    "é.md"
+   ]
+  },
+  {
+   "key": "99539ab206f8",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a subfolder walked from the top"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "sub",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "sub/.git/z",
+    "sub/inner/w.md",
+    "sub/node_modules/y.js",
+    "sub/x.md"
+   ]
+  },
+  {
+   "key": "3f294ef1f8fa",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "the top walked with a root below it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    ".",
+    "sub",
+    {
+     "$set": [
+      "node_modules"
+     ]
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "../.env",
+    "../.git/HEAD",
+    "../.hidden/.git/config",
+    "../.hidden/h.md",
+    "../10.md",
+    "../9.md",
+    "../B.md",
+    "../Z.md",
+    "../_u.md",
+    "../a/z.md",
+    "../a b.md",
+    "../a-b.md",
+    "../a.b/y.md",
+    "../a.md",
+    "../deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+    "../deep/a/b/m.md",
+    "../e.md",
+    "../é.md",
+    "../listonly/f.md",
+    "../other/o.md",
+    ".git/z",
+    "inner/w.md",
+    "x.md",
+    "../x�.md",
+    "../é.md"
+   ]
+  },
+  {
+   "key": "44f330d389bd",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder walked from itself"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "sub",
+    "sub",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    ".git/z",
+    "inner/w.md",
+    "node_modules/y.js",
+    "x.md"
+   ]
+  },
+  {
+   "key": "1aac87106e8e",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder walked from a sibling"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "sub",
+    "other",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "../sub/.git/z",
+    "../sub/inner/w.md",
+    "../sub/node_modules/y.js",
+    "../sub/x.md"
+   ]
+  },
+  {
+   "key": "f3dea32804f3",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder walked from a root deeper inside it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "deep",
+    "deep/a/b",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "c/d/e/f/g/h/i/j/k/l.md",
+    "m.md",
+    "../node_modules/n.md"
+   ]
+  },
+  {
+   "key": "3bfaf7cd81cc",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "dot-slash and a trailing slash"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "./sub/",
+    "./",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "sub/.git/z",
+    "sub/inner/w.md",
+    "sub/node_modules/y.js",
+    "sub/x.md"
+   ]
+  },
+  {
+   "key": "51b7d220e823",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder through .."
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "sub/..",
+    ".",
+    {
+     "$set": [
+      "node_modules",
+      ".git",
+      "deep"
+     ]
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    ".env",
+    ".hidden/h.md",
+    "10.md",
+    "9.md",
+    "B.md",
+    "Z.md",
+    "_u.md",
+    "a/z.md",
+    "a b.md",
+    "a-b.md",
+    "a.b/y.md",
+    "a.md",
+    "e.md",
+    "é.md",
+    "listonly/f.md",
+    "other/o.md",
+    "sub/inner/w.md",
+    "sub/x.md",
+    "x�.md",
+    "é.md"
+   ]
+  },
+  {
+   "key": "8c669650f8db",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "an absolute folder, a relative root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "<TREE>/sub",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "sub/.git/z",
+    "sub/inner/w.md",
+    "sub/node_modules/y.js",
+    "sub/x.md"
+   ]
+  },
+  {
+   "key": "680858717ef0",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "an absolute folder and root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "<TREE>",
+    "<TREE>",
+    {
+     "$set": [
+      "node_modules",
+      "deep"
+     ]
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    ".env",
+    ".git/HEAD",
+    ".hidden/.git/config",
+    ".hidden/h.md",
+    "10.md",
+    "9.md",
+    "B.md",
+    "Z.md",
+    "_u.md",
+    "a/z.md",
+    "a b.md",
+    "a-b.md",
+    "a.b/y.md",
+    "a.md",
+    "e.md",
+    "é.md",
+    "listonly/f.md",
+    "other/o.md",
+    "sub/.git/z",
+    "sub/inner/w.md",
+    "sub/x.md",
+    "x�.md",
+    "é.md"
+   ]
+  },
+  {
+   "key": "2949d775d537",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a dot folder walked"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    ".hidden",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    ".hidden/.git/config",
+    ".hidden/h.md"
+   ]
+  },
+  {
+   "key": "fbc0e8314ee9",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "the walked folder is itself an ignored name"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "node_modules",
+    ".",
+    {
+     "$set": [
+      "node_modules"
+     ]
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "node_modules/pkg/index.js"
+   ]
+  },
+  {
+   "key": "88259281b3fa",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder reached through a link"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "link-dir",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "link-dir/.git/z",
+    "link-dir/inner/w.md",
+    "link-dir/node_modules/y.js",
+    "link-dir/x.md"
+   ]
+  },
+  {
+   "key": "62c3ec66b459",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder that does not exist"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "missing",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": []
+  },
+  {
+   "key": "1f17a566490f",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a file in place of the folder"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "a.md",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": []
+  },
+  {
+   "key": "dfde4f8a18f5",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder no one may read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "locked",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": []
+  },
+  {
+   "key": "2aee8c34284e",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder that can be listed but not entered"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "listonly",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "listonly/f.md"
+   ]
+  },
+  {
+   "key": "dcb73dd875db",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "an empty folder"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "empty",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": []
+  },
+  {
+   "key": "64d815205f1a",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "an empty folder text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": []
+  },
+  {
+   "key": "28aa91d74948",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "an empty root text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    "sub",
+    "",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "path": "a-b.md",
+     "kind": "file"
+    },
+    {
+     "path": "a/z.md",
+     "kind": "file"
+    },
+    {
+     "path": "a.b/y.md",
+     "kind": "file"
+    },
+    {
+     "path": "B.md",
+     "kind": "file"
+    },
+    {
+     "path": "Z.md",
+     "kind": "file"
+    },
+    {
+     "path": "_u.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "é.md",
+     "kind": "file"
+    },
+    {
+     "path": "e.md",
+     "kind": "file"
+    },
+    {
+     "path": "10.md",
+     "kind": "file"
+    },
+    {
+     "path": "9.md",
+     "kind": "file"
+    },
+    {
+     "path": "a b.md",
+     "kind": "file"
+    },
+    {
+     "path": ".env",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/h.md",
+     "kind": "file"
+    },
+    {
+     "path": ".hidden/.git/config",
+     "kind": "file"
+    },
+    {
+     "path": ".git/HEAD",
+     "kind": "file"
+    },
+    {
+     "path": "node_modules/pkg/index.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/x.md",
+     "kind": "file"
+    },
+    {
+     "path": "sub/node_modules/y.js",
+     "kind": "file"
+    },
+    {
+     "path": "sub/.git/z",
+     "kind": "file"
+    },
+    {
+     "path": "sub/inner/w.md",
+     "kind": "file"
+    },
+    {
+     "path": "other/o.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/c/d/e/f/g/h/i/j/k/l.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/node_modules/n.md",
+     "kind": "file"
+    },
+    {
+     "path": "deep/a/b/m.md",
+     "kind": "file"
+    },
+    {
+     "path": "empty",
+     "kind": "dir"
+    },
+    {
+     "path": "locked/secret.md",
+     "kind": "file"
+    },
+    {
+     "path": "locked",
+     "kind": "dir",
+     "mode": "000"
+    },
+    {
+     "path": "listonly/f.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly/d/g.md",
+     "kind": "file"
+    },
+    {
+     "path": "listonly",
+     "kind": "dir",
+     "mode": "444"
+    },
+    {
+     "path": "link-file",
+     "kind": "link",
+     "to": "a.md"
+    },
+    {
+     "path": "link-dir",
+     "kind": "link",
+     "to": "sub"
+    },
+    {
+     "path": "dangling",
+     "kind": "link",
+     "to": "nowhere"
+    },
+    {
+     "path": "loop",
+     "kind": "link",
+     "to": "loop"
+    },
+    {
+     "path": "fifo",
+     "kind": "fifo"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "sub/.git/z",
+    "sub/inner/w.md",
+    "sub/node_modules/y.js",
+    "sub/x.md"
+   ]
+  },
+  {
+   "key": "3c99c5355787",
+   "function": "walkFiles",
+   "module": "file-walk",
+   "tests": [
+    {
+     "file": "proto/conformance/record/kernel-walk-files.mjs",
+     "test": "a folder and a file whose names are not UTF-8"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<TREE>",
+   "env": {},
+   "input": [
+    ".",
+    ".",
+    {
+     "$set": []
+    }
+   ],
+   "tree": [
+    {
+     "path": "a.md",
+     "kind": "file"
+    },
+    {
+     "hex": "64fe2f696e2e6d64",
+     "kind": "file"
+    },
+    {
+     "hex": "78ff2e6d64",
+     "kind": "file"
+    },
+    {
+     "path": "z/z.md",
+     "kind": "file"
+    }
+   ],
+   "output": [
+    "a.md",
+    "x�.md",
+    "z/z.md"
+   ]
+  }
+ ]
+}

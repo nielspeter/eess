@@ -1,0 +1,39 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "beAsync",
+ "modules": [
+  "conditions/function"
+ ],
+ "cases": [
+  {
+   "key": "e81e21fc167f",
+   "function": "beAsync",
+   "module": "conditions/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/function.test.ts",
+     "test": "beAsync() > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "globs": {
+      "$undefined": true
+     },
+     "description": "be async",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

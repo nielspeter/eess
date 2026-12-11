@@ -1,0 +1,499 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/metrics-function.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5823f756ebcb",
+   "tests": [
+    "maxFunctionComplexity > passes for simple function"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       10
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "identity",
+     "line": 18,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 480,
+      "end": 538,
+      "line": 18,
+      "name": "identity"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "23e0a0dad7b3",
+   "tests": [
+    "maxFunctionComplexity > fails for complex function"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "processItems",
+     "line": 4,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 113,
+      "end": 440,
+      "line": 4,
+      "name": "processItems"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "processItems",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "processItems has cyclomatic complexity 7 (max: 2)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // Standalone functions and arrow functions with varying complexity.\n    2 | \n    3 | // Complexity: 5 (if + for + if + || + ??)\n  > 4 | export function processItems(items: string[], defaultVal: string | null): string[] {\n    5 |   const result: string[] = []\n    6 |   if (items.length > 0) {\n    7 |     for (const item of items) {",
+      "measured": 7,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "5f338a6a4a91",
+   "tests": [
+    "maxFunctionComplexity > works for arrow functions"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "validate",
+     "line": 23,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 607,
+      "end": 764,
+      "line": 23,
+      "name": "validate"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "validate",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "line": 23,
+      "kind": "violation",
+      "message": "validate has cyclomatic complexity 4 (max: 2)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    20 | }\n    21 | \n    22 | // Arrow function — Complexity: 3 (if + && + ternary)\n  > 23 | export const validate = (value: string, strict: boolean): boolean => {\n    24 |   if (value.length > 0 && strict) {\n    25 |     return value.length > 3 ? true : false\n    26 |   }",
+      "measured": 4,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "ca3df0a45dcc",
+   "tests": [
+    "maxFunctionLines > passes for short function"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionLines",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       100
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "identity",
+     "line": 18,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 480,
+      "end": 538,
+      "line": 18,
+      "name": "identity"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "21824a91a13c",
+   "tests": [
+    "maxFunctionLines > fails for long function"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionLines",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "processItems",
+     "line": 4,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 113,
+      "end": 440,
+      "line": 4,
+      "name": "processItems"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "processItems",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "processItems has 12 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // Standalone functions and arrow functions with varying complexity.\n    2 | \n    3 | // Complexity: 5 (if + for + if + || + ??)\n  > 4 | export function processItems(items: string[], defaultVal: string | null): string[] {\n    5 |   const result: string[] = []\n    6 |   if (items.length > 0) {\n    7 |     for (const item of items) {",
+      "measured": 12,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "4d18e731cdda",
+   "tests": [
+    "maxFunctionParameters > passes for few params"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionParameters",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       10
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "identity",
+     "line": 18,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 480,
+      "end": 538,
+      "line": 18,
+      "name": "identity"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "6ba6d4b9c251",
+   "tests": [
+    "maxFunctionParameters > fails for many params"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionParameters",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       4
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "createRecord",
+     "line": 31,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 796,
+      "end": 1017,
+      "line": 31,
+      "name": "createRecord"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "createRecord",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "line": 31,
+      "kind": "violation",
+      "message": "createRecord has 6 parameters (max: 4) — use an options object",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    28 | }\n    29 | \n    30 | // Many parameters — 6 params\n  > 31 | export function createRecord(\n    32 |   name: string,\n    33 |   email: string,\n    34 |   age: number,",
+      "measured": 6,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,469 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__class-type-predicates.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "1acf661a0501",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#1acf661a0501, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .beExported(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f88478f20af4",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#f88478f20af4, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .shouldHaveMethodNamed(\"getTotal\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should have method named \\\"getTotal\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService does not have method \\\"getTotal\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "30ac0a162676",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#30ac0a162676, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .implement(\"Serializable\")\n    .should()\n    .shouldHaveMethodNamed(\"serialize\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b760846222c9",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#b760846222c9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .implement(\"Loggable\")\n    .should()\n    .shouldHaveMethodNamed(\"log\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a1429dc46cd7",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#a1429dc46cd7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveDecorator(\"Controller\")\n    .should()\n    .shouldImplement(\"Serializable\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "5f30e67094e0",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#5f30e67094e0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveDecorator(\"Injectable\")\n    .should()\n    .shouldImplement(\"Loggable\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "be766b594757",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#be766b594757, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveDecoratorMatching(new RegExp(\"^(Controller|Injectable)$\", \"\"))\n    .should()\n    .shouldImplement(\"Serializable\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "dc6e4d707a30",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#dc6e4d707a30, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveDecoratorMatching(new RegExp(\"Control\", \"\"))\n    .should()\n    .beExported(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "349aa3c36cb0",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#349aa3c36cb0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .because(\"abstract classes should live in the domain layer\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"abstract classes should live in the domain layer\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "89c84fb7fce3",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#89c84fb7fce3, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .shouldHaveMethodNamed(\"normalizeCount\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a8be2ed899ba",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#a8be2ed899ba, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveMethodNamed(\"getTotal\")\n    .should()\n    .shouldExtend(\"BaseService\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "71fff9187b77",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#71fff9187b77, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveMethodNamed(\"serialize\")\n    .should()\n    .shouldImplement(\"Serializable\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "fd09a5447bb8",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#fd09a5447bb8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveMethodMatching(new RegExp(\"^get\", \"\"))\n    .and()\n    .haveNameMatching(new RegExp(\"Service$\", \"\"))\n    .should()\n    .shouldExtend(\"BaseService\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "931959f2d540",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#931959f2d540, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveMethodMatching(new RegExp(\"^with\", \"\"))\n    .should()\n    .shouldExtend(\"BaseService\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c9638a070689",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#c9638a070689, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .havePropertyNamed(\"db\")\n    .should()\n    .beExported(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3f11a27931ba",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#3f11a27931ba, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .havePropertyNamed(\"db\")\n    .and()\n    .areAbstract()\n    .should()\n    .shouldHaveMethodNamed(\"normalizeCount\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "0fec7be29f92",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#0fec7be29f92, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveMethodNamed(\"serialize\")\n    .should()\n    .shouldExtend(\"BaseService\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have method named \\\"serialize\\\" should extend \\\"BaseService\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UserController\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts\",\n      \"line\": 13,\n      \"kind\": \"violation\",\n      \"message\": \"UserController does not extend \\\"BaseService\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    10 | export function Controller(_target: Function) {}\\n    11 | export function Injectable(_target: Function) {}\\n    12 | \\n  > 13 | @Controller\\n    14 | export class UserController implements Serializable {\\n    15 |   serialize(): string {\\n    16 |     return 'user'\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have method named \\\"serialize\\\" should extend \\\"BaseService\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UserRepository\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts\",\n      \"line\": 20,\n      \"kind\": \"violation\",\n      \"message\": \"UserRepository does not extend \\\"BaseService\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    17 |   }\\n    18 | }\\n    19 | \\n  > 20 | @Injectable\\n    21 | export class UserRepository implements Serializable, Loggable {\\n    22 |   serialize(): string {\\n    23 |     return 'repo'\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8a80b83c4c14",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#8a80b83c4c14, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveDecoratorMatching(new RegExp(\".\", \"\"))\n    .should()\n    .shouldImplement(\"Serializable\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b80c9ce4fd88",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#b80c9ce4fd88, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .shouldImplement(\"Serializable\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should implement \\\"Serializable\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService does not implement \\\"Serializable\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should implement \\\"Serializable\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService does not implement \\\"Serializable\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should implement \\\"Serializable\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"OrderService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"OrderService does not implement \\\"Serializable\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService, DomainError } from './base-service.js'\\n    2 | \\n  > 3 | export class OrderService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     return this.normalizeCount(result)\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c81272465f82",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#c81272465f82, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"Service$\", \"\"))\n    .and()\n    .extend(\"BaseService\")\n    .should()\n    .shouldHaveMethodNamed(\"getTotal\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /Service$/ and extend \\\"BaseService\\\" should have method named \\\"getTotal\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService does not have method \\\"getTotal\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "0257fbb990e4",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#0257fbb990e4, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .shouldNotHaveMethodMatching(new RegExp(\"^build\", \"\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not have methods matching /^build/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService has methods matching /^build/: buildUrl\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a9128d13dc27",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#a9128d13dc27, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .implement(\"Serializable\")\n    .should()\n    .shouldNotHaveMethodMatching(new RegExp(\"^delete\", \"\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a2225dd3938f",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#a2225dd3938f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areInterfaces()\n    .should()\n    .beExported(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are interfaces should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"DatabaseClient\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 112,\n      \"kind\": \"violation\",\n      \"message\": \"DatabaseClient is not exported\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    109 | }\\n    110 | \\n    111 | // --- Stand-in types for DI boundary testing (plan 0031) ---\\n  > 112 | interface DatabaseClient {\\n    113 |   query(sql: string): void\\n    114 | }\\n    115 | interface Logger {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that are interfaces should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"Logger\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 115,\n      \"kind\": \"violation\",\n      \"message\": \"Logger is not exported\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    112 | interface DatabaseClient {\\n    113 |   query(sql: string): void\\n    114 | }\\n  > 115 | interface Logger {\\n    116 |   log(msg: string): void\\n    117 | }\\n    118 | \",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that are interfaces should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"StrictOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 22,\n      \"kind\": \"violation\",\n      \"message\": \"StrictOptions is not exported\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    19 | }\\n    20 | \\n    21 | // Edge case: Partial wrapping a required property\\n  > 22 | interface StrictOptions {\\n    23 |   sortBy: 'created_at' | 'updated_at'\\n    24 | }\\n    25 | export type PartialStrictOptions = Partial<StrictOptions>\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "4eb4aae88157",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#4eb4aae88157, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areTypeAliases()\n    .should()\n    .beExported(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "dd5cb0212bbb",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#dd5cb0212bbb, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveProperty(\"sortBy\")\n    .should()\n    .havePropertyType(\"sortBy\", not(isString()))\n    .because(\"sortBy must be a union of literals, not bare string\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have property \\\"sortBy\\\" should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnsafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type 'string' which does not match the expected type constraint\",\n      \"because\": \"sortBy must be a union of literals, not bare string\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: bare string — the type checker should flag this\\n  > 2 | export interface UnsafeOptions {\\n    3 |   sortBy?: string\\n    4 |   direction?: 'asc' | 'desc'\\n    5 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e2b594c6c4da",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#e2b594c6c4da, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isUnionOfLiterals } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"SafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isUnionOfLiterals()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7cd213b2e4bf",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#7cd213b2e4bf, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extendType(\"BaseService\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "fc1421f888fc",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#fc1421f888fc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isUnionOfLiterals } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areInterfaces()\n    .and()\n    .haveProperty(\"direction\")\n    .should()\n    .havePropertyType(\"direction\", isUnionOfLiterals()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "022b2c47eea1",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#022b2c47eea1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .notContain(call(\"parseInt\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService contains call to 'parseInt' at line 7\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains call to 'parseInt' at line 19\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains call to 'parseInt' at line 29\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "190f659032f1",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#190f659032f1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"OrderService\")\n    .should()\n    .contain(call(\"this.normalizeCount\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "eda0b4f366a7",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#eda0b4f366a7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"ProductService\")\n    .should()\n    .contain(call(\"this.normalizeCount\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /ProductService/ should contain call to 'this.normalizeCount'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService does not contain call to 'this.normalizeCount'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "0226d49a23fc",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#0226d49a23fc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .notContain(call(new RegExp(\"^console\\\\.\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c367e9f5234c",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#c367e9f5234c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .notContain(newExpr(\"Error\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain new 'Error'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService contains new 'Error' at line 14\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain new 'Error'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains new 'Error' at line 32\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "4320853a07a9",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#4320853a07a9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"OrderService\")\n    .should()\n    .notContain(newExpr(\"Error\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "77ff50de2e8f",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#77ff50de2e8f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .notContain(newExpr(new RegExp(\"Error$\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain new matching /Error$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService contains new matching /Error$/ at line 14\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain new matching /Error$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains new matching /Error$/ at line 32\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain new matching /Error$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"OrderService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"OrderService contains new matching /Error$/ at line 12\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService, DomainError } from './base-service.js'\\n    2 | \\n  > 3 | export class OrderService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     return this.normalizeCount(result)\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6ce2cd342d64",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#6ce2cd342d64, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, access } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .notContain(access(\"process.env\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f28a4527c16a",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#f28a4527c16a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, access } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .and()\n    .haveMethodNamed(\"findById\")\n    .should()\n    .contain(access(new RegExp(\"^this\\\\.db\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "2936aae8cbe1",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#2936aae8cbe1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"OrderService\")\n    .should()\n    .useInsteadOf(newExpr(\"Error\"), newExpr(\"DomainError\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "99c819978cbf",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#99c819978cbf, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"ProductService\")\n    .should()\n    .useInsteadOf(newExpr(\"Error\"), newExpr(\"DomainError\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /ProductService/ should use new 'DomainError' instead of new 'Error'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService contains new 'Error' at line 14 — use new 'DomainError' instead\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /ProductService/ should use new 'DomainError' instead of new 'Error'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService does not contain new 'DomainError'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c05c738ab20c",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#c05c738ab20c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"EdgeCaseService\")\n    .should()\n    .notContain(call(\"parseInt\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /EdgeCaseService/ should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains call to 'parseInt' at line 19\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /EdgeCaseService/ should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains call to 'parseInt' at line 29\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "984c5b3e8599",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#984c5b3e8599, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"EdgeCaseService\")\n    .should()\n    .contain(call(\"this.normalizeCount\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "087caf3017e7",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#087caf3017e7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/**\")\n    .should()\n    .notContain(call(\"eval\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "118d9279cb5f",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#118d9279cb5f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^parse\\\\w+Order$\", \"\"))\n    .should()\n    .notExist()\n    .because(\"use shared parseOrder() utility instead\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^parse\\\\w+Order$/ should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseFooOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"parseFooOrder should not exist\",\n      \"because\": \"use shared parseOrder() utility instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /^parse\\\\w+Order$/ should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseBarOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"parseBarOrder should not exist\",\n      \"because\": \"use shared parseOrder() utility instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /^parse\\\\w+Order$/ should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseBazOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 15,\n      \"kind\": \"violation\",\n      \"message\": \"parseBazOrder should not exist\",\n      \"because\": \"use shared parseOrder() utility instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "77601465d584",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#77601465d584, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areExported()\n    .should()\n    .notContain(newExpr(\"Error\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are exported should not contain new 'Error'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService.findById\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 10,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService.findById contains new 'Error' at line 14\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that are exported should not contain new 'Error'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService.withMultiple\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 28,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService.withMultiple contains new 'Error' at line 32\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "bd6e59443475",
+      "rulesFile": "// eess-ts rule case integration__class-type-predicates#bd6e59443475, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^(parse|list)\", \"\"))\n    .should()\n    .notContain(newExpr(\"Error\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

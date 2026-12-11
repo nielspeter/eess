@@ -1,0 +1,961 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/rows.test.ts",
+ "corpora": {
+  "9a323497bea81193": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "tables.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/rows"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/rows",
+   "documents": [
+    {
+     "relPath": "tables.md",
+     "frozen": false,
+     "sha1": "61fd2727fc46d2a7aa10b979a458f1929e205fcb"
+    }
+   ],
+   "fileIndexSize": 1
+  }
+ },
+ "cases": [
+  {
+   "key": "09a5637a99aa",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rows.test.ts",
+     "test": "rows() > draws rows from every matching table (union), not just the first"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9a323497bea81193"
+       },
+       {
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         },
+         "status": {
+          "regex": "^Status$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "row"
+     },
+     "sources": {
+      "identify": "(r) => ({\n\t\t\t\tname: r.get(\"pkg\"),\n\t\t\t\tfile: r.doc.relPath,\n\t\t\t\tline: r.line\n\t\t\t})"
+     }
+    }
+   ],
+   "builder": "RowsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "cells": [
+       "core",
+       "1.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "core",
+        "status": "1.0"
+       }
+      },
+      "rowIndex": 0,
+      "line": 9,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     },
+     {
+      "cells": [
+       "ts",
+       "2.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "ts",
+        "status": "2.0"
+       }
+      },
+      "rowIndex": 1,
+      "line": 10,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     },
+     {
+      "cells": [
+       "extra",
+       "3.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "extra",
+        "status": "3.0"
+       }
+      },
+      "rowIndex": 0,
+      "line": 16,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "extra",
+         "3.0"
+        ]
+       ],
+       "rowLines": [
+        16
+       ],
+       "line": 14,
+       "sectionPath": [
+        "Rows fixture",
+        "More"
+       ]
+      }
+     }
+    ],
+    "label": "row",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9a323497bea81193"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a05901f2939a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rows.test.ts",
+     "test": "rows() > scopes to a section when given"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9a323497bea81193"
+       },
+       {
+        "section": {
+         "regex": "^Packages$",
+         "flags": ""
+        },
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         },
+         "status": {
+          "regex": "^Status$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "row"
+     },
+     "sources": {
+      "identify": "(r) => ({ name: r.get(\"pkg\") })"
+     }
+    }
+   ],
+   "builder": "RowsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "cells": [
+       "core",
+       "1.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "core",
+        "status": "1.0"
+       }
+      },
+      "rowIndex": 0,
+      "line": 9,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     },
+     {
+      "cells": [
+       "ts",
+       "2.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "ts",
+        "status": "2.0"
+       }
+      },
+      "rowIndex": 1,
+      "line": 10,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     }
+    ],
+    "label": "row",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9a323497bea81193"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "4cbef939443a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rows.test.ts",
+     "test": "rows() > maps located columns via get(role)"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9a323497bea81193"
+       },
+       {
+        "section": {
+         "regex": "^Packages$",
+         "flags": ""
+        },
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         },
+         "ver": {
+          "regex": "^Status$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "row"
+     },
+     "sources": {
+      "identify": "(r) => ({ name: r.get(\"pkg\") })"
+     }
+    }
+   ],
+   "builder": "RowsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "cells": [
+       "core",
+       "1.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "core",
+        "ver": "1.0"
+       }
+      },
+      "rowIndex": 0,
+      "line": 9,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     },
+     {
+      "cells": [
+       "ts",
+       "2.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "ts",
+        "ver": "2.0"
+       }
+      },
+      "rowIndex": 1,
+      "line": 10,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     }
+    ],
+    "label": "row",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9a323497bea81193"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "8c9cea05e722",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rows.test.ts",
+     "test": "rows() > reports the exact source line of each row"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9a323497bea81193"
+       },
+       {
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         },
+         "status": {
+          "regex": "^Status$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "row"
+     },
+     "sources": {
+      "identify": "(r) => ({\n\t\t\t\tname: r.get(\"pkg\"),\n\t\t\t\tline: r.line\n\t\t\t})"
+     }
+    }
+   ],
+   "builder": "RowsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "cells": [
+       "core",
+       "1.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "core",
+        "status": "1.0"
+       }
+      },
+      "rowIndex": 0,
+      "line": 9,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     },
+     {
+      "cells": [
+       "ts",
+       "2.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "ts",
+        "status": "2.0"
+       }
+      },
+      "rowIndex": 1,
+      "line": 10,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     },
+     {
+      "cells": [
+       "extra",
+       "3.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "extra",
+        "status": "3.0"
+       }
+      },
+      "rowIndex": 0,
+      "line": 16,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "extra",
+         "3.0"
+        ]
+       ],
+       "rowLines": [
+        16
+       ],
+       "line": 14,
+       "sectionPath": [
+        "Rows fixture",
+        "More"
+       ]
+      }
+     }
+    ],
+    "label": "row",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9a323497bea81193"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "0e2af5c5e95b",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rows.test.ts",
+     "test": "rows() > returns an empty selection when no table has the required columns"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9a323497bea81193"
+       },
+       {
+        "columns": {
+         "nope": {
+          "regex": "^Nonexistent$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "row"
+     },
+     "sources": {
+      "identify": "(r) => ({ name: r.get(\"nope\") })"
+     }
+    }
+   ],
+   "builder": "RowsRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "row",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9a323497bea81193"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "9f4778a33238",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rows.test.ts",
+     "test": "rows() > preserves options across fork() (.should())"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9a323497bea81193"
+       },
+       {
+        "section": {
+         "regex": "^Packages$",
+         "flags": ""
+        },
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         },
+         "status": {
+          "regex": "^Status$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "row"
+     },
+     "sources": {
+      "identify": "(r) => ({ name: r.get(\"pkg\") })"
+     }
+    }
+   ],
+   "builder": "RowsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "cells": [
+       "core",
+       "1.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "core",
+        "status": "1.0"
+       }
+      },
+      "rowIndex": 0,
+      "line": 9,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     },
+     {
+      "cells": [
+       "ts",
+       "2.0"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "ts",
+        "status": "2.0"
+       }
+      },
+      "rowIndex": 1,
+      "line": 10,
+      "doc": {
+       "$document": "tables.md",
+       "file": "<EESS>/packages/md/tests/fixtures/rows/tables.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "core",
+         "1.0"
+        ],
+        [
+         "ts",
+         "2.0"
+        ]
+       ],
+       "rowLines": [
+        9,
+        10
+       ],
+       "line": 7,
+       "sectionPath": [
+        "Rows fixture",
+        "Packages"
+       ]
+      }
+     }
+    ],
+    "label": "row",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9a323497bea81193"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

@@ -1,0 +1,2975 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/helpers/metric-ratchet.test.ts",
+ "projects": {
+  "17294c13e99804de": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/big.ts"
+    ]
+   },
+   "files": {
+    "/src/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n  m8() {}\n  m9() {}\n}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "66a0d9c8548911c0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/big.ts"
+    ]
+   },
+   "files": {
+    "/src/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n  m8() {}\n  m9() {}\n  m10() {}\n  m11() {}\n}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b7acb30bd4dba7c9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/big.ts"
+    ]
+   },
+   "files": {
+    "/src/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ef308d3e4c9a8849": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/big.ts"
+    ]
+   },
+   "files": {
+    "/src/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c48125e2681ea560": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/big.ts",
+     "./src/b/big.ts"
+    ]
+   },
+   "files": {
+    "/src/a/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n  m8() {}\n  m9() {}\n}",
+    "/src/b/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n  m8() {}\n  m9() {}\n  m10() {}\n  m11() {}\n  m12() {}\n  m13() {}\n  m14() {}\n  m15() {}\n  m16() {}\n  m17() {}\n  m18() {}\n  m19() {}\n}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "efc51fdd01223ffe": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/big.ts",
+     "./src/b/big.ts"
+    ]
+   },
+   "files": {
+    "/src/a/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n  m8() {}\n  m9() {}\n  m10() {}\n  m11() {}\n  m12() {}\n  m13() {}\n  m14() {}\n}",
+    "/src/b/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n  m8() {}\n  m9() {}\n  m10() {}\n  m11() {}\n  m12() {}\n  m13() {}\n  m14() {}\n  m15() {}\n  m16() {}\n  m17() {}\n  m18() {}\n  m19() {}\n}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "277d5a2bcb5b9a9c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/big.ts",
+     "./src/b/big.ts"
+    ]
+   },
+   "files": {
+    "/src/a/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n  m8() {}\n  m9() {}\n  m10() {}\n  m11() {}\n  m12() {}\n  m13() {}\n  m14() {}\n  m15() {}\n  m16() {}\n  m17() {}\n  m18() {}\n  m19() {}\n}",
+    "/src/b/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n  m8() {}\n  m9() {}\n}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6c9d0a7d4b7c2a23": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/repos.ts"
+    ]
+   },
+   "files": {
+    "/src/repos.ts": "export class UserRepo { save(a: 1, b: 2, c: 3) {} }\nexport class OrderRepo { save(a: 1, b: 2, c: 3, d: 4) {} }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "07ec775de80dfe87": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/big.ts"
+    ]
+   },
+   "files": {
+    "/src/big.ts": "export class Big {\n  a() {} b() {} c() {} d() {} e() {} f() {}\n  wide(p: 1, q: 2, r: 3) {}\n  long() {\n    const x = 1\n    const y = 2\n    return x + y\n  }\n  complex(n: number) { if (n) { return 1 } else if (n > 1) { return 2 } return 3 }\n  p1 = 1; p2 = 2; p3 = 3\n}\nexport function wideFn(p: 1, q: 2, r: 3) {}\nexport function longFn() {\n  const x = 1\n  const y = 2\n  return x + y\n}\nexport function complexFn(n: number) { if (n) { return 1 } else if (n > 1) { return 2 } return 3 }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "80c4cce88387d3c5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/big.ts"
+    ]
+   },
+   "files": {
+    "/src/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "9a8dbc0ad7ae12d6": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/big.ts"
+    ]
+   },
+   "files": {
+    "/src/big.ts": "export class Big {\n  m0() {}\n  m1() {}\n  m2() {}\n  m3() {}\n  m4() {}\n  m5() {}\n  m6() {}\n  m7() {}\n  m8() {}\n}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "2e01c825160ce09e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/barrel.ts"
+    ]
+   },
+   "files": {
+    "/src/barrel.ts": "export const a = 1\nexport const b = 2"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ee70f318cdba4f70": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export const a = 1\nexport const b = 2",
+    "/src/b/index.ts": "export const c = 1\nexport const d = 2"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "8a07d9d50ed3",
+   "tests": [
+    "the bug's own reproduction table > reports the class in the first place",
+    "the bug's own reproduction table > 10 → 10, unchanged: green",
+    "the bug's own reproduction table > 10 → 12, worse: RED",
+    "the bug's own reproduction table > 10 → 8, better: green — the defect",
+    "the bug's own reproduction table > 10 → 5, at the threshold: green",
+    "the mechanism the ratchet rests on > gives a metric finding an identity that excludes the measurement",
+    "the mechanism the ratchet rests on > separates two metrics on the same element",
+    "the mechanism the ratchet rests on > stores the accepted measurement in the baseline file",
+    "the mechanism the ratchet rests on > keeps accepting an older baseline that recorded no measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 11,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "17294c13e99804de",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 10 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 10,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the bug's own reproduction table > reports the class in the first place",
+      "the bug's own reproduction table > 10 → 10, unchanged: green",
+      "the bug's own reproduction table > 10 → 12, worse: RED",
+      "the bug's own reproduction table > 10 → 8, better: green — the defect",
+      "the bug's own reproduction table > 10 → 5, at the threshold: green",
+      "the mechanism the ratchet rests on > gives a metric finding an identity that excludes the measurement",
+      "the mechanism the ratchet rests on > separates two metrics on the same element",
+      "the mechanism the ratchet rests on > stores the accepted measurement in the baseline file",
+      "the mechanism the ratchet rests on > keeps accepting an older baseline that recorded no measurement"
+     ],
+     "executions": 11,
+     "byTest": {
+      "the bug's own reproduction table > reports the class in the first place": 1,
+      "the bug's own reproduction table > 10 → 10, unchanged: green": 2,
+      "the bug's own reproduction table > 10 → 12, worse: RED": 1,
+      "the bug's own reproduction table > 10 → 8, better: green — the defect": 1,
+      "the bug's own reproduction table > 10 → 5, at the threshold: green": 1,
+      "the mechanism the ratchet rests on > gives a metric finding an identity that excludes the measurement": 1,
+      "the mechanism the ratchet rests on > separates two metrics on the same element": 1,
+      "the mechanism the ratchet rests on > stores the accepted measurement in the baseline file": 1,
+      "the mechanism the ratchet rests on > keeps accepting an older baseline that recorded no measurement": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "4339af3cb99e",
+   "tests": [
+    "the bug's own reproduction table > 10 → 12, worse: RED",
+    "the mechanism the ratchet rests on > keeps accepting an older baseline that recorded no measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "66a0d9c8548911c0",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 12 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 12,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the bug's own reproduction table > 10 → 12, worse: RED",
+      "the mechanism the ratchet rests on > keeps accepting an older baseline that recorded no measurement"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the bug's own reproduction table > 10 → 12, worse: RED": 1,
+      "the mechanism the ratchet rests on > keeps accepting an older baseline that recorded no measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e88875e750a3",
+   "tests": [
+    "the bug's own reproduction table > 10 → 8, better: green — the defect",
+    "the mechanism the ratchet rests on > gives a metric finding an identity that excludes the measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b7acb30bd4dba7c9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 8 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 8,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the bug's own reproduction table > 10 → 8, better: green — the defect",
+      "the mechanism the ratchet rests on > gives a metric finding an identity that excludes the measurement"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the bug's own reproduction table > 10 → 8, better: green — the defect": 1,
+      "the mechanism the ratchet rests on > gives a metric finding an identity that excludes the measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5e7b5d07a8d1",
+   "tests": [
+    "the bug's own reproduction table > 10 → 5, at the threshold: green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ef308d3e4c9a8849",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the bug's own reproduction table > 10 → 5, at the threshold: green"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the bug's own reproduction table > 10 → 5, at the threshold: green": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "17a2159f4994",
+   "tests": [
+    "identity is unique per element, or one entry accepts two findings > separates two same-named classes in different files",
+    "identity is unique per element, or one entry accepts two findings > reports a regression in one when its same-named sibling is larger"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c48125e2681ea560",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/a/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 10 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/b/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 20 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 20,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/a/big.ts::Big::methods",
+    "/src/b/big.ts::Big::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity is unique per element, or one entry accepts two findings > separates two same-named classes in different files",
+      "identity is unique per element, or one entry accepts two findings > reports a regression in one when its same-named sibling is larger"
+     ],
+     "executions": 2,
+     "byTest": {
+      "identity is unique per element, or one entry accepts two findings > separates two same-named classes in different files": 1,
+      "identity is unique per element, or one entry accepts two findings > reports a regression in one when its same-named sibling is larger": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "244d07e5e317",
+   "tests": [
+    "identity is unique per element, or one entry accepts two findings > reports a regression in one when its same-named sibling is larger"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "efc51fdd01223ffe",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/a/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 15 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 15,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/b/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 20 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 20,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/a/big.ts::Big::methods",
+    "/src/b/big.ts::Big::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity is unique per element, or one entry accepts two findings > reports a regression in one when its same-named sibling is larger"
+     ],
+     "executions": 1,
+     "byTest": {
+      "identity is unique per element, or one entry accepts two findings > reports a regression in one when its same-named sibling is larger": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c555b0e7152b",
+   "tests": [
+    "identity is unique per element, or one entry accepts two findings > does not red an unchanged sibling because the other one moved"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "277d5a2bcb5b9a9c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/a/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 20 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 20,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/b/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 10 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 10,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/a/big.ts::Big::methods",
+    "/src/b/big.ts::Big::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity is unique per element, or one entry accepts two findings > does not red an unchanged sibling because the other one moved"
+     ],
+     "executions": 2,
+     "byTest": {
+      "identity is unique per element, or one entry accepts two findings > does not red an unchanged sibling because the other one moved": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "26ab6dfed81e",
+   "tests": [
+    "identity is unique per element, or one entry accepts two findings > separates two same-named members of different classes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxParameters",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6c9d0a7d4b7c2a23",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with more than 2 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserRepo.save",
+     "file": "/src/repos.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "UserRepo.save has 3 parameters (max: 2) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class UserRepo { save(a: 1, b: 2, c: 3) {} }\n    2 | export class OrderRepo { save(a: 1, b: 2, c: 3, d: 4) {} }",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with more than 2 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderRepo.save",
+     "file": "/src/repos.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepo.save has 4 parameters (max: 2) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class UserRepo { save(a: 1, b: 2, c: 3) {} }\n  > 2 | export class OrderRepo { save(a: 1, b: 2, c: 3, d: 4) {} }",
+     "measured": 4,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/repos.ts::UserRepo.save::parameters",
+    "/src/repos.ts::OrderRepo.save::parameters"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity is unique per element, or one entry accepts two findings > separates two same-named members of different classes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "identity is unique per element, or one entry accepts two findings > separates two same-named members of different classes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9c4298b56bf0",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > maxMethods carries an identity and a measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07ec775de80dfe87",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 2 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 9 methods (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   a() {} b() {} c() {} d() {} e() {} f() {}\n    3 |   wide(p: 1, q: 2, r: 3) {}\n    4 |   long() {",
+     "measured": 9,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > maxMethods carries an identity and a measurement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > maxMethods carries an identity and a measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c60e1bfada98",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > maxClassLines carries an identity and a measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxClassLines",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07ec775de80dfe87",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 11 code lines (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   a() {} b() {} c() {} d() {} e() {} f() {}\n    3 |   wide(p: 1, q: 2, r: 3) {}\n    4 |   long() {",
+     "measured": 11,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big::lines"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > maxClassLines carries an identity and a measurement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > maxClassLines carries an identity and a measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "34235ea3c5ac",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > maxMethodLines carries an identity and a measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethodLines",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07ec775de80dfe87",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method longer than 1 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big.long",
+     "file": "/src/big.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Big.long has 5 code lines (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Big {\n    2 |   a() {} b() {} c() {} d() {} e() {} f() {}\n    3 |   wide(p: 1, q: 2, r: 3) {}\n  > 4 |   long() {\n    5 |     const x = 1\n    6 |     const y = 2\n    7 |     return x + y",
+     "measured": 5,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big.long::lines"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > maxMethodLines carries an identity and a measurement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > maxMethodLines carries an identity and a measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "807e86c98fd1",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > maxParameters carries an identity and a measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxParameters",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07ec775de80dfe87",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with more than 1 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big.wide",
+     "file": "/src/big.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Big.wide has 3 parameters (max: 1) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Big {\n    2 |   a() {} b() {} c() {} d() {} e() {} f() {}\n  > 3 |   wide(p: 1, q: 2, r: 3) {}\n    4 |   long() {\n    5 |     const x = 1\n    6 |     const y = 2",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big.wide::parameters"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > maxParameters carries an identity and a measurement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > maxParameters carries an identity and a measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0883e85984e7",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > maxCyclomaticComplexity carries an identity and a measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07ec775de80dfe87",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big.complex",
+     "file": "/src/big.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "Big.complex has cyclomatic complexity 3 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 |     const y = 2\n     7 |     return x + y\n     8 |   }\n  >  9 |   complex(n: number) { if (n) { return 1 } else if (n > 1) { return 2 } return 3 }\n    10 |   p1 = 1; p2 = 2; p3 = 3\n    11 | }\n    12 | export function wideFn(p: 1, q: 2, r: 3) {}",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big.complex::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > maxCyclomaticComplexity carries an identity and a measurement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > maxCyclomaticComplexity carries an identity and a measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e6e7d1a3b4df",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > maxFunctionLines carries an identity and a measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionLines",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07ec775de80dfe87",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 1 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "longFn",
+     "file": "/src/big.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "longFn has 5 code lines (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    10 |   p1 = 1; p2 = 2; p3 = 3\n    11 | }\n    12 | export function wideFn(p: 1, q: 2, r: 3) {}\n  > 13 | export function longFn() {\n    14 |   const x = 1\n    15 |   const y = 2\n    16 |   return x + y",
+     "measured": 5,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 1 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big.long",
+     "file": "/src/big.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Big.long has 5 code lines (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Big {\n    2 |   a() {} b() {} c() {} d() {} e() {} f() {}\n    3 |   wide(p: 1, q: 2, r: 3) {}\n  > 4 |   long() {\n    5 |     const x = 1\n    6 |     const y = 2\n    7 |     return x + y",
+     "measured": 5,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 12,
+   "identities": [
+    "/src/big.ts::longFn::lines",
+    "/src/big.ts::Big.long::lines"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > maxFunctionLines carries an identity and a measurement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > maxFunctionLines carries an identity and a measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4728377764bb",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > maxFunctionParameters carries an identity and a measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionParameters",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07ec775de80dfe87",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 1 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "wideFn",
+     "file": "/src/big.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "wideFn has 3 parameters (max: 1) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 |   complex(n: number) { if (n) { return 1 } else if (n > 1) { return 2 } return 3 }\n    10 |   p1 = 1; p2 = 2; p3 = 3\n    11 | }\n  > 12 | export function wideFn(p: 1, q: 2, r: 3) {}\n    13 | export function longFn() {\n    14 |   const x = 1\n    15 |   const y = 2",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 1 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big.wide",
+     "file": "/src/big.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Big.wide has 3 parameters (max: 1) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Big {\n    2 |   a() {} b() {} c() {} d() {} e() {} f() {}\n  > 3 |   wide(p: 1, q: 2, r: 3) {}\n    4 |   long() {\n    5 |     const x = 1\n    6 |     const y = 2",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 12,
+   "identities": [
+    "/src/big.ts::wideFn::parameters",
+    "/src/big.ts::Big.wide::parameters"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > maxFunctionParameters carries an identity and a measurement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > maxFunctionParameters carries an identity and a measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d3aac4f65ed5",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > maxFunctionComplexity carries an identity and a measurement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07ec775de80dfe87",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "complexFn",
+     "file": "/src/big.ts",
+     "line": 18,
+     "kind": "violation",
+     "message": "complexFn has cyclomatic complexity 3 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    15 |   const y = 2\n    16 |   return x + y\n    17 | }\n  > 18 | export function complexFn(n: number) { if (n) { return 1 } else if (n > 1) { return 2 } return 3 }",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big.complex",
+     "file": "/src/big.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "Big.complex has cyclomatic complexity 3 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 |     const y = 2\n     7 |     return x + y\n     8 |   }\n  >  9 |   complex(n: number) { if (n) { return 1 } else if (n > 1) { return 2 } return 3 }\n    10 |   p1 = 1; p2 = 2; p3 = 3\n    11 | }\n    12 | export function wideFn(p: 1, q: 2, r: 3) {}",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 12,
+   "identities": [
+    "/src/big.ts::complexFn::complexity",
+    "/src/big.ts::Big.complex::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > maxFunctionComplexity carries an identity and a measurement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > maxFunctionComplexity carries an identity and a measurement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "03ee41a5cd05",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > is stable while the measurement moves, for every site"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "80c4cce88387d3c5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 2 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 6 methods (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 6,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > is stable while the measurement moves, for every site"
+     ],
+     "executions": 2,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > is stable while the measurement moves, for every site": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "c2276160c294",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > is stable while the measurement moves, for every site"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9a8dbc0ad7ae12d6",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 2 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Big",
+     "file": "/src/big.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Big has 9 methods (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Big {\n    2 |   m0() {}\n    3 |   m1() {}\n    4 |   m2() {}",
+     "measured": 9,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/big.ts::Big::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > is stable while the measurement moves, for every site"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > is stable while the measurement moves, for every site": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "512edd2dba5a",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > haveMaxExports carries them too, though it builds its violation by hand"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMaxExports",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2e01c825160ce09e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have at most 1 export(s)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "barrel.ts",
+     "file": "/src/barrel.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "barrel.ts has 2 named export(s), exceeding the limit of 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": 2,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/barrel.ts::barrel.ts::named-exports"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > haveMaxExports carries them too, though it builds its violation by hand"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > haveMaxExports carries them too, though it builds its violation by hand": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2d7b0b2f50f5",
+   "tests": [
+    "every metric site carries the ratchet, not just maxMethods > separates two barrels with the same basename"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMaxExports",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ee70f318cdba4f70",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have at most 1 export(s)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts has 2 named export(s), exceeding the limit of 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": 2,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have at most 1 export(s)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts has 2 named export(s), exceeding the limit of 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": 2,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/a/index.ts::index.ts::named-exports",
+    "/src/b/index.ts::index.ts::named-exports"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every metric site carries the ratchet, not just maxMethods > separates two barrels with the same basename"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every metric site carries the ratchet, not just maxMethods > separates two barrels with the same basename": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "the bug's own reproduction table > 10 → 10, unchanged: green": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ],
+  "the bug's own reproduction table > 10 → 12, worse: RED": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ],
+  "the bug's own reproduction table > 10 → 8, better: green — the defect": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ],
+  "the bug's own reproduction table > 10 → 5, at the threshold: green": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ],
+  "the mechanism the ratchet rests on > stores the accepted measurement in the baseline file": [
+   "fn ts:helpers/baseline.ts#generateBaseline"
+  ],
+  "the mechanism the ratchet rests on > keeps accepting an older baseline that recorded no measurement": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ],
+  "identity is unique per element, or one entry accepts two findings > reports a regression in one when its same-named sibling is larger": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ],
+  "identity is unique per element, or one entry accepts two findings > does not red an unchanged sibling because the other one moved": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ]
+ }
+}

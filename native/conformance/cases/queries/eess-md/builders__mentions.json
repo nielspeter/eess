@@ -1,0 +1,8033 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/mentions.test.ts",
+ "corpora": {
+  "0eced7c3bbd37b34": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nA \\* and &copy; then bug 0001.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7a13d9bb454502e6",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0fde5332f430bbc3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee bug 0001.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e9652bae25ee6a53",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "17c3c48a97808e2e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[bug 0001 is](./bugs/0002-b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e4bb69a27160cc86",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1d8ff6a3c00a0967": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee **bug** 0001.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c6f290ac81e3408b",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "25f49a5954498c04": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee bug\n0001.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/04d08d927645bdb2",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "283b2e1f8191f221": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[0002 — bug 0001 is quoted](#board)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d9c388fc43e436c6",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "287867459ed59444": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n[x <b>y</b> bug 0001](./b.md) [x\\\ny bug 0002](./c.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/fb81e894a790e390",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "334d00193d193e45": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\r\n\r\nfirst line\r\nthen bug 0001 here\r\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c2703112bf008ed7",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3c23e6778cc2ff3a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n&bug0001;bug0001;\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ec59c66c038098ed",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3fc66fe2f2951768": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n[see bug 0001](./b.md); plan [0002](./c.md).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/764463fb602b7ef4",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "429a20fe38d37e3e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n[bug 0001](./b)\n",
+      "b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/561174fd2499aad6",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "5078469c4fa56d44": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ZAMurx",
+      "roots": [
+       "docs/**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ZAMurx",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[bug 0001](https://example.com/1) [bug 0002](#a) [bug 0003](./b.md)\n[bug 0004](./c.txt) [bug 0005](./folder/) [bug 0006](./gone.md)\n",
+    "docs/b.md": "# B\n",
+    "docs/c.txt": "c\n",
+    "docs/folder/x.txt": "x\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/b.md",
+    "docs/c.txt",
+    "docs/folder/x.txt"
+   ]
+  },
+  "64f6811e0a1e57b8": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[0002 see bug 0001](./bugs/0002-b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ae9076158b119d68",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "65a66a509c7481a4": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[bug 0001](./bugs/0003-c.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/610cb0e7e5d241b3",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6c949bcab9a29f68": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nAt &amp; then bug 0001.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/84f7e05996e3ff4c",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "82f7e496ef31caed": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n> first line\n> then bug 0001 here\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/bced635be36a5b49",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8a14bd4d5769dc43": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee bug 0001 here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/806b02f73e239f6d",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8bfd8538deaccad4": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[`bug 0001`](./bugs/0003-c.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1e00847c835a3264",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9962d4481524f0af": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[bug 0001.](./bugs/0006-f.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/09d16aaf094f1ecd",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a2282f1140f45ff5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "a.md": "# A\n\n[0002 — bug 0001 is quoted](./work/bugs/0002-b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ca30c0f42e323460",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "aa0b3d0da4b6d911": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[Bug 0002 — bug 0001 is quoted](./bugs/0002-b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/43eb0c64e7d760bb",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "aa739b34c694c5cd": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[0002 — bug 0001 is quoted](./bugs/0009-gone.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/119f29a52b52ff0f",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b2bd7d82ebbea998": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee bug&#32;0001.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9ad8e1f627384afa",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b59998710759f193": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee bug 0001 and plan 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7756b5399afa49d4",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "be3718a03e36939b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/91459b1859a5ed0a",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "bf17c247415d5e10": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n- first line\n  then bug 0001 here\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/332b202122e66331",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c095bd25c0a38862": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nbug 0001, bug 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3bc562bdaaa7ff62",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c543555affb90807": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nThis is about bug\n0002 and more.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6661b72405e73d7d",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d1f2b75bbdaf3b7b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee [**bug** 0001 in `x.ts`](./b.md).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8032a13c91209778",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "dc22adceffc376d9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[0002 — bug 0001 is quoted](./bugs/0002-b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/43a7c3fff9adb26e",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "de347a2b4ba7dea6": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n[here](./b.md \"bug 0001\").\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/bfd599c31f6b3bc7",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ea021545c640cde1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nbug 0001 and ADR-009.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8b4d2dd2dc1cbfbf",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "edfc3d69ecb9dae2": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nThis is about bug\\\n0002 and more.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c0780b036032cc76",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f89781c1f1b3b639": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[bug 0001 is quoted](./bugs/0002-b.md \"bug 0009\")\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/71211c5e4d9d7882",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fbc916ab83ff54da": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/bugs/0001-a.md": "# Bug 0001: one\n",
+      "work/bugs/0002-b.md": "# Bug 0002: bug 0001 is *Quoted*\n",
+      "work/bugs/0003-c.md": "# Bug 0003: bug 0001\n",
+      "work/bugs/0005-e.md": "# Bug 0005: 0003 — bug 0001 x\n",
+      "work/bugs/0006-f.md": "# Bug 0006: bug 0001.\n",
+      "work/board.md": "# Board\n\n[0005 — 0003 — bug 0001 x](./bugs/0005-e.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/57f49121e66ff5cb",
+   "documents": [
+    {
+     "relPath": "work/board.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0005-e.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/bugs/0006-f.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fc4e44be6b6fd539": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nx &bug0001;bug0001@example.com\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ec69f7c7b75bdd9f",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "9fa62047d3b2",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): what is a mention, and where it sits > a mention broken by a soft line break is found by the caller's \\s+ and missed by its [ -]"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c543555affb90807"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug\n0002",
+      "groups": {
+       "kind": "bug",
+       "n": "0002"
+      },
+      "inCode": false,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/6661b72405e73d7d/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "c543555affb90807"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3ae701e05f0d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): what is a mention, and where it sits > a mention broken by a soft line break is found by the caller's \\s+ and missed by its [ -]"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c543555affb90807"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?[ -](?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "c543555affb90807"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "61fe6611e385",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): what is a mention, and where it sits > a mention across a hard line break is found"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "edfc3d69ecb9dae2"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug\n0002",
+      "groups": {
+       "kind": "bug",
+       "n": "0002"
+      },
+      "inCode": false,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/c0780b036032cc76/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "edfc3d69ecb9dae2"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "5b5c7e0becc5",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): what is a mention, and where it sits > a caller's sticky flag is dropped: a mention is found anywhere in a run"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8a14bd4d5769dc43"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug\\s+\\d{4}\\b",
+         "flags": "y"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {},
+      "inCode": false,
+      "span": {
+       "start": 9,
+       "end": 17
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/806b02f73e239f6d/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "8a14bd4d5769dc43"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "0883eb053cfd",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): what is a mention, and where it sits > groups carries named captures and omits a group that did not take part"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ea021545c640cde1"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?:(?<kind>bug)\\s+(?<n>\\d{4})|(?<adr>ADR)-(?<num>\\d{3}))\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 5,
+       "end": 13
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/8b4d2dd2dc1cbfbf/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "ADR-009",
+      "groups": {
+       "adr": "ADR",
+       "num": "009"
+      },
+      "inCode": false,
+      "span": {
+       "start": 18,
+       "end": 25
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/8b4d2dd2dc1cbfbf/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "ea021545c640cde1"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "220b9a23429c",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): what is a mention, and where it sits > a caller's g pattern used twice gives the same elements, and its lastIndex is left alone"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c095bd25c0a38862"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 5,
+       "end": 13
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/3bc562bdaaa7ff62/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "bug 0002",
+      "groups": {
+       "kind": "bug",
+       "n": "0002"
+      },
+      "inCode": false,
+      "span": {
+       "start": 15,
+       "end": 23
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/3bc562bdaaa7ff62/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "c095bd25c0a38862"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "e63c88182316",
+   "function": "mentions",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): it fails closed > a pattern matching the empty string is an ArchConfigError at build, saying so"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "be3718a03e36939b"
+       },
+       {
+        "pattern": {
+         "regex": "x*",
+         "flags": "g"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: mentions: the pattern /x*/g matches the empty string, so every position in every document would be a mention. Write a pattern that needs at least one character.",
+   "corpora": [
+    "be3718a03e36939b"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "5ea3089083bc",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): it fails closed > a pattern that matches an empty string only when run is an ArchConfigError naming where"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0fde5332f430bbc3"
+       },
+       {
+        "pattern": {
+         "regex": "(?=bug)|zzz",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "select",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "identify"
+        ],
+        "data": {
+         "label": "m"
+        },
+        "sources": {
+         "identify": "(m) => ({ name: m.text })"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: mentions: the pattern /(?=bug)|zzz/g matched an empty string at offset 4 of \"See bug 0001.\", so it cannot say where a mention is. Write a pattern that needs at least one character.",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "0fde5332f430bbc3"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "66b788865a66",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): where a mention's link points (plan 0549) > link.text is the link's whole text, joined across emphasis and inline code as a heading's is"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d1f2b75bbdaf3b7b"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "link": {
+       "url": "./b.md",
+       "text": "bug 0001 in `x.ts`",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "b.md"
+        ]
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/8032a13c91209778/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "d1f2b75bbdaf3b7b"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "8cb634201d64",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): where a mention's link points (plan 0549) > link.offset is where the mention starts in the text, and absent when it starts before the link"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3fc66fe2f2951768"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 10,
+       "end": 18
+      },
+      "link": {
+       "url": "./b.md",
+       "text": "see bug 0001",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "b.md"
+        ]
+       },
+       "offset": 4
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/764463fb602b7ef4/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "plan 0002",
+      "groups": {
+       "kind": "plan",
+       "n": "0002"
+      },
+      "inCode": false,
+      "link": {
+       "url": "./c.md",
+       "text": "0002",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "c.md"
+        ]
+       }
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/764463fb602b7ef4/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "3fc66fe2f2951768"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "09334d19726b",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): where a mention's link points (plan 0549) > link.offset is absent when the link holds inline HTML or a hard line break"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "287867459ed59444"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 17,
+       "end": 25
+      },
+      "link": {
+       "url": "./b.md",
+       "text": "x <b>y</b> bug 0001",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "b.md"
+        ]
+       }
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/fb81e894a790e390/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 4,
+      "text": "bug 0002",
+      "groups": {
+       "kind": "bug",
+       "n": "0002"
+      },
+      "inCode": false,
+      "span": {
+       "start": 41,
+       "end": 49
+      },
+      "link": {
+       "url": "./c.md",
+       "text": "xy bug 0002",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "c.md"
+        ]
+       }
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/fb81e894a790e390/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "287867459ed59444"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a9e5537e12ce",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): where a mention's link points (plan 0549) > a mention in a link's title is linked, with no offset in the link's text"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "de347a2b4ba7dea6"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "link": {
+       "url": "./b.md",
+       "text": "here",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "b.md"
+        ]
+       }
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/bfd599c31f6b3bc7/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "de347a2b4ba7dea6"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "2f92044d2940",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): where a mention's link points (plan 0549) > link.target is each of the six kinds: external, a #fragment, a document, a file outside the corpus, a directory, missing"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5078469c4fa56d44"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "docs/a.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 6,
+       "end": 14
+      },
+      "link": {
+       "url": "https://example.com/1",
+       "text": "bug 0001",
+       "target": {
+        "kind": "external"
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/tmp/eess-md-tree-ZAMurx/docs/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "bug 0002",
+      "groups": {
+       "kind": "bug",
+       "n": "0002"
+      },
+      "inCode": false,
+      "span": {
+       "start": 40,
+       "end": 48
+      },
+      "link": {
+       "url": "#a",
+       "text": "bug 0002",
+       "target": {
+        "kind": "self",
+        "fragment": {
+         "kind": "found"
+        }
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/tmp/eess-md-tree-ZAMurx/docs/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "bug 0003",
+      "groups": {
+       "kind": "bug",
+       "n": "0003"
+      },
+      "inCode": false,
+      "span": {
+       "start": 55,
+       "end": 63
+      },
+      "link": {
+       "url": "./b.md",
+       "text": "bug 0003",
+       "target": {
+        "kind": "document",
+        "path": "docs/b.md",
+        "doc": {
+         "$document": "docs/b.md",
+         "file": "/tmp/eess-md-tree-ZAMurx/docs/b.md",
+         "frozen": false
+        }
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/tmp/eess-md-tree-ZAMurx/docs/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 4,
+      "text": "bug 0004",
+      "groups": {
+       "kind": "bug",
+       "n": "0004"
+      },
+      "inCode": false,
+      "span": {
+       "start": 74,
+       "end": 82
+      },
+      "link": {
+       "url": "./c.txt",
+       "text": "bug 0004",
+       "target": {
+        "kind": "not-in-corpus",
+        "path": "docs/c.txt",
+        "reasons": [
+         "not-markdown",
+         "outside-roots"
+        ]
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/tmp/eess-md-tree-ZAMurx/docs/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 4,
+      "text": "bug 0005",
+      "groups": {
+       "kind": "bug",
+       "n": "0005"
+      },
+      "inCode": false,
+      "span": {
+       "start": 94,
+       "end": 102
+      },
+      "link": {
+       "url": "./folder/",
+       "text": "bug 0005",
+       "target": {
+        "kind": "directory",
+        "path": "docs/folder"
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/tmp/eess-md-tree-ZAMurx/docs/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 4,
+      "text": "bug 0006",
+      "groups": {
+       "kind": "bug",
+       "n": "0006"
+      },
+      "inCode": false,
+      "span": {
+       "start": 116,
+       "end": 124
+      },
+      "link": {
+       "url": "./gone.md",
+       "text": "bug 0006",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "docs/gone.md"
+        ]
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/tmp/eess-md-tree-ZAMurx/docs/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "5078469c4fa56d44"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "47edde38a369",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): where a mention's link points (plan 0549) > an extensionless link is a document under the resolve option that tries .md, and missing without it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "429a20fe38d37e3e"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        },
+        "resolve": {
+         "tryExtensions": [
+          ".md"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "a.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 6,
+       "end": 14
+      },
+      "link": {
+       "url": "./b",
+       "text": "bug 0001",
+       "target": {
+        "kind": "document",
+        "path": "b.md",
+        "doc": {
+         "$document": "b.md",
+         "file": "/__eess_text_corpus__/561174fd2499aad6/b.md",
+         "frozen": false
+        }
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/561174fd2499aad6/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "429a20fe38d37e3e"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "5274a6e5f1b4",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): where a mention's link points (plan 0549) > an extensionless link is a document under the resolve option that tries .md, and missing without it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "429a20fe38d37e3e"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "a.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 6,
+       "end": 14
+      },
+      "link": {
+       "url": "./b",
+       "text": "bug 0001",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "b"
+        ]
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/561174fd2499aad6/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "429a20fe38d37e3e"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ac807c3d357a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > a link whose text is its target's title less the prefixes is exempt, letter case and markup aside"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dc22adceffc376d9"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 17,
+       "end": 25
+      },
+      "link": {
+       "url": "./bugs/0002-b.md",
+       "text": "0002 — bug 0001 is quoted",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0002-b.md",
+        "doc": {
+         "$document": "work/bugs/0002-b.md",
+         "file": "/__eess_text_corpus__/43a7c3fff9adb26e/work/bugs/0002-b.md",
+         "frozen": false
+        }
+       },
+       "offset": 7
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/43a7c3fff9adb26e/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "dc22adceffc376d9"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "4af60cd71e48",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > a link whose text is its target's title less the prefixes is exempt, letter case and markup aside"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^\\d{4} — ",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 17,
+      "end": 25
+     },
+     "link": {
+      "url": "./bugs/0002-b.md",
+      "text": "0002 — bug 0001 is quoted",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0002-b.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/43a7c3fff9adb26e/work/bugs/0002-b.md",
+        "relPath": "work/bugs/0002-b.md",
+        "frozen": false,
+        "text": "# Bug 0002: bug 0001 is *Quoted*\n",
+        "sections": [
+         {
+          "name": "Bug 0002: bug 0001 is Quoted",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002: bug 0001 is ",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              }
+             }
+            },
+            {
+             "type": "emphasis",
+             "children": [
+              {
+               "type": "text",
+               "value": "Quoted",
+               "position": {
+                "start": {
+                 "line": 1,
+                 "column": 26,
+                 "offset": 25
+                },
+                "end": {
+                 "line": 1,
+                 "column": 32,
+                 "offset": 31
+                }
+               }
+              }
+             ],
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              },
+              "end": {
+               "line": 1,
+               "column": 33,
+               "offset": 32
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 33,
+             "offset": 32
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 33
+          }
+         }
+        }
+       }
+      },
+      "offset": 7
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/43a7c3fff9adb26e/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[0002 — bug 0001 is quoted](./bugs/0002-b.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0002-b.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "0002 — bug 0001 is quoted",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 27,
+               "offset": 35
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 46,
+             "offset": 54
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 46,
+           "offset": 54
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 55
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": true,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ad44a180752a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 1: a link to itself or to no corpus document is never exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "283b2e1f8191f221"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 17,
+       "end": 25
+      },
+      "link": {
+       "url": "#board",
+       "text": "0002 — bug 0001 is quoted",
+       "target": {
+        "kind": "self",
+        "fragment": {
+         "kind": "found"
+        }
+       },
+       "offset": 7
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/d9c388fc43e436c6/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "283b2e1f8191f221"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "45713d33d169",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 1: a link to itself or to no corpus document is never exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^\\d{4} — ",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 17,
+      "end": 25
+     },
+     "link": {
+      "url": "#board",
+      "text": "0002 — bug 0001 is quoted",
+      "target": {
+       "kind": "self",
+       "fragment": {
+        "kind": "found"
+       }
+      },
+      "offset": 7
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/d9c388fc43e436c6/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[0002 — bug 0001 is quoted](#board)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "#board",
+           "children": [
+            {
+             "type": "text",
+             "value": "0002 — bug 0001 is quoted",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 27,
+               "offset": 35
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 36,
+             "offset": 44
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 36,
+           "offset": 44
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 45
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": false,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "23415dc62512",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 1: a link to itself or to no corpus document is never exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "aa739b34c694c5cd"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 17,
+       "end": 25
+      },
+      "link": {
+       "url": "./bugs/0009-gone.md",
+       "text": "0002 — bug 0001 is quoted",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "work/bugs/0009-gone.md"
+        ]
+       },
+       "offset": 7
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/119f29a52b52ff0f/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "aa739b34c694c5cd"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3029b49657f7",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 1: a link to itself or to no corpus document is never exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^\\d{4} — ",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 17,
+      "end": 25
+     },
+     "link": {
+      "url": "./bugs/0009-gone.md",
+      "text": "0002 — bug 0001 is quoted",
+      "target": {
+       "kind": "missing",
+       "tried": [
+        "work/bugs/0009-gone.md"
+       ]
+      },
+      "offset": 7
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/119f29a52b52ff0f/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[0002 — bug 0001 is quoted](./bugs/0009-gone.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0009-gone.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "0002 — bug 0001 is quoted",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 27,
+               "offset": 35
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 49,
+             "offset": 57
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 49,
+           "offset": 57
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 58
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": false,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "c449ce4f24ef",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 2: a mention that is the link's whole text is never exempt, though it equals the title"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "65a66a509c7481a4"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 10,
+       "end": 18
+      },
+      "link": {
+       "url": "./bugs/0003-c.md",
+       "text": "bug 0001",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0003-c.md",
+        "doc": {
+         "$document": "work/bugs/0003-c.md",
+         "file": "/__eess_text_corpus__/610cb0e7e5d241b3/work/bugs/0003-c.md",
+         "frozen": false
+        }
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/610cb0e7e5d241b3/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "65a66a509c7481a4"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "2f675d3e93e8",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 2: a mention that is the link's whole text is never exempt, though it equals the title"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^\\d{4} — ",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 10,
+      "end": 18
+     },
+     "link": {
+      "url": "./bugs/0003-c.md",
+      "text": "bug 0001",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0003-c.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/610cb0e7e5d241b3/work/bugs/0003-c.md",
+        "relPath": "work/bugs/0003-c.md",
+        "frozen": false,
+        "text": "# Bug 0003: bug 0001\n",
+        "sections": [
+         {
+          "name": "Bug 0003: bug 0001",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0003: bug 0001",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 21,
+               "offset": 20
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 21,
+             "offset": 20
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 21
+          }
+         }
+        }
+       }
+      },
+      "offset": 0
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/610cb0e7e5d241b3/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[bug 0001](./bugs/0003-c.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0003-c.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "bug 0001",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 10,
+               "offset": 18
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 29,
+             "offset": 37
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 29,
+           "offset": 37
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 38
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": false,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "1320f6b72cdc",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 2: a mention that is the link's whole text is never exempt, though it equals the title"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8bfd8538deaccad4"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": true,
+      "link": {
+       "url": "./bugs/0003-c.md",
+       "text": "`bug 0001`",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0003-c.md",
+        "doc": {
+         "$document": "work/bugs/0003-c.md",
+         "file": "/__eess_text_corpus__/1e00847c835a3264/work/bugs/0003-c.md",
+         "frozen": false
+        }
+       },
+       "offset": 1
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/1e00847c835a3264/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "8bfd8538deaccad4"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "31cba8b5af6e",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 2: a mention that is the link's whole text is never exempt, though it equals the title"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^\\d{4} — ",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": true,
+     "link": {
+      "url": "./bugs/0003-c.md",
+      "text": "`bug 0001`",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0003-c.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/1e00847c835a3264/work/bugs/0003-c.md",
+        "relPath": "work/bugs/0003-c.md",
+        "frozen": false,
+        "text": "# Bug 0003: bug 0001\n",
+        "sections": [
+         {
+          "name": "Bug 0003: bug 0001",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0003: bug 0001",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 21,
+               "offset": 20
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 21,
+             "offset": 20
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 21
+          }
+         }
+        }
+       }
+      },
+      "offset": 1
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/1e00847c835a3264/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[`bug 0001`](./bugs/0003-c.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0003-c.md",
+           "children": [
+            {
+             "type": "inlineCode",
+             "value": "bug 0001",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 12,
+               "offset": 20
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 31,
+             "offset": 39
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 31,
+           "offset": 39
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 40
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": false,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "b82e0683501a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 2: punctuation is not more than the mention"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9962d4481524f0af"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 10,
+       "end": 18
+      },
+      "link": {
+       "url": "./bugs/0006-f.md",
+       "text": "bug 0001.",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0006-f.md",
+        "doc": {
+         "$document": "work/bugs/0006-f.md",
+         "file": "/__eess_text_corpus__/09d16aaf094f1ecd/work/bugs/0006-f.md",
+         "frozen": false
+        }
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/09d16aaf094f1ecd/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9962d4481524f0af"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "388f7879da05",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 2: punctuation is not more than the mention"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^\\d{4} — ",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 10,
+      "end": 18
+     },
+     "link": {
+      "url": "./bugs/0006-f.md",
+      "text": "bug 0001.",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0006-f.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/09d16aaf094f1ecd/work/bugs/0006-f.md",
+        "relPath": "work/bugs/0006-f.md",
+        "frozen": false,
+        "text": "# Bug 0006: bug 0001.\n",
+        "sections": [
+         {
+          "name": "Bug 0006: bug 0001.",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0006: bug 0001.",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 22,
+               "offset": 21
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 22,
+             "offset": 21
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 22
+          }
+         }
+        }
+       }
+      },
+      "offset": 0
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/09d16aaf094f1ecd/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[bug 0001.](./bugs/0006-f.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0006-f.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "bug 0001.",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 11,
+               "offset": 19
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 30,
+             "offset": 38
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 30,
+           "offset": 38
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 39
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": false,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "00fe0acfb9b3",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 3: equality, not containment: a stamp that is part of the title is not exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "17c3c48a97808e2e"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 10,
+       "end": 18
+      },
+      "link": {
+       "url": "./bugs/0002-b.md",
+       "text": "bug 0001 is",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0002-b.md",
+        "doc": {
+         "$document": "work/bugs/0002-b.md",
+         "file": "/__eess_text_corpus__/e4bb69a27160cc86/work/bugs/0002-b.md",
+         "frozen": false
+        }
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/e4bb69a27160cc86/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "17c3c48a97808e2e"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "751cf3329d76",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 3: equality, not containment: a stamp that is part of the title is not exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^\\d{4} — ",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 10,
+      "end": 18
+     },
+     "link": {
+      "url": "./bugs/0002-b.md",
+      "text": "bug 0001 is",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0002-b.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/e4bb69a27160cc86/work/bugs/0002-b.md",
+        "relPath": "work/bugs/0002-b.md",
+        "frozen": false,
+        "text": "# Bug 0002: bug 0001 is *Quoted*\n",
+        "sections": [
+         {
+          "name": "Bug 0002: bug 0001 is Quoted",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002: bug 0001 is ",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              }
+             }
+            },
+            {
+             "type": "emphasis",
+             "children": [
+              {
+               "type": "text",
+               "value": "Quoted",
+               "position": {
+                "start": {
+                 "line": 1,
+                 "column": 26,
+                 "offset": 25
+                },
+                "end": {
+                 "line": 1,
+                 "column": 32,
+                 "offset": 31
+                }
+               }
+              }
+             ],
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              },
+              "end": {
+               "line": 1,
+               "column": 33,
+               "offset": 32
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 33,
+             "offset": 32
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 33
+          }
+         }
+        }
+       }
+      },
+      "offset": 0
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/e4bb69a27160cc86/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[bug 0001 is](./bugs/0002-b.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0002-b.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "bug 0001 is",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 13,
+               "offset": 21
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 32,
+             "offset": 40
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 32,
+           "offset": 40
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 41
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": false,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "27a06a817e14",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 3: equality, not containment: a stamp that is part of the title is not exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "64f6811e0a1e57b8"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 19,
+       "end": 27
+      },
+      "link": {
+       "url": "./bugs/0002-b.md",
+       "text": "0002 see bug 0001",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0002-b.md",
+        "doc": {
+         "$document": "work/bugs/0002-b.md",
+         "file": "/__eess_text_corpus__/ae9076158b119d68/work/bugs/0002-b.md",
+         "frozen": false
+        }
+       },
+       "offset": 9
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/ae9076158b119d68/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "64f6811e0a1e57b8"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "306f5d4cfebd",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 3: equality, not containment: a stamp that is part of the title is not exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^\\d{4} — ",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 19,
+      "end": 27
+     },
+     "link": {
+      "url": "./bugs/0002-b.md",
+      "text": "0002 see bug 0001",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0002-b.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/ae9076158b119d68/work/bugs/0002-b.md",
+        "relPath": "work/bugs/0002-b.md",
+        "frozen": false,
+        "text": "# Bug 0002: bug 0001 is *Quoted*\n",
+        "sections": [
+         {
+          "name": "Bug 0002: bug 0001 is Quoted",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002: bug 0001 is ",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              }
+             }
+            },
+            {
+             "type": "emphasis",
+             "children": [
+              {
+               "type": "text",
+               "value": "Quoted",
+               "position": {
+                "start": {
+                 "line": 1,
+                 "column": 26,
+                 "offset": 25
+                },
+                "end": {
+                 "line": 1,
+                 "column": 32,
+                 "offset": 31
+                }
+               }
+              }
+             ],
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              },
+              "end": {
+               "line": 1,
+               "column": 33,
+               "offset": 32
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 33,
+             "offset": 32
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 33
+          }
+         }
+        }
+       }
+      },
+      "offset": 9
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/ae9076158b119d68/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[0002 see bug 0001](./bugs/0002-b.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0002-b.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "0002 see bug 0001",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 19,
+               "offset": 27
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 38,
+             "offset": 46
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 38,
+           "offset": 46
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 47
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": false,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "02fdd2c13ad6",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 4: a mention inside the stripped prefix is not exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "aa0b3d0da4b6d911"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "Bug 0002",
+      "groups": {
+       "kind": "Bug",
+       "n": "0002"
+      },
+      "inCode": false,
+      "span": {
+       "start": 10,
+       "end": 18
+      },
+      "link": {
+       "url": "./bugs/0002-b.md",
+       "text": "Bug 0002 — bug 0001 is quoted",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0002-b.md",
+        "doc": {
+         "$document": "work/bugs/0002-b.md",
+         "file": "/__eess_text_corpus__/43eb0c64e7d760bb/work/bugs/0002-b.md",
+         "frozen": false
+        }
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/43eb0c64e7d760bb/work/board.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 21,
+       "end": 29
+      },
+      "link": {
+       "url": "./bugs/0002-b.md",
+       "text": "Bug 0002 — bug 0001 is quoted",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0002-b.md",
+        "doc": {
+         "$document": "work/bugs/0002-b.md",
+         "file": "/__eess_text_corpus__/43eb0c64e7d760bb/work/bugs/0002-b.md",
+         "frozen": false
+        }
+       },
+       "offset": 11
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/43eb0c64e7d760bb/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "aa0b3d0da4b6d911"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "86a305446bbd",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 4: a mention inside the stripped prefix is not exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^Bug \\d{4} — ",
+         "flags": "i"
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "Bug 0002",
+     "groups": {
+      "kind": "Bug",
+      "n": "0002"
+     },
+     "inCode": false,
+     "span": {
+      "start": 10,
+      "end": 18
+     },
+     "link": {
+      "url": "./bugs/0002-b.md",
+      "text": "Bug 0002 — bug 0001 is quoted",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0002-b.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/43eb0c64e7d760bb/work/bugs/0002-b.md",
+        "relPath": "work/bugs/0002-b.md",
+        "frozen": false,
+        "text": "# Bug 0002: bug 0001 is *Quoted*\n",
+        "sections": [
+         {
+          "name": "Bug 0002: bug 0001 is Quoted",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002: bug 0001 is ",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              }
+             }
+            },
+            {
+             "type": "emphasis",
+             "children": [
+              {
+               "type": "text",
+               "value": "Quoted",
+               "position": {
+                "start": {
+                 "line": 1,
+                 "column": 26,
+                 "offset": 25
+                },
+                "end": {
+                 "line": 1,
+                 "column": 32,
+                 "offset": 31
+                }
+               }
+              }
+             ],
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              },
+              "end": {
+               "line": 1,
+               "column": 33,
+               "offset": 32
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 33,
+             "offset": 32
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 33
+          }
+         }
+        }
+       }
+      },
+      "offset": 0
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/43eb0c64e7d760bb/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[Bug 0002 — bug 0001 is quoted](./bugs/0002-b.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0002-b.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002 — bug 0001 is quoted",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 31,
+               "offset": 39
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 50,
+             "offset": 58
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 50,
+           "offset": 58
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 59
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": false,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "52ef233114ac",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 4: a mention inside the stripped prefix is not exempt"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^Bug \\d{4} — ",
+         "flags": "i"
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 21,
+      "end": 29
+     },
+     "link": {
+      "url": "./bugs/0002-b.md",
+      "text": "Bug 0002 — bug 0001 is quoted",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0002-b.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/43eb0c64e7d760bb/work/bugs/0002-b.md",
+        "relPath": "work/bugs/0002-b.md",
+        "frozen": false,
+        "text": "# Bug 0002: bug 0001 is *Quoted*\n",
+        "sections": [
+         {
+          "name": "Bug 0002: bug 0001 is Quoted",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002: bug 0001 is ",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              }
+             }
+            },
+            {
+             "type": "emphasis",
+             "children": [
+              {
+               "type": "text",
+               "value": "Quoted",
+               "position": {
+                "start": {
+                 "line": 1,
+                 "column": 26,
+                 "offset": 25
+                },
+                "end": {
+                 "line": 1,
+                 "column": 32,
+                 "offset": 31
+                }
+               }
+              }
+             ],
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              },
+              "end": {
+               "line": 1,
+               "column": 33,
+               "offset": 32
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 33,
+             "offset": 32
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 33
+          }
+         }
+        }
+       }
+      },
+      "offset": 11
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/43eb0c64e7d760bb/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[Bug 0002 — bug 0001 is quoted](./bugs/0002-b.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0002-b.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002 — bug 0001 is quoted",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 31,
+               "offset": 39
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 50,
+             "offset": 58
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 50,
+           "offset": 58
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 59
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": true,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d915cfd4ae14",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 4: a mention in the link's title is not exempt, though the link's text is the target's title"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f89781c1f1b3b639"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 10,
+       "end": 18
+      },
+      "link": {
+       "url": "./bugs/0002-b.md",
+       "text": "bug 0001 is quoted",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0002-b.md",
+        "doc": {
+         "$document": "work/bugs/0002-b.md",
+         "file": "/__eess_text_corpus__/71211c5e4d9d7882/work/bugs/0002-b.md",
+         "frozen": false
+        }
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/71211c5e4d9d7882/work/board.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "bug 0009",
+      "groups": {
+       "kind": "bug",
+       "n": "0009"
+      },
+      "inCode": false,
+      "link": {
+       "url": "./bugs/0002-b.md",
+       "text": "bug 0001 is quoted",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0002-b.md",
+        "doc": {
+         "$document": "work/bugs/0002-b.md",
+         "file": "/__eess_text_corpus__/71211c5e4d9d7882/work/bugs/0002-b.md",
+         "frozen": false
+        }
+       }
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/71211c5e4d9d7882/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "f89781c1f1b3b639"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "c1265b715cb2",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 4: a mention in the link's title is not exempt, though the link's text is the target's title"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^$",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 10,
+      "end": 18
+     },
+     "link": {
+      "url": "./bugs/0002-b.md",
+      "text": "bug 0001 is quoted",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0002-b.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/71211c5e4d9d7882/work/bugs/0002-b.md",
+        "relPath": "work/bugs/0002-b.md",
+        "frozen": false,
+        "text": "# Bug 0002: bug 0001 is *Quoted*\n",
+        "sections": [
+         {
+          "name": "Bug 0002: bug 0001 is Quoted",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002: bug 0001 is ",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              }
+             }
+            },
+            {
+             "type": "emphasis",
+             "children": [
+              {
+               "type": "text",
+               "value": "Quoted",
+               "position": {
+                "start": {
+                 "line": 1,
+                 "column": 26,
+                 "offset": 25
+                },
+                "end": {
+                 "line": 1,
+                 "column": 32,
+                 "offset": 31
+                }
+               }
+              }
+             ],
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              },
+              "end": {
+               "line": 1,
+               "column": 33,
+               "offset": 32
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 33,
+             "offset": 32
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 33
+          }
+         }
+        }
+       }
+      },
+      "offset": 0
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/71211c5e4d9d7882/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[bug 0001 is quoted](./bugs/0002-b.md \"bug 0009\")\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": "bug 0009",
+           "url": "./bugs/0002-b.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "bug 0001 is quoted",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 20,
+               "offset": 28
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 50,
+             "offset": 58
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 50,
+           "offset": 58
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 59
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": true,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "b07256a1f09d",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > clause 4: a mention in the link's title is not exempt, though the link's text is the target's title"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^$",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0009",
+     "groups": {
+      "kind": "bug",
+      "n": "0009"
+     },
+     "inCode": false,
+     "link": {
+      "url": "./bugs/0002-b.md",
+      "text": "bug 0001 is quoted",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0002-b.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/71211c5e4d9d7882/work/bugs/0002-b.md",
+        "relPath": "work/bugs/0002-b.md",
+        "frozen": false,
+        "text": "# Bug 0002: bug 0001 is *Quoted*\n",
+        "sections": [
+         {
+          "name": "Bug 0002: bug 0001 is Quoted",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002: bug 0001 is ",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              }
+             }
+            },
+            {
+             "type": "emphasis",
+             "children": [
+              {
+               "type": "text",
+               "value": "Quoted",
+               "position": {
+                "start": {
+                 "line": 1,
+                 "column": 26,
+                 "offset": 25
+                },
+                "end": {
+                 "line": 1,
+                 "column": 32,
+                 "offset": 31
+                }
+               }
+              }
+             ],
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              },
+              "end": {
+               "line": 1,
+               "column": 33,
+               "offset": 32
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 33,
+             "offset": 32
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 33
+          }
+         }
+        }
+       }
+      }
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/71211c5e4d9d7882/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[bug 0001 is quoted](./bugs/0002-b.md \"bug 0009\")\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": "bug 0009",
+           "url": "./bugs/0002-b.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "bug 0001 is quoted",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 20,
+               "offset": 28
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 50,
+             "offset": 58
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 50,
+           "offset": 58
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 59
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": false,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "07985d9eb12e",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > a prefix strips once, at the start"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fbc916ab83ff54da"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/board.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 24,
+       "end": 32
+      },
+      "link": {
+       "url": "./bugs/0005-e.md",
+       "text": "0005 — 0003 — bug 0001 x",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0005-e.md",
+        "doc": {
+         "$document": "work/bugs/0005-e.md",
+         "file": "/__eess_text_corpus__/57f49121e66ff5cb/work/bugs/0005-e.md",
+         "frozen": false
+        }
+       },
+       "offset": 14
+      },
+      "doc": {
+       "$document": "work/board.md",
+       "file": "/__eess_text_corpus__/57f49121e66ff5cb/work/board.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "fbc916ab83ff54da"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ada134de0bb5",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > a prefix strips once, at the start"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "^\\d{4} — ",
+         "flags": ""
+        },
+        "titlePrefix": {
+         "regex": "^(Bug|Plan) \\d{4}: ",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 24,
+      "end": 32
+     },
+     "link": {
+      "url": "./bugs/0005-e.md",
+      "text": "0005 — 0003 — bug 0001 x",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0005-e.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/57f49121e66ff5cb/work/bugs/0005-e.md",
+        "relPath": "work/bugs/0005-e.md",
+        "frozen": false,
+        "text": "# Bug 0005: 0003 — bug 0001 x\n",
+        "sections": [
+         {
+          "name": "Bug 0005: 0003 — bug 0001 x",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0005: 0003 — bug 0001 x",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 30,
+               "offset": 29
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 30,
+             "offset": 29
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 30
+          }
+         }
+        }
+       }
+      },
+      "offset": 14
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/57f49121e66ff5cb/work/board.md",
+      "relPath": "work/board.md",
+      "frozen": false,
+      "text": "# Board\n\n[0005 — 0003 — bug 0001 x](./bugs/0005-e.md)\n",
+      "sections": [
+       {
+        "name": "Board",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "Board",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 8,
+             "offset": 7
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 8,
+           "offset": 7
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./bugs/0005-e.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "0005 — 0003 — bug 0001 x",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 10
+              },
+              "end": {
+               "line": 3,
+               "column": 26,
+               "offset": 34
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 9
+            },
+            "end": {
+             "line": 3,
+             "column": 45,
+             "offset": 53
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 45,
+           "offset": 53
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 54
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": true,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "bfa635fb3573",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > a g prefix gives the same verdict twice"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a2282f1140f45ff5"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "a.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(x) => ({ name: x.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 13,
+       "end": 21
+      },
+      "link": {
+       "url": "./work/bugs/0002-b.md",
+       "text": "0002 — bug 0001 is quoted",
+       "target": {
+        "kind": "document",
+        "path": "work/bugs/0002-b.md",
+        "doc": {
+         "$document": "work/bugs/0002-b.md",
+         "file": "/__eess_text_corpus__/ca30c0f42e323460/work/bugs/0002-b.md",
+         "frozen": false
+        }
+       },
+       "offset": 7
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/ca30c0f42e323460/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "a2282f1140f45ff5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f975b419e537",
+   "function": "test",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "areInTitleLinks (plan 0549) > a g prefix gives the same verdict twice"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "areInTitleLinks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "linkPrefix": {
+         "regex": "\\d{4} — ",
+         "flags": "g"
+        },
+        "titlePrefix": {
+         "regex": "(Bug|Plan) \\d{4}: ",
+         "flags": "g"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "line": 3,
+     "text": "bug 0001",
+     "groups": {
+      "kind": "bug",
+      "n": "0001"
+     },
+     "inCode": false,
+     "span": {
+      "start": 13,
+      "end": 21
+     },
+     "link": {
+      "url": "./work/bugs/0002-b.md",
+      "text": "0002 — bug 0001 is quoted",
+      "target": {
+       "kind": "document",
+       "path": "work/bugs/0002-b.md",
+       "doc": {
+        "file": "/__eess_text_corpus__/ca30c0f42e323460/work/bugs/0002-b.md",
+        "relPath": "work/bugs/0002-b.md",
+        "frozen": false,
+        "text": "# Bug 0002: bug 0001 is *Quoted*\n",
+        "sections": [
+         {
+          "name": "Bug 0002: bug 0001 is Quoted",
+          "depth": 1,
+          "line": 1
+         }
+        ],
+        "tables": [],
+        "codeBlocks": [],
+        "root": {
+         "type": "root",
+         "children": [
+          {
+           "type": "heading",
+           "depth": 1,
+           "children": [
+            {
+             "type": "text",
+             "value": "Bug 0002: bug 0001 is ",
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 3,
+               "offset": 2
+              },
+              "end": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              }
+             }
+            },
+            {
+             "type": "emphasis",
+             "children": [
+              {
+               "type": "text",
+               "value": "Quoted",
+               "position": {
+                "start": {
+                 "line": 1,
+                 "column": 26,
+                 "offset": 25
+                },
+                "end": {
+                 "line": 1,
+                 "column": 32,
+                 "offset": 31
+                }
+               }
+              }
+             ],
+             "position": {
+              "start": {
+               "line": 1,
+               "column": 25,
+               "offset": 24
+              },
+              "end": {
+               "line": 1,
+               "column": 33,
+               "offset": 32
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 1,
+             "offset": 0
+            },
+            "end": {
+             "line": 1,
+             "column": 33,
+             "offset": 32
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 2,
+           "column": 1,
+           "offset": 33
+          }
+         }
+        }
+       }
+      },
+      "offset": 7
+     },
+     "doc": {
+      "file": "/__eess_text_corpus__/ca30c0f42e323460/a.md",
+      "relPath": "a.md",
+      "frozen": false,
+      "text": "# A\n\n[0002 — bug 0001 is quoted](./work/bugs/0002-b.md)\n",
+      "sections": [
+       {
+        "name": "A",
+        "depth": 1,
+        "line": 1
+       }
+      ],
+      "tables": [],
+      "codeBlocks": [],
+      "root": {
+       "type": "root",
+       "children": [
+        {
+         "type": "heading",
+         "depth": 1,
+         "children": [
+          {
+           "type": "text",
+           "value": "A",
+           "position": {
+            "start": {
+             "line": 1,
+             "column": 3,
+             "offset": 2
+            },
+            "end": {
+             "line": 1,
+             "column": 4,
+             "offset": 3
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 1,
+           "offset": 0
+          },
+          "end": {
+           "line": 1,
+           "column": 4,
+           "offset": 3
+          }
+         }
+        },
+        {
+         "type": "paragraph",
+         "children": [
+          {
+           "type": "link",
+           "title": null,
+           "url": "./work/bugs/0002-b.md",
+           "children": [
+            {
+             "type": "text",
+             "value": "0002 — bug 0001 is quoted",
+             "position": {
+              "start": {
+               "line": 3,
+               "column": 2,
+               "offset": 6
+              },
+              "end": {
+               "line": 3,
+               "column": 27,
+               "offset": 31
+              }
+             }
+            }
+           ],
+           "position": {
+            "start": {
+             "line": 3,
+             "column": 1,
+             "offset": 5
+            },
+            "end": {
+             "line": 3,
+             "column": 51,
+             "offset": 55
+            }
+           }
+          }
+         ],
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 5
+          },
+          "end": {
+           "line": 3,
+           "column": 51,
+           "offset": 55
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 4,
+         "column": 1,
+         "offset": 56
+        }
+       }
+      }
+     }
+    }
+   ],
+   "builder": "Object",
+   "output": true,
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "8924ad36e5de",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span is the source slice for a plain mention, and absent with an entity, emphasis or a soft break"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b59998710759f193"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 9,
+       "end": 17
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/7756b5399afa49d4/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "plan 0002",
+      "groups": {
+       "kind": "plan",
+       "n": "0002"
+      },
+      "inCode": false,
+      "span": {
+       "start": 22,
+       "end": 31
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/7756b5399afa49d4/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b59998710759f193"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "385feb7efd09",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span is the source slice for a plain mention, and absent with an entity, emphasis or a soft break"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b2bd7d82ebbea998"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/9ad8e1f627384afa/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b2bd7d82ebbea998"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "cf6e411d4dbd",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span is the source slice for a plain mention, and absent with an entity, emphasis or a soft break"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1d8ff6a3c00a0967"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/c6f290ac81e3408b/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "1d8ff6a3c00a0967"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "841677d49b88",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span is the source slice for a plain mention, and absent with an entity, emphasis or a soft break"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "25f49a5954498c04"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug\n0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/04d08d927645bdb2/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "25f49a5954498c04"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f7f9d3aad337",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span survives an escape or entity elsewhere in the text, a wrapped list item or blockquote, and CRLF"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0eced7c3bbd37b34"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 26,
+       "end": 34
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/7a13d9bb454502e6/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "0eced7c3bbd37b34"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "7c8f764c3aa0",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span survives an escape or entity elsewhere in the text, a wrapped list item or blockquote, and CRLF"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bf17c247415d5e10"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 4,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 25,
+       "end": 33
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/332b202122e66331/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "bf17c247415d5e10"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "557fd1a84607",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span survives an escape or entity elsewhere in the text, a wrapped list item or blockquote, and CRLF"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "82f7e496ef31caed"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 4,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 25,
+       "end": 33
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/bced635be36a5b49/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "82f7e496ef31caed"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "6dff2f8443fe",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span survives an escape or entity elsewhere in the text, a wrapped list item or blockquote, and CRLF"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "334d00193d193e45"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 4,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 24,
+       "end": 32
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/c2703112bf008ed7/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "334d00193d193e45"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "381a5c4dd2f9",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span is absent after a literal & that looks like an entity: the walk gives up rather than guess"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fc4e44be6b6fd539"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/ec69f7c7b75bdd9f/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "bug0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 16,
+       "end": 23
+      },
+      "link": {
+       "url": "mailto:bug0001@example.com",
+       "text": "bug0001@example.com",
+       "target": {
+        "kind": "external"
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/ec69f7c7b75bdd9f/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "fc4e44be6b6fd539"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "6111d3fa2114",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span is absent after a literal & that looks like an entity: the walk gives up rather than guess"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3c23e6778cc2ff3a"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/ec59c66c038098ed/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "bug0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/ec59c66c038098ed/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "3c23e6778cc2ff3a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "25bb0e054d8a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): span, where a fix can write (plan 0550) > span is absent after a literal & that looks like an entity: the walk gives up rather than guess"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6c949bcab9a29f68"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "kind": "bug",
+       "n": "0001"
+      },
+      "inCode": false,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/84f7e05996e3ff4c/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "6c949bcab9a29f68"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

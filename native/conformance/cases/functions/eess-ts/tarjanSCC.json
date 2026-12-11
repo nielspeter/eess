@@ -1,0 +1,300 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "tarjanSCC",
+ "modules": [
+  "helpers/tarjan"
+ ],
+ "cases": [
+  {
+   "key": "191919d4db99",
+   "function": "tarjanSCC",
+   "module": "helpers/tarjan",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/tarjan.test.ts",
+     "test": "tarjanSCC > handles disconnected graph with no cycles"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    5,
+    {
+     "$map": []
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "27ad8a13ec02",
+   "function": "tarjanSCC",
+   "module": "helpers/tarjan",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/tarjan.test.ts",
+     "test": "tarjanSCC > returns empty for a DAG (no cycles)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    3,
+    {
+     "$map": [
+      [
+       0,
+       [
+        1
+       ]
+      ],
+      [
+       1,
+       [
+        2
+       ]
+      ]
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "46cad8a5ee25",
+   "function": "tarjanSCC",
+   "module": "helpers/tarjan",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/tarjan.test.ts",
+     "test": "tarjanSCC > detects a three-node cycle"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    3,
+    {
+     "$map": [
+      [
+       0,
+       [
+        1
+       ]
+      ],
+      [
+       1,
+       [
+        2
+       ]
+      ],
+      [
+       2,
+       [
+        0
+       ]
+      ]
+     ]
+    }
+   ],
+   "output": [
+    [
+     2,
+     1,
+     0
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "62874fa89904",
+   "function": "tarjanSCC",
+   "module": "helpers/tarjan",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/tarjan.test.ts",
+     "test": "tarjanSCC > ignores self-loops (size-1 SCC)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    1,
+    {
+     "$map": [
+      [
+       0,
+       [
+        0
+       ]
+      ]
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "62ea7ff077f9",
+   "function": "tarjanSCC",
+   "module": "helpers/tarjan",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/tarjan.test.ts",
+     "test": "tarjanSCC > detects a simple two-node cycle"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    2,
+    {
+     "$map": [
+      [
+       0,
+       [
+        1
+       ]
+      ],
+      [
+       1,
+       [
+        0
+       ]
+      ]
+     ]
+    }
+   ],
+   "output": [
+    [
+     1,
+     0
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c4aec7825a3f",
+   "function": "tarjanSCC",
+   "module": "helpers/tarjan",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/tarjan.test.ts",
+     "test": "tarjanSCC > handles a complex graph with one cycle and acyclic branches"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    4,
+    {
+     "$map": [
+      [
+       0,
+       [
+        1,
+        3
+       ]
+      ],
+      [
+       1,
+       [
+        2
+       ]
+      ],
+      [
+       2,
+       [
+        1
+       ]
+      ]
+     ]
+    }
+   ],
+   "output": [
+    [
+     2,
+     1
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f0669c3a7f34",
+   "function": "tarjanSCC",
+   "module": "helpers/tarjan",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/tarjan.test.ts",
+     "test": "tarjanSCC > detects multiple independent cycles"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    4,
+    {
+     "$map": [
+      [
+       0,
+       [
+        1
+       ]
+      ],
+      [
+       1,
+       [
+        0
+       ]
+      ],
+      [
+       2,
+       [
+        3
+       ]
+      ],
+      [
+       3,
+       [
+        2
+       ]
+      ]
+     ]
+    }
+   ],
+   "output": [
+    [
+     1,
+     0
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

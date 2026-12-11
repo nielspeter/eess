@@ -1,0 +1,271 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "setCorrespondence",
+ "module": "correspondence-core",
+ "cases": [
+  {
+   "key": "016c83409958",
+   "function": "setCorrespondence",
+   "module": "correspondence-core",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/correspondence-core.test.ts",
+     "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > bijection: identical sets produce no missing and no orphans"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "a"
+    ]
+   ],
+   "output": {
+    "missing": [],
+    "orphans": [],
+    "aEmpty": false,
+    "bEmpty": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2669f2fc2567",
+   "function": "setCorrespondence",
+   "module": "correspondence-core",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/correspondence-core.test.ts",
+     "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > collapses duplicate keys within a side (set semantics)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "a",
+     "a",
+     "b"
+    ],
+    [
+     "a"
+    ]
+   ],
+   "output": {
+    "missing": [
+     "b"
+    ],
+    "orphans": [],
+    "aEmpty": false,
+    "bEmpty": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "60b20de24d74",
+   "function": "setCorrespondence",
+   "module": "correspondence-core",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/correspondence-core.test.ts",
+     "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > reports orphans = B \\ A"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "a"
+    ],
+    [
+     "a",
+     "x",
+     "y"
+    ]
+   ],
+   "output": {
+    "missing": [],
+    "orphans": [
+     "x",
+     "y"
+    ],
+    "aEmpty": false,
+    "bEmpty": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "857e74e5f742",
+   "function": "setCorrespondence",
+   "module": "correspondence-core",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/correspondence-core.test.ts",
+     "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > reports missing = A \\ B (coverage gaps) by identity"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     "a",
+     "c"
+    ]
+   ],
+   "output": {
+    "missing": [
+     "b"
+    ],
+    "orphans": [],
+    "aEmpty": false,
+    "bEmpty": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "99566176750f",
+   "function": "setCorrespondence",
+   "module": "correspondence-core",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/correspondence-core.test.ts",
+     "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > detects identity change even when cardinality is unchanged (the cardinality trap)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     "a",
+     "b",
+     "d"
+    ]
+   ],
+   "output": {
+    "missing": [
+     "c"
+    ],
+    "orphans": [
+     "d"
+    ],
+    "aEmpty": false,
+    "bEmpty": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e09dfdadfdb9",
+   "function": "setCorrespondence",
+   "module": "correspondence-core",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/correspondence-core.test.ts",
+     "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > preserves first-appearance order for stable output"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "z",
+     "y",
+     "x"
+    ],
+    []
+   ],
+   "output": {
+    "missing": [
+     "z",
+     "y",
+     "x"
+    ],
+    "orphans": [],
+    "aEmpty": false,
+    "bEmpty": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e157dae77d4d",
+   "function": "setCorrespondence",
+   "module": "correspondence-core",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/correspondence-core.test.ts",
+     "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > flags an empty side (the non-vacuity signal the caller acts on)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [],
+    [
+     "a"
+    ]
+   ],
+   "output": {
+    "missing": [],
+    "orphans": [
+     "a"
+    ],
+    "aEmpty": true,
+    "bEmpty": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ebc0417c254c",
+   "function": "setCorrespondence",
+   "module": "correspondence-core",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/correspondence-core.test.ts",
+     "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > flags an empty side (the non-vacuity signal the caller acts on)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [],
+    []
+   ],
+   "output": {
+    "missing": [],
+    "orphans": [],
+    "aEmpty": true,
+    "bEmpty": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

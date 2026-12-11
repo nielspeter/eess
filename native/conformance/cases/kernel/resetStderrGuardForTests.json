@@ -1,0 +1,248 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "resetStderrGuardForTests",
+ "module": "stderr",
+ "cases": [
+  {
+   "key": "b08cc2af2373",
+   "function": "resetStderrGuardForTests",
+   "module": "stderr",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a relative root"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root that exists on disk, naming it"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > keeps a __proto__ key as a key"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > compares roots by whole segments: /t/1 beside /t/10 is accepted"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > copies the map: changing it after registering changes nothing"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses to register into a registry of another shape, naming both shapes"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses when the registry cannot be written to globalThis"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.2: an unclaimed path is read from disk, as before"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a malformed registry of this shape is named as malformed, with its own remedy"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 1: a path under two roots, written past the refusals, is a finding, never a pick"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 2: a root created on disk after it was claimed is a finding, and no waiver from either source applies"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 3: a real file whose spelling folds under the root is a finding, by its own cause"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 3, cleared: the texts registered under another root"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: an undocumented waiver's promoted finding lands on the reported file"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > a second kernel copy in the realm reads what the first registered"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > CONTROL: without the directive, the finding is reported, and the rule examined something"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > the waiver in the registered text waives a kernel correspondence finding"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > a miss is an error even under .warn(): the rule throws"
+    },
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > writes the message to process.stderr"
+    },
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > adds a trailing newline when absent"
+    },
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > does not double a newline that is already present"
+    },
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > attaches the EPIPE guard listener lazily, once, not per write"
+    },
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > resetStderrGuardForTests lets the next writeStderr call reattach the listener"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > reports a directive whose placement never reaches the violation"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > reports a directive that can never match because the rule declares no id"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive that DOES apply is not reported"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a working directive is not reported — the spent-tracking regression, pinned"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > one working and one inert directive: only the inert one is named"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > the no-id report never prescribes an id that may belong to another rule"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a rule with NO reason is still named, by its own description (bug 0258 round 2)"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > the description wins over the reason — it is the one always present"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a description of 'unnamed' is no discriminator, so the reason is used instead"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a rule with a .because() reason is named by it (bug 0258)"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > two id-less rules over one file are now distinguishable"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a rule with neither id nor reason is genuinely anonymous, and says so plainly"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a multi-line reason stays on one line, so the report keeps its shape"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a reason with padding is trimmed — asserted, not assumed"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > an empty reason is no name at all, not an empty parenthetical"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a whitespace-only reason is also no name"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a quote inside the label is escaped, so the label still has an end"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > the no-id report is one line per file, not one per directive"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a reason-free directive under a rule with no id still reports BOTH faults"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a clean file is never parsed, so a defensive region cannot be reported"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a region that suppresses nothing IN A FILE THAT DID FAIL is reported — the boundary, pinned"
+    },
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive for a DIFFERENT rule is not reported as this rule's problem"
+    }
+   ],
+   "calls": 80,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

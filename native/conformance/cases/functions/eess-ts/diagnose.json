@@ -1,0 +1,209 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "diagnose",
+ "modules": [
+  "core/diagnose"
+ ],
+ "cases": [
+  {
+   "key": "3f800a8616b6",
+   "function": "diagnose",
+   "module": "core/diagnose",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > says nothing about a rule that declares no globs and names no project"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_1__.collectResult)([], { examined: 1 })"
+      }
+     }
+    ]
+   ],
+   "output": [],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4979c58e29cb",
+   "function": "diagnose",
+   "module": "core/diagnose",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > does NOT fire beside project-unknown — the OTHER gate, on the other branch"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_1__.collectResult)([], { examined: 1 })"
+      },
+      "globs": {
+       "$notData": "function",
+       "source": "() => [(0,__vite_ssr_import_8__.stampGlobs)((0,__vite_ssr_import_9__.globAnyOf)([\"**/anywhere/**\"], \"file-path\"), \"selector\", () => \"hand-built\")]"
+      },
+      "examinedUnits": {
+       "$notData": "function",
+       "source": "() => 0"
+      }
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "project-unknown",
+     "rule": "unnamed rule",
+     "advice": "this rule declares globs but cannot say which project it was built against, so they were not checked. A builder constructed directly rather than through its entry point has no project to report"
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6330ce57c9a0",
+   "function": "diagnose",
+   "module": "core/diagnose",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > a duck-typed DiagnosableRule with no advice hook gets TerminalBuilder's text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "assertsSomething": {
+       "$notData": "function",
+       "source": "() => false"
+      },
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_1__.collectResult)([], { examined: 0 })"
+      }
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "unnamed rule",
+     "advice": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule."
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6bebc9b74fde",
+   "function": "diagnose",
+   "module": "core/diagnose",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/diagnose.test.ts",
+     "test": "diagnose > reports project-unknown rather than silence when globs cannot be checked"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_1__.collectResult)([], { examined: 1 })"
+      },
+      "globs": {
+       "$notData": "function",
+       "source": "() => [(0,__vite_ssr_import_8__.stampGlobs)((0,__vite_ssr_import_9__.globAnyOf)([\"**/anywhere/**\"], \"file-path\"), \"selector\", () => \"hand-built\")]"
+      }
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "project-unknown",
+     "rule": "unnamed rule",
+     "advice": "this rule declares globs but cannot say which project it was built against, so they were not checked. A builder constructed directly rather than through its entry point has no project to report"
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8d7c2cb0f82d",
+   "function": "diagnose",
+   "module": "core/diagnose",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > does NOT fire beside project-unknown — the OTHER gate, on the other branch"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_1__.collectResult)([], { examined: 1 })"
+      },
+      "examinedUnits": {
+       "$notData": "function",
+       "source": "() => 0"
+      }
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "unnamed rule",
+     "advice": "this rule examined 0 units, so it enforces nothing as written today."
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

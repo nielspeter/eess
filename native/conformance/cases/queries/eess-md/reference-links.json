@@ -1,0 +1,119 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/reference-links.test.ts",
+ "corpora": {
+  "ab611dd5730b5e40": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n## With\n\nSee [b][b].\n\n## Without\n\nNo link.\n\n[b]: ./b.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3fa8260ea328496e",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "dc7d9c805cd1",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/reference-links.test.ts",
+     "test": "sections().haveLink() holds for a reference-style link (bug 0558) > a section whose only link is reference-style holds a link"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ab611dd5730b5e40"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "section"
+     },
+     "sources": {
+      "identify": "(x) => ({ name: x.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "A",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/__eess_text_corpus__/3fa8260ea328496e/docs/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 11
+     },
+     {
+      "name": "With",
+      "depth": 2,
+      "line": 3,
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/__eess_text_corpus__/3fa8260ea328496e/docs/a.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "A"
+      ],
+      "endLine": 6
+     }
+    ],
+    "label": "section",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "ab611dd5730b5e40"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

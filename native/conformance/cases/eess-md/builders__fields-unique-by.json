@@ -1,0 +1,715 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/fields-unique-by.test.ts",
+ "corpora": {
+  "6318181b3cc219da": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tbyW4t",
+      "roots": [
+       "records/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tbyW4t",
+   "documents": [
+    {
+     "relPath": "records/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "records/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "records/a.md": "# R\n\n**Id:** A-7\n",
+    "records/b.md": "# R\n\nText.\nText.\n**Id:** A-7\n"
+   },
+   "fileIndex": [
+    "records/a.md",
+    "records/b.md"
+   ]
+  },
+  "1b1ed631b27de79a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-xn3Pz8",
+      "roots": [
+       "records/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-xn3Pz8",
+   "documents": [
+    {
+     "relPath": "records/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "records/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "records/a.md": "# R\n\n**Id:** 066\n",
+    "records/b.md": "# R\n\n**Id:** 0066\n"
+   },
+   "fileIndex": [
+    "records/a.md",
+    "records/b.md"
+   ]
+  },
+  "9e05535e603cb464": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-uQQiSN",
+      "roots": [
+       "records/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-uQQiSN",
+   "documents": [
+    {
+     "relPath": "records/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "records/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "records/a.md": "# R\n\n**Id:** 066\n",
+    "records/b.md": "# R\n\n**Id:** 0066\n"
+   },
+   "fileIndex": [
+    "records/a.md",
+    "records/b.md"
+   ]
+  },
+  "f88d668c29eb9c38": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-9AhHvk",
+      "roots": [
+       "records/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-9AhHvk",
+   "documents": [
+    {
+     "relPath": "records/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "records/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "records/a.md": "# R\n\n**Id:** ✅\n",
+    "records/b.md": "# R\n\n**Id:** ✅\n"
+   },
+   "fileIndex": [
+    "records/a.md",
+    "records/b.md"
+   ]
+  },
+  "c58faac394372e0a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-JccL6H",
+      "roots": [
+       "records/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-JccL6H",
+   "documents": [
+    {
+     "relPath": "records/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "records/a.md": "# R\n\nNo id here.\n"
+   },
+   "fileIndex": [
+    "records/a.md"
+   ]
+  },
+  "c363a1de1a0e743c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-eTK21i",
+      "roots": [
+       "records/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-eTK21i",
+   "documents": [
+    {
+     "relPath": "records/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "records/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "records/a.md": "Owner: Ana\n",
+    "records/b.md": "Owner: Ana\n"
+   },
+   "fileIndex": [
+    "records/a.md",
+    "records/b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "9f46f88c842a",
+   "tests": [
+    "fields().beUniqueBy() (plan 0459 addendum) > two documents with one value are both reported, each at its own line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/unique-id",
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6318181b3cc219da"
+       },
+       {
+        "label": "Id",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(f) => f.value"
+       },
+       "Id"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/unique-id"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6318181b3cc219da"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be unique by Id",
+     "ruleId": "records/unique-id",
+     "severity": null,
+     "element": "records/a.md:3",
+     "file": "/tmp/eess-md-tree-tbyW4t/records/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "records/a.md:3 has the same Id as 1 other: records/b.md:5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be unique by Id",
+     "ruleId": "records/unique-id",
+     "severity": null,
+     "element": "records/b.md:5",
+     "file": "/tmp/eess-md-tree-tbyW4t/records/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "records/b.md:5 has the same Id as 1 other: records/a.md:3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "8308dd36fd79",
+   "tests": [
+    "fields().beUniqueBy() (plan 0459 addendum) > 066 and 0066 are distinct when the key keeps the value as written"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1b1ed631b27de79a"
+       },
+       {
+        "label": "Id",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(f) => f.value"
+       },
+       "Id"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1b1ed631b27de79a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "0256a6d6c844",
+   "tests": [
+    "fields().beUniqueBy() (plan 0459 addendum) > 066 and 0066 collide when the caller normalises leading zeros away"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9e05535e603cb464"
+       },
+       {
+        "label": "Id",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(f) => f.value.replace(/^0+(?=\\d)/, \"\")"
+       },
+       "Id"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9e05535e603cb464"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be unique by Id",
+     "ruleId": null,
+     "severity": null,
+     "element": "records/a.md:3",
+     "file": "/tmp/eess-md-tree-uQQiSN/records/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "records/a.md:3 has the same Id as 1 other: records/b.md:3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be unique by Id",
+     "ruleId": null,
+     "severity": null,
+     "element": "records/b.md:3",
+     "file": "/tmp/eess-md-tree-uQQiSN/records/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "records/b.md:3 has the same Id as 1 other: records/a.md:3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "e51518b416f0",
+   "tests": [
+    "fields().beUniqueBy() (plan 0459 addendum) > a value the rule cannot read is reported, not grouped with another"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f88d668c29eb9c38"
+       },
+       {
+        "label": "Id",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(f) => f.value"
+       },
+       "Id"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f88d668c29eb9c38"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be unique by Id",
+     "ruleId": null,
+     "severity": null,
+     "element": "records/a.md:3",
+     "file": "/tmp/eess-md-tree-9AhHvk/records/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "(Id, line 3) has no value this rule can read in '✅'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be unique by Id",
+     "ruleId": null,
+     "severity": null,
+     "element": "records/b.md:3",
+     "file": "/tmp/eess-md-tree-9AhHvk/records/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "(Id, line 3) has no value this rule can read in '✅'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "efd53149ffd1",
+   "tests": [
+    "fields().beUniqueBy() (plan 0459 addendum) > no occurrence at all is the zero-examined finding, not a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c58faac394372e0a"
+       },
+       {
+        "label": "Id",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(f) => f.value"
+       },
+       "Id"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c58faac394372e0a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be unique by Id",
+     "ruleId": null,
+     "severity": null,
+     "element": "should be unique by Id",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "f07671eb2294",
+   "tests": [
+    "fields().beUniqueBy() (plan 0459 addendum) > terms() has it too, on the same elements"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c363a1de1a0e743c"
+       },
+       {
+        "label": {
+         "regex": "Owner:",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(t) => t.value"
+       },
+       "owner"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c363a1de1a0e743c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be unique by owner",
+     "ruleId": null,
+     "severity": null,
+     "element": "records/a.md:1",
+     "file": "/tmp/eess-md-tree-eTK21i/records/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "records/a.md:1 has the same owner as 1 other: records/b.md:1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be unique by owner",
+     "ruleId": null,
+     "severity": null,
+     "element": "records/b.md:1",
+     "file": "/tmp/eess-md-tree-eTK21i/records/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "records/b.md:1 has the same owner as 1 other: records/a.md:1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

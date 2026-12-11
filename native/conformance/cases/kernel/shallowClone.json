@@ -1,0 +1,131 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "shallowClone",
+ "module": "shallow-clone",
+ "cases": [
+  {
+   "key": "1f8c23de43db",
+   "function": "shallowClone",
+   "module": "shallow-clone",
+   "tests": [
+    {
+     "file": "packages/core/tests/shallow-clone.test.ts",
+     "test": "shallowClone > is shallow — a mutable field is shared by reference until the owner replaces it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$notData": "instance of WithArray"
+    }
+   ],
+   "output": {
+    "$notData": "instance of WithArray"
+   },
+   "inputNotData": [
+    "instance of WithArray"
+   ],
+   "outputNotData": [
+    "instance of WithArray"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "64ec0ce94ad7",
+   "function": "shallowClone",
+   "module": "shallow-clone",
+   "tests": [
+    {
+     "file": "packages/core/tests/shallow-clone.test.ts",
+     "test": "shallowClone > carries across a constructor parameter property"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$notData": "instance of WithParam"
+    }
+   ],
+   "output": {
+    "$notData": "instance of WithParam"
+   },
+   "inputNotData": [
+    "instance of WithParam"
+   ],
+   "outputNotData": [
+    "instance of WithParam"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "78c072e86325",
+   "function": "shallowClone",
+   "module": "shallow-clone",
+   "tests": [
+    {
+     "file": "packages/core/tests/shallow-clone.test.ts",
+     "test": "shallowClone > preserves the prototype chain, so instanceof still holds"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$notData": "instance of Sub"
+    }
+   ],
+   "output": {
+    "$notData": "instance of Sub"
+   },
+   "inputNotData": [
+    "instance of Sub"
+   ],
+   "outputNotData": [
+    "instance of Sub"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d1353436d754",
+   "function": "shallowClone",
+   "module": "shallow-clone",
+   "tests": [
+    {
+     "file": "packages/core/tests/shallow-clone.test.ts",
+     "test": "shallowClone > produces a distinct object with the same own enumerable properties"
+    },
+    {
+     "file": "packages/core/tests/shallow-clone.test.ts",
+     "test": "shallowClone > gives the clone independent slots for a reassigned field"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$notData": "instance of Base"
+    }
+   ],
+   "output": {
+    "$notData": "instance of Base"
+   },
+   "inputNotData": [
+    "instance of Base"
+   ],
+   "outputNotData": [
+    "instance of Base"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

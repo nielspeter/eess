@@ -1,0 +1,186 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "vocabulary",
+ "modules": [
+  "builders/vocabulary"
+ ],
+ "cases": [
+  {
+   "key": "46c37fd33d69",
+   "function": "vocabulary",
+   "module": "builders/vocabulary",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/vocabulary.test.ts",
+     "test": "vocabulary() > derives terms from headings at a given depth"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/vocabulary",
+     "fileIndex": {
+      "$set": [
+       "bad-entity.md",
+       "domain/auth-context/overview.md",
+       "domain/billing-context/overview.md",
+       "entity.md",
+       "meta/glossary.md"
+      ]
+     }
+    },
+    {
+     "fromHeadings": {
+      "files": "meta/glossary.md",
+      "depth": 2
+     }
+    }
+   ],
+   "output": {
+    "terms": {
+     "$set": [
+      "Invoice",
+      "Ledger"
+     ]
+    },
+    "normalize": {
+     "$notData": "function",
+     "source": "(value) => value.trim()"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "94d7e9607d1c",
+   "function": "vocabulary",
+   "module": "builders/vocabulary",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/vocabulary.test.ts",
+     "test": "vocabulary() > unions explicit terms and applies normalize to both sides"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/vocabulary",
+     "fileIndex": {
+      "$set": [
+       "bad-entity.md",
+       "domain/auth-context/overview.md",
+       "domain/billing-context/overview.md",
+       "entity.md",
+       "meta/glossary.md"
+      ]
+     }
+    },
+    {
+     "terms": [
+      "  Billing  "
+     ],
+     "normalize": {
+      "$notData": "function",
+      "source": "(s) => s.trim().toLowerCase()"
+     }
+    }
+   ],
+   "output": {
+    "terms": {
+     "$set": [
+      "billing"
+     ]
+    },
+    "normalize": {
+     "$notData": "function",
+     "source": "(s) => s.trim().toLowerCase()"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ce42278a682d",
+   "function": "vocabulary",
+   "module": "builders/vocabulary",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/vocabulary.test.ts",
+     "test": "vocabulary() > derives terms from folder basenames matching the glob"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/vocabulary",
+     "fileIndex": {
+      "$set": [
+       "bad-entity.md",
+       "domain/auth-context/overview.md",
+       "domain/billing-context/overview.md",
+       "entity.md",
+       "meta/glossary.md"
+      ]
+     }
+    },
+    {
+     "fromFolders": "domain/*-context"
+    }
+   ],
+   "output": {
+    "terms": {
+     "$set": [
+      "auth-context",
+      "billing-context"
+     ]
+    },
+    "normalize": {
+     "$notData": "function",
+     "source": "(value) => value.trim()"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1189 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "parseExclusionComments",
+ "module": "exclusion-comments",
+ "cases": [
+  {
+   "key": "02ebbb1c42c3",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-mask-injection.test.ts",
+     "test": "an injected masker cannot widen what the parser accepts (ADR-012) > a masker that blanks NOTHING still cannot get that directive honoured"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "const help = \"write // eess-exclude demo/no-eval: because reasons\"\nexport const danger = 1",
+    "probe.ts",
+    {
+     "mask": {
+      "$notData": "function",
+      "source": "(text) => text"
+     }
+    }
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "043f8fb339ba",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-directive-position.test.ts",
+     "test": "a directive only counts where a comment can appear > does not read its own grammar documentation as directives"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// Single-line: // eess-exclude <rule-id>[, <rule-id>]: <reason>\n// Block start: // eess-exclude-start <rule-id>: <reason>\n// <!-- eess-exclude <rule-id>: <reason> -->\nexport const x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0d0e18e4d44d",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a waiver must state its reason > applies the waiver, so execute-rule can replace the finding it hid"
+    },
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a waiver must state its reason > marks it undocumented, which is what makes the promotion possible"
+    },
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a waiver must state its reason > reports the reasonless directive rather than passing over it"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude demo/no-eval\nexport const x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "demo/no-eval",
+      "reason": "",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": [
+     {
+      "message": "Undocumented exclusion at probe.ts:1 — // eess-exclude demo/no-eval\n  Fix: Add a reason — // eess-exclude demo/no-eval: <why>",
+      "file": "probe.ts",
+      "line": 1,
+      "kind": "undocumented"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0db4b82f7adf",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "nested block directives > an inner block does not close the outer one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude-start rule-a: outer\nconst a = 1\n// eess-exclude-start rule-a: inner\nconst b = 2\n// eess-exclude-end\nconst c = 3\n// eess-exclude-end",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "rule-a",
+      "reason": "inner",
+      "file": "probe.ts",
+      "line": 3,
+      "isBlock": true,
+      "endLine": 5
+     },
+     {
+      "ruleId": "rule-a",
+      "reason": "outer",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 7
+     }
+    ],
+    "warnings": [
+     {
+      "message": "eess-exclude-start for 'rule-a' is already open — the enclosing block covers this region. Fix: remove this directive, or close the enclosing block first if the nesting was unintended.",
+      "file": "probe.ts",
+      "line": 3,
+      "kind": "malformed"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1e3568a3cc29",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-directive-position.test.ts",
+     "test": "a directive only counts where a comment can appear > does not treat a directive inside a single-quoted string as a waiver"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "const doc = '// eess-exclude some/rule: not a real waiver'\nexport const x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "235e3f055261",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > still reads a directive in a JavaScript file and in a Markdown file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "<!-- eess-exclude some/rule: a real comment -->\ntext\n",
+    "docs/a.md"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "some/rule",
+      "reason": "a real comment",
+      "file": "docs/a.md",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "318dfffc514b",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > reads none in features/a.feature"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Feature: x\n  Scenario: y\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start some/rule: prose inside a doc string\n      \"\"\"\n    Then z\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n// eess-exclude some/rule: even a line that looks like a JavaScript comment\n      \"\"\"\n      <!-- eess-exclude-start some/rule: the HTML form, inside a doc string -->\n      \"\"\"\n<!-- eess-exclude some/rule: even a line that looks like an HTML comment -->",
+    "features/a.feature"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "350efb6c31e1",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > still reads a directive in a JavaScript file and in a Markdown file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude some/rule: a real comment\nexport const x = 1\n",
+    "src/a.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "some/rule",
+      "reason": "a real comment",
+      "file": "src/a.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3673a1211dd8",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-directive-position.test.ts",
+     "test": "a directive only counts where a comment can appear > does not treat a directive inside a double-quoted string as a waiver"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "const doc = \"// eess-exclude some/rule: not a real waiver\"\nexport const x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "38ecafbd2e1b",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-mask-injection.test.ts",
+     "test": "an injected masker cannot widen what the parser accepts (ADR-012) > the default refuses a directive inside a string literal"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "const help = \"write // eess-exclude demo/no-eval: because reasons\"\nexport const danger = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4406454f4741",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/exclusion-reason-required.test.ts",
+     "test": "reason-free waivers: one parser, one answer (ADR-012) > both agree a waiver WITH a reason suppresses"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude demo/no-eval: interop boundary\nconst x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "demo/no-eval",
+      "reason": "interop boundary",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "self": "bound",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "59aa1b6faaaf",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/exclusion-reason-required.test.ts",
+     "test": "reason-free waivers: one parser, one answer (ADR-012) > the waiver applies, and a promotable warning takes the finding's place"
+    },
+    {
+     "file": "packages/ts/tests/core/exclusion-reason-required.test.ts",
+     "test": "reason-free waivers: one parser, one answer (ADR-012) > eess-ts gives the same answer, because it is now the same parser"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude demo/no-eval\nconst x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "demo/no-eval",
+      "reason": "",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": [
+     {
+      "message": "Undocumented exclusion at probe.ts:1 — // eess-exclude demo/no-eval\n  Fix: Add a reason — // eess-exclude demo/no-eval: <why>",
+      "file": "probe.ts",
+      "line": 1,
+      "kind": "undocumented"
+     }
+    ]
+   },
+   "self": "bound",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6bab5d034b16",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > reads none in config/a.yml"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Feature: x\n  Scenario: y\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start some/rule: prose inside a doc string\n      \"\"\"\n    Then z\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n// eess-exclude some/rule: even a line that looks like a JavaScript comment\n      \"\"\"\n      <!-- eess-exclude-start some/rule: the HTML form, inside a doc string -->\n      \"\"\"\n<!-- eess-exclude some/rule: even a line that looks like an HTML comment -->",
+    "config/a.yml"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "798879765036",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/mask-markdown.test.ts",
+     "test": "markdown is masked as markdown, not as JavaScript > a directive inside a multi-backtick span is not a waiver"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Write ``<!-- eess-exclude some/rule: forged -->`` here.",
+    "doc.md"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "83650ca0b98b",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > reads none in a .feature file with an identity masker injected"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Feature: x\n  Scenario: y\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start some/rule: prose inside a doc string\n      \"\"\"\n    Then z\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n// eess-exclude some/rule: even a line that looks like a JavaScript comment\n      \"\"\"\n      <!-- eess-exclude-start some/rule: the HTML form, inside a doc string -->\n      \"\"\"\n<!-- eess-exclude some/rule: even a line that looks like an HTML comment -->",
+    "features/a.feature",
+    {
+     "mask": {
+      "$notData": "function",
+      "source": "(text) => text"
+     }
+    }
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8d1c5d011aec",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-directive-position.test.ts",
+     "test": "a directive only counts where a comment can appear > ignores an HTML-comment directive in a code file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// <!-- eess-exclude some/rule: prose about the grammar -->\nexport const x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8fd3860996cd",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > reads none in docs/a.mmd"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Feature: x\n  Scenario: y\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start some/rule: prose inside a doc string\n      \"\"\"\n    Then z\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n// eess-exclude some/rule: even a line that looks like a JavaScript comment\n      \"\"\"\n      <!-- eess-exclude-start some/rule: the HTML form, inside a doc string -->\n      \"\"\"\n<!-- eess-exclude some/rule: even a line that looks like an HTML comment -->",
+    "docs/a.mmd"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9403b3aae926",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > reads none in schema/a.graphql"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Feature: x\n  Scenario: y\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start some/rule: prose inside a doc string\n      \"\"\"\n    Then z\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n// eess-exclude some/rule: even a line that looks like a JavaScript comment\n      \"\"\"\n      <!-- eess-exclude-start some/rule: the HTML form, inside a doc string -->\n      \"\"\"\n<!-- eess-exclude some/rule: even a line that looks like an HTML comment -->",
+    "schema/a.graphql"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "94cd3badd31e",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-mask-injection.test.ts",
+     "test": "an injected masker cannot widen what the parser accepts (ADR-012) > a masker that blanks everything hides directives rather than inventing them"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude demo/no-eval: stated\nexport const x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "demo/no-eval",
+      "reason": "stated",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9bc1f8983189",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a waiver must state its reason > still suppresses when a reason is given"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude demo/no-eval: deliberate\nexport const x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "demo/no-eval",
+      "reason": "deliberate",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9c3c7440b57f",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a malformed -start occupies a frame and says so (review of ADR-011 branch) > the outer block still ends at its own -end"
+    },
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a malformed -start occupies a frame and says so (review of ADR-011 branch) > a balanced file reports no unmatched -end"
+    },
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a malformed -start occupies a frame and says so (review of ADR-011 branch) > the malformed directive is reported, not swallowed"
+    },
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a malformed -start occupies a frame and says so (review of ADR-011 branch) > it suppresses nothing"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude-start rule-a: outer\ncode\n// eess-exclude-start\nmore\n// eess-exclude-end\ntail\n// eess-exclude-end",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "rule-a",
+      "reason": "outer",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 7
+     }
+    ],
+    "warnings": [
+     {
+      "message": "eess-exclude-start names no rule id. Fix: write // eess-exclude-start <rule-id>: <why>, or delete the directive and its matching -end.",
+      "file": "probe.ts",
+      "line": 3,
+      "kind": "malformed"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9d85fddd9b9a",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > reads none in config/a.yaml"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Feature: x\n  Scenario: y\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start some/rule: prose inside a doc string\n      \"\"\"\n    Then z\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n// eess-exclude some/rule: even a line that looks like a JavaScript comment\n      \"\"\"\n      <!-- eess-exclude-start some/rule: the HTML form, inside a doc string -->\n      \"\"\"\n<!-- eess-exclude some/rule: even a line that looks like an HTML comment -->",
+    "config/a.yaml"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a6f77e1a5d9a",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-directive-position.test.ts",
+     "test": "a directive only counts where a comment can appear > still reads a real HTML-comment directive in a text file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "<!-- eess-exclude some/rule: a real waiver -->\ntext",
+    "notes.md"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "some/rule",
+      "reason": "a real waiver",
+      "file": "notes.md",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b8a2890919d0",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > reads none in notes.txt"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Feature: x\n  Scenario: y\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start some/rule: prose inside a doc string\n      \"\"\"\n    Then z\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n// eess-exclude some/rule: even a line that looks like a JavaScript comment\n      \"\"\"\n      <!-- eess-exclude-start some/rule: the HTML form, inside a doc string -->\n      \"\"\"\n<!-- eess-exclude some/rule: even a line that looks like an HTML comment -->",
+    "notes.txt"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c11f6eea2f90",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/mask-markdown.test.ts",
+     "test": "markdown is masked as markdown, not as JavaScript > an unbalanced inline backtick does not swallow a later directive"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Use `npm run build to compile.\n\n<!-- eess-exclude some/rule: a real waiver -->\ntext",
+    "notes.md"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "some/rule",
+      "reason": "a real waiver",
+      "file": "notes.md",
+      "line": 3,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d5dc1cafff2d",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/mask-markdown.test.ts",
+     "test": "markdown is masked as markdown, not as JavaScript > a directive inside a fenced block is an example, not a waiver"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "```ts\n// eess-exclude some/rule: teaching the syntax\n```\nprose",
+    "docs.md"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "da7771d37a1f",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > reads none in app/a.py"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Feature: x\n  Scenario: y\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start some/rule: prose inside a doc string\n      \"\"\"\n    Then z\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n// eess-exclude some/rule: even a line that looks like a JavaScript comment\n      \"\"\"\n      <!-- eess-exclude-start some/rule: the HTML form, inside a doc string -->\n      \"\"\"\n<!-- eess-exclude some/rule: even a line that looks like an HTML comment -->",
+    "app/a.py"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e000825e16bf",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/mask-markdown.test.ts",
+     "test": "markdown is masked as markdown, not as JavaScript > a directive inside an inline span is an example too"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Write `<!-- eess-exclude some/rule: why -->` to waive it.",
+    "docs.md"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e2128278056e",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-directive-position.test.ts",
+     "test": "a directive only counts where a comment can appear > does not treat a directive inside a template literal as a waiver"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "const doc = `// eess-exclude some/rule: not a real waiver`\nexport const x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e40e7c18a676",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-mask-injection.test.ts",
+     "test": "an injected masker cannot widen what the parser accepts (ADR-012) > an injected masker still lets a legitimate directive through"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude demo/no-eval: stated\nexport const x = 1",
+    "probe.ts",
+    {
+     "mask": {
+      "$notData": "function",
+      "source": "(text) => text"
+     }
+    }
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "demo/no-eval",
+      "reason": "stated",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e503c28b5846",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-directive-position.test.ts",
+     "test": "a directive only counts where a comment can appear > still reads a real line comment directive"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude some/rule: a real waiver\nexport const x = 1",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "some/rule",
+      "reason": "a real waiver",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e5c8db535b19",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-directive-position.test.ts",
+     "test": "a directive only counts where a comment can appear > still reads a real directive trailing real code"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "export const x = 1 // eess-exclude some/rule: a real waiver",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "some/rule",
+      "reason": "a real waiver",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e9be866722ba",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-unlexable-file-types.test.ts",
+     "test": "a file type the kernel cannot lex yields no directives (bug 0419) > reads none in a .feature file with a masker that blanks only // injected"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "Feature: x\n  Scenario: y\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start some/rule: prose inside a doc string\n      \"\"\"\n    Then z\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n// eess-exclude some/rule: even a line that looks like a JavaScript comment\n      \"\"\"\n      <!-- eess-exclude-start some/rule: the HTML form, inside a doc string -->\n      \"\"\"\n<!-- eess-exclude some/rule: even a line that looks like an HTML comment -->",
+    "features/a.feature",
+    {
+     "mask": {
+      "$notData": "function",
+      "source": "(text) => text.split(\"\\n\").map((line) => line.trimStart().startsWith(\"//\") ? \" \".repeat(line.length) : line).join(\"\\n\")"
+     }
+    }
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ed0720e69cb4",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/exclusion-reason-required.test.ts",
+     "test": "reason-free waivers: one parser, one answer (ADR-012) > both keep the bracket, so an enclosing block is not closed early"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-start outer/rule: stated\na\n// eess-exclude-start inner/rule\nb\n// eess-exclude-end\nc\n// eess-exclude-end",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "inner/rule",
+      "reason": "",
+      "file": "probe.ts",
+      "line": 3,
+      "isBlock": true,
+      "endLine": 5
+     },
+     {
+      "ruleId": "outer/rule",
+      "reason": "stated",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 7
+     }
+    ],
+    "warnings": [
+     {
+      "message": "Undocumented exclusion at probe.ts:3 — // eess-exclude-start inner/rule\n  Fix: Add a reason — // eess-exclude-start inner/rule: <why>",
+      "file": "probe.ts",
+      "line": 3,
+      "kind": "undocumented"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eff45419208f",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a reason-free -start still occupies a frame (regression, review of ADR-011 branch) > the outer block ends at its own -end, not the inner one"
+    },
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a reason-free -start still occupies a frame (regression, review of ADR-011 branch) > the reason-free block applies and is reported as undocumented"
+    },
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a reason-free -start still occupies a frame (regression, review of ADR-011 branch) > a balanced file reports no unmatched -end"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude-start rule-a: outer\ncode\n// eess-exclude-start rule-b\nmore\n// eess-exclude-end\ntail\n// eess-exclude-end",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "rule-b",
+      "reason": "",
+      "file": "probe.ts",
+      "line": 3,
+      "isBlock": true,
+      "endLine": 5
+     },
+     {
+      "ruleId": "rule-a",
+      "reason": "outer",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 7
+     }
+    ],
+    "warnings": [
+     {
+      "message": "Undocumented exclusion at probe.ts:3 — // eess-exclude-start rule-b\n  Fix: Add a reason — // eess-exclude-start rule-b: <why>",
+      "file": "probe.ts",
+      "line": 3,
+      "kind": "undocumented"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f1048da70e29",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "nested block directives > an inner block with a different rule id is not dropped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude-start rule-a: outer\nconst a = 1\n// eess-exclude-start rule-b: inner\nconst b = 2\n// eess-exclude-end\nconst c = 3\n// eess-exclude-end",
+    "probe.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "rule-b",
+      "reason": "inner",
+      "file": "probe.ts",
+      "line": 3,
+      "isBlock": true,
+      "endLine": 5
+     },
+     {
+      "ruleId": "rule-a",
+      "reason": "outer",
+      "file": "probe.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 7
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fe9cf7dcc67c",
+   "function": "parseExclusionComments",
+   "module": "exclusion-comments",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-mask-injection.test.ts",
+     "test": "an injected masker cannot widen what the parser accepts (ADR-012) > a masker that blanks everything hides directives rather than inventing them"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "// eess-exclude demo/no-eval: stated\nexport const x = 1",
+    "probe.ts",
+    {
+     "mask": {
+      "$notData": "function",
+      "source": "(text) => text.replace(/[^\\n]/g, \" \")"
+     }
+    }
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

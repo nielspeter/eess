@@ -1,0 +1,2466 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/helpers/matchers-jsx.test.ts",
+ "projects": {
+  "335e454f04439c91": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div>hello</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "26ec36b4435ff709": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <input />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "bed6b08570d8d696": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <span>text</span>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b051cbd84aa8c89c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <motion.div>animate</motion.div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2c4403304131dc49": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const div = 1"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "ce03632aa5074818": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <button>Save</button>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "83c7a102e92d63a5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div>{\"Save\"}</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "4994254ac045bcb0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div>{`Save`}</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "0f7bd11127fabc82": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = (\n  <div>\n    <b />\n    Hello\n    <i />\n    world\n    <u />\n  </div>\n)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "902122a7132a7750": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div>×</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2655cd4c41cbfb40": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div>123</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "9a5ac1b1a5b0a36b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <>{\"Save\"}</>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "a4e1a7ddff39e40c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = (\n  <div>\n    <span />\n  </div>\n)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "3b5f42d817885531": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div>{count}</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "7dd5bdc7ca670956": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div>{t(\"save\")}</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "bc6ade2d8b0e8895": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div>{`Hello ${name}`}</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "5b813b0cf963eef0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div>{/* comment */}</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "0cf5ffa4304c62f3": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <img src={\"/logo.png\"} alt={\"logo\"} />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "18c97fa5396edcad": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <img alt={`logo`} />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "d12de686746ff652": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = \"Save\""
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "2cf022aa59fb",
+   "tests": [
+    "jsxElement() matcher > matches JsxElement by exact tag name"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "335e454f04439c91",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "e6ecc094ff8d",
+   "tests": [
+    "jsxElement() matcher > matches JsxSelfClosingElement by exact tag name"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "input"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 19,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "26ec36b4435ff709",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "24def7b87c51",
+   "tests": [
+    "jsxElement() matcher > does not match different tag name"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 27,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bed6b08570d8d696",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "9135a5570b80",
+   "tests": [
+    "jsxElement() matcher > matches with regex"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^motion\\.",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 42,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b051cbd84aa8c89c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "445bdfbba258",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SyntaxList",
+      "file": "/test.tsx",
+      "start": 0,
+      "end": 13,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "34fe114cf430",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "VariableStatement",
+      "file": "/test.tsx",
+      "start": 0,
+      "end": 13,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "8a14f1d15e01",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "VariableDeclarationList",
+      "file": "/test.tsx",
+      "start": 0,
+      "end": 13,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "35bd6ab1eac4",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ConstKeyword",
+      "file": "/test.tsx",
+      "start": 0,
+      "end": 5,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "eeb666431038",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SyntaxList",
+      "file": "/test.tsx",
+      "start": 6,
+      "end": 13,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "82718fae2840",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/test.tsx",
+      "start": 6,
+      "end": 13,
+      "line": 1,
+      "name": "div"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "efd4e2973528",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "Identifier",
+      "file": "/test.tsx",
+      "start": 6,
+      "end": 9,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "392103483cac",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "EqualsToken",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 11,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5cac2f34f776",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NumericLiteral",
+      "file": "/test.tsx",
+      "start": 12,
+      "end": 13,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5ab47a120b96",
+   "tests": [
+    "jsxElement() matcher > does not match non-JSX nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "div"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "EndOfFileToken",
+      "file": "/test.tsx",
+      "start": 13,
+      "end": 13,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2c4403304131dc49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "62129d1dce94",
+   "tests": [
+    "jsxText() matcher > matches JsxText with prose"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxText",
+      "file": "/test.tsx",
+      "start": 18,
+      "end": 22,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce03632aa5074818",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "4d1597bb8d25",
+   "tests": [
+    "jsxText() matcher > matches JsxExpression wrapping a string literal"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 23,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "83c7a102e92d63a5",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "34a2c088e2e6",
+   "tests": [
+    "jsxText() matcher > matches JsxExpression wrapping a no-substitution template literal"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 23,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4994254ac045bcb0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "7d843deaf55f",
+   "tests": [
+    "jsxText() matcher > matches only prose JsxText nodes among whitespace siblings"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxText",
+      "file": "/test.tsx",
+      "start": 24,
+      "end": 24,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0f7bd11127fabc82",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "43a2e8ec3711",
+   "tests": [
+    "jsxText() matcher > matches only prose JsxText nodes among whitespace siblings"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxText",
+      "file": "/test.tsx",
+      "start": 34,
+      "end": 44,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0f7bd11127fabc82",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "b02bccd6ad0b",
+   "tests": [
+    "jsxText() matcher > matches only prose JsxText nodes among whitespace siblings"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxText",
+      "file": "/test.tsx",
+      "start": 54,
+      "end": 64,
+      "line": 6
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0f7bd11127fabc82",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "edd3e13cc87d",
+   "tests": [
+    "jsxText() matcher > matches only prose JsxText nodes among whitespace siblings"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxText",
+      "file": "/test.tsx",
+      "start": 72,
+      "end": 72,
+      "line": 8
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0f7bd11127fabc82",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "4e87341f37fa",
+   "tests": [
+    "jsxText() matcher > matches single-character text (no letter-gate baked in)"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxText",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 16,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "902122a7132a7750",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "805fbe4efb5c",
+   "tests": [
+    "jsxText() matcher > matches numeric-only text (no letter-gate baked in)"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxText",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 18,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2655cd4c41cbfb40",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "8dd9c6c070c2",
+   "tests": [
+    "jsxText() matcher > matches text content inside a fragment"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 12,
+      "end": 20,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9a5ac1b1a5b0a36b",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "519192ef6479",
+   "tests": [
+    "jsxText() matcher > does not match whitespace-only JsxText"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxText",
+      "file": "/test.tsx",
+      "start": 24,
+      "end": 24,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a4e1a7ddff39e40c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "2af94317bc66",
+   "tests": [
+    "jsxText() matcher > does not match whitespace-only JsxText"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxText",
+      "file": "/test.tsx",
+      "start": 35,
+      "end": 35,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a4e1a7ddff39e40c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "0c8058048367",
+   "tests": [
+    "jsxText() matcher > does not match JsxExpression wrapping an identifier"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 22,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3b5f42d817885531",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "8d1b65aec755",
+   "tests": [
+    "jsxText() matcher > does not match JsxExpression wrapping a call expression"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7dd5bdc7ca670956",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "b8829acfd8ab",
+   "tests": [
+    "jsxText() matcher > does not match a template literal with substitution"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 32,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bc6ade2d8b0e8895",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "faf71210964a",
+   "tests": [
+    "jsxText() matcher > does not match an empty JsxExpression"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 15,
+      "end": 30,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5b813b0cf963eef0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "9e2e63df24a5",
+   "tests": [
+    "jsxText() matcher > does not match a string literal in a braced attribute value"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 32,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0cf5ffa4304c62f3",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5326b03d49e7",
+   "tests": [
+    "jsxText() matcher > does not match a string literal in a braced attribute value"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 37,
+      "end": 45,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0cf5ffa4304c62f3",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "cb0d40e5a9b0",
+   "tests": [
+    "jsxText() matcher > does not match a no-substitution template in a braced attribute value"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "JsxExpression",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 27,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18c97fa5396edcad",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "54c0b727b34d",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SyntaxList",
+      "file": "/test.tsx",
+      "start": 0,
+      "end": 16,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "a0ff2e4e6c7b",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "VariableStatement",
+      "file": "/test.tsx",
+      "start": 0,
+      "end": 16,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "cf27e3037a27",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "VariableDeclarationList",
+      "file": "/test.tsx",
+      "start": 0,
+      "end": 16,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "24ceda7e9c8a",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ConstKeyword",
+      "file": "/test.tsx",
+      "start": 0,
+      "end": 5,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "d966300d8540",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SyntaxList",
+      "file": "/test.tsx",
+      "start": 6,
+      "end": 16,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "6c0848e586a1",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/test.tsx",
+      "start": 6,
+      "end": 16,
+      "line": 1,
+      "name": "x"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "0838c3e746db",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "Identifier",
+      "file": "/test.tsx",
+      "start": 6,
+      "end": 7,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "6371dc17b9cf",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "EqualsToken",
+      "file": "/test.tsx",
+      "start": 8,
+      "end": 9,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "fbb07f4607be",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "StringLiteral",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 16,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "3bf346f4ea5c",
+   "tests": [
+    "jsxText() matcher > does not match a plain string literal outside JSX"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxText",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "EndOfFileToken",
+      "file": "/test.tsx",
+      "start": 16,
+      "end": 16,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d12de686746ff652",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  }
+ ]
+}

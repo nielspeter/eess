@@ -1,0 +1,303 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "parseDirectives",
+ "modules": [
+  "parser/parse-directives"
+ ],
+ "cases": [
+  {
+   "key": "18758946d7e8",
+   "function": "parseDirectives",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > emits a warning for malformed @stereotype missing braces"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\n%% @stereotype service"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "directives": [
+     {
+      "kind": "stereotype",
+      "name": "service",
+      "body": "",
+      "raw": "%% @stereotype service"
+     }
+    ],
+    "diagnostics": [
+     {
+      "level": "warning",
+      "message": "@stereotype directive expects `<name> { ... }`",
+      "raw": "%% @stereotype service"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "247d41f729b7",
+   "function": "parseDirectives",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > extracts a @schema path"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\n%% @schema ./arch.schema.ts"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "directives": [
+     {
+      "kind": "schema",
+      "path": "./arch.schema.ts",
+      "raw": "%% @schema ./arch.schema.ts"
+     }
+    ],
+    "diagnostics": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2c666546beae",
+   "function": "parseDirectives",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > extracts a @stereotype name and body"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\n%% @stereotype service { allowedDeps: [repository] }"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "directives": [
+     {
+      "kind": "stereotype",
+      "name": "service",
+      "body": "allowedDeps: [repository]",
+      "raw": "%% @stereotype service { allowedDeps: [repository] }"
+     }
+    ],
+    "diagnostics": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2d00c7384236",
+   "function": "parseDirectives",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > emits a warning for @id without enough parts"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\n%% @id Foo"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "directives": [
+     {
+      "kind": "id",
+      "className": "Foo",
+      "id": "",
+      "raw": "%% @id Foo"
+     }
+    ],
+    "diagnostics": [
+     {
+      "level": "warning",
+      "message": "@id directive expects `<ClassName> <stable-id>`",
+      "raw": "%% @id Foo"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "36e3c0c15cde",
+   "function": "parseDirectives",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > preserves directive order"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\n%% @schema ./a.ts\n%% @id Foo X\nclass Foo\n%% @stereotype service { x: 1 }"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "directives": [
+     {
+      "kind": "schema",
+      "path": "./a.ts",
+      "raw": "%% @schema ./a.ts"
+     },
+     {
+      "kind": "id",
+      "className": "Foo",
+      "id": "X",
+      "raw": "%% @id Foo X"
+     },
+     {
+      "kind": "stereotype",
+      "name": "service",
+      "body": "x: 1",
+      "raw": "%% @stereotype service { x: 1 }"
+     }
+    ],
+    "diagnostics": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4c55ad2cb6b8",
+   "function": "parseDirectives",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > extracts an @id mapping"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\nclass Foo\n%% @id Foo stable-id-123"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "directives": [
+     {
+      "kind": "id",
+      "className": "Foo",
+      "id": "stable-id-123",
+      "raw": "%% @id Foo stable-id-123"
+     }
+    ],
+    "diagnostics": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bd99079cee48",
+   "function": "parseDirectives",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > emits a warning for an unknown directive but still keeps it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\n%% @experimental whatever"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "directives": [
+     {
+      "kind": "unknown",
+      "name": "experimental",
+      "raw": "%% @experimental whatever"
+     }
+    ],
+    "diagnostics": [
+     {
+      "level": "warning",
+      "message": "unknown directive @experimental — accepted as-is, but no semantics applied",
+      "raw": "%% @experimental whatever"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

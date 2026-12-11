@@ -1,0 +1,1111 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/data-layer.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "105d101e138d",
+   "tests": [
+    "dataLayerIsolation preset > detects missing base class extension",
+    "dataLayerIsolation preset > a DIRECTORY glob still enforces them (no regression)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/data/extend-base",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/**",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/extend-base",
+        "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+        "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+        "imperative": "Do NOT define a repository that does not extend the base repository",
+        "declarationSpelling": "expectEmpty: ['preset/data/extend-base'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should extend \"BaseRepository\"",
+     "ruleId": "preset/data/extend-base",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository does not extend \"BaseRepository\"",
+     "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+     "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should extend \"BaseRepository\"",
+     "ruleId": "preset/data/extend-base",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository does not extend \"BaseRepository\"",
+     "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+     "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    null,
+    "OrderRepository::OrderRepository does not extend \"BaseRepository\"#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dataLayerIsolation preset > detects missing base class extension",
+      "dataLayerIsolation preset > a DIRECTORY glob still enforces them (no regression)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "dataLayerIsolation preset > detects missing base class extension": 1,
+      "dataLayerIsolation preset > a DIRECTORY glob still enforces them (no regression)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d14301a9d62b",
+   "tests": [
+    "dataLayerIsolation preset > detects generic Error throw",
+    "dataLayerIsolation preset > a DIRECTORY glob still enforces them (no regression)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/data/typed-errors",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/**",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/typed-errors",
+        "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+        "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+        "imperative": "Do NOT throw new Error() in a repository — throw a domain error type",
+        "declarationSpelling": "expectEmpty: ['preset/data/typed-errors'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should not contain new 'Error'",
+     "ruleId": "preset/data/typed-errors",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository contains new 'Error' at line 9",
+     "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+     "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should not contain new 'Error'",
+     "ruleId": "preset/data/typed-errors",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository contains new 'Error' at line 9",
+     "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+     "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts::OrderRepository.save::new 'Error'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad/bad-repo.ts::OrderRepository.save::new 'Error'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dataLayerIsolation preset > detects generic Error throw",
+      "dataLayerIsolation preset > a DIRECTORY glob still enforces them (no regression)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "dataLayerIsolation preset > detects generic Error throw": 1,
+      "dataLayerIsolation preset > a DIRECTORY glob still enforces them (no regression)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9020626b959c",
+   "tests": [
+    "dataLayerIsolation preset > a FILE glob for repositories enforces the rules (bug 0018)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/data/extend-base",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/bad-repo.ts",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/extend-base",
+        "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+        "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+        "imperative": "Do NOT define a repository that does not extend the base repository",
+        "declarationSpelling": "expectEmpty: ['preset/data/extend-base'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/repositories/bad-repo.ts\" or reside in folder matching \"**/repositories/bad-repo.ts\" should extend \"BaseRepository\"",
+     "ruleId": "preset/data/extend-base",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository does not extend \"BaseRepository\"",
+     "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+     "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dataLayerIsolation preset > a FILE glob for repositories enforces the rules (bug 0018)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "dataLayerIsolation preset > a FILE glob for repositories enforces the rules (bug 0018)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "017836ce6251",
+   "tests": [
+    "dataLayerIsolation preset > a FILE glob for repositories enforces the rules (bug 0018)",
+    "dataLayerIsolation preset > a flag left unset does not build that rule, even on a bad-repo fixture",
+    "dataLayerIsolation preset > plan 0100: the remedy is proven — enabling one flag clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/data/typed-errors",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/bad-repo.ts",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/typed-errors",
+        "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+        "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+        "imperative": "Do NOT throw new Error() in a repository — throw a domain error type",
+        "declarationSpelling": "expectEmpty: ['preset/data/typed-errors'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/repositories/bad-repo.ts\" or reside in folder matching \"**/repositories/bad-repo.ts\" should not contain new 'Error'",
+     "ruleId": "preset/data/typed-errors",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository contains new 'Error' at line 9",
+     "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+     "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts::OrderRepository.save::new 'Error'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dataLayerIsolation preset > a FILE glob for repositories enforces the rules (bug 0018)",
+      "dataLayerIsolation preset > a flag left unset does not build that rule, even on a bad-repo fixture",
+      "dataLayerIsolation preset > plan 0100: the remedy is proven — enabling one flag clears the finding"
+     ],
+     "executions": 3,
+     "byTest": {
+      "dataLayerIsolation preset > a FILE glob for repositories enforces the rules (bug 0018)": 1,
+      "dataLayerIsolation preset > a flag left unset does not build that rule, even on a bad-repo fixture": 1,
+      "dataLayerIsolation preset > plan 0100: the remedy is proven — enabling one flag clears the finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "876be7f4f485",
+   "tests": [
+    "dataLayerIsolation preset > accepts a repository that extends the base through an intermediate class"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/data/extend-base",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/scoped/audit-repo.ts",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "UnrelatedBase"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/extend-base",
+        "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+        "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+        "imperative": "Do NOT define a repository that does not extend the base repository",
+        "declarationSpelling": "expectEmpty: ['preset/data/extend-base'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/repositories/scoped/audit-repo.ts\" or reside in folder matching \"**/repositories/scoped/audit-repo.ts\" should extend \"UnrelatedBase\"",
+     "ruleId": "preset/data/extend-base",
+     "severity": "error",
+     "element": "AuditRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/scoped/audit-repo.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "AuditRepository does not extend \"UnrelatedBase\"",
+     "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+     "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+     "docs": null,
+     "codeFrame": "    1 | import { ScopedRepository } from '../../scoped-repository.js'\n    2 | \n    3 | // Extends BaseRepository through ScopedRepository — conforms to extend-base (bug 0295).\n  > 4 | export class AuditRepository extends ScopedRepository {\n    5 |   constructor() {\n    6 |     super('audit')\n    7 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dataLayerIsolation preset > accepts a repository that extends the base through an intermediate class"
+     ],
+     "executions": 1,
+     "byTest": {
+      "dataLayerIsolation preset > accepts a repository that extends the base through an intermediate class": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8cc52e1ec632",
+   "tests": [
+    "dataLayerIsolation preset > accepts a repository that extends the base through an intermediate class"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/data/extend-base",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/scoped/audit-repo.ts",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/extend-base",
+        "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+        "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+        "imperative": "Do NOT define a repository that does not extend the base repository",
+        "declarationSpelling": "expectEmpty: ['preset/data/extend-base'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dataLayerIsolation preset > accepts a repository that extends the base through an intermediate class"
+     ],
+     "executions": 1,
+     "byTest": {
+      "dataLayerIsolation preset > accepts a repository that extends the base through an intermediate class": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c5cbef30f3db",
+   "tests": [
+    "dataLayerIsolation preset > passes for a good repo named by a file glob"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/data/typed-errors",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/good-repo.ts",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/typed-errors",
+        "because": "a generic Error crossing the data layer loses the information callers need to distinguish not-found from conflict from a real failure",
+        "suggestion": "Throw a domain error type instead, so the caller can branch on it and the API layer can map it to a status code.",
+        "imperative": "Do NOT throw new Error() in a repository — throw a domain error type",
+        "declarationSpelling": "expectEmpty: ['preset/data/typed-errors'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dataLayerIsolation preset > passes for a good repo named by a file glob"
+     ],
+     "executions": 1,
+     "byTest": {
+      "dataLayerIsolation preset > passes for a good repo named by a file glob": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "dataLayerIsolation preset > detects missing base class extension": [
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ],
+  "dataLayerIsolation preset > a DIRECTORY glob still enforces them (no regression)": [
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ],
+  "dataLayerIsolation preset > detects generic Error throw": [
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ],
+  "dataLayerIsolation preset > a FILE glob for repositories enforces the rules (bug 0018)": [
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ],
+  "dataLayerIsolation preset > a flag left unset does not build that rule, even on a bad-repo fixture": [
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ],
+  "dataLayerIsolation preset > plan 0100: the remedy is proven — enabling one flag clears the finding": [
+   "fn core:collect-result.js#collectResult",
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ],
+  "dataLayerIsolation preset > accepts a repository that extends the base through an intermediate class": [
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ],
+  "dataLayerIsolation preset > passes for a good repo named by a file glob": [
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ]
+ }
+}

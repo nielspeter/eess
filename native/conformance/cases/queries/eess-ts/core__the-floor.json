@@ -1,0 +1,96 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/the-floor.test.ts",
+ "projects": {
+  "53477234b40f1831": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "5e031ed173c7",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/the-floor.test.ts",
+     "test": "diagnose() and check() agree — the row that keeps the preview honest > the preview never promises a LATER release does this — this is that release"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "minLines",
+        "args": [
+         500
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "x/no-dup",
+          "because": "b",
+          "suggestion": "s"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "x/no-dup",
+     "advice": "This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "53477234b40f1831",
+     "sourceFiles": 1
+    }
+   ]
+  }
+ ]
+}

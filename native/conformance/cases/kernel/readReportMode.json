@@ -1,0 +1,112 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "readReportMode",
+ "module": "report",
+ "cases": [
+  {
+   "key": "27bc90403291",
+   "function": "readReportMode",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "readReportMode() > refuses an extra mode no caller declared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "builders"
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "report: 'builders' is not a report mode; the modes are 'throw', 'return', 'warn'. An unknown mode used to print the violations and pass.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "report"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "769a72054c23",
+   "function": "readReportMode",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "readReportMode() > accepts a dialect's extra mode and lists it in the refusal"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "builders",
+    [
+     "builders"
+    ]
+   ],
+   "output": "builders",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b717e184ce40",
+   "function": "readReportMode",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "readReportMode() > accepts a dialect's extra mode and lists it in the refusal"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$undefined": true
+    },
+    [
+     "builders"
+    ]
+   ],
+   "output": "throw",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c1094663ba12",
+   "function": "readReportMode",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "readReportMode() > accepts a dialect's extra mode and lists it in the refusal"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "builder",
+    [
+     "builders"
+    ]
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "report: 'builder' is not a report mode; the modes are 'throw', 'return', 'warn', 'builders'. An unknown mode used to print the violations and pass.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "report"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

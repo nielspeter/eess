@@ -1,0 +1,233 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/widened-module-edges.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "c9d3ea177590",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/widened-module-edges.test.ts",
+     "test": "items 14 and 21 — the predicates move subjects in opposite directions > item 14 — notImportFrom LOSES a subject whose only banned edge is a re-export"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/*"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/bare-dynamic.ts",
+     "start": 484,
+     "end": 548,
+     "line": 9
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/cjs-consumer.js",
+     "start": 133,
+     "end": 196,
+     "line": 3
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/clean.ts",
+     "start": 241,
+     "end": 347,
+     "line": 4
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/equals-consumer.d.ts",
+     "start": 159,
+     "end": 243,
+     "line": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ]
+  },
+  {
+   "key": "be7f83a3147d",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/widened-module-edges.test.ts",
+     "test": "items 14 and 21 — the predicates move subjects in opposite directions > item 21 — importFrom GAINS a subject whose only banned edge is a re-export"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/*"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "importFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts",
+     "start": 0,
+     "end": 89,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "start": 0,
+     "end": 76,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport-type.ts",
+     "start": 60,
+     "end": 114,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts",
+     "start": 134,
+     "end": 178,
+     "line": 3
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts",
+     "start": 72,
+     "end": 107,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts",
+     "start": 68,
+     "end": 132,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "start": 277,
+     "end": 429,
+     "line": 5
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "start": 209,
+     "end": 706,
+     "line": 4
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "start": 209,
+     "end": 306,
+     "line": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,199 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__call-entry-point.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "175c9cc18c5c",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#175c9cc18c5c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(new RegExp(\"^(get|post|put|delete)$\", \"\"))\n    .and()\n    .resideInFile(\"**/express-routes.ts\")\n    .should()\n    .haveCallbackContaining(call(\"handleError\"))\n    .because(\"unhandled errors crash the server\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and with method matching /^(get|post|put|delete)$/ and reside in file matching \\\"**/express-routes.ts\\\" should have callback containing call to 'handleError'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.post\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 26,\n      \"kind\": \"violation\",\n      \"message\": \"app.post does not have a callback containing call to 'handleError'\",\n      \"because\": \"unhandled errors crash the server\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "93b4bfd31f60",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#93b4bfd31f60, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(new RegExp(\"^(get|post|put|delete)$\", \"\"))\n    .and()\n    .withStringArg(0, \"/api/admin/**\")\n    .should()\n    .haveCallbackContaining(call(\"authenticate\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "33f67c68e742",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#33f67c68e742, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"use\")\n    .and()\n    .resideInFile(\"**/express-routes.ts\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and with method 'use' and reside in file matching \\\"**/express-routes.ts\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.use\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 38,\n      \"kind\": \"violation\",\n      \"message\": \"app.use should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that on object 'app' and with method 'use' and reside in file matching \\\"**/express-routes.ts\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.use\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 39,\n      \"kind\": \"violation\",\n      \"message\": \"app.use should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "9d6132832966",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#9d6132832966, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .withMethod(\"handleError\")\n    .and()\n    .resideInFile(\"**/bare-calls.ts\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that with method 'handleError' and reside in file matching \\\"**/bare-calls.ts\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"handleError\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/bare-calls.ts\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"handleError should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6bca4885603b",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#6bca4885603b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"router\")\n    .and()\n    .withMethod(\"post\")\n    .and()\n    .resideInFile(\"**/nested-callbacks.ts\")\n    .should()\n    .haveCallbackContaining(call(\"validateInput\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "61fc7d6863dc",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#61fc7d6863dc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(new RegExp(\"^(get|post|put|delete|patch)$\", \"\"))\n    .and()\n    .resideInFile(\"**/express-routes.ts\")\n    .should()\n    .haveCallbackContaining(call(\"handleError\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and with method matching /^(get|post|put|delete|patch)$/ and reside in file matching \\\"**/express-routes.ts\\\" should have callback containing call to 'handleError'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.post\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 26,\n      \"kind\": \"violation\",\n      \"message\": \"app.post does not have a callback containing call to 'handleError'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "deb8579583cd",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#deb8579583cd, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"get\")\n    .and()\n    .withStringArg(0, \"/api/users\")\n    .should()\n    .haveCallbackContaining(call(\"normalizePagination\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1f28f71f54d9",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#1f28f71f54d9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"db\")\n    .and()\n    .resideInFile(\"**/express-routes.ts\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b860a85726c2",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#b860a85726c2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(new RegExp(\"^(get|post)$\", \"\"))\n    .and()\n    .resideInFile(\"**/route-options.ts\")\n    .should()\n    .haveArgumentWithProperty(\"schema\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \\\"**/route-options.ts\\\" should have argument with property \\\"schema\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts\",\n      \"line\": 31,\n      \"kind\": \"violation\",\n      \"message\": \"app.get has no argument with properties \\\"schema\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "465b7e56f948",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#465b7e56f948, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(new RegExp(\"^(get|post)$\", \"\"))\n    .and()\n    .resideInFile(\"**/route-options.ts\")\n    .should()\n    .haveArgumentWithProperty(\"schema\", \"preHandler\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \\\"**/route-options.ts\\\" should have argument with properties \\\"schema\\\", \\\"preHandler\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.post\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts\",\n      \"line\": 22,\n      \"kind\": \"violation\",\n      \"message\": \"app.post has no argument with properties \\\"schema\\\", \\\"preHandler\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \\\"**/route-options.ts\\\" should have argument with properties \\\"schema\\\", \\\"preHandler\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts\",\n      \"line\": 31,\n      \"kind\": \"violation\",\n      \"message\": \"app.get has no argument with properties \\\"schema\\\", \\\"preHandler\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \\\"**/route-options.ts\\\" should have argument with properties \\\"schema\\\", \\\"preHandler\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts\",\n      \"line\": 44,\n      \"kind\": \"violation\",\n      \"message\": \"app.get has no argument with properties \\\"schema\\\", \\\"preHandler\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "cf30fc6041c6",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#cf30fc6041c6, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(new RegExp(\"^(get|post)$\", \"\"))\n    .and()\n    .withStringArg(0, \"/users\")\n    .and()\n    .resideInFile(\"**/route-options.ts\")\n    .should()\n    .haveArgumentWithProperty(\"schema\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d9517bb6c0c0",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#d9517bb6c0c0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .resideInFile(\"**/route-options.ts\")\n    .should()\n    .notHaveArgumentWithProperty(\"deprecated\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and reside in file matching \\\"**/route-options.ts\\\" should not have argument with property \\\"deprecated\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts\",\n      \"line\": 44,\n      \"kind\": \"violation\",\n      \"message\": \"app.get argument has forbidden property \\\"deprecated\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3815653e1c66",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#3815653e1c66, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, property } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(new RegExp(\"^(get|post)$\", \"\"))\n    .and()\n    .resideInFile(\"**/nested-properties.ts\")\n    .should()\n    .notHaveArgumentContaining(property(\"additionalProperties\", true)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \\\"**/nested-properties.ts\\\" should not have argument containing property 'additionalProperties' = true\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.post\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"app.post argument contains property 'additionalProperties' = true at line 18\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \\\"**/nested-properties.ts\\\" should not have argument containing property 'additionalProperties' = true\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.post\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts\",\n      \"line\": 58,\n      \"kind\": \"violation\",\n      \"message\": \"app.post argument contains property 'additionalProperties' = true at line 64\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8cd8545c9d07",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#8cd8545c9d07, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, property } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"post\")\n    .and()\n    .resideInFile(\"**/nested-properties.ts\")\n    .should()\n    .notHaveArgumentContaining(property(\"additionalProperties\", true)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and with method 'post' and reside in file matching \\\"**/nested-properties.ts\\\" should not have argument containing property 'additionalProperties' = true\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.post\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"app.post argument contains property 'additionalProperties' = true at line 18\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that on object 'app' and with method 'post' and reside in file matching \\\"**/nested-properties.ts\\\" should not have argument containing property 'additionalProperties' = true\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.post\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts\",\n      \"line\": 58,\n      \"kind\": \"violation\",\n      \"message\": \"app.post argument contains property 'additionalProperties' = true at line 64\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a5793834c4b7",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#a5793834c4b7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, property } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"post\")\n    .and()\n    .resideInFile(\"**/nested-properties.ts\")\n    .should()\n    .haveArgumentContaining(property(\"type\", \"object\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "bfbcfca796ec",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#bfbcfca796ec, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, property } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"get\")\n    .and()\n    .withStringArg(0, \"/list\")\n    .and()\n    .resideInFile(\"**/nested-properties.ts\")\n    .should()\n    .haveArgumentContaining(property(\"maximum\", 100)),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "9ad9085311a8",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#9ad9085311a8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, property } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withStringArg(0, \"/health\")\n    .and()\n    .resideInFile(\"**/nested-properties.ts\")\n    .should()\n    .notHaveArgumentContaining(property(\"additionalProperties\", true)),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "89c5abc76707",
+      "rulesFile": "// eess-ts rule case integration__call-entry-point#89c5abc76707, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, definePredicate } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .satisfy(definePredicate(\"call with get method\", ((archCall) => archCall.getMethodName() === \"get\")))\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 11,\n    \"errors\": 11,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 19,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 32,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"router.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts\",\n      \"line\": 11,\n      \"kind\": \"violation\",\n      \"message\": \"router.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts\",\n      \"line\": 45,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts\",\n      \"line\": 72,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts\",\n      \"line\": 25,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts\",\n      \"line\": 44,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/optional-chaining.ts\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts\",\n      \"line\": 12,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts\",\n      \"line\": 31,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that call with get method should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts\",\n      \"line\": 44,\n      \"kind\": \"violation\",\n      \"message\": \"app.get should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

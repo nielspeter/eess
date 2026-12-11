@@ -1,0 +1,288 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "isDeadSite",
+ "modules": [
+  "core/glob-evaluator"
+ ],
+ "cases": [
+  {
+   "key": "14ad5bef143f",
+   "function": "isDeadSite",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadSite > a syntactically faulted glob is dead regardless of the universe"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "src/domain/**",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test"
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5d5538001f9e",
+   "function": "isDeadSite",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadSite > a negative site is never dead — not(unsatisfiable) selects everything"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/ghost/**",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test",
+     "polarity": "negative"
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "72cd8e7db8f3",
+   "function": "isDeadSite",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadSite > an anchored glob matching nothing in either view is dead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/ghost/**",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test"
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c1ef5a1e6fec",
+   "function": "isDeadSite",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadSite > a glob matching only the tsconfig-relative view is alive — the union, not just the absolute view"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "src/domain/**",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test",
+     "base": "tsconfig-relative"
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c41cfecfb556",
+   "function": "isDeadSite",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadSite > an anchored glob matching the absolute view is alive"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/user.ts",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test"
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dcd0a9fd25f2",
+   "function": "isDeadSite",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadSite > a kind with no views (import-target/specifier/literal) is never dead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "anything",
+     "kind": "specifier",
+     "position": "selector",
+     "origin": "test"
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

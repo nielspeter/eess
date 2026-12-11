@@ -1,0 +1,45 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "isBoolean",
+ "modules": [
+  "helpers/type-matchers"
+ ],
+ "cases": [
+  {
+   "key": "0710bdac1de8",
+   "function": "isBoolean",
+   "module": "helpers/type-matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > isBoolean() > does not match string type"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": false,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "escapeGitHub",
+ "module": "format-github",
+ "cases": [
+  {
+   "key": "8c4bf8ec72b3",
+   "function": "escapeGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "formatViolationsGitHub > escapes newlines and percent in text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "a\rb"
+   ],
+   "output": "a%0Db",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a4c3d400147e",
+   "function": "escapeGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "formatViolationsGitHub > escapes newlines and percent in text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "100% done"
+   ],
+   "output": "100%25 done",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b245ca16f247",
+   "function": "escapeGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "formatViolationsGitHub > escapes newlines and percent in text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "line1\nline2"
+   ],
+   "output": "line1%0Aline2",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

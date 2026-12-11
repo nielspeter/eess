@@ -1,0 +1,1011 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/fields-indented-heading.test.ts",
+ "corpora": {
+  "e63a7a5846408814": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-UTaySp",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-UTaySp",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Status:** open\n",
+    "b.md": "# B\n\n    ## Notes\n\n**Status:** bogus\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "9f5c63ff3eb32e33": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-AnxR7Y",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-AnxR7Y",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Status:** open\n",
+    "b.md": "# B\n\n\t## Notes\n\n**Status:** bogus\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "c738893d1922686e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-D1nZG5",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-D1nZG5",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Status:** open\n",
+    "b.md": "# B\n\nIntro.\n    ## Notes\n\n**Status:** bogus\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "6825a18bc6d09d65": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-uPC2UY",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-uPC2UY",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Status:** open\n",
+    "b.md": "# B\n\n \t## Notes\n\n**Status:** bogus\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "e069cef93784288d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-rMJo4V",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-rMJo4V",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Status:** open\n",
+    "b.md": "# B\n\n   ## Notes\n\n**Status:** bogus\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "30fc4fb9b569b713": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-BRnElQ",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-BRnElQ",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Status:** open\n",
+    "b.md": "# B\n\n## Notes\n\n**Status:** bogus\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "88937b09a8f1",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a value below an indented \"## Notes\" is judged by a header value rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e63a7a5846408814"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "e63a7a5846408814"
+           },
+           {
+            "terms": [
+             "open"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e63a7a5846408814"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:5",
+     "file": "/tmp/eess-md-tree-UTaySp/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "'bogus' (Status, line 5) does not resolve against the vocabulary (1 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "648e7401a090",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a value below an indented \"## Notes\" is judged by a header value rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e63a7a5846408814"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e63a7a5846408814"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "d46db035818d",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a value below a tab-indented \"## Notes\" is judged too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9f5c63ff3eb32e33"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "9f5c63ff3eb32e33"
+           },
+           {
+            "terms": [
+             "open"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9f5c63ff3eb32e33"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:5",
+     "file": "/tmp/eess-md-tree-AnxR7Y/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "'bogus' (Status, line 5) does not resolve against the vocabulary (1 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "8a931aa0c9c3",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a value below a tab-indented \"## Notes\" is judged too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9f5c63ff3eb32e33"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9f5c63ff3eb32e33"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "9e1f06ece7a4",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a \"## Notes\" continuing a paragraph is not a heading, so the field below is judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c738893d1922686e"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "c738893d1922686e"
+           },
+           {
+            "terms": [
+             "open"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c738893d1922686e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:6",
+     "file": "/tmp/eess-md-tree-D1nZG5/b.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "'bogus' (Status, line 6) does not resolve against the vocabulary (1 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "d8d0761dc6d7",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a \"## Notes\" continuing a paragraph is not a heading, so the field below is judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c738893d1922686e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c738893d1922686e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "75e4c157bd66",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a space then a tab before \"## Notes\" is not a heading either"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6825a18bc6d09d65"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "6825a18bc6d09d65"
+           },
+           {
+            "terms": [
+             "open"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6825a18bc6d09d65"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:5",
+     "file": "/tmp/eess-md-tree-uPC2UY/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "'bogus' (Status, line 5) does not resolve against the vocabulary (1 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "2a2412a74aad",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a space then a tab before \"## Notes\" is not a heading either"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6825a18bc6d09d65"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6825a18bc6d09d65"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "799c298e27db",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a heading indented by three spaces still ends the header, as at the top level"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e069cef93784288d"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "e069cef93784288d"
+           },
+           {
+            "terms": [
+             "open"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e069cef93784288d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "5121f3bb1e6a",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > a heading indented by three spaces still ends the header, as at the top level"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e069cef93784288d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e069cef93784288d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:5",
+     "file": "/tmp/eess-md-tree-rMJo4V/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "Status at line 5 is outside the header (region: 'header'); move it into the header, or drop the region",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "4a757f76c88c",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > control: a real \"## Notes\" heading still ends the header, and haveField says so"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "30fc4fb9b569b713"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "30fc4fb9b569b713"
+           },
+           {
+            "terms": [
+             "open"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "30fc4fb9b569b713"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "2ab60c3d3a89",
+   "tests": [
+    "an indented line like a heading does not end the field header (bug 0622) > control: a real \"## Notes\" heading still ends the header, and haveField says so"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "30fc4fb9b569b713"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "30fc4fb9b569b713"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:5",
+     "file": "/tmp/eess-md-tree-BRnElQ/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "Status at line 5 is outside the header (region: 'header'); move it into the header, or drop the region",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

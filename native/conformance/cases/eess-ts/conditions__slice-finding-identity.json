@@ -1,0 +1,646 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/slice-finding-identity.test.ts",
+ "projects": {
+  "574255daf5c9436a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/barrel/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const a = 1\nexport const b = 2\nexport const c = 3\n",
+    "/src/barrel/index.ts": "export { a } from '../legacy/index.js'\nexport { b } from '../legacy/index.js'\nexport { c } from '../legacy/index.js'\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "09d7da4cf331e309": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/features/alpha/index.ts",
+     "./src/features/beta/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const x = 1\n",
+    "/src/features/alpha/index.ts": "export { x } from '../../legacy/index.js'\n",
+    "/src/features/beta/index.ts": "export { x } from '../../legacy/index.js'\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "925f62cb2ccbf9a4": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/barrel/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const a = 1\nexport const b = 2\nexport const c = 3\n",
+    "/src/barrel/index.ts": "// a comment nobody thought about\n// and another\nexport { a } from '../legacy/index.js'\nexport { b } from '../legacy/index.js'\nexport { c } from '../legacy/index.js'\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "a12adb7a39b7",
+   "tests": [
+    "a barrel’s dependency sites are distinct findings (plan 0088) > three sites produce three DISTINCT hashes",
+    "a barrel’s dependency sites are distinct findings (plan 0088) > the identity is built from the edge, not from the line",
+    "a barrel’s dependency sites are distinct findings (plan 0088) > inserting a line above the sites does NOT change their identities",
+    "a barrel’s dependency sites are distinct findings (plan 0088) > the identity survives a MESSAGE rewrite — the property Phase 3 depends on",
+    "a barrel’s dependency sites are distinct findings (plan 0088) > MIGRATION, measured: every slice finding’s hash moves exactly once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": "test/no-legacy",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "barrel": "**/src/barrel/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-legacy",
+        "because": "legacy is being retired"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "574255daf5c9436a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [barrel, legacy] should not depend on [legacy]",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/barrel/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"legacy\"",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, legacy] should not depend on [legacy]",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/barrel/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"legacy\"",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, legacy] should not depend on [legacy]",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/barrel/index.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"legacy\"",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "barrel->legacy::/src/barrel/index.ts::reexport::../legacy/index.js::a",
+    "barrel->legacy::/src/barrel/index.ts::reexport::../legacy/index.js::b",
+    "barrel->legacy::/src/barrel/index.ts::reexport::../legacy/index.js::c"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a barrel’s dependency sites are distinct findings (plan 0088) > three sites produce three DISTINCT hashes",
+      "a barrel’s dependency sites are distinct findings (plan 0088) > the identity is built from the edge, not from the line",
+      "a barrel’s dependency sites are distinct findings (plan 0088) > inserting a line above the sites does NOT change their identities",
+      "a barrel’s dependency sites are distinct findings (plan 0088) > the identity survives a MESSAGE rewrite — the property Phase 3 depends on",
+      "a barrel’s dependency sites are distinct findings (plan 0088) > MIGRATION, measured: every slice finding’s hash moves exactly once"
+     ],
+     "executions": 5,
+     "byTest": {
+      "a barrel’s dependency sites are distinct findings (plan 0088) > three sites produce three DISTINCT hashes": 1,
+      "a barrel’s dependency sites are distinct findings (plan 0088) > the identity is built from the edge, not from the line": 1,
+      "a barrel’s dependency sites are distinct findings (plan 0088) > inserting a line above the sites does NOT change their identities": 1,
+      "a barrel’s dependency sites are distinct findings (plan 0088) > the identity survives a MESSAGE rewrite — the property Phase 3 depends on": 1,
+      "a barrel’s dependency sites are distinct findings (plan 0088) > MIGRATION, measured: every slice finding’s hash moves exactly once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3917a1711b13",
+   "tests": [
+    "a barrel’s dependency sites are distinct findings (plan 0088) > two files sharing a BASENAME are distinct findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-legacy",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "features": "**/src/features/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-legacy",
+        "because": "legacy is being retired"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "09d7da4cf331e309",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [features, legacy] should not depend on [legacy]",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/alpha/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"features\" re-exports forbidden slice \"legacy\"",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [features, legacy] should not depend on [legacy]",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/beta/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"features\" re-exports forbidden slice \"legacy\"",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "features->legacy::/src/features/alpha/index.ts::reexport::../../legacy/index.js::x",
+    "features->legacy::/src/features/beta/index.ts::reexport::../../legacy/index.js::x"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a barrel’s dependency sites are distinct findings (plan 0088) > two files sharing a BASENAME are distinct findings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a barrel’s dependency sites are distinct findings (plan 0088) > two files sharing a BASENAME are distinct findings": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "adf370bae70f",
+   "tests": [
+    "a barrel’s dependency sites are distinct findings (plan 0088) > inserting a line above the sites does NOT change their identities"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-legacy",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "barrel": "**/src/barrel/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-legacy",
+        "because": "legacy is being retired"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "925f62cb2ccbf9a4",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [barrel, legacy] should not depend on [legacy]",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/barrel/index.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"legacy\"",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, legacy] should not depend on [legacy]",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/barrel/index.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"legacy\"",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, legacy] should not depend on [legacy]",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/barrel/index.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"legacy\"",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "barrel->legacy::/src/barrel/index.ts::reexport::../legacy/index.js::a",
+    "barrel->legacy::/src/barrel/index.ts::reexport::../legacy/index.js::b",
+    "barrel->legacy::/src/barrel/index.ts::reexport::../legacy/index.js::c"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a barrel’s dependency sites are distinct findings (plan 0088) > inserting a line above the sites does NOT change their identities"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a barrel’s dependency sites are distinct findings (plan 0088) > inserting a line above the sites does NOT change their identities": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a barrel’s dependency sites are distinct findings (plan 0088) > three sites produce three DISTINCT hashes": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "a barrel’s dependency sites are distinct findings (plan 0088) > inserting a line above the sites does NOT change their identities": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "a barrel’s dependency sites are distinct findings (plan 0088) > the identity survives a MESSAGE rewrite — the property Phase 3 depends on": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "a barrel’s dependency sites are distinct findings (plan 0088) > MIGRATION, measured: every slice finding’s hash moves exactly once": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "a barrel’s dependency sites are distinct findings (plan 0088) > two files sharing a BASENAME are distinct findings": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

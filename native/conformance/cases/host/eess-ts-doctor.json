@@ -1,0 +1,936 @@
+{
+  "schema": "eess-host-cases/1",
+  "package": "eess-ts",
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "scenarios": "record/ts-host-doctor.mjs",
+  "cases": [
+    {
+      "key": "doctor-a-rule-file-that-imports-a-test-runner",
+      "answer": {
+        "named-vitest": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/named-vitest.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/named-vitest.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "named-jest": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/named-jest.ts could not be loaded (Cannot find package 'jest' imported from <TMP>/rules/named-jest.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "named-_jest_globals": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/named-_jest_globals.ts could not be loaded (Cannot find package '@jest/globals' imported from <TMP>/rules/named-_jest_globals.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "named-node_test": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/named-node_test.ts could not be loaded (The requested module 'node:test' does not provide an export named 'x'), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "named-mocha": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/named-mocha.ts could not be loaded (Cannot find package 'mocha' imported from <TMP>/rules/named-mocha.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "named-bun_test": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/named-bun_test.ts could not be loaded (Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. Received protocol 'bun:'), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "named-ava": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/named-ava.ts could not be loaded (Cannot find package 'ava' imported from <TMP>/rules/named-ava.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "named-uvu": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/named-uvu.ts could not be loaded (Cannot find package 'uvu' imported from <TMP>/rules/named-uvu.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "named-tap": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/named-tap.ts could not be loaded (Cannot find package 'tap' imported from <TMP>/rules/named-tap.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "subpath-vitest-config": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/subpath-vitest-config.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/subpath-vitest-config.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "subpath-jest-globals-deeper": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/subpath-jest-globals-deeper.ts could not be loaded (Cannot find package '@jest/globals' imported from <TMP>/rules/subpath-jest-globals-deeper.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "subpath-node-test-reporters": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/subpath-node-test-reporters.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "prefix-vitest-like": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/prefix-vitest-like.ts could not be loaded (Cannot find package 'vitest-like' imported from <TMP>/rules/prefix-vitest-like.ts), so none of it could be diagnosed.\n"
+        },
+        "prefix-jestx": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/prefix-jestx.ts could not be loaded (Cannot find package 'jestx' imported from <TMP>/rules/prefix-jestx.ts), so none of it could be diagnosed.\n"
+        },
+        "prefix-node-testing": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/prefix-node-testing.ts could not be loaded (No such built-in module: node:testing), so none of it could be diagnosed.\n"
+        },
+        "prefix-at-vitest": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/prefix-at-vitest.ts could not be loaded (Cannot find package '@vitest/expect' imported from <TMP>/rules/prefix-at-vitest.ts), so none of it could be diagnosed.\n"
+        },
+        "double-quoted": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/double-quoted.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/double-quoted.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "side-effect": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/side-effect.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/side-effect.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "namespace": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/namespace.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/namespace.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "default": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/default.ts could not be loaded (Cannot find package 'mocha' imported from <TMP>/rules/default.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "with-attributes": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/with-attributes.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/with-attributes.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "type-only-named": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/type-only-named.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "type-only-default": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/type-only-default.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "type-only-namespace": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/type-only-namespace.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "type-specifier-only": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/type-specifier-only.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/type-specifier-only.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "type-only-and-a-value-import": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/type-only-and-a-value-import.ts could not be loaded (Cannot find package 'jest' imported from <TMP>/rules/type-only-and-a-value-import.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "type-only-and-an-unrelated-import": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/type-only-and-an-unrelated-import.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "export-star": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/export-star.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-star.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "export-star-as": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/export-star-as.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-star-as.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "export-named": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/export-named.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-named.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "export-type-named": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/export-type-named.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "export-type-star": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/export-type-star.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "export-type-specifier-only": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/export-type-specifier-only.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-type-specifier-only.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "import-equals-require": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/import-equals-require.ts could not be loaded (TypeScript import equals declaration is not supported in strip-only mode), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "import-type-equals-require": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/import-type-equals-require.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "export-import-equals-require": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/export-import-equals-require.ts could not be loaded (TypeScript import equals declaration is not supported in strip-only mode), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "require-call": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/require-call.ts could not be loaded (Cannot find module 'vitest'\nRequire stack:\n- <TMP>/rules/require-call.ts), so none of it could be diagnosed.\n"
+        },
+        "require-call-mjs": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/require-call-mjs.mjs could not be loaded (require is not defined in ES module scope, you can use import instead), so none of it could be diagnosed.\n"
+        },
+        "require-call-cjs": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/require-call-cjs.cjs could not be loaded (Cannot find module 'vitest'\nRequire stack:\n- <TMP>/rules/require-call-cjs.cjs), so none of it could be diagnosed.\n"
+        },
+        "created-require": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/created-require.ts could not be loaded (Cannot find module 'vitest'\nRequire stack:\n- <TMP>/rules/created-require.ts), so none of it could be diagnosed.\n"
+        },
+        "dynamic-import": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/dynamic-import.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "dynamic-import-mjs": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/dynamic-import-mjs.mjs could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-mjs.mjs), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "dynamic-import-template": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/dynamic-import-template.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-template.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "dynamic-import-substitution": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/dynamic-import-substitution.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-substitution.ts), so none of it could be diagnosed.\n"
+        },
+        "dynamic-import-expression": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/dynamic-import-expression.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-expression.ts), so none of it could be diagnosed.\n"
+        },
+        "dynamic-import-options": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/dynamic-import-options.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-options.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "dynamic-import-in-a-function": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/dynamic-import-in-a-function.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "dynamic-import-spaced": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/dynamic-import-spaced.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-spaced.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "dynamic-import-in-a-namespace": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/dynamic-import-in-a-namespace.ts could not be loaded (TypeScript namespace declaration is not supported in strip-only mode), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "import-type-typeof": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/import-type-typeof.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "import-type-member": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/import-type-member.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "import-type-in-an-export": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/import-type-in-an-export.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "ambient-module-import-script": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/ambient-module-import-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "ambient-module-type-import-script": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/ambient-module-type-import-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "ambient-module-export-script": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/ambient-module-export-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "ambient-module-import-module": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/ambient-module-import-module.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "ambient-module-import-meta": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "file://<TMP>/rules/ambient-module-import-meta.ts\n",
+          "stderr": "Error: rules/ambient-module-import-meta.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "ambient-module-not-declared": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/ambient-module-not-declared.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "global-augmentation-import-script": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/global-augmentation-import-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "namespace-import-equals": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/namespace-import-equals.ts could not be loaded (TypeScript namespace declaration is not supported in strip-only mode), so none of it could be diagnosed.\n"
+        },
+        "in-a-comment": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/in-a-comment.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "in-a-string": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/in-a-string.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "in-a-message": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/in-a-message.ts could not be loaded (vitest runner not available), so none of it could be diagnosed.\n"
+        },
+        "escaped-name": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/escaped-name.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/escaped-name.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "escaped-dynamic": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/escaped-dynamic.ts could not be loaded (Cannot find package 'jest' imported from <TMP>/rules/escaped-dynamic.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "byte-order-mark": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/byte-order-mark.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/byte-order-mark.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "not-utf8": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/not-utf8.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/not-utf8.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "syntax-error-after": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/syntax-error-after.ts could not be loaded (Unexpected token `=`. Expected yield, an identifier, [ or {), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "syntax-error-unclosed": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/syntax-error-unclosed.ts could not be loaded (Expression expected), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "syntax-error-no-runner": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/syntax-error-no-runner.ts could not be loaded (Unexpected token `=`. Expected yield, an identifier, [ or {), so none of it could be diagnosed.\n"
+        },
+        "jsx-in-ts": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/jsx-in-ts.tsx could not be loaded (Unknown file extension \".tsx\" for <TMP>/rules/jsx-in-ts.tsx), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "no-import": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/no-import.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\n"
+        },
+        "empty-file-error": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/empty-file-error.ts could not be loaded (Cannot find module '<TMP>/rules/missing.js' imported from <TMP>/rules/empty-file-error.ts), so none of it could be diagnosed.\n"
+        },
+        "not-there": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/not-there.ts could not be loaded (Cannot find module '<TMP>/rules/not-there.ts' imported from <EESS>/packages/ts/dist/cli/import-rule-module.js), so none of it could be diagnosed.\n"
+        },
+        "a-folder": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/a-folder.ts could not be loaded (Directory import '<TMP>/rules/a-folder.ts' is not supported resolving ES modules imported from <EESS>/packages/ts/dist/cli/import-rule-module.js), so none of it could be diagnosed.\n"
+        },
+        "every-one-json": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "{\n  \"findings\": [],\n  \"loadFailures\": [\n    {\n      \"file\": \"rules/named-vitest.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/named-vitest.ts\"\n    },\n    {\n      \"file\": \"rules/named-jest.ts\",\n      \"error\": \"Cannot find package 'jest' imported from <TMP>/rules/named-jest.ts\"\n    },\n    {\n      \"file\": \"rules/named-_jest_globals.ts\",\n      \"error\": \"Cannot find package '@jest/globals' imported from <TMP>/rules/named-_jest_globals.ts\"\n    },\n    {\n      \"file\": \"rules/named-node_test.ts\",\n      \"error\": \"The requested module 'node:test' does not provide an export named 'x'\"\n    },\n    {\n      \"file\": \"rules/named-mocha.ts\",\n      \"error\": \"Cannot find package 'mocha' imported from <TMP>/rules/named-mocha.ts\"\n    },\n    {\n      \"file\": \"rules/named-bun_test.ts\",\n      \"error\": \"Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. Received protocol 'bun:'\"\n    },\n    {\n      \"file\": \"rules/named-ava.ts\",\n      \"error\": \"Cannot find package 'ava' imported from <TMP>/rules/named-ava.ts\"\n    },\n    {\n      \"file\": \"rules/named-uvu.ts\",\n      \"error\": \"Cannot find package 'uvu' imported from <TMP>/rules/named-uvu.ts\"\n    },\n    {\n      \"file\": \"rules/named-tap.ts\",\n      \"error\": \"Cannot find package 'tap' imported from <TMP>/rules/named-tap.ts\"\n    },\n    {\n      \"file\": \"rules/subpath-vitest-config.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/subpath-vitest-config.ts\"\n    },\n    {\n      \"file\": \"rules/subpath-jest-globals-deeper.ts\",\n      \"error\": \"Cannot find package '@jest/globals' imported from <TMP>/rules/subpath-jest-globals-deeper.ts\"\n    },\n    {\n      \"file\": \"rules/subpath-node-test-reporters.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/prefix-vitest-like.ts\",\n      \"error\": \"Cannot find package 'vitest-like' imported from <TMP>/rules/prefix-vitest-like.ts\"\n    },\n    {\n      \"file\": \"rules/prefix-jestx.ts\",\n      \"error\": \"Cannot find package 'jestx' imported from <TMP>/rules/prefix-jestx.ts\"\n    },\n    {\n      \"file\": \"rules/prefix-node-testing.ts\",\n      \"error\": \"No such built-in module: node:testing\"\n    },\n    {\n      \"file\": \"rules/prefix-at-vitest.ts\",\n      \"error\": \"Cannot find package '@vitest/expect' imported from <TMP>/rules/prefix-at-vitest.ts\"\n    },\n    {\n      \"file\": \"rules/double-quoted.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/double-quoted.ts\"\n    },\n    {\n      \"file\": \"rules/side-effect.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/side-effect.ts\"\n    },\n    {\n      \"file\": \"rules/namespace.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/namespace.ts\"\n    },\n    {\n      \"file\": \"rules/default.ts\",\n      \"error\": \"Cannot find package 'mocha' imported from <TMP>/rules/default.ts\"\n    },\n    {\n      \"file\": \"rules/with-attributes.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/with-attributes.ts\"\n    },\n    {\n      \"file\": \"rules/type-only-named.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/type-only-default.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/type-only-namespace.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/type-specifier-only.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/type-specifier-only.ts\"\n    },\n    {\n      \"file\": \"rules/type-only-and-a-value-import.ts\",\n      \"error\": \"Cannot find package 'jest' imported from <TMP>/rules/type-only-and-a-value-import.ts\"\n    },\n    {\n      \"file\": \"rules/type-only-and-an-unrelated-import.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/export-star.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/export-star.ts\"\n    },\n    {\n      \"file\": \"rules/export-star-as.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/export-star-as.ts\"\n    },\n    {\n      \"file\": \"rules/export-named.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/export-named.ts\"\n    },\n    {\n      \"file\": \"rules/export-type-named.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/export-type-star.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/export-type-specifier-only.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/export-type-specifier-only.ts\"\n    },\n    {\n      \"file\": \"rules/import-equals-require.ts\",\n      \"error\": \"TypeScript import equals declaration is not supported in strip-only mode\"\n    },\n    {\n      \"file\": \"rules/import-type-equals-require.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/export-import-equals-require.ts\",\n      \"error\": \"TypeScript import equals declaration is not supported in strip-only mode\"\n    },\n    {\n      \"file\": \"rules/require-call.ts\",\n      \"error\": \"Cannot find module 'vitest'\\nRequire stack:\\n- <TMP>/rules/require-call.ts\"\n    },\n    {\n      \"file\": \"rules/require-call-mjs.mjs\",\n      \"error\": \"require is not defined in ES module scope, you can use import instead\"\n    },\n    {\n      \"file\": \"rules/require-call-cjs.cjs\",\n      \"error\": \"Cannot find module 'vitest'\\nRequire stack:\\n- <TMP>/rules/require-call-cjs.cjs\"\n    },\n    {\n      \"file\": \"rules/created-require.ts\",\n      \"error\": \"Cannot find module 'vitest'\\nRequire stack:\\n- <TMP>/rules/created-require.ts\"\n    },\n    {\n      \"file\": \"rules/dynamic-import.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import.ts\"\n    },\n    {\n      \"file\": \"rules/dynamic-import-mjs.mjs\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-mjs.mjs\"\n    },\n    {\n      \"file\": \"rules/dynamic-import-template.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-template.ts\"\n    },\n    {\n      \"file\": \"rules/dynamic-import-substitution.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-substitution.ts\"\n    },\n    {\n      \"file\": \"rules/dynamic-import-expression.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-expression.ts\"\n    },\n    {\n      \"file\": \"rules/dynamic-import-options.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-options.ts\"\n    },\n    {\n      \"file\": \"rules/dynamic-import-in-a-function.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/dynamic-import-spaced.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-spaced.ts\"\n    },\n    {\n      \"file\": \"rules/dynamic-import-in-a-namespace.ts\",\n      \"error\": \"TypeScript namespace declaration is not supported in strip-only mode\"\n    },\n    {\n      \"file\": \"rules/import-type-typeof.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/import-type-member.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/import-type-in-an-export.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/ambient-module-import-script.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/ambient-module-type-import-script.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/ambient-module-export-script.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/ambient-module-import-module.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/ambient-module-import-meta.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/ambient-module-not-declared.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/global-augmentation-import-script.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/namespace-import-equals.ts\",\n      \"error\": \"TypeScript namespace declaration is not supported in strip-only mode\"\n    },\n    {\n      \"file\": \"rules/in-a-comment.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/in-a-string.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/in-a-message.ts\",\n      \"error\": \"vitest runner not available\"\n    },\n    {\n      \"file\": \"rules/escaped-name.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/escaped-name.ts\"\n    },\n    {\n      \"file\": \"rules/escaped-dynamic.ts\",\n      \"error\": \"Cannot find package 'jest' imported from <TMP>/rules/escaped-dynamic.ts\"\n    },\n    {\n      \"file\": \"rules/byte-order-mark.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/byte-order-mark.ts\"\n    },\n    {\n      \"file\": \"rules/not-utf8.ts\",\n      \"error\": \"Cannot find package 'vitest' imported from <TMP>/rules/not-utf8.ts\"\n    },\n    {\n      \"file\": \"rules/syntax-error-after.ts\",\n      \"error\": \"Unexpected token `=`. Expected yield, an identifier, [ or {\"\n    },\n    {\n      \"file\": \"rules/syntax-error-unclosed.ts\",\n      \"error\": \"Expression expected\"\n    },\n    {\n      \"file\": \"rules/syntax-error-no-runner.ts\",\n      \"error\": \"Unexpected token `=`. Expected yield, an identifier, [ or {\"\n    },\n    {\n      \"file\": \"rules/jsx-in-ts.tsx\",\n      \"error\": \"Unknown file extension \\\".tsx\\\" for <TMP>/rules/jsx-in-ts.tsx\"\n    },\n    {\n      \"file\": \"rules/no-import.ts\",\n      \"error\": \"the rule file failed\"\n    },\n    {\n      \"file\": \"rules/empty-file-error.ts\",\n      \"error\": \"Cannot find module '<TMP>/rules/missing.js' imported from <TMP>/rules/empty-file-error.ts\"\n    },\n    {\n      \"file\": \"rules/not-there.ts\",\n      \"error\": \"Cannot find module '<TMP>/rules/not-there.ts' imported from <EESS>/packages/ts/dist/cli/import-rule-module.js\"\n    },\n    {\n      \"file\": \"rules/a-folder.ts\",\n      \"error\": \"Directory import '<TMP>/rules/a-folder.ts' is not supported resolving ES modules imported from <EESS>/packages/ts/dist/cli/import-rule-module.js\"\n    }\n  ]\n}\n",
+          "stderr": "Error: rules/named-vitest.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/named-vitest.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/named-jest.ts could not be loaded (Cannot find package 'jest' imported from <TMP>/rules/named-jest.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/named-_jest_globals.ts could not be loaded (Cannot find package '@jest/globals' imported from <TMP>/rules/named-_jest_globals.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/named-node_test.ts could not be loaded (The requested module 'node:test' does not provide an export named 'x'), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/named-mocha.ts could not be loaded (Cannot find package 'mocha' imported from <TMP>/rules/named-mocha.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/named-bun_test.ts could not be loaded (Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. Received protocol 'bun:'), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/named-ava.ts could not be loaded (Cannot find package 'ava' imported from <TMP>/rules/named-ava.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/named-uvu.ts could not be loaded (Cannot find package 'uvu' imported from <TMP>/rules/named-uvu.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/named-tap.ts could not be loaded (Cannot find package 'tap' imported from <TMP>/rules/named-tap.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/subpath-vitest-config.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/subpath-vitest-config.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/subpath-jest-globals-deeper.ts could not be loaded (Cannot find package '@jest/globals' imported from <TMP>/rules/subpath-jest-globals-deeper.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/subpath-node-test-reporters.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/prefix-vitest-like.ts could not be loaded (Cannot find package 'vitest-like' imported from <TMP>/rules/prefix-vitest-like.ts), so none of it could be diagnosed.\nError: rules/prefix-jestx.ts could not be loaded (Cannot find package 'jestx' imported from <TMP>/rules/prefix-jestx.ts), so none of it could be diagnosed.\nError: rules/prefix-node-testing.ts could not be loaded (No such built-in module: node:testing), so none of it could be diagnosed.\nError: rules/prefix-at-vitest.ts could not be loaded (Cannot find package '@vitest/expect' imported from <TMP>/rules/prefix-at-vitest.ts), so none of it could be diagnosed.\nError: rules/double-quoted.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/double-quoted.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/side-effect.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/side-effect.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/namespace.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/namespace.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/default.ts could not be loaded (Cannot find package 'mocha' imported from <TMP>/rules/default.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/with-attributes.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/with-attributes.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/type-only-named.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/type-only-default.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/type-only-namespace.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/type-specifier-only.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/type-specifier-only.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/type-only-and-a-value-import.ts could not be loaded (Cannot find package 'jest' imported from <TMP>/rules/type-only-and-a-value-import.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/type-only-and-an-unrelated-import.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/export-star.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-star.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/export-star-as.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-star-as.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/export-named.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-named.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/export-type-named.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/export-type-star.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/export-type-specifier-only.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-type-specifier-only.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/import-equals-require.ts could not be loaded (TypeScript import equals declaration is not supported in strip-only mode), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/import-type-equals-require.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/export-import-equals-require.ts could not be loaded (TypeScript import equals declaration is not supported in strip-only mode), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/require-call.ts could not be loaded (Cannot find module 'vitest'\nRequire stack:\n- <TMP>/rules/require-call.ts), so none of it could be diagnosed.\nError: rules/require-call-mjs.mjs could not be loaded (require is not defined in ES module scope, you can use import instead), so none of it could be diagnosed.\nError: rules/require-call-cjs.cjs could not be loaded (Cannot find module 'vitest'\nRequire stack:\n- <TMP>/rules/require-call-cjs.cjs), so none of it could be diagnosed.\nError: rules/created-require.ts could not be loaded (Cannot find module 'vitest'\nRequire stack:\n- <TMP>/rules/created-require.ts), so none of it could be diagnosed.\nError: rules/dynamic-import.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/dynamic-import-mjs.mjs could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-mjs.mjs), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/dynamic-import-template.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-template.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/dynamic-import-substitution.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-substitution.ts), so none of it could be diagnosed.\nError: rules/dynamic-import-expression.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-expression.ts), so none of it could be diagnosed.\nError: rules/dynamic-import-options.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-options.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/dynamic-import-in-a-function.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/dynamic-import-spaced.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-spaced.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/dynamic-import-in-a-namespace.ts could not be loaded (TypeScript namespace declaration is not supported in strip-only mode), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/import-type-typeof.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/import-type-member.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/import-type-in-an-export.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/ambient-module-import-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/ambient-module-type-import-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/ambient-module-export-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/ambient-module-import-module.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/ambient-module-import-meta.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/ambient-module-not-declared.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/global-augmentation-import-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/namespace-import-equals.ts could not be loaded (TypeScript namespace declaration is not supported in strip-only mode), so none of it could be diagnosed.\nError: rules/in-a-comment.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/in-a-string.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/in-a-message.ts could not be loaded (vitest runner not available), so none of it could be diagnosed.\nError: rules/escaped-name.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/escaped-name.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/escaped-dynamic.ts could not be loaded (Cannot find package 'jest' imported from <TMP>/rules/escaped-dynamic.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/byte-order-mark.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/byte-order-mark.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/not-utf8.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/not-utf8.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/syntax-error-after.ts could not be loaded (Unexpected token `=`. Expected yield, an identifier, [ or {), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/syntax-error-unclosed.ts could not be loaded (Expression expected), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/syntax-error-no-runner.ts could not be loaded (Unexpected token `=`. Expected yield, an identifier, [ or {), so none of it could be diagnosed.\nError: rules/jsx-in-ts.tsx could not be loaded (Unknown file extension \".tsx\" for <TMP>/rules/jsx-in-ts.tsx), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: rules/no-import.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: rules/empty-file-error.ts could not be loaded (Cannot find module '<TMP>/rules/missing.js' imported from <TMP>/rules/empty-file-error.ts), so none of it could be diagnosed.\nError: rules/not-there.ts could not be loaded (Cannot find module '<TMP>/rules/not-there.ts' imported from <EESS>/packages/ts/dist/cli/import-rule-module.js), so none of it could be diagnosed.\nError: rules/a-folder.ts could not be loaded (Directory import '<TMP>/rules/a-folder.ts' is not supported resolving ES modules imported from <EESS>/packages/ts/dist/cli/import-rule-module.js), so none of it could be diagnosed.\n"
+        },
+        "every-one-absolute": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: <TMP>/rules/named-vitest.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/named-vitest.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/named-jest.ts could not be loaded (Cannot find package 'jest' imported from <TMP>/rules/named-jest.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/named-_jest_globals.ts could not be loaded (Cannot find package '@jest/globals' imported from <TMP>/rules/named-_jest_globals.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/named-node_test.ts could not be loaded (The requested module 'node:test' does not provide an export named 'x'), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/named-mocha.ts could not be loaded (Cannot find package 'mocha' imported from <TMP>/rules/named-mocha.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/named-bun_test.ts could not be loaded (Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. Received protocol 'bun:'), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/named-ava.ts could not be loaded (Cannot find package 'ava' imported from <TMP>/rules/named-ava.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/named-uvu.ts could not be loaded (Cannot find package 'uvu' imported from <TMP>/rules/named-uvu.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/named-tap.ts could not be loaded (Cannot find package 'tap' imported from <TMP>/rules/named-tap.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/subpath-vitest-config.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/subpath-vitest-config.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/subpath-jest-globals-deeper.ts could not be loaded (Cannot find package '@jest/globals' imported from <TMP>/rules/subpath-jest-globals-deeper.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/subpath-node-test-reporters.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/prefix-vitest-like.ts could not be loaded (Cannot find package 'vitest-like' imported from <TMP>/rules/prefix-vitest-like.ts), so none of it could be diagnosed.\nError: <TMP>/rules/prefix-jestx.ts could not be loaded (Cannot find package 'jestx' imported from <TMP>/rules/prefix-jestx.ts), so none of it could be diagnosed.\nError: <TMP>/rules/prefix-node-testing.ts could not be loaded (No such built-in module: node:testing), so none of it could be diagnosed.\nError: <TMP>/rules/prefix-at-vitest.ts could not be loaded (Cannot find package '@vitest/expect' imported from <TMP>/rules/prefix-at-vitest.ts), so none of it could be diagnosed.\nError: <TMP>/rules/double-quoted.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/double-quoted.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/side-effect.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/side-effect.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/namespace.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/namespace.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/default.ts could not be loaded (Cannot find package 'mocha' imported from <TMP>/rules/default.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/with-attributes.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/with-attributes.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/type-only-named.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/type-only-default.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/type-only-namespace.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/type-specifier-only.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/type-specifier-only.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/type-only-and-a-value-import.ts could not be loaded (Cannot find package 'jest' imported from <TMP>/rules/type-only-and-a-value-import.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/type-only-and-an-unrelated-import.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/export-star.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-star.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/export-star-as.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-star-as.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/export-named.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-named.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/export-type-named.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/export-type-star.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/export-type-specifier-only.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/export-type-specifier-only.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/import-equals-require.ts could not be loaded (TypeScript import equals declaration is not supported in strip-only mode), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/import-type-equals-require.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/export-import-equals-require.ts could not be loaded (TypeScript import equals declaration is not supported in strip-only mode), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/require-call.ts could not be loaded (Cannot find module 'vitest'\nRequire stack:\n- <TMP>/rules/require-call.ts), so none of it could be diagnosed.\nError: <TMP>/rules/require-call-mjs.mjs could not be loaded (require is not defined in ES module scope, you can use import instead), so none of it could be diagnosed.\nError: <TMP>/rules/require-call-cjs.cjs could not be loaded (Cannot find module 'vitest'\nRequire stack:\n- <TMP>/rules/require-call-cjs.cjs), so none of it could be diagnosed.\nError: <TMP>/rules/created-require.ts could not be loaded (Cannot find module 'vitest'\nRequire stack:\n- <TMP>/rules/created-require.ts), so none of it could be diagnosed.\nError: <TMP>/rules/dynamic-import.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/dynamic-import-mjs.mjs could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-mjs.mjs), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/dynamic-import-template.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-template.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/dynamic-import-substitution.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-substitution.ts), so none of it could be diagnosed.\nError: <TMP>/rules/dynamic-import-expression.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-expression.ts), so none of it could be diagnosed.\nError: <TMP>/rules/dynamic-import-options.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-options.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/dynamic-import-in-a-function.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/dynamic-import-spaced.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/dynamic-import-spaced.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/dynamic-import-in-a-namespace.ts could not be loaded (TypeScript namespace declaration is not supported in strip-only mode), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/import-type-typeof.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/import-type-member.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/import-type-in-an-export.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/ambient-module-import-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/ambient-module-type-import-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/ambient-module-export-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/ambient-module-import-module.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/ambient-module-import-meta.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/ambient-module-not-declared.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/global-augmentation-import-script.ts could not be loaded (the rule file failed), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/namespace-import-equals.ts could not be loaded (TypeScript namespace declaration is not supported in strip-only mode), so none of it could be diagnosed.\nError: <TMP>/rules/in-a-comment.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/in-a-string.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/in-a-message.ts could not be loaded (vitest runner not available), so none of it could be diagnosed.\nError: <TMP>/rules/escaped-name.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/escaped-name.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/escaped-dynamic.ts could not be loaded (Cannot find package 'jest' imported from <TMP>/rules/escaped-dynamic.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/byte-order-mark.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/byte-order-mark.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/not-utf8.ts could not be loaded (Cannot find package 'vitest' imported from <TMP>/rules/not-utf8.ts), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/syntax-error-after.ts could not be loaded (Unexpected token `=`. Expected yield, an identifier, [ or {), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/syntax-error-unclosed.ts could not be loaded (Expression expected), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/syntax-error-no-runner.ts could not be loaded (Unexpected token `=`. Expected yield, an identifier, [ or {), so none of it could be diagnosed.\nError: <TMP>/rules/jsx-in-ts.tsx could not be loaded (Unknown file extension \".tsx\" for <TMP>/rules/jsx-in-ts.tsx), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\nError: <TMP>/rules/no-import.ts could not be loaded (the rule file failed), so none of it could be diagnosed.\nError: <TMP>/rules/empty-file-error.ts could not be loaded (Cannot find module '<TMP>/rules/missing.js' imported from <TMP>/rules/empty-file-error.ts), so none of it could be diagnosed.\nError: <TMP>/rules/not-there.ts could not be loaded (Cannot find module '<TMP>/rules/not-there.ts' imported from <EESS>/packages/ts/dist/cli/import-rule-module.js), so none of it could be diagnosed.\nError: <TMP>/rules/a-folder.ts could not be loaded (Directory import '<TMP>/rules/a-folder.ts' is not supported resolving ES modules imported from <EESS>/packages/ts/dist/cli/import-rule-module.js), so none of it could be diagnosed.\n"
+        },
+        "texts": {
+          "named-vitest": {
+            "ext": "ts",
+            "text": "import { x } from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "named-jest": {
+            "ext": "ts",
+            "text": "import { x } from 'jest'\nthrow new Error('the rule file failed')\n"
+          },
+          "named-_jest_globals": {
+            "ext": "ts",
+            "text": "import { x } from '@jest/globals'\nthrow new Error('the rule file failed')\n"
+          },
+          "named-node_test": {
+            "ext": "ts",
+            "text": "import { x } from 'node:test'\nthrow new Error('the rule file failed')\n"
+          },
+          "named-mocha": {
+            "ext": "ts",
+            "text": "import { x } from 'mocha'\nthrow new Error('the rule file failed')\n"
+          },
+          "named-bun_test": {
+            "ext": "ts",
+            "text": "import { x } from 'bun:test'\nthrow new Error('the rule file failed')\n"
+          },
+          "named-ava": {
+            "ext": "ts",
+            "text": "import { x } from 'ava'\nthrow new Error('the rule file failed')\n"
+          },
+          "named-uvu": {
+            "ext": "ts",
+            "text": "import { x } from 'uvu'\nthrow new Error('the rule file failed')\n"
+          },
+          "named-tap": {
+            "ext": "ts",
+            "text": "import { x } from 'tap'\nthrow new Error('the rule file failed')\n"
+          },
+          "subpath-vitest-config": {
+            "ext": "ts",
+            "text": "import { defineConfig } from 'vitest/config'\nthrow new Error('the rule file failed')\n"
+          },
+          "subpath-jest-globals-deeper": {
+            "ext": "ts",
+            "text": "import x from '@jest/globals/sub'\nthrow new Error('the rule file failed')\n"
+          },
+          "subpath-node-test-reporters": {
+            "ext": "ts",
+            "text": "import { spec } from 'node:test/reporters'\nthrow new Error('the rule file failed')\n"
+          },
+          "prefix-vitest-like": {
+            "ext": "ts",
+            "text": "import x from 'vitest-like'\nthrow new Error('the rule file failed')\n"
+          },
+          "prefix-jestx": {
+            "ext": "ts",
+            "text": "import x from 'jestx'\nthrow new Error('the rule file failed')\n"
+          },
+          "prefix-node-testing": {
+            "ext": "ts",
+            "text": "import x from 'node:testing'\nthrow new Error('the rule file failed')\n"
+          },
+          "prefix-at-vitest": {
+            "ext": "ts",
+            "text": "import x from '@vitest/expect'\nthrow new Error('the rule file failed')\n"
+          },
+          "double-quoted": {
+            "ext": "ts",
+            "text": "import { it } from \"vitest\"\nthrow new Error('the rule file failed')\n"
+          },
+          "side-effect": {
+            "ext": "ts",
+            "text": "import 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "namespace": {
+            "ext": "ts",
+            "text": "import * as v from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "default": {
+            "ext": "ts",
+            "text": "import v from 'mocha'\nthrow new Error('the rule file failed')\n"
+          },
+          "with-attributes": {
+            "ext": "ts",
+            "text": "import v from 'vitest' with { type: 'json' }\nthrow new Error('the rule file failed')\n"
+          },
+          "type-only-named": {
+            "ext": "ts",
+            "text": "import type { TestAPI } from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "type-only-default": {
+            "ext": "ts",
+            "text": "import type V from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "type-only-namespace": {
+            "ext": "ts",
+            "text": "import type * as V from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "type-specifier-only": {
+            "ext": "ts",
+            "text": "import { type TestAPI } from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "type-only-and-a-value-import": {
+            "ext": "ts",
+            "text": "import type { TestAPI } from 'vitest'\nimport 'jest'\nthrow new Error('the rule file failed')\n"
+          },
+          "type-only-and-an-unrelated-import": {
+            "ext": "ts",
+            "text": "import type { TestAPI } from 'vitest'\nimport path from 'node:path'\nthrow new Error('the rule file failed')\n"
+          },
+          "export-star": {
+            "ext": "ts",
+            "text": "export * from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "export-star-as": {
+            "ext": "ts",
+            "text": "export * as v from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "export-named": {
+            "ext": "ts",
+            "text": "export { it } from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "export-type-named": {
+            "ext": "ts",
+            "text": "export type { TestAPI } from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "export-type-star": {
+            "ext": "ts",
+            "text": "export type * from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "export-type-specifier-only": {
+            "ext": "ts",
+            "text": "export { type TestAPI } from 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "import-equals-require": {
+            "ext": "ts",
+            "text": "import v = require('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "import-type-equals-require": {
+            "ext": "ts",
+            "text": "import type v = require('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "export-import-equals-require": {
+            "ext": "ts",
+            "text": "export import v = require('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "require-call": {
+            "ext": "ts",
+            "text": "const v = require('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "require-call-mjs": {
+            "ext": "mjs",
+            "text": "const v = require('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "require-call-cjs": {
+            "ext": "cjs",
+            "text": "const v = require('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "created-require": {
+            "ext": "ts",
+            "text": "import { createRequire } from 'node:module'\nconst v = createRequire(import.meta.url)('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "dynamic-import": {
+            "ext": "ts",
+            "text": "await import('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "dynamic-import-mjs": {
+            "ext": "mjs",
+            "text": "await import('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "dynamic-import-template": {
+            "ext": "ts",
+            "text": "await import(`vitest`)\nthrow new Error('the rule file failed')\n"
+          },
+          "dynamic-import-substitution": {
+            "ext": "ts",
+            "text": "const n = 'vitest'\nawait import(`${n}`)\nthrow new Error('the rule file failed')\n"
+          },
+          "dynamic-import-expression": {
+            "ext": "ts",
+            "text": "await import('vit' + 'est')\nthrow new Error('the rule file failed')\n"
+          },
+          "dynamic-import-options": {
+            "ext": "ts",
+            "text": "await import('vitest', { with: { type: 'json' } })\nthrow new Error('the rule file failed')\n"
+          },
+          "dynamic-import-in-a-function": {
+            "ext": "ts",
+            "text": "export function later() {\n  return import('jest')\n}\nthrow new Error('the rule file failed')\n"
+          },
+          "dynamic-import-spaced": {
+            "ext": "ts",
+            "text": "await import /* now */ (\n  'vitest'\n)\nthrow new Error('the rule file failed')\n"
+          },
+          "dynamic-import-in-a-namespace": {
+            "ext": "ts",
+            "text": "namespace N {\n  export const v = import('vitest')\n}\nthrow new Error('the rule file failed')\n"
+          },
+          "import-type-typeof": {
+            "ext": "ts",
+            "text": "type V = typeof import('vitest')\nthrow new Error('the rule file failed')\n"
+          },
+          "import-type-member": {
+            "ext": "ts",
+            "text": "let api: import('vitest').TestAPI | undefined\nthrow new Error('the rule file failed')\n"
+          },
+          "import-type-in-an-export": {
+            "ext": "ts",
+            "text": "export type V = import('vitest').TestAPI\nthrow new Error('the rule file failed')\n"
+          },
+          "ambient-module-import-script": {
+            "ext": "ts",
+            "text": "declare module 'shim' {\n  import 'vitest'\n}\nthrow new Error('the rule file failed')\n"
+          },
+          "ambient-module-type-import-script": {
+            "ext": "ts",
+            "text": "declare module 'shim' {\n  import type { TestAPI } from 'vitest'\n}\nthrow new Error('the rule file failed')\n"
+          },
+          "ambient-module-export-script": {
+            "ext": "ts",
+            "text": "declare module 'shim' {\n  export * from 'vitest'\n}\nthrow new Error('the rule file failed')\n"
+          },
+          "ambient-module-import-module": {
+            "ext": "ts",
+            "text": "declare module 'shim' {\n  import 'vitest'\n}\nexport {}\nthrow new Error('the rule file failed')\n"
+          },
+          "ambient-module-import-meta": {
+            "ext": "ts",
+            "text": "declare module 'shim' {\n  import 'vitest'\n}\nconsole.log(import.meta.url)\nthrow new Error('the rule file failed')\n"
+          },
+          "ambient-module-not-declared": {
+            "ext": "ts",
+            "text": "module 'shim' {\n  import 'vitest'\n}\nthrow new Error('the rule file failed')\n"
+          },
+          "global-augmentation-import-script": {
+            "ext": "ts",
+            "text": "declare global {\n  import 'vitest'\n}\nthrow new Error('the rule file failed')\n"
+          },
+          "namespace-import-equals": {
+            "ext": "ts",
+            "text": "namespace N {\n  import v = require('vitest')\n}\nthrow new Error('the rule file failed')\n"
+          },
+          "in-a-comment": {
+            "ext": "ts",
+            "text": "// import { it } from 'vitest'\n/* await import('jest') */\nthrow new Error('the rule file failed')\n"
+          },
+          "in-a-string": {
+            "ext": "ts",
+            "text": "const s = \"import { it } from 'vitest'\"\nconst t = `await import('jest')`\nthrow new Error('the rule file failed')\n"
+          },
+          "in-a-message": {
+            "ext": "ts",
+            "text": "throw new TypeError('vitest runner not available')\n"
+          },
+          "escaped-name": {
+            "ext": "ts",
+            "text": "import x from '\\u0076itest'\nthrow new Error('the rule file failed')\n"
+          },
+          "escaped-dynamic": {
+            "ext": "ts",
+            "text": "await import('\\x6aest')\nthrow new Error('the rule file failed')\n"
+          },
+          "byte-order-mark": {
+            "ext": "ts",
+            "text": "﻿import 'vitest'\nthrow new Error('the rule file failed')\n"
+          },
+          "not-utf8": {
+            "ext": "ts",
+            "bytes": [
+              99,
+              111,
+              110,
+              115,
+              116,
+              32,
+              115,
+              32,
+              61,
+              32,
+              39,
+              255,
+              254,
+              39,
+              10,
+              105,
+              109,
+              112,
+              111,
+              114,
+              116,
+              32,
+              39,
+              118,
+              105,
+              116,
+              101,
+              115,
+              116,
+              39,
+              10,
+              116,
+              104,
+              114,
+              111,
+              119,
+              32,
+              110,
+              101,
+              119,
+              32,
+              69,
+              114,
+              114,
+              111,
+              114,
+              40,
+              39,
+              116,
+              104,
+              101,
+              32,
+              114,
+              117,
+              108,
+              101,
+              32,
+              102,
+              105,
+              108,
+              101,
+              32,
+              102,
+              97,
+              105,
+              108,
+              101,
+              100,
+              39,
+              41,
+              10
+            ]
+          },
+          "syntax-error-after": {
+            "ext": "ts",
+            "text": "import { it } from 'vitest'\nconst = ;\nthrow new Error('the rule file failed')\n"
+          },
+          "syntax-error-unclosed": {
+            "ext": "ts",
+            "text": "import { it } from 'vitest'\nexport default [\n"
+          },
+          "syntax-error-no-runner": {
+            "ext": "ts",
+            "text": "import path from 'node:path'\nconst = ;\n"
+          },
+          "jsx-in-ts": {
+            "ext": "tsx",
+            "text": "import 'vitest'\nconst e = <div />\nthrow new Error('the rule file failed')\n"
+          },
+          "no-import": {
+            "ext": "ts",
+            "text": "throw new Error('the rule file failed')\n"
+          },
+          "empty-file-error": {
+            "ext": "ts",
+            "text": "import x from './missing.js'\n"
+          }
+        }
+      }
+    },
+    {
+      "key": "doctor-a-rule-file-whose-syntax-error-comes-before-its-runner-import",
+      "answer": {
+        "syntax-error-before": {
+          "value": 1,
+          "threw": null,
+          "exitCode": null,
+          "stdout": "",
+          "stderr": "Error: rules/syntax-error-before.ts could not be loaded (Unexpected token `=`. Expected yield, an identifier, [ or {), so none of it could be diagnosed. This file imports a test runner. Importing one is fine — but if it also CALLS one at module scope (a `describe(…)` outside a test run), doctor cannot load it; run your test suite instead, where the runtime writes the same diagnostics to stderr.\n"
+        },
+        "texts": {
+          "syntax-error-before": {
+            "ext": "ts",
+            "text": "const = ;\nimport { it } from 'vitest'\nthrow new Error('the rule file failed')\n"
+          }
+        }
+      }
+    }
+  ]
+}

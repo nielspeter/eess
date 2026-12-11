@@ -1,0 +1,78 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "untestedRules",
+ "module": "edge-coverage",
+ "cases": [
+  {
+   "key": "240ae50de37b",
+   "function": "untestedRules",
+   "module": "edge-coverage",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/edge-coverage.test.ts",
+     "test": "the vacuous pass is reported > excludes a zero-subject record if one is ever made"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": [
+    {
+     "rule": "a rule with subjects and no edges",
+     "subjects": 3,
+     "edges": 0,
+     "reason": "no-edges"
+    }
+   ],
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5d60f7fd77f0",
+   "function": "untestedRules",
+   "module": "edge-coverage",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/edge-coverage.test.ts",
+     "test": "two runs of one rule description > still reports nothing when both runs tested edges"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": [],
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9bac4fbde446",
+   "function": "untestedRules",
+   "module": "edge-coverage",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/edge-coverage.test.ts",
+     "test": "two runs of one rule description > keeps the vacuous run rather than letting the exercised one erase it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": [
+    {
+     "rule": "one description, two projects",
+     "subjects": 5,
+     "edges": 0,
+     "reason": "no-edges"
+    }
+   ],
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

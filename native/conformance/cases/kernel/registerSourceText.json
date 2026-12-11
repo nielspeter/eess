@@ -1,0 +1,1686 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "registerSourceText",
+ "module": "source-roots",
+ "cases": [
+  {
+   "key": "03ff7b39d7c3",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-4/a/b",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-4/a/b",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-4/a/b",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "149248d32fe0",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-7/",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-7",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-7/",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1b86799a3a1f",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-2",
+    {
+     "a.md": 1
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: the text of 'a.md' under '/tmp/eess-0632-kNzImP/virtual-2' is not a string.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1c024a3ea2b1",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-24",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-24",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-24",
+    {
+     "other.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1ff5bdf7e44b",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-2",
+    {
+     "a//b.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: key 'a//b.md' under '/tmp/eess-0632-kNzImP/virtual-2' is not normalised.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "262792b34b0d",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.2: an unclaimed path is read from disk, as before"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-11",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-11",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-11",
+    {
+     "a.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "28a8e10a033a",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > copies the map: changing it after registering changes nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-8",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-8",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-8",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "29998ec1cfda",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-7/x/..",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-7",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-7/x/..",
+    {
+     "a.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-7' is already claimed with other texts; a root names one text per path for the realm.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2c0ff924f27d",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 3, cleared: the texts registered under another root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-19/elsewhere",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-19/elsewhere",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-19/elsewhere",
+    {
+     "f.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "408cc5d0271d",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a relative root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "virtual/a",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root 'virtual/a' is relative; a claimed root is absolute.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "427e42fb0e91",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > keeps a __proto__ key as a key"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-3",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-3",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-3",
+    {
+     "__proto__": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "452e8997e919",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-4/a",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-4/a",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-4/a",
+    {
+     "x.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-4/a' overlaps the claimed root '/tmp/eess-0632-kNzImP/virtual-4/a/b'; one file would have two texts.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "57a454e2163d",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-7//",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-7",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-7//",
+    {
+     "a.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-7' is already claimed with other texts; a root names one text per path for the realm.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "57aa08c074f5",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-6",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-6",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-6",
+    {
+     "b.md": "an ordinary line\nthe violation is here",
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5b60f7ff98a0",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses when the registry cannot be written to globalThis"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-10",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-10",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-10",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: the source-text registry could not be written to this realm's `globalThis`, so root '/tmp/eess-0632-kNzImP/virtual-10' is not claimed.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "64890a1fbce1",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-20",
+    {
+     "docs/a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6ade1b835485",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-23",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-23",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-23",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "78c81d2c1f58",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 2: a root created on disk after it was claimed is a finding, and no waiver from either source applies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-16",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-16",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-16",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "848144407486",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-2",
+    {
+     "a\\b.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: key 'a\\b.md' under '/tmp/eess-0632-kNzImP/virtual-2' contains a backslash.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "900ca8670991",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-6",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-6",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-6",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here",
+     "b.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "98be5855ba69",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-7/./",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-7",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-7/./",
+    {
+     "a.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-7' is already claimed with other texts; a root names one text per path for the realm.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a993e25d5023",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-2",
+    {
+     "../a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: key '../a.md' under '/tmp/eess-0632-kNzImP/virtual-2' contains '..'.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b13070c5cdc4",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-2",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-2",
+    {
+     "/a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: key '/a.md' under '/tmp/eess-0632-kNzImP/virtual-2' is absolute.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b50a2202b300",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-14",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-14",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-14",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b7012d345573",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > compares roots by whole segments: /t/1 beside /t/10 is accepted"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-5/1",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-5/1",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-5/1",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b74c4fdc225c",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > a miss is an error even under .warn(): the rule throws"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-28",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-28",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-28",
+    {
+     "other.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ba8c8f2c2510",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > compares roots by whole segments: /t/1 beside /t/10 is accepted"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-5/10",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-5/10",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-5/10",
+    {
+     "a.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "be0ebba6021c",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-4/a/b/sub",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-4/a/b/sub",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-4/a/b/sub",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-4/a/b/sub' overlaps the claimed root '/tmp/eess-0632-kNzImP/virtual-4/a/b'; one file would have two texts.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "beb12c136dfd",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-4/a/b",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-4/a/b",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-4/a/b",
+    {
+     "a.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-4/a/b' is already claimed with other texts; a root names one text per path for the realm.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c0a7eaf6f422",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > a second kernel copy in the realm reads what the first registered"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-25",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-25",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-25",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c12571d310bb",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "\\tmp\\eess-0632-kNzImP\\virtual-7",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-7",
+     "exists": false
+    }
+   ],
+   "input": [
+    "\\tmp\\eess-0632-kNzImP\\virtual-7",
+    {
+     "a.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-7' is already claimed with other texts; a root names one text per path for the realm.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c292da4878b5",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: an undocumented waiver's promoted finding lands on the reported file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-21",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-21",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-21",
+    {
+     "a.md": "<!-- eess-exclude demo/rule -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cbef60e09ce9",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-22",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-22",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-22",
+    {
+     "other.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ccbc223f4e2b",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses to register into a registry of another shape, naming both shapes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-9",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-9",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-9",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it. To fix: install one registry shape: upgrade the package that brings the older kernel.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ce55a01db3c8",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root that exists on disk, naming it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP' exists on disk, so registered text would stand in for a real file.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cee7bd21c11d",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > the waiver in the registered text waives a kernel correspondence finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-27",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-27",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-27",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e794a4bd3bd5",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-6",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-6",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-6",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here",
+     "b.md": "an ordinary line\nthe violation is here",
+     "c.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-6' is already claimed with other texts; a root names one text per path for the realm.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e8407add3ca6",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-1/a\\b",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-1/a\\b",
+    {
+     "f.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-1/a/b' exists on disk, so registered text would stand in for a real file.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ef84a7c3d945",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-6",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-6",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-6",
+    {
+     "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-6' is already claimed with other texts; a root names one text per path for the realm.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f58e149fd9d3",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > CONTROL: without the directive, the finding is reported, and the rule examined something"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-26",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-26",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-26",
+    {
+     "a.md": "an ordinary line\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f913446ec402",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/missing/..",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/missing/..",
+    {
+     "f.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "registerSourceText: root '/tmp/eess-0632-kNzImP' exists on disk, so registered text would stand in for a real file.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "registerSourceText"
+    }
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fce3e98ba8dc",
+   "function": "registerSourceText",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 3: a real file whose spelling folds under the root is a finding, by its own cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-17/a/b",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-17/a/b",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-0632-kNzImP/virtual-17/a/b",
+    {
+     "f.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

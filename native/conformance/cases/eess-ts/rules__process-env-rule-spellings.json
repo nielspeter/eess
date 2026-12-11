@@ -1,0 +1,1293 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/process-env-rule-spellings.test.ts",
+ "projects": {
+  "f835b5c5c956f5fa": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/config.ts",
+     "./src/env.ts",
+     "./src/globals.d.ts"
+    ]
+   },
+   "files": {
+    "/src/config.ts": "export class Config {\n  dot() { return process.env.A }\n  bracket() { return process['env'].B }\n  viaGlobalThis() { return globalThis.process.env.C }\n  viaGlobalBracket() { return globalThis['process']['env'].D }\n  viaOptional() { return process?.env.E }\n  viaTemplateKey() { return process[`env`].F }\n  viaGlobal() { return global['process'].env.G }\n  viaOtherObject() { return settings.env.H }\n}\n",
+    "/src/env.ts": "export function viaDot() { return process.env.A }\nexport function viaBracket() { return process['env'].B }\nexport function viaGlobalThis() { return globalThis.process.env.C }\nexport function viaGlobalBracket() { return globalThis['process']['env'].D }\nexport function viaOptional() { return process?.env.E }\nexport function viaTemplateKey() { return process[`env`].F }\nexport function viaGlobal() { return global['process'].env.G }\nexport function viaOtherObject() { return settings.env.H }\nexport function viaImportMeta() { return import.meta.env.I }\n",
+    "/src/globals.d.ts": "declare var process: { env: Record<string, string | undefined> }\ndeclare const settings: { env: Record<string, string | undefined> }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "dc41d0ce7602",
+   "tests": [
+    "bug 0297: noProcessEnv reads process.env however it is spelled > functionNoProcessEnv reports process.env read through a bracket or a global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0297-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/env.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0297-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f835b5c5c956f5fa",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-function",
+     "severity": "error",
+     "element": "viaDot",
+     "file": "/src/env.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "viaDot contains access to 'process.env' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-function",
+     "severity": "error",
+     "element": "viaBracket",
+     "file": "/src/env.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "viaBracket contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-function",
+     "severity": "error",
+     "element": "viaGlobalThis",
+     "file": "/src/env.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "viaGlobalThis contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-function",
+     "severity": "error",
+     "element": "viaGlobalBracket",
+     "file": "/src/env.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "viaGlobalBracket contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-function",
+     "severity": "error",
+     "element": "viaOptional",
+     "file": "/src/env.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "viaOptional contains access to 'process.env' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-function",
+     "severity": "error",
+     "element": "viaTemplateKey",
+     "file": "/src/env.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "viaTemplateKey contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-function",
+     "severity": "error",
+     "element": "viaGlobal",
+     "file": "/src/env.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "viaGlobal contains access to 'process.env' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 9,
+   "identities": [
+    "function-body::/src/env.ts::viaDot::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaBracket::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaGlobalThis::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaGlobalBracket::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaOptional::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaTemplateKey::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaGlobal::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0297: noProcessEnv reads process.env however it is spelled > functionNoProcessEnv reports process.env read through a bracket or a global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0297: noProcessEnv reads process.env however it is spelled > functionNoProcessEnv reports process.env read through a bracket or a global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "18ad922f59ca",
+   "tests": [
+    "bug 0297: noProcessEnv reads process.env however it is spelled > moduleNoProcessEnv reports process.env read through a bracket or a global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0297-module",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/env.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0297-module"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f835b5c5c956f5fa",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-module",
+     "severity": "error",
+     "element": "viaDot",
+     "file": "/src/env.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "viaDot contains access to 'process.env' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-module",
+     "severity": "error",
+     "element": "viaGlobalThis",
+     "file": "/src/env.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "viaGlobalThis contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-module",
+     "severity": "error",
+     "element": "viaOptional",
+     "file": "/src/env.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "viaOptional contains access to 'process.env' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-module",
+     "severity": "error",
+     "element": "viaGlobal",
+     "file": "/src/env.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "viaGlobal contains access to 'process.env' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-module",
+     "severity": "error",
+     "element": "viaBracket",
+     "file": "/src/env.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "viaBracket contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-module",
+     "severity": "error",
+     "element": "viaGlobalBracket",
+     "file": "/src/env.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "viaGlobalBracket contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-module",
+     "severity": "error",
+     "element": "viaTemplateKey",
+     "file": "/src/env.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "viaTemplateKey contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/src/env.ts::viaDot::access to 'process.env'#1",
+    "module-body::/src/env.ts::viaGlobalThis::access to 'process.env'#1",
+    "module-body::/src/env.ts::viaOptional::access to 'process.env'#1",
+    "module-body::/src/env.ts::viaGlobal::access to 'process.env'#1",
+    "module-body::/src/env.ts::viaBracket::access to 'process.env'#1",
+    "module-body::/src/env.ts::viaGlobalBracket::access to 'process.env'#1",
+    "module-body::/src/env.ts::viaTemplateKey::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0297: noProcessEnv reads process.env however it is spelled > moduleNoProcessEnv reports process.env read through a bracket or a global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0297: noProcessEnv reads process.env however it is spelled > moduleNoProcessEnv reports process.env read through a bracket or a global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "00fa72ec143e",
+   "tests": [
+    "bug 0297: noProcessEnv reads process.env however it is spelled > noProcessEnv on a class reports process.env read through a bracket or a global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0297-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/config.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0297-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f835b5c5c956f5fa",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/config.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-class",
+     "severity": "error",
+     "element": "Config",
+     "file": "/src/config.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Config contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Config {\n    2 |   dot() { return process.env.A }\n    3 |   bracket() { return process['env'].B }\n    4 |   viaGlobalThis() { return globalThis.process.env.C }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/config.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-class",
+     "severity": "error",
+     "element": "Config",
+     "file": "/src/config.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Config contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Config {\n    2 |   dot() { return process.env.A }\n    3 |   bracket() { return process['env'].B }\n    4 |   viaGlobalThis() { return globalThis.process.env.C }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/config.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-class",
+     "severity": "error",
+     "element": "Config",
+     "file": "/src/config.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Config contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Config {\n    2 |   dot() { return process.env.A }\n    3 |   bracket() { return process['env'].B }\n    4 |   viaGlobalThis() { return globalThis.process.env.C }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/config.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-class",
+     "severity": "error",
+     "element": "Config",
+     "file": "/src/config.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Config contains access to 'process.env' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Config {\n    2 |   dot() { return process.env.A }\n    3 |   bracket() { return process['env'].B }\n    4 |   viaGlobalThis() { return globalThis.process.env.C }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/config.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-class",
+     "severity": "error",
+     "element": "Config",
+     "file": "/src/config.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Config contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Config {\n    2 |   dot() { return process.env.A }\n    3 |   bracket() { return process['env'].B }\n    4 |   viaGlobalThis() { return globalThis.process.env.C }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/config.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-class",
+     "severity": "error",
+     "element": "Config",
+     "file": "/src/config.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Config contains access to 'process.env' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Config {\n    2 |   dot() { return process.env.A }\n    3 |   bracket() { return process['env'].B }\n    4 |   viaGlobalThis() { return globalThis.process.env.C }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/config.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-class",
+     "severity": "error",
+     "element": "Config",
+     "file": "/src/config.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Config contains access to 'process.env' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Config {\n    2 |   dot() { return process.env.A }\n    3 |   bracket() { return process['env'].B }\n    4 |   viaGlobalThis() { return globalThis.process.env.C }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/config.ts::Config.dot::access to 'process.env'#1",
+    "class-body::/src/config.ts::Config.bracket::access to 'process.env'#1",
+    "class-body::/src/config.ts::Config.viaGlobalThis::access to 'process.env'#1",
+    "class-body::/src/config.ts::Config.viaGlobalBracket::access to 'process.env'#1",
+    "class-body::/src/config.ts::Config.viaOptional::access to 'process.env'#1",
+    "class-body::/src/config.ts::Config.viaTemplateKey::access to 'process.env'#1",
+    "class-body::/src/config.ts::Config.viaGlobal::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0297: noProcessEnv reads process.env however it is spelled > noProcessEnv on a class reports process.env read through a bracket or a global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0297: noProcessEnv reads process.env however it is spelled > noProcessEnv on a class reports process.env read through a bracket or a global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ef3ddc71224a",
+   "tests": [
+    "bug 0297: noProcessEnv reads process.env however it is spelled > CONTROL — import.meta.env is outside noProcessEnv"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0297-import-meta",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/env.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0297-import-meta"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f835b5c5c956f5fa",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-import-meta",
+     "severity": "error",
+     "element": "viaDot",
+     "file": "/src/env.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "viaDot contains access to 'process.env' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-import-meta",
+     "severity": "error",
+     "element": "viaBracket",
+     "file": "/src/env.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "viaBracket contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-import-meta",
+     "severity": "error",
+     "element": "viaGlobalThis",
+     "file": "/src/env.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "viaGlobalThis contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-import-meta",
+     "severity": "error",
+     "element": "viaGlobalBracket",
+     "file": "/src/env.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "viaGlobalBracket contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-import-meta",
+     "severity": "error",
+     "element": "viaOptional",
+     "file": "/src/env.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "viaOptional contains access to 'process.env' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-import-meta",
+     "severity": "error",
+     "element": "viaTemplateKey",
+     "file": "/src/env.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "viaTemplateKey contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0297-import-meta",
+     "severity": "error",
+     "element": "viaGlobal",
+     "file": "/src/env.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "viaGlobal contains access to 'process.env' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 9,
+   "identities": [
+    "function-body::/src/env.ts::viaDot::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaBracket::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaGlobalThis::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaGlobalBracket::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaOptional::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaTemplateKey::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaGlobal::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0297: noProcessEnv reads process.env however it is spelled > CONTROL — import.meta.env is outside noProcessEnv"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0297: noProcessEnv reads process.env however it is spelled > CONTROL — import.meta.env is outside noProcessEnv": 1
+     }
+    }
+   ]
+  }
+ ]
+}

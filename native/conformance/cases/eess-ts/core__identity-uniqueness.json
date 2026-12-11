@@ -1,0 +1,772 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/identity-uniqueness.test.ts",
+ "projects": {
+  "7f1b01506d3ecfd9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext",
+     "baseUrl": "./",
+     "paths": {
+      "@app/*": [
+       "src/*"
+      ]
+     }
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const old = 1\nexport default old\n",
+    "/src/feature/index.ts": "export const a = () => import('../legacy/index.js')\nexport const b = () => import('@app/legacy/index.js')\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99,
+     "baseUrl": "/",
+     "paths": {
+      "@app/*": [
+       "src/*"
+      ]
+     }
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "9818b8f870e7ac27": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext",
+     "baseUrl": "./",
+     "paths": {
+      "@app/*": [
+       "src/*"
+      ]
+     }
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const old = 1\nexport default old\n",
+    "/src/feature/index.ts": "import { old } from '../legacy/index.js'\nimport { old as old2 } from '@app/legacy/index.js'\nexport const u = [old, old2]\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99,
+     "baseUrl": "/",
+     "paths": {
+      "@app/*": [
+       "src/*"
+      ]
+     }
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "db0495a1537df9a1": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext",
+     "baseUrl": "./",
+     "paths": {
+      "@app/*": [
+       "src/*"
+      ]
+     }
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const old = 1\nexport default old\n",
+    "/src/feature/index.ts": "import A from '../legacy/index.js'\nimport B from '@app/legacy/index.js'\nexport const u = [A, B]\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99,
+     "baseUrl": "/",
+     "paths": {
+      "@app/*": [
+       "src/*"
+      ]
+     }
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "5309fa7db6612dba": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/main.ts",
+     "./src/a/index.ts",
+     "./src/b/index.ts",
+     "./src/used/index.ts"
+    ]
+   },
+   "files": {
+    "/src/main.ts": "import { used } from './used/index.js'\nexport const m = used\n",
+    "/src/a/index.ts": "export const a = 1\n",
+    "/src/b/index.ts": "export const b = 1\n",
+    "/src/used/index.ts": "export const used = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "ebadadc764a5",
+   "tests": [
+    "bug 0064: two spellings that resolve to one module > dynamic: the two spellings get distinct identities",
+    "bug 0064: two spellings that resolve to one module > and the first spelling keeps the identity a pre-fix baseline recorded"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7f1b01506d3ecfd9",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts dynamically imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "index.ts dynamically imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::dynamic::/src/legacy/index.ts::",
+    "/src/feature/index.ts::dynamic::/src/legacy/index.ts::#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0064: two spellings that resolve to one module > dynamic: the two spellings get distinct identities",
+      "bug 0064: two spellings that resolve to one module > and the first spelling keeps the identity a pre-fix baseline recorded"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0064: two spellings that resolve to one module > dynamic: the two spellings get distinct identities": 1,
+      "bug 0064: two spellings that resolve to one module > and the first spelling keeps the identity a pre-fix baseline recorded": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a1e75ea68be0",
+   "tests": [
+    "bug 0064: two spellings that resolve to one module > named import (same symbol, two spellings): the two spellings get distinct identities"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9818b8f870e7ac27",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::old",
+    "/src/feature/index.ts::import::/src/legacy/index.ts::old#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0064: two spellings that resolve to one module > named import (same symbol, two spellings): the two spellings get distinct identities"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0064: two spellings that resolve to one module > named import (same symbol, two spellings): the two spellings get distinct identities": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "85c4d595e581",
+   "tests": [
+    "bug 0064: two spellings that resolve to one module > default import: the two spellings get distinct identities"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "db0495a1537df9a1",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::",
+    "/src/feature/index.ts::import::/src/legacy/index.ts::#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0064: two spellings that resolve to one module > default import: the two spellings get distinct identities"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0064: two spellings that resolve to one module > default import: the two spellings get distinct identities": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e6dde3eb8f8c",
+   "tests": [
+    "bug 0065: two files sharing a basename > beImported reports both orphans with distinct hashes",
+    "bug 0065: two files sharing a basename > and the first orphan keeps the identity a pre-fix baseline recorded"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beImported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5309fa7db6612dba",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should be imported by at least one other module",
+     "ruleId": null,
+     "severity": "error",
+     "element": "main.ts",
+     "file": "/src/main.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "main.ts is not imported by any other module",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should be imported by at least one other module",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts is not imported by any other module",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should be imported by at least one other module",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts is not imported by any other module",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    null,
+    null,
+    "index.ts::index.ts is not imported by any other module#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0065: two files sharing a basename > beImported reports both orphans with distinct hashes",
+      "bug 0065: two files sharing a basename > and the first orphan keeps the identity a pre-fix baseline recorded"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0065: two files sharing a basename > beImported reports both orphans with distinct hashes": 1,
+      "bug 0065: two files sharing a basename > and the first orphan keeps the identity a pre-fix baseline recorded": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0064: two spellings that resolve to one module > dynamic: the two spellings get distinct identities": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "bug 0064: two spellings that resolve to one module > named import (same symbol, two spellings): the two spellings get distinct identities": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "bug 0064: two spellings that resolve to one module > default import: the two spellings get distinct identities": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "bug 0065: two files sharing a basename > beImported reports both orphans with distinct hashes": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

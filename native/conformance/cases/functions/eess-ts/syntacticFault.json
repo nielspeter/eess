@@ -1,0 +1,220 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "syntacticFault",
+ "modules": [
+  "core/glob-diagnosis"
+ ],
+ "cases": [
+  {
+   "key": "0cebcac76578",
+   "function": "syntacticFault",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "syntactic faults > a bare package specifier is exempt — it is a working rule, not an unanchored glob"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "@scope/pkg",
+    "specifier"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1cfcaedec938",
+   "function": "syntacticFault",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "syntactic faults > a \"./\" segment anywhere, not just leading"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/./src/**",
+    "file-path"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "24db2e710ea5",
+   "function": "syntacticFault",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "syntactic faults > a \"./\" segment anywhere, not just leading"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "./src/**",
+    "file-path"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "310ea5e29080",
+   "function": "syntacticFault",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "syntactic faults > a bare package specifier is exempt — it is a working rule, not an unanchored glob"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "fastify",
+    "import-target"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4a7a6de28ced",
+   "function": "syntacticFault",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "syntactic faults > an already-anchored glob is not reported unanchored"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/src/**",
+    "file-path"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9aeb0bed0bd6",
+   "function": "syntacticFault",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "syntactic faults > unanchored, and the advice does not contradict itself"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "src/**",
+    "file-path"
+   ],
+   "output": "unanchored",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d56ab4e1610f",
+   "function": "syntacticFault",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "syntactic faults > an already-anchored glob is not reported unanchored"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/abs/src/**",
+    "file-path"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e809c08b19e5",
+   "function": "syntacticFault",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "syntactic faults > an already-anchored glob is not reported unanchored"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "C:/abs/src/**",
+    "file-path"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f9d45476d630",
+   "function": "syntacticFault",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "syntactic faults > a bare package specifier is exempt — it is a working rule, not an unanchored glob"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "handleRequest",
+    "literal"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

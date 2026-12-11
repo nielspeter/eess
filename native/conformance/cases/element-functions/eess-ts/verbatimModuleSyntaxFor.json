@@ -1,0 +1,255 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "verbatimModuleSyntaxFor",
+ "projects": {
+  "c7cf7a9abe519b09": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export const a = 1",
+    "/b.ts": "export const b = 2",
+    "/c.ts": "export const c = 3",
+    "/main.ts": "import { a } from './a.js'\nimport { b } from './b.js'\nimport { c } from './c.js'\nimport { d } from \"./d.js\";\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "5bdae48e97395d2a": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export const a = 1",
+    "/b.ts": "export const b = 2",
+    "/c.ts": "export const c = 3",
+    "/main.ts": "import { a } from './a.js'\nimport { b } from './b.js'\nimport { c } from './c.js'\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "eb8c34086a824d86": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export const a = 1",
+    "/b.ts": "export const b = 2",
+    "/ordered2.ts": "const later = await import('./b.js')\nimport { a } from './a.js'\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "27df245277129b60": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export const a = 1",
+    "/b.ts": "export const b = 2",
+    "/ordered.ts": "const later = await import('./b.js')\nimport { a } from './a.js'\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "822722724df9aa5d": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/b.ts": "import type { Alpha } from './a.js'\nimport { type Alpha } from './a.js'\nimport { type Alpha, alpha } from './a.js'\nimport { alpha } from './a.js'\nexport type { Alpha } from './a.js'\nexport { type Alpha } from './a.js'\nexport { type Alpha, alpha } from './a.js'\nexport { alpha } from './a.js'\nexport * from './a.js'\nexport type * as NS from './a.js'\nexport type Ref = import('./a.js').Alpha\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "verbatimModuleSyntax": true,
+    "module": "ESNext",
+    "target": "ESNext"
+   },
+   "memory": true
+  },
+  "f3093315dc7123c2": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/b.ts": "import type { Alpha } from './a.js'\nimport { type Alpha } from './a.js'\nimport { type Alpha, alpha } from './a.js'\nimport { alpha } from './a.js'\nexport type { Alpha } from './a.js'\nexport { type Alpha } from './a.js'\nexport { type Alpha, alpha } from './a.js'\nexport { alpha } from './a.js'\nexport * from './a.js'\nexport type * as NS from './a.js'\nexport type Ref = import('./a.js').Alpha\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "verbatimModuleSyntax": false,
+    "module": "ESNext",
+    "target": "ESNext"
+   },
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "0f0419972a46",
+   "function": "verbatimModuleSyntaxFor",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > sees an edit through the stream too"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/per-root-compiler-options.ts",
+   "module": "ts:core/per-root-compiler-options",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "/main.ts",
+     "start": 0,
+     "end": 109,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "c7cf7a9abe519b09"
+   ]
+  },
+  {
+   "key": "3d9a5ec74da9",
+   "function": "verbatimModuleSyntaxFor",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > stops at the first edge on a cold file"
+    },
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > does not populate the cache from a cold stream"
+    }
+   ],
+   "calls": 3,
+   "from": "internal:core/per-root-compiler-options.ts",
+   "module": "ts:core/per-root-compiler-options",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "/main.ts",
+     "start": 0,
+     "end": 81,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5bdae48e97395d2a"
+   ]
+  },
+  {
+   "key": "5cdb1d2196f4",
+   "function": "verbatimModuleSyntaxFor",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > yields the SAME order warm and cold — the ordinal depends on it"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/per-root-compiler-options.ts",
+   "module": "ts:core/per-root-compiler-options",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "/ordered2.ts",
+     "start": 0,
+     "end": 64,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "eb8c34086a824d86"
+   ]
+  },
+  {
+   "key": "6f5adb024f1a",
+   "function": "verbatimModuleSyntaxFor",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > agrees with edgesOf as a SEQUENCE, cold and warm — since bug 0059"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/per-root-compiler-options.ts",
+   "module": "ts:core/per-root-compiler-options",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "/ordered.ts",
+     "start": 0,
+     "end": 64,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "27df245277129b60"
+   ]
+  },
+  {
+   "key": "7713bd6a5e43",
+   "function": "verbatimModuleSyntaxFor",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/per-root-compiler-options.ts",
+   "module": "ts:core/per-root-compiler-options",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "/b.ts",
+     "start": 0,
+     "end": 390,
+     "line": 1
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "e1d07a8f9838",
+   "function": "verbatimModuleSyntaxFor",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/per-root-compiler-options.ts",
+   "module": "ts:core/per-root-compiler-options",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "/b.ts",
+     "start": 0,
+     "end": 390,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  }
+ ]
+}

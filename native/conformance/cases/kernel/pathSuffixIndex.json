@@ -1,0 +1,373 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "pathSuffixIndex",
+ "module": "path-suffix",
+ "cases": [
+  {
+   "key": "3fa615118935",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > exact beats an ambiguity it is itself part of — the precedence, pinned"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a/x.ts",
+     "deep/a/x.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "40940bef9aff",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > matching is on a / boundary, so a suffix is not a substring"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "b/a/x.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "49aa60887498",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > matching is on a / boundary, so a suffix is not a substring"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "b/aa/x.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5a56ea6151bf",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > an empty path set answers none rather than throwing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    []
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8ced89aa95ef",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > an exact repo-relative path wins outright"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a/x.ts",
+     "b/x.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "957c78b0709e",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > a real ambiguity still survives deduplication"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a/x.ts",
+     "a/x.ts",
+     "b/x.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "af01d6383142",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > matching is on a / boundary, so a suffix is not a substring"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "src/prefix-x.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b86240584564",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > several matches are ambiguous, and EVERY candidate comes back"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a/dup/x.ts",
+     "b/dup/x.ts",
+     "c/other.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bbb36e88c69b",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > nothing matching is none, distinct from ambiguous"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a/x.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c462152ea19d",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > a unique suffix resolves, and reports the full path it found"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "app/pages/admin/index.vue",
+     "other/thing.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eac0b9826571",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > a bare basename is the single-segment case of the same rule"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "specs/auth/login.feature"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fbba9b26d353",
+   "function": "pathSuffixIndex",
+   "module": "path-suffix",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-suffix.test.ts",
+     "test": "pathSuffixIndex > a duplicated path is one file, not an ambiguity with itself"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a/x.ts",
+     "a/x.ts"
+    ]
+   ],
+   "output": {
+    "resolve": {
+     "$notData": "function",
+     "source": "resolve(wanted) {\n\t\t// Exact first, and it wins outright. A citation that IS a real path is not\n\t\t// ambiguous just because some longer path happens to end the same way —\n\t\t// both dialects had this precedence already, and getting it backwards\n\t\t// would turn correct citations into findings.\n\t\tif (all.has(wanted)) return {\n\t\t\tkind: \"exact\",\n\t\t\tfile: wanted\n\t\t};\n\t\tconst seg = wanted.slice(wanted.lastIndexOf(\"/\") + 1);\n\t\t// Narrow by last segment, then confirm the FULL suffix on a `/` boundary:\n\t\t// `x.ts` must not match `prefix-x.ts`, and `a/x.ts` must not match\n\t\t// `b/aa/x.ts`.\n\t\tconst matches = (byLastSegment.get(seg) ?? []).filter((f) => f.endsWith(\"/\" + wanted));\n\t\tconst only = matches[0];\n\t\tif (matches.length === 1 && only !== undefined) return {\n\t\t\tkind: \"unique\",\n\t\t\tfile: only\n\t\t};\n\t\tif (matches.length > 1) return {\n\t\t\tkind: \"ambiguous\",\n\t\t\tfiles: matches\n\t\t};\n\t\treturn { kind: \"none\" };\n\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

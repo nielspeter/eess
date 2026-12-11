@@ -1,0 +1,62 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "setDiskWalkBudgetForTests",
+ "modules": [
+  "core/disk-set"
+ ],
+ "cases": [
+  {
+   "key": "09693dc71bd2",
+   "function": "setDiskWalkBudgetForTests",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > the exhaustion fact is on the DiskSet, so the classification is not the only signal"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    120
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "474ccb4c013e",
+   "function": "setDiskWalkBudgetForTests",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > a project with no repository above it is not walked at all"
+    },
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > the exhaustion fact is on the DiskSet, so the classification is not the only signal"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

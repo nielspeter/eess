@@ -1,0 +1,707 @@
+{
+ "schema": "eess-ts-outside/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "cases": [
+  {
+   "case": "expired-2",
+   "examined": 2,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters"
+     ],
+     "rule": "that name matches /^a/ should always passes",
+     "element": "that name matches /^a/ should always passes",
+     "file": "",
+     "line": 0,
+     "message": ".expectEmpty() asserted this rule examines nothing, and it examined 2 subjects.",
+     "suggestion": "Remove .expectEmpty() and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "expired-1",
+   "examined": 1,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters"
+     ],
+     "rule": "that name matches /^a/ should always passes",
+     "element": "that name matches /^a/ should always passes",
+     "file": "",
+     "line": 0,
+     "message": ".expectEmpty() asserted this rule examines nothing, and it examined 1 subject.",
+     "suggestion": "Remove .expectEmpty() and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "expired-1-entries",
+   "examined": 1,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters"
+     ],
+     "rule": "that name matches /^a/ should always passes",
+     "element": "that name matches /^a/ should always passes",
+     "file": "",
+     "line": 0,
+     "message": ".expectNoEntries() asserted this rule examines nothing, and it examined 1 entry.",
+     "suggestion": "Remove .expectNoEntries() and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "expired-2-entries",
+   "examined": 2,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters"
+     ],
+     "rule": "mine/entries",
+     "ruleId": "mine/entries",
+     "element": "that name matches /^a/ should always passes",
+     "file": "",
+     "line": 0,
+     "message": ".expectNoEntries() asserted this rule examines nothing, and it examined 2 entries.",
+     "suggestion": "Remove .expectNoEntries() and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "never-passes",
+   "examined": 2,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters"
+     ],
+     "rule": "mine/never",
+     "ruleId": "mine/never",
+     "element": "mine/never",
+     "file": "",
+     "line": 0,
+     "message": "this rule declares .expectNonEmpty() and asserts .notExist(), so it can never pass: a selected subject fails .notExist(), and an empty selection fails the declaration.",
+     "suggestion": "Remove .expectNonEmpty(). To catch a glob typo that empties this rule, add a positive rule over the same population beside it — a positive rule over zero subjects is already a finding.",
+     "bypassFilters": true
+    },
+    {
+     "keys": [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message"
+     ],
+     "rule": "that name matches /^a/ should not exist",
+     "element": "alpha",
+     "file": "src/alpha.ts",
+     "line": 1,
+     "message": "exists"
+    },
+    {
+     "keys": [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message"
+     ],
+     "rule": "that name matches /^a/ should not exist",
+     "element": "apex",
+     "file": "src/apex.ts",
+     "line": 1,
+     "message": "exists"
+    }
+   ]
+  },
+  {
+   "case": "never-passes-empty",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters"
+     ],
+     "rule": "that named z should not exist",
+     "element": "that named z should not exist",
+     "file": "",
+     "line": 0,
+     "message": "this rule declares .expectNonEmpty() and asserts .notExist(), so it can never pass: a selected subject fails .notExist(), and an empty selection fails the declaration.",
+     "suggestion": "Remove .expectNonEmpty(). To catch a glob typo that empties this rule, add a positive rule over the same population beside it — a positive rule over zero subjects is already a finding.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "cardinality-empty",
+   "examined": 0,
+   "declaredEmpty": true,
+   "violations": []
+  },
+  {
+   "case": "empty-project",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters"
+     ],
+     "rule": "that named z should always fails",
+     "ruleId": "mine/empty",
+     "element": "mine/empty",
+     "file": "",
+     "line": 0,
+     "message": "The project loaded 0 source files (/stub/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "suggestion": "The project loaded 0 source files (/stub/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "empty-project-unnamed",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters"
+     ],
+     "rule": "that named z should always fails",
+     "element": "that named z should always fails",
+     "file": "",
+     "line": 0,
+     "message": "The project loaded 0 source files (/stub/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "suggestion": "The project loaded 0 source files (/stub/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "misplaced-one",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters"
+     ],
+     "rule": "that name matches /^a/ and named z should always fails",
+     "element": "that name matches /^a/ and named z should always fails",
+     "file": "",
+     "line": 0,
+     "message": "this rule's \"named z\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "suggestion": "this rule's \"named z\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "misplaced-two",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters"
+     ],
+     "rule": "that name matches /^a/ and named z",
+     "element": "that name matches /^a/ and named z",
+     "file": "",
+     "line": 0,
+     "message": "this rule asserts nothing: \"name matches /^a/\", \"named z\" are predicates, which filter subjects rather than asserting anything about them. Move them before .should(), then add a condition. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "suggestion": "this rule asserts nothing: \"name matches /^a/\", \"named z\" are predicates, which filter subjects rather than asserting anything about them. Move them before .should(), then add a condition. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "misplaced-two-conditions",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters"
+     ],
+     "rule": "that name matches /^a/ and named z should always fails",
+     "element": "that name matches /^a/ and named z should always fails",
+     "file": "",
+     "line": 0,
+     "message": "this rule's \"name matches /^a/\", \"named z\" are predicates, which filter subjects rather than asserting anything about them, and they come after .should() — so them narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move them before .should(), where the filtering is explicit. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "suggestion": "this rule's \"name matches /^a/\", \"named z\" are predicates, which filter subjects rather than asserting anything about them, and they come after .should() — so them narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move them before .should(), where the filtering is explicit. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "no-condition",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters"
+     ],
+     "rule": "that name matches /^a/",
+     "element": "that name matches /^a/",
+     "file": "",
+     "line": 0,
+     "message": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "suggestion": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "hooked-empty",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters"
+     ],
+     "rule": "that named z should always fails",
+     "element": "that named z should always fails",
+     "file": "",
+     "line": 0,
+     "message": "This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its minLines(5) removed them. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "suggestion": "This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its minLines(5) removed them. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "advised-empty",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters"
+     ],
+     "rule": "that named z should always fails",
+     "element": "that named z should always fails",
+     "file": "",
+     "line": 0,
+     "message": "Nothing here. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "suggestion": "Nothing here. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "asserting-hook",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters"
+     ],
+     "rule": "that name matches /^a/ should always fails",
+     "element": "that name matches /^a/ should always fails",
+     "file": "",
+     "line": 0,
+     "message": "say something. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "suggestion": "say something. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "no-project-empty",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters"
+     ],
+     "rule": "that named z should always fails",
+     "element": "that named z should always fails",
+     "file": "",
+     "line": 0,
+     "message": "This rule examined 0 subjects, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "suggestion": "This rule examined 0 subjects, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "declares-empty",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters"
+     ],
+     "rule": "that named z should always fails",
+     "element": "that named z should always fails",
+     "file": "",
+     "line": 0,
+     "message": "This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "suggestion": "This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "terminal-zero",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters"
+     ],
+     "rule": "unnamed",
+     "element": "unnamed",
+     "file": "",
+     "line": 0,
+     "message": "This rule examined 0 subjects, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "suggestion": "This rule examined 0 subjects, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "terminal-asserts-nothing",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters"
+     ],
+     "rule": "unnamed",
+     "element": "unnamed",
+     "file": "",
+     "line": 0,
+     "message": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "suggestion": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "terminal-zero-id",
+   "examined": 0,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters"
+     ],
+     "rule": "mine/terminal",
+     "ruleId": "mine/terminal",
+     "element": "mine/terminal",
+     "file": "",
+     "line": 0,
+     "message": "This rule examined 0 subjects, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "suggestion": "This rule examined 0 subjects, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "bypassFilters": true
+    }
+   ]
+  },
+  {
+   "case": "terminal-zero-expect",
+   "examined": 0,
+   "declaredEmpty": true,
+   "violations": []
+  },
+  {
+   "case": "filtered",
+   "examined": 3,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "ruleId",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     "rule": "should always fails",
+     "element": "alpha",
+     "file": "src/alpha.ts",
+     "line": 1,
+     "message": "violated",
+     "ruleId": "mine/filtered",
+     "because": "a reason",
+     "severity": "error"
+    }
+   ]
+  },
+  {
+   "case": "accepted",
+   "examined": 3,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ],
+     "rule": "should always fails",
+     "element": "alpha",
+     "file": "src/alpha.ts",
+     "line": 1,
+     "message": "violated",
+     "severity": "warn"
+    },
+    {
+     "keys": [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ],
+     "rule": "should always fails",
+     "element": "beta",
+     "file": "src/beta.ts",
+     "line": 1,
+     "message": "violated",
+     "severity": "error"
+    },
+    {
+     "keys": [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ],
+     "rule": "should always fails",
+     "element": "apex",
+     "file": "src/apex.ts",
+     "line": 1,
+     "message": "violated",
+     "severity": "error"
+    }
+   ]
+  },
+  {
+   "case": "warned",
+   "examined": 3,
+   "violations": [
+    {
+     "keys": [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ],
+     "rule": "should always fails",
+     "element": "alpha",
+     "file": "src/alpha.ts",
+     "line": 1,
+     "message": "violated",
+     "severity": "warn"
+    },
+    {
+     "keys": [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ],
+     "rule": "should always fails",
+     "element": "beta",
+     "file": "src/beta.ts",
+     "line": 1,
+     "message": "violated",
+     "severity": "warn"
+    },
+    {
+     "keys": [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ],
+     "rule": "should always fails",
+     "element": "apex",
+     "file": "src/apex.ts",
+     "line": 1,
+     "message": "violated",
+     "severity": "warn"
+    }
+   ]
+  }
+ ]
+}

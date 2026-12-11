@@ -1,0 +1,38 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "notExist",
+ "modules": [
+  "conditions/class"
+ ],
+ "cases": [
+  {
+   "key": "a6fb7a40ef21",
+   "function": "notExist",
+   "module": "conditions/class",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring > a returned notExist() is frozen, so it cannot be emptied (bug 0462)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [],
+   "output": {
+    "description": "not exist",
+    "evaluate": {
+     "$notData": "function",
+     "source": "evaluate(elements, context) {\n\t\t\treturn elements.map((c) => classViolation(c, `class ${c.name} should not exist`, context));\n\t\t}"
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

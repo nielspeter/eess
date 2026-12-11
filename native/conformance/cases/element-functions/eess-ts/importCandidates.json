@@ -1,0 +1,139 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "importCandidates",
+ "projects": {
+  "9c3baf24d6d9e5a1": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tsconfig.json"
+  },
+  "c650428be621ca87": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+  }
+ },
+ "cases": [
+  {
+   "key": "340c496e5af2",
+   "function": "importCandidates",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > keeps importCandidates reachable, which is this test`s whole premise"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-candidates.ts",
+   "module": "ts:core/import-candidates",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "<EESS>/packages/ts/tests/select-source-empty.test.ts",
+     "start": 0,
+     "end": 45,
+     "line": 1
+    }
+   ],
+   "output": [
+    "<EESS>/node_modules/vitest/index.d.cts",
+    "vitest"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9c3baf24d6d9e5a1"
+   ]
+  },
+  {
+   "key": "3923aee86a11",
+   "function": "importCandidates",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+     "test": "bug 0014 — bare package specifiers > importCandidates > offers only the resolved path for a relative specifier"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-candidates.ts",
+   "module": "ts:core/import-candidates",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/app/consumer.ts",
+     "start": 325,
+     "end": 369,
+     "line": 6
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/bare-imports/src/services/helper.ts"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "c650428be621ca87"
+   ]
+  },
+  {
+   "key": "4dbc64801741",
+   "function": "importCandidates",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+     "test": "bug 0014 — bare package specifiers > importCandidates > offers only the specifier when the import does not resolve"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-candidates.ts",
+   "module": "ts:core/import-candidates",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/missing-package.ts",
+     "start": 320,
+     "end": 363,
+     "line": 5
+    }
+   ],
+   "output": [
+    "no-such-package-xyz"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "c650428be621ca87"
+   ]
+  },
+  {
+   "key": "c3c508cad6e0",
+   "function": "importCandidates",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+     "test": "bug 0014 — bare package specifiers > importCandidates > offers the resolved path and the bare specifier, primary first"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-candidates.ts",
+   "module": "ts:core/import-candidates",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+     "start": 577,
+     "end": 610,
+     "line": 10
+    }
+   ],
+   "output": [
+    "<EESS>/node_modules/@types/picomatch/index.d.ts",
+    "picomatch"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "c650428be621ca87"
+   ]
+  }
+ ]
+}

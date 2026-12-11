@@ -1,0 +1,920 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/security.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "83e3f6940fd5",
+   "tests": [
+    "security rules > noEval() > detects eval() calls"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+      "start": 109,
+      "end": 431,
+      "line": 6,
+      "name": "SecurityViolationClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "SecurityViolationClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "SecurityViolationClass contains call to 'eval' at line 8",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | /**\n    4 |  * Fixture: class with security violations for testing security rules.\n    5 |  */\n  > 6 | export class SecurityViolationClass {\n    7 |   evaluate(code: string): unknown {\n    8 |     return eval(code)\n    9 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "7ceee3f517c7",
+   "tests": [
+    "security rules > noEval() > passes for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "f3a3beb26ed3",
+   "tests": [
+    "security rules > noFunctionConstructor() > detects new Function() calls"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noFunctionConstructor",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+      "start": 109,
+      "end": 431,
+      "line": 6,
+      "name": "SecurityViolationClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "SecurityViolationClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "SecurityViolationClass contains Function constructor at line 12",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | /**\n    4 |  * Fixture: class with security violations for testing security rules.\n    5 |  */\n  > 6 | export class SecurityViolationClass {\n    7 |   evaluate(code: string): unknown {\n    8 |     return eval(code)\n    9 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "abcf7da7e758",
+   "tests": [
+    "security rules > noFunctionConstructor() > passes for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noFunctionConstructor",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "bb1439e33518",
+   "tests": [
+    "security rules > noProcessEnv() > detects process.env access"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noProcessEnv",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+      "start": 109,
+      "end": 431,
+      "line": 6,
+      "name": "SecurityViolationClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "SecurityViolationClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "SecurityViolationClass contains access to 'process.env' at line 16",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | /**\n    4 |  * Fixture: class with security violations for testing security rules.\n    5 |  */\n  > 6 | export class SecurityViolationClass {\n    7 |   evaluate(code: string): unknown {\n    8 |     return eval(code)\n    9 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "d703e85e10f9",
+   "tests": [
+    "security rules > noProcessEnv() > passes for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noProcessEnv",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "5822f643ada8",
+   "tests": [
+    "security rules > noConsoleLog() > detects console.log calls"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noConsoleLog",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+      "start": 109,
+      "end": 431,
+      "line": 6,
+      "name": "SecurityViolationClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "SecurityViolationClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "SecurityViolationClass contains call to 'console.log' at line 20",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | /**\n    4 |  * Fixture: class with security violations for testing security rules.\n    5 |  */\n  > 6 | export class SecurityViolationClass {\n    7 |   evaluate(code: string): unknown {\n    8 |     return eval(code)\n    9 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "d418d806a124",
+   "tests": [
+    "security rules > noConsoleLog() > passes for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noConsoleLog",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "28d033ba9656",
+   "tests": [
+    "security rules > noConsole() > flags every console access, at the lines the fixture text independently says",
+    "security rules > noConsole() > flags an access that is never called — a call matcher cannot see it",
+    "security rules > noConsole() > is not interchangeable with noConsoleLog() — same class, opposite verdicts"
+   ],
+   "executions": 3,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noConsole",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+      "start": 1038,
+      "end": 1331,
+      "line": 23,
+      "name": "NonLogConsoleClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "NonLogConsoleClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+      "line": 23,
+      "kind": "violation",
+      "message": "NonLogConsoleClass contains access matching /^console\\./ at line 25",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    20 |  * `noConsoleLog` matches a call to the `log` member and must flag none of\n    21 |  * them. A class containing the `log` member cannot tell the two rules apart.\n    22 |  */\n  > 23 | export class NonLogConsoleClass {\n    24 |   warn(message: string): void {\n    25 |     console.warn(message)\n    26 |   }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "NonLogConsoleClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+      "line": 23,
+      "kind": "violation",
+      "message": "NonLogConsoleClass contains access matching /^console\\./ at line 29",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    20 |  * `noConsoleLog` matches a call to the `log` member and must flag none of\n    21 |  * them. A class containing the `log` member cannot tell the two rules apart.\n    22 |  */\n  > 23 | export class NonLogConsoleClass {\n    24 |   warn(message: string): void {\n    25 |     console.warn(message)\n    26 |   }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "NonLogConsoleClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+      "line": 23,
+      "kind": "violation",
+      "message": "NonLogConsoleClass contains access matching /^console\\./ at line 34",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    20 |  * `noConsoleLog` matches a call to the `log` member and must flag none of\n    21 |  * them. A class containing the `log` member cannot tell the two rules apart.\n    22 |  */\n  > 23 | export class NonLogConsoleClass {\n    24 |   warn(message: string): void {\n    25 |     console.warn(message)\n    26 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "9a13446b03cb",
+   "tests": [
+    "security rules > noConsole() > is not interchangeable with noConsoleLog() — same class, opposite verdicts"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noConsoleLog",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+      "start": 1038,
+      "end": 1331,
+      "line": 23,
+      "name": "NonLogConsoleClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "2a863f4fe78d",
+   "tests": [
+    "security rules > noConsole() > passes for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noConsole",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "9c56fdd5fc9f",
+   "tests": [
+    "security rules > noJsonParse() > detects JSON.parse at the line the fixture text independently says"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noJsonParse",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+      "start": 1465,
+      "end": 1634,
+      "line": 42,
+      "name": "JsonRoundTripClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "JsonRoundTripClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+      "line": 42,
+      "kind": "violation",
+      "message": "JsonRoundTripClass contains call to 'JSON.parse' at line 44",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    39 |  * Both directions of the `JSON` round trip, so a rule keyed on the wrong\n    40 |  * member of that namespace is caught either way.\n    41 |  */\n  > 42 | export class JsonRoundTripClass {\n    43 |   read(raw: string): unknown {\n    44 |     return JSON.parse(raw)\n    45 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "8ab93bb4bbaf",
+   "tests": [
+    "security rules > noJsonParse() > stays quiet on a class that only writes JSON — the member name is load-bearing"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noJsonParse",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+      "start": 1704,
+      "end": 1807,
+      "line": 53,
+      "name": "JsonWriterClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "f47e355342b7",
+   "tests": [
+    "security rules > noJsonParse() > passes for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noJsonParse",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

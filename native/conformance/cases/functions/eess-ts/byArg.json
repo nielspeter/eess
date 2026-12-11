@@ -1,0 +1,130 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "byArg",
+ "modules": [
+  "builders/correspondence-builder"
+ ],
+ "cases": [
+  {
+   "key": "2f54b4bfab9e",
+   "function": "byArg",
+   "module": "builders/correspondence-builder",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/correspondence-builder.test.ts",
+     "test": "crossProject() > keyFn vocabulary > byArg(i) keys by the argument, unquoting string/template literals"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    0
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "getArguments": {
+        "$notData": "function",
+        "source": "() => [{ getText: () => \"\\\"/users/:id\\\"\" }, { getText: () => \"handler\" }]"
+       }
+      }
+     ],
+     "output": "/users/:id",
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "cacb3a4523fc",
+   "function": "byArg",
+   "module": "builders/correspondence-builder",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/correspondence-builder.test.ts",
+     "test": "crossProject() > keyFn vocabulary > byArg(i) keys by the argument, unquoting string/template literals"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    1
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "getArguments": {
+        "$notData": "function",
+        "source": "() => [{ getText: () => \"\\\"/users/:id\\\"\" }, { getText: () => \"handler\" }]"
+       }
+      }
+     ],
+     "output": "handler",
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ef7dbd8411af",
+   "function": "byArg",
+   "module": "builders/correspondence-builder",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/correspondence-builder.test.ts",
+     "test": "crossProject() > keyFn vocabulary > byArg(i) keys by the argument, unquoting string/template literals"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    9
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "getArguments": {
+        "$notData": "function",
+        "source": "() => [{ getText: () => \"\\\"/users/:id\\\"\" }, { getText: () => \"handler\" }]"
+       }
+      }
+     ],
+     "output": "<no-arg>",
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  }
+ ]
+}

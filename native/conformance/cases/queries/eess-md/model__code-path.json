@@ -1,0 +1,572 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/model/code-path.test.ts",
+ "corpora": {
+  "28912f16ce1fe957": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n",
+      "src/one/util.ts": "export const pathSuffixIndex = 1\nexport function $go() {}\n",
+      "src/two/util.ts": "export const other = 2\n",
+      "src/solo.ts": "// solo\nconst x = 1\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/13fc91baf7404a7b",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "bbce353d72f9",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > resolves an exact path, and a unique suffix in suffix mode"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "src/solo.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "resolved",
+    "rel": "src/solo.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "21be26f8d35b",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > resolves an exact path, and a unique suffix in suffix mode"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "./src/solo.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "resolved",
+    "rel": "src/solo.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "66f8020eef68",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > resolves an exact path, and a unique suffix in suffix mode"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "/src/solo.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "resolved",
+    "rel": "src/solo.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "216e6f51ad5a",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > resolves an exact path, and a unique suffix in suffix mode"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "solo.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "resolved",
+    "rel": "src/solo.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f680907bb9eb",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > resolves an exact path, and a unique suffix in suffix mode"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "one/util.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "resolved",
+    "rel": "src/one/util.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "245efaabc123",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > reports an ambiguous suffix with its candidates in suffix mode"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "util.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "ambiguous",
+    "wanted": "util.ts",
+    "candidates": [
+     "src/one/util.ts",
+     "src/two/util.ts"
+    ]
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "814374e8c22a",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > reports a path the corpus does not hold, and a ../ path, as broken"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "src/missing.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "broken",
+    "wanted": "src/missing.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a124f782530f",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > reports a path the corpus does not hold, and a ../ path, as broken"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "../src/solo.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "broken",
+    "wanted": "../src/solo.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "663ec0e6f0c5",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > in exact mode a suffix match is broken, carrying the one file it matched"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "exact"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "src/solo.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "resolved",
+    "rel": "src/solo.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "08211c3465d1",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > in exact mode a suffix match is broken, carrying the one file it matched"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "exact"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "solo.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "broken",
+    "wanted": "solo.ts",
+    "unique": "src/solo.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d991fc520ff7",
+   "function": "classify",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > in exact mode a suffix match is broken, carrying the one file it matched"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "exact"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "util.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "kind": "broken",
+    "wanted": "util.ts"
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "655a05c4adc1",
+   "function": "lines",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > gives a file's text, lines and identifier tokens, with no empty token"
+    },
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > works out a file's tokens and lines once, however often they are asked for"
+    }
+   ],
+   "calls": 3,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "src/solo.ts"
+   ],
+   "builder": "Object",
+   "output": 2,
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f86cd1bad0e8",
+   "function": "tokens",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > gives a file's text, lines and identifier tokens, with no empty token"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "src/one/util.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "$set": [
+     "export",
+     "const",
+     "pathSuffixIndex",
+     "1",
+     "function",
+     "$go"
+    ]
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "4535743b20ae",
+   "function": "tokens",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > gives a file's text, lines and identifier tokens, with no empty token"
+    },
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > works out a file's tokens and lines once, however often they are asked for"
+    }
+   ],
+   "calls": 3,
+   "plan": {
+    "chain": [
+     {
+      "name": "citedPaths",
+      "from": "internal:md/src/model/code-path.ts",
+      "args": [
+       {
+        "corpus": "28912f16ce1fe957"
+       },
+       "suffix"
+      ]
+     }
+    ]
+   },
+   "args": [
+    "src/solo.ts"
+   ],
+   "builder": "Object",
+   "output": {
+    "$set": [
+     "solo",
+     "const",
+     "x",
+     "1"
+    ]
+   },
+   "corpora": [
+    "28912f16ce1fe957"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "areAsync",
+ "modules": [
+  "predicates/function"
+ ],
+ "cases": [
+  {
+   "key": "6b3ccc084ce6",
+   "function": "areAsync",
+   "module": "predicates/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/function.test.ts",
+     "test": "function predicates > areAsync > has readable description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "are async",
+     "test": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

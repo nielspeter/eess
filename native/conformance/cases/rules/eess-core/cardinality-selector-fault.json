@@ -1,0 +1,676 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "testFile": "packages/core/tests/cardinality-selector-fault.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "22f3b38a31b8",
+   "tests": [
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > the fault reds an absence rule with its own message, remedy and bypass"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "/x"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named /x should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /x should not exist",
+      "file": "",
+      "line": 0,
+      "message": "This absence rule examined nothing because its selector named(\"/x\") is broken: a leading / can never match a repository-relative path. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+      "suggestion": "Write the glob as `x`.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named /x should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /x should not exist",
+      "file": "",
+      "line": 0,
+      "message": "This absence rule examined nothing because its selector named(\"/x\") is broken: a leading / can never match a repository-relative path. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+      "suggestion": "Write the glob as `x`.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "1964ed07fa29",
+   "tests": [
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > the selector fault outranks an expectEmpty declaration, and the receipt claims no declaration"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "/x"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named /x should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /x should not exist",
+      "file": "",
+      "line": 0,
+      "message": "This absence rule examined nothing because its selector named(\"/x\") is broken: a leading / can never match a repository-relative path. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+      "suggestion": "Write the glob as `x`.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named /x should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /x should not exist",
+      "file": "",
+      "line": 0,
+      "message": "This absence rule examined nothing because its selector named(\"/x\") is broken: a leading / can never match a repository-relative path. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+      "suggestion": "Write the glob as `x`.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "01e468012eb2",
+   "tests": [
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > excluding the rule element does not hide the selector fault"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "/x"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "items/none"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "items/none"
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": [
+    {
+     "rule": "that named /x should not exist",
+     "ruleId": "items/none",
+     "element": "items/none",
+     "file": "",
+     "line": 0,
+     "message": "This absence rule examined nothing because its selector named(\"/x\") is broken: a leading / can never match a repository-relative path. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "suggestion": "Write the glob as `x`.",
+     "because": {
+      "$undefined": true
+     },
+     "bypassFilters": true
+    }
+   ],
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named /x should not exist",
+      "ruleId": "items/none",
+      "element": "items/none",
+      "file": "",
+      "line": 0,
+      "message": "This absence rule examined nothing because its selector named(\"/x\") is broken: a leading / can never match a repository-relative path. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+      "suggestion": "Write the glob as `x`.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "stdout": "",
+   "stderr": "[eess] Unused exclusion 'items/none' in rule 'items/none'. It matched zero violations — it may be stale after a rename.\n"
+  },
+  {
+   "key": "1f050904db2e",
+   "tests": [
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > with no fault the absence rule over nothing is green and declared empty"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "/x"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "5b86f774814d",
+   "tests": [
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > an empty source outranks the selector fault"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": true,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "should not exist",
+      "file": "",
+      "line": 0,
+      "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "should not exist",
+      "file": "",
+      "line": 0,
+      "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "ba63f5693ccf",
+   "tests": [
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > a positive rule never asks for the selector fault"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "/x"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "anything",
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named /x should anything",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /x should anything",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named /x should anything",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /x should anything",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  }
+ ]
+}

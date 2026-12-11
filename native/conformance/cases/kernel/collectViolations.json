@@ -1,0 +1,203 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "collectViolations",
+ "module": "baseline-generator",
+ "cases": [
+  {
+   "key": "2bbeec00ea98",
+   "function": "collectViolations",
+   "module": "baseline-generator",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "collectViolations (bug 0586) > any other error is rethrown"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "check": {
+      "$notData": "function",
+      "source": "() => {\n\t\tthrow e;\n\t}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "TypeError",
+    "message": "a bug in the rule"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3e69a6c1a61c",
+   "function": "collectViolations",
+   "module": "baseline-generator",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "the composed path: a rule that examined nothing, collected and baselined (bugs 0586, 0595) > collectViolations keeps the rule's configuration finding, and generateBaseline refuses it by name"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    {
+     "$notData": "instance of ItemRules"
+    }
+   ],
+   "output": [
+    {
+     "rule": "should be fine",
+     "ruleId": "demo/dead",
+     "element": "demo/dead",
+     "file": "",
+     "line": 0,
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": {
+      "$undefined": true
+     },
+     "bypassFilters": true
+    }
+   ],
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: demo/dead — should be fine\n\n  this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: demo/dead — should be fine\n\n  this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.\n"
+   ],
+   "inputNotData": [
+    "instance of ItemRules"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9e7a8e77b4cc",
+   "function": "collectViolations",
+   "module": "baseline-generator",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "collectViolations (bug 0586) > a second kernel copy's ArchRuleError is harvested, by its structure"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "check": {
+      "$notData": "function",
+      "source": "() => {\n\t\tthrow e;\n\t}"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "ruleId": "demo/rule",
+     "element": "a.ts",
+     "file": "a.ts",
+     "line": 1,
+     "message": "an ordinary violation"
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c38d79a84248",
+   "function": "collectViolations",
+   "module": "baseline-generator",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "collectViolations (bug 0586) > a configuration error is rethrown, not swallowed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "check": {
+      "$notData": "function",
+      "source": "() => {\n\t\tthrow e;\n\t}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "report: 'retrun' is not a report mode",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "report"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f853e796cf92",
+   "function": "collectViolations",
+   "module": "baseline-generator",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "collectViolations (bug 0586) > CONTROL: a builder that passes contributes nothing, and one that violates its violations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "check": {
+      "$notData": "function",
+      "source": "() => undefined"
+     }
+    },
+    {
+     "check": {
+      "$notData": "function",
+      "source": "() => {\n\t\tthrow e;\n\t}"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "ruleId": "demo/rule",
+     "element": "a.ts",
+     "file": "a.ts",
+     "line": 1,
+     "message": "an ordinary violation"
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

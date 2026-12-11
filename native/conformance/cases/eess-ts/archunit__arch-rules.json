@@ -1,0 +1,4003 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/archunit/arch-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5f3d301ef07a",
+   "tests": [
+    "ADR-005: Type Safety > source classes must not have any-typed properties"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "adr005/no-any",
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noAnyProperties",
+          "from": "@nielspeter/eess-ts/rules/typescript",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "adr005/no-any",
+        "because": "any bypasses the type checker, hiding bugs that strict mode catches",
+        "suggestion": "Use a specific type, unknown with narrowing, or a generic",
+        "docs": "https://github.com/NielsPeter/ts-archunit/blob/main/adr/005-no-any-no-type-assertions.md"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 24,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ADR-005: Type Safety > source classes must not have any-typed properties"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ADR-005: Type Safety > source classes must not have any-typed properties": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0daa3fdf3993",
+   "tests": [
+    "ADR-005: Type Safety > NO source file may use a type assertion, whatever shape it is written in"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "adr005/no-as-cast-module",
+   "builder": "ModuleRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoTypeAssertions",
+          "from": "@nielspeter/eess-ts/rules/typescript",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "adr005/no-as-cast-module",
+        "because": "as casts bypass the type checker — refactoring silently breaks",
+        "suggestion": "Use a type guard (`value is T`), or narrow with `in`/`typeof` — which is usually already there, since 17 of the 22 casts this rule first found sat directly after the check that made them unnecessary. At a genuine JS-interop boundary, waive it with a `// eess-exclude adr005/no-as-cast-module: <reason>` comment naming the boundary.",
+        "docs": "https://github.com/NielsPeter/ts-archunit/blob/main/adr/005-no-any-no-type-assertions.md"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 145,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ADR-005: Type Safety > NO source file may use a type assertion, whatever shape it is written in"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ADR-005: Type Safety > NO source file may use a type assertion, whatever shape it is written in": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "342ec92b7da6",
+   "tests": [
+    "ADR-005: Type Safety > source classes must not use type assertions in methods"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "adr005/no-as-cast",
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noTypeAssertions",
+          "from": "@nielspeter/eess-ts/rules/typescript",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "adr005/no-as-cast",
+        "because": "as casts bypass the type checker — refactoring silently breaks",
+        "suggestion": "Use ts-morph Node type guards (Node.isClassDeclaration etc.) or explicit type annotations",
+        "docs": "https://github.com/NielsPeter/ts-archunit/blob/main/adr/005-no-any-no-type-assertions.md"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 24,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ADR-005: Type Safety > source classes must not use type assertions in methods"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ADR-005: Type Safety > source classes must not use type assertions in methods": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0e69f11b5245",
+   "tests": [
+    "ADR-004: ESM > no require() calls in source"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "adr004/no-require",
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "require"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "adr004/no-require",
+        "because": "ts-archunit is ESM-only — CommonJS require() breaks module resolution",
+        "suggestion": "Use import ... from '...' (static) or import('...') (dynamic)",
+        "docs": "https://github.com/NielsPeter/ts-archunit/blob/main/adr/004-esm-only-package.md"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 24,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ADR-004: ESM > no require() calls in source"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ADR-004: ESM > no require() calls in source": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b31a5dfe421b",
+   "tests": [
+    "ADR-004: ESM > no require() in source functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "adr004/no-require-fn",
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "require"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "adr004/no-require-fn",
+        "because": "ESM only",
+        "docs": "https://github.com/NielsPeter/ts-archunit/blob/main/adr/004-esm-only-package.md"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1075,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ADR-004: ESM > no require() in source functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ADR-004: ESM > no require() in source functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "760f282f8dfb",
+   "tests": [
+    "ADR-002: ts-morph as AST engine > source must not import typescript compiler API directly"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "adr002/no-raw-ts",
+   "builder": "ModuleRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/node_modules/typescript/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "adr002/no-raw-ts",
+        "because": "ts-morph wraps the TypeScript compiler API — using it directly creates version coupling and verbose code",
+        "suggestion": "Use ts-morph APIs: Project, Node, SyntaxKind, type checker methods",
+        "docs": "https://github.com/NielsPeter/ts-archunit/blob/main/adr/002-ts-morph-ast-engine.md"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 145,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ADR-002: ts-morph as AST engine > source must not import typescript compiler API directly"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ADR-002: ts-morph as AST engine > source must not import typescript compiler API directly": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "444ede267fe6",
+   "tests": [
+    "Code Quality > no eval()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "security/no-eval",
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "security/no-eval",
+        "because": "eval executes arbitrary code — security risk and prevents static analysis"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 24,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Code Quality > no eval()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Code Quality > no eval()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a71a6fe33137",
+   "tests": [
+    "Code Quality > no generic Error"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "quality/typed-errors",
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noGenericErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "quality/typed-errors",
+        "because": "Generic Error loses context. Typed errors enable consistent handling.",
+        "suggestion": "Use ArchRuleError or a specific Error subclass"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 24,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Code Quality > no generic Error"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Code Quality > no generic Error": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "61516db91684",
+   "tests": [
+    "Code Quality > builders must be exported"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "quality/builders-exported",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       "Builder"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/builders/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "quality/builders-exported",
+        "because": "Builders are the public API — unexported builders are unreachable"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 13,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Code Quality > builders must be exported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Code Quality > builders must be exported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6a09da9d07b1",
+   "tests": [
+    "Code Quality > entry point functions must be exported"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "quality/entry-points-exported",
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(modules|classes|functions|types|slices|project)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "quality/entry-points-exported",
+        "because": "Entry point functions are the primary user API"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 6,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Code Quality > entry point functions must be exported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Code Quality > entry point functions must be exported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9c6f84ea884b",
+   "tests": [
+    "Architecture > helpers must not import from builders"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/helpers-no-builders",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/helpers/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/builders/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/helpers-no-builders",
+        "because": "Helpers are lower-level primitives — builders depend on helpers, not the reverse",
+        "suggestion": "Move the shared logic down to src/core/, or — if the helper starts a rule chain — move the file itself to src/builders/ (see bugs/0054)"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 14,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > helpers must not import from builders"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > helpers must not import from builders": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "01c2d6f01c5f",
+   "tests": [
+    "Architecture > core must not import from builders"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/core-no-builders",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/builders/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/core-no-builders",
+        "because": "Core is the foundation — it must not depend on entry points",
+        "suggestion": "If core needs builder functionality, extract it to core first"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 34,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > core must not import from builders"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > core must not import from builders": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a3b0c05abb84",
+   "tests": [
+    "Architecture > core must not import from predicates"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/core-no-predicates",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/predicates/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/core-no-predicates",
+        "because": "Core must not depend on predicate implementations"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 34,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > core must not import from predicates"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > core must not import from predicates": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1d86aaeda73b",
+   "tests": [
+    "Architecture > core must not import from conditions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/core-no-conditions",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/conditions/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/core-no-conditions",
+        "because": "Core must not depend on condition implementations"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 34,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > core must not import from conditions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > core must not import from conditions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a9d36d8a7102",
+   "tests": [
+    "Architecture > core must not import from smells"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/core-no-smells",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/smells/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/core-no-smells",
+        "because": "Core must not depend on smell detectors"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 34,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > core must not import from smells"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > core must not import from smells": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e38ebefde82e",
+   "tests": [
+    "Architecture > core must not import from rules"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/core-no-rules",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/rules/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/core-no-rules",
+        "because": "Core must not depend on standard rule implementations"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 34,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > core must not import from rules"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > core must not import from rules": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d846c0989998",
+   "tests": [
+    "Architecture > core must not import from graphql"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/core-no-graphql",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/graphql/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/core-no-graphql",
+        "because": "Core must not depend on the graphql extension"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 34,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > core must not import from graphql"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > core must not import from graphql": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3738149f27ca",
+   "tests": [
+    "Architecture > core must not import from cli"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/core-no-cli",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/cli/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/core-no-cli",
+        "because": "Core must not depend on the CLI layer"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 34,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > core must not import from cli"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > core must not import from cli": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "35e505052594",
+   "tests": [
+    "Architecture > core must not import from helpers"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/core-no-helpers",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/helpers/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/core-no-helpers",
+        "because": "Core is the foundation — helpers depend on core, not the reverse"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 34,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > core must not import from helpers"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > core must not import from helpers": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1d42c776c436",
+   "tests": [
+    "Architecture > standard rules must not import from builders"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/rules-no-builders",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/rules/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/builders/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/rules-no-builders",
+        "because": "Standard rules are conditions, not builders"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 10,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > standard rules must not import from builders"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > standard rules must not import from builders": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "61af8500f8d9",
+   "tests": [
+    "Architecture > predicates must not import from conditions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/predicates-independent",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/predicates/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/conditions/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/predicates-independent",
+        "because": "Predicates filter, conditions assert — they are independent concerns"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 9,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > predicates must not import from conditions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > predicates must not import from conditions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d4b06b310841",
+   "tests": [
+    "Architecture > models must not import from builders"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/models-no-builders",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/models/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/builders/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/models-no-builders",
+        "because": "Models are data representations — they must not depend on the rule engine"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 5,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > models must not import from builders"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > models must not import from builders": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e4d595d7688d",
+   "tests": [
+    "Architecture > conditions must not import from builders"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/conditions-no-builders",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/conditions/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/builders/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/conditions-no-builders",
+        "because": "Conditions are reusable — they must not depend on specific entry points"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 19,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > conditions must not import from builders"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > conditions must not import from builders": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "97e847d2a3eb",
+   "tests": [
+    "Architecture > no cycles between source modules"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "core": "**/src/core/**",
+        "builders": "**/src/builders/**",
+        "predicates": "**/src/predicates/**",
+        "conditions": "**/src/conditions/**",
+        "helpers": "**/src/helpers/**",
+        "models": "**/src/models/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/no-cycles",
+        "because": "Circular dependencies between modules prevent independent testing and reasoning",
+        "suggestion": "Extract shared code to a lower-level module (core or helpers)"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 6,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Architecture > no cycles between source modules"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Architecture > no cycles between source modules": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fc2ec74efeb0",
+   "tests": [
+    "Hygiene > source functions must not have empty bodies"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "hygiene/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "hygiene/no-empty-bodies",
+        "because": "An empty function compiles but does nothing — dead code or unfinished work"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1075,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Hygiene > source functions must not have empty bodies"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Hygiene > source functions must not have empty bodies": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "671c80232f14",
+   "tests": [
+    "Hygiene > source functions must not have stub comments"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "hygiene/no-stubs",
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noStubComments",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "hygiene/no-stubs",
+        "because": "TODO/FIXME/HACK comments indicate unfinished work — resolve before merging"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1075,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Hygiene > source functions must not have stub comments"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Hygiene > source functions must not have stub comments": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6434ca732701",
+   "tests": [
+    "Hygiene > source functions must not use eval"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "security/no-eval-fn",
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "security/no-eval-fn"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1075,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Hygiene > source functions must not use eval"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Hygiene > source functions must not use eval": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1d22599dd17c",
+   "tests": [
+    "Hygiene > source functions must not throw generic Error (excluding argument validation)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "quality/typed-errors-fn",
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoGenericErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": "haveMaxExports",
+        "flags": ""
+       },
+       {
+        "regex": "havePropertyNamed",
+        "flags": ""
+       },
+       {
+        "regex": "notHavePropertyNamed",
+        "flags": ""
+       },
+       {
+        "regex": "haveArgumentWithProperty",
+        "flags": ""
+       },
+       {
+        "regex": "notHaveArgumentWithProperty",
+        "flags": ""
+       },
+       "areHtmlElements",
+       "project",
+       "workspace",
+       "fromFunctionInitializerDeclaration",
+       "requireGraphQL",
+       "loadSchemaFromGlob",
+       "loadRuleFiles",
+       "resolveExported"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "quality/typed-errors-fn",
+        "because": "Use ArchRuleError or a specific Error subclass"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1075,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Unused exclusion '/haveMaxExports/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion '/havePropertyNamed/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion '/notHavePropertyNamed/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion '/haveArgumentWithProperty/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion '/notHaveArgumentWithProperty/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion 'areHtmlElements' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion 'project' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion 'workspace' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion 'fromFunctionInitializerDeclaration' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion 'requireGraphQL' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion 'loadSchemaFromGlob' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion 'loadRuleFiles' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n[eess] Unused exclusion 'resolveExported' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Unused exclusion '/haveMaxExports/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion '/havePropertyNamed/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion '/notHavePropertyNamed/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion '/haveArgumentWithProperty/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion '/notHaveArgumentWithProperty/' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion 'areHtmlElements' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion 'project' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion 'workspace' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion 'fromFunctionInitializerDeclaration' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion 'requireGraphQL' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion 'loadSchemaFromGlob' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion 'loadRuleFiles' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n",
+      "[eess] Unused exclusion 'resolveExported' in rule 'quality/typed-errors-fn'. It matched zero violations — it may be stale after a rename.\n"
+     ],
+     "tests": [
+      "Hygiene > source functions must not throw generic Error (excluding argument validation)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Hygiene > source functions must not throw generic Error (excluding argument validation)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a0ff5d070bee",
+   "tests": [
+    "Hygiene > source modules must not contain eval"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "security/no-eval-module",
+   "builder": "ModuleRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "security/no-eval-module"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 145,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Hygiene > source modules must not contain eval"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Hygiene > source modules must not contain eval": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5eb33c4d6b16",
+   "tests": [
+    "Hygiene > source functions must not use JSON.parse (excluding CLI and baseline)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "security/no-json-parse",
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoJsonParse",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "getVersion",
+       "withBaseline",
+       "readPriorHashes",
+       "readJsonc",
+       "planPackageJson",
+       "declaresWorkspaces"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "security/no-json-parse",
+        "because": "ts-archunit analyzes AST, not JSON — JSON.parse should not appear in source"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1075,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Unused exclusion 'declaresWorkspaces' in rule 'security/no-json-parse'. It matched zero violations — it may be stale after a rename.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Unused exclusion 'declaresWorkspaces' in rule 'security/no-json-parse'. It matched zero violations — it may be stale after a rename.\n"
+     ],
+     "tests": [
+      "Hygiene > source functions must not use JSON.parse (excluding CLI and baseline)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Hygiene > source functions must not use JSON.parse (excluding CLI and baseline)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7123fb90d8ea",
+   "tests": [
+    "Hygiene > presets must not import from graphql"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/presets-no-graphql",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/presets/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/src/graphql/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/presets-no-graphql",
+        "because": "Presets are core — they must not depend on the optional graphql extension"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 7,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Hygiene > presets must not import from graphql"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Hygiene > presets must not import from graphql": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "98218e546034",
+   "tests": [
+    "Hygiene > presets must not import from cli"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/presets-no-cli",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/presets/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/src/cli/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/presets-no-cli",
+        "because": "Presets are used programmatically — they must not depend on CLI infrastructure"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 7,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Hygiene > presets must not import from cli"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Hygiene > presets must not import from cli": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b8f9205af12c",
+   "tests": [
+    "Hygiene > modules must not have default exports (except index)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "quality/no-default-exports",
+   "builder": "ModuleRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(?!index\\.ts$)",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveDefaultExport",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "quality/no-default-exports",
+        "because": "Named exports are easier to refactor and tree-shake"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 138,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Hygiene > modules must not have default exports (except index)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Hygiene > modules must not have default exports (except index)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3f7f4a848fc0",
+   "tests": [
+    "No console.log in Source > source classes must not call console.log"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "quality/no-console-log",
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noConsoleLog",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "quality/no-console-log",
+        "because": "Use console.warn for user-facing warnings or throw for errors",
+        "suggestion": "Replace console.log() with console.warn() or remove it"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 24,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "No console.log in Source > source classes must not call console.log"
+     ],
+     "executions": 1,
+     "byTest": {
+      "No console.log in Source > source classes must not call console.log": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7be8567016ee",
+   "tests": [
+    "No console.log in Source > source functions must not call console.log"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "quality/no-console-log-fn",
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "quality/no-console-log-fn",
+        "because": "Use console.warn for user-facing warnings or throw for errors"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1075,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "No console.log in Source > source functions must not call console.log"
+     ],
+     "executions": 1,
+     "byTest": {
+      "No console.log in Source > source functions must not call console.log": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9620e95ff901",
+   "tests": [
+    "Import Hygiene > test files should not use aliased imports"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "quality/no-aliased-imports",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/tests/**/*.test.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "quality/no-aliased-imports",
+        "because": "aliases hide API naming problems — use the real export name",
+        "suggestion": "Import the symbol by its original name, or fix the export if the name conflicts"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 328,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Import Hygiene > test files should not use aliased imports"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Import Hygiene > test files should not use aliased imports": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "872e1d11bcd2",
+   "tests": [
+    "API Consistency > module predicate functions must not accept a single \"glob\" parameter"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "api/no-single-glob-predicates",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/predicates/module.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveParameterNamed",
+      "args": [
+       "glob"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveParameterCount",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "api/no-single-glob-predicates",
+        "because": "Single-glob predicates silently ignore extra arguments — use ...globs variadic",
+        "suggestion": "Change (glob: string) to (...globs: string[]) to match condition variants"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "API Consistency > module predicate functions must not accept a single \"glob\" parameter"
+     ],
+     "executions": 1,
+     "byTest": {
+      "API Consistency > module predicate functions must not accept a single \"glob\" parameter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8bea9004e5ff",
+   "tests": [
+    "every waiver in src/ actually suppresses something"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "adr005/no-as-cast-module",
+   "builder": "ModuleRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "reside in this project's src/ (\"<EESS>/packages/ts/src/\")",
+        "sources": {
+         "test": "(element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoTypeAssertions",
+          "from": "@nielspeter/eess-ts/rules/typescript",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "adr005/no-as-cast-module"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 145,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every waiver in src/ actually suppresses something"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every waiver in src/ actually suppresses something": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "every waiver in src/ actually suppresses something": [
+   "fn core:comment-suppression.js#commentSuppressions",
+   "fn core:comment-suppression.js#resetCommentSuppression"
+  ]
+ }
+}

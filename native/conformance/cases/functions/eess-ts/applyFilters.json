@@ -1,0 +1,1933 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "applyFilters",
+ "modules": [
+  "core/execute-rule"
+ ],
+ "cases": [
+  {
+   "key": "08ad9b71bb93",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > NEW: matching against file path > file regex excludes only the matching violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/src/routes/users.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     },
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/users.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "images\\.ts",
+       "flags": ""
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "CallExpression",
+     "file": "/src/routes/users.ts",
+     "line": 128,
+     "message": "app.get(/images) missing preHandler",
+     "identity": "CallExpression::app.get(/images) missing preHandler#1"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "08e5561b8cb3",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/exclusion-comments-e2e.test.ts",
+     "test": "a file whose exclusion comments could not be read > stays silent for a configuration finding, which carries no file at all"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "E",
+      "file": "",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "test-rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "E",
+     "file": "",
+     "line": 1,
+     "message": "m",
+     "ruleId": "test-rule",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0cd6672a2841",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/enrichment-precedence.test.ts",
+     "test": "enrichment: because precedence > each alone still lands"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "src/a.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "src/a.ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "x",
+      "because": "FROM rule()"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "src/a.ts",
+     "line": 1,
+     "message": "m",
+     "ruleId": "x",
+     "because": "FROM rule()",
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "10eaa2a8e497",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/enrichment-precedence.test.ts",
+     "test": "enrichment: because precedence > a producer’s own because outranks both"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "src/a.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "src/a.ts",
+      "line": 1,
+      "message": "m",
+      "because": "PRODUCER"
+     }
+    ],
+    {
+     "reason": "FROM because()",
+     "metadata": {
+      "id": "r/id",
+      "because": "FROM rule()"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "src/a.ts",
+     "line": 1,
+     "message": "m",
+     "because": "PRODUCER",
+     "ruleId": "r/id",
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "12ede4664a6b",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > NEW: matching against file path > regex matches violation.file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "images\\.ts",
+       "flags": ""
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1743b56a4aa5",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > NEW: matching against message > regex matches violation.message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "missing preHandler",
+       "flags": ""
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "21b10490114e",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > BUG-0008: element names from getElementName() enable excluding > class name as element is excludable by exact string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "AssetService.getAssetDisplayName",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "AssetService.getAssetDisplayName uses type assertion"
+     }
+    ],
+    {
+     "exclusions": [
+      "AssetService.getAssetDisplayName"
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "47293b4ef132",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/config-findings-cannot-be-downgraded.test.ts",
+     "test": "the fifth suppression surface > an inline exclusion comment cannot suppress a configuration finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/archunit-ignore-8Gpokm/thing.ts",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/archunit-ignore-8Gpokm/thing.ts",
+     "text": "// eess-exclude test/rule: deliberate\nexport const x = 1\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "test",
+      "ruleId": "test/rule",
+      "element": "test/rule",
+      "file": "/tmp/archunit-ignore-8Gpokm/thing.ts",
+      "line": 2,
+      "message": "Selector matched 0 subjects",
+      "bypassFilters": true
+     },
+     {
+      "rule": "test",
+      "ruleId": "test/rule",
+      "element": "x",
+      "file": "/tmp/archunit-ignore-8Gpokm/thing.ts",
+      "line": 2,
+      "message": "an ordinary violation"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "test/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "test",
+     "ruleId": "test/rule",
+     "element": "test/rule",
+     "file": "/tmp/archunit-ignore-8Gpokm/thing.ts",
+     "line": 2,
+     "message": "Selector matched 0 subjects",
+     "bypassFilters": true,
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4730e9b0266b",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > silent exclusions suppress unused-exclusion warnings > mixed silent and non-silent: only non-silent warns"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/src/routes/images.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "\\.d\\.ts$",
+       "flags": ""
+      },
+      {
+       "$regex": "also-nonexistent",
+       "flags": ""
+      }
+     ],
+     "silentIndices": {
+      "$set": [
+       0
+      ]
+     },
+     "metadata": {
+      "id": "test-rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "CallExpression",
+     "file": "/src/routes/images.ts",
+     "line": 128,
+     "message": "app.get(/images) missing preHandler",
+     "ruleId": "test-rule",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "stderr": "[eess] Unused exclusion '/also-nonexistent/' in rule 'test-rule'. It matched zero violations — it may be stale after a rename.\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5514334a5d9f",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > stale exclusion warnings still work > warns when an exclusion matches nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/src/routes/images.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "nonexistent",
+       "flags": ""
+      }
+     ],
+     "metadata": {
+      "id": "test-rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "CallExpression",
+     "file": "/src/routes/images.ts",
+     "line": 128,
+     "message": "app.get(/images) missing preHandler",
+     "ruleId": "test-rule",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "stderr": "[eess] Unused exclusion '/nonexistent/' in rule 'test-rule'. It matched zero violations — it may be stale after a rename.\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "57c05735d789",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/enrichment-precedence.test.ts",
+     "test": "enrichment: the author’s remedy never reaches a configuration finding > withholds suggestion and docs from a bypassFilters finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "src/a.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "src/a.ts",
+      "line": 1,
+      "message": "m",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "r/id",
+      "suggestion": "AUTHOR'S FIX",
+      "docs": "https://example.test/a"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "src/a.ts",
+     "line": 1,
+     "message": "m",
+     "bypassFilters": true,
+     "ruleId": "r/id",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "64c438c77613",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/enrichment-precedence.test.ts",
+     "test": "enrichment: the author’s remedy never reaches a configuration finding > CONTROL: an ordinary violation receives both"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "src/a.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "src/a.ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "r/id",
+      "suggestion": "AUTHOR'S FIX",
+      "docs": "https://example.test/a"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "src/a.ts",
+     "line": 1,
+     "message": "m",
+     "ruleId": "r/id",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": "AUTHOR'S FIX",
+     "docs": "https://example.test/a"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "65a9936fc72d",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > BUG-0008: element names from getElementName() enable excluding > string exclusion uses exact match — no accidental over-matching"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/src/routes/images.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "AssetService.getAssetDisplayName",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "uses type assertion"
+     }
+    ],
+    {
+     "exclusions": [
+      "Service"
+     ]
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "AssetService.getAssetDisplayName",
+     "file": "/src/routes/images.ts",
+     "line": 128,
+     "message": "uses type assertion"
+    }
+   ],
+   "stderr": "[eess] Unused exclusion 'Service' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6c0f5104185b",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > plan 0104: an over-broad exclusion on cycle edges is caught mechanically > a regex matching 2+ distinct cycle edges warns, naming every matched edge"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "a -> b",
+      "file": "/src/a/index.ts",
+      "line": 128,
+      "message": "Cycle detected: \"a\" imports \"b\", part of a cycle with: a, b, c",
+      "identity": "cycle-edge::a->b"
+     },
+     {
+      "rule": "test rule",
+      "element": "b -> c",
+      "file": "/src/b/index.ts",
+      "line": 128,
+      "message": "Cycle detected: \"b\" imports \"c\", part of a cycle with: a, b, c",
+      "identity": "cycle-edge::b->c"
+     },
+     {
+      "rule": "test rule",
+      "element": "c -> a",
+      "file": "/src/c/index.ts",
+      "line": 128,
+      "message": "Cycle detected: \"c\" imports \"a\", part of a cycle with: a, b, c",
+      "identity": "cycle-edge::c->a"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "part of a cycle with: a, b, c",
+       "flags": ""
+      }
+     ],
+     "metadata": {
+      "id": "test/no-cycles"
+     }
+    }
+   ],
+   "output": [],
+   "stderr": "[eess] Exclusion '/part of a cycle with: a, b, c/' in rule 'test/no-cycles' matched 3 distinct cycle edges (a -> b, b -> c, c -> a). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding('a -> b', 'b -> c', 'c -> a').\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6e3bfa6d4caa",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > stale exclusion warnings still work > does not warn when exclusion matches via file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "images\\.ts",
+       "flags": ""
+      }
+     ],
+     "metadata": {
+      "id": "test-rule"
+     }
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "70d2fce036be",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/enrichment-precedence.test.ts",
+     "test": "enrichment: the author’s remedy never reaches a configuration finding > a producer’s own suggestion outranks the author’s"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "src/a.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "src/a.ts",
+      "line": 1,
+      "message": "m",
+      "suggestion": "PRODUCER"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "r/id",
+      "suggestion": "AUTHOR'S FIX"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "src/a.ts",
+     "line": 1,
+     "message": "m",
+     "suggestion": "PRODUCER",
+     "ruleId": "r/id",
+     "because": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "877f6767627a",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/enrichment-precedence.test.ts",
+     "test": "enrichment: because precedence > each alone still lands"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "src/a.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "src/a.ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    {
+     "reason": "FROM because()"
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "src/a.ts",
+     "line": 1,
+     "message": "m",
+     "ruleId": {
+      "$undefined": true
+     },
+     "because": "FROM because()",
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8a6da06b634a",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/enrichment-precedence.test.ts",
+     "test": "enrichment: because precedence > .because() outranks .rule({ because })"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "src/a.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "src/a.ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    {
+     "reason": "FROM because()",
+     "metadata": {
+      "id": "r/id",
+      "because": "FROM rule()"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "src/a.ts",
+     "line": 1,
+     "message": "m",
+     "ruleId": "r/id",
+     "because": "FROM because()",
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8ec088d97f8c",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > current behavior — matching against element > regex matches element"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "CallExpression",
+       "flags": ""
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "97664279de3c",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > current behavior — matching against element > exact string matches element"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      "CallExpression"
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9af3bff80bc5",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/exclusion-comments-e2e.test.ts",
+     "test": "a file whose exclusion comments could not be read > reports a path that IS on disk and still could not be read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "<EESS>/packages/ts",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/ts",
+     "error": "EISDIR"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "E",
+      "file": "<EESS>/packages/ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "test-rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "E",
+     "file": "<EESS>/packages/ts",
+     "line": 1,
+     "message": "m",
+     "ruleId": "test-rule",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "stderr": "[eess] could not read <EESS>/packages/ts to apply its exclusion comments (EISDIR: illegal operation on a directory, read) — any `// eess-exclude` directives in it were NOT applied.\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9fc415215e33",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > BUG-0008: element names from getElementName() enable excluding > regex excludes by class name pattern in element"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "AssetService.getAssetDisplayName",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "uses type assertion"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "AssetService",
+       "flags": ""
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9febf2fc7226",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "a configuration finding cannot be silenced by a `eess-exclude` comment > survives a comment that WOULD match it, while an ordinary violation does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/tsau-exclude-comment-MVCpIG/arch.rules.ts",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/tsau-exclude-comment-MVCpIG/arch.rules.ts",
+     "text": "// eess-exclude-start test/rule: intentional\nconst x = 1\n// eess-exclude-end\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "ruleId": "test/rule",
+      "element": "x",
+      "file": "/tmp/tsau-exclude-comment-MVCpIG/arch.rules.ts",
+      "line": 2,
+      "message": "an ordinary violation"
+     },
+     {
+      "rule": "test/rule",
+      "ruleId": "test/rule",
+      "element": "test/rule",
+      "file": "/tmp/tsau-exclude-comment-MVCpIG/arch.rules.ts",
+      "line": 1,
+      "message": "this rule asserts nothing and can never fail",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "test/rule"
+     },
+     "exclusions": [],
+     "silentIndices": {
+      "$set": []
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "test/rule",
+     "ruleId": "test/rule",
+     "element": "test/rule",
+     "file": "/tmp/tsau-exclude-comment-MVCpIG/arch.rules.ts",
+     "line": 1,
+     "message": "this rule asserts nothing and can never fail",
+     "bypassFilters": true,
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a3bd87b9b9eb",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > NEW: matching against message > exact string matches violation.message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      "app.get(/images) missing preHandler"
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a8cacff91aa0",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > bypassFilters meta-findings are not excludable > still excludes an ordinary violation with the same message text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "X",
+      "file": "/src/services/a.ts",
+      "line": 128,
+      "message": "every slice in assignedFrom(...) is empty (globs: \"src/services/**\")"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "src\\/services",
+       "flags": ""
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b191daee7ea8",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > bypassFilters meta-findings are not excludable > survives an exclusion that matches its element exactly"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "slices",
+      "file": "",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "exclusions": [
+      "slices"
+     ]
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "slices",
+     "file": "",
+     "line": 128,
+     "message": "app.get(/images) missing preHandler",
+     "bypassFilters": true
+    }
+   ],
+   "stderr": "[eess] Exclusion 'slices' in rule 'unnamed' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead.\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b519d11e5853",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > plan 0104: an over-broad exclusion on cycle edges is caught mechanically > CONTROL: a broad exclusion in an unrelated (non-cycle) family does not warn"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "a",
+      "file": "/src/a.ts",
+      "line": 128,
+      "message": "notDependOn: a depends on b"
+     },
+     {
+      "rule": "test rule",
+      "element": "b",
+      "file": "/src/b.ts",
+      "line": 128,
+      "message": "notDependOn: b depends on c"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "depends on",
+       "flags": ""
+      }
+     ],
+     "metadata": {
+      "id": "test/no-deps"
+     }
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b907223834d6",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > NEW: matching against message > message regex excludes only the matching violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/src/routes/b.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/a.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     },
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/b.ts",
+      "line": 128,
+      "message": "app.get(/users) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "images",
+       "flags": ""
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "CallExpression",
+     "file": "/src/routes/b.ts",
+     "line": 128,
+     "message": "app.get(/users) missing preHandler"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bcb7eb2f3962",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > silent exclusions suppress unused-exclusion warnings > non-silent exclusion matching nothing still warns"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/src/routes/images.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "nonexistent",
+       "flags": ""
+      }
+     ],
+     "silentIndices": {
+      "$set": []
+     },
+     "metadata": {
+      "id": "test-rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "CallExpression",
+     "file": "/src/routes/images.ts",
+     "line": 128,
+     "message": "app.get(/images) missing preHandler",
+     "ruleId": "test-rule",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "stderr": "[eess] Unused exclusion '/nonexistent/' in rule 'test-rule'. It matched zero violations — it may be stale after a rename.\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c857b6d1f9cd",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > real-world scenario from BUG-0001 > can exclude specific file while keeping other violations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/src/routes/users.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     },
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/platform/index.ts",
+      "line": 128,
+      "message": "app.get(/platform) missing preHandler"
+     },
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/users.ts",
+      "line": 128,
+      "message": "app.get(/users) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "images\\.ts",
+       "flags": ""
+      },
+      {
+       "$regex": "platform\\/index\\.ts",
+       "flags": ""
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "CallExpression",
+     "file": "/src/routes/users.ts",
+     "line": 128,
+     "message": "app.get(/users) missing preHandler"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d0f54d5d5bfd",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/exclusion-comments-e2e.test.ts",
+     "test": "a file whose exclusion comments could not be read > stays silent for a path that is not on disk"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/src/does/not/exist.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "E",
+      "file": "/src/does/not/exist.ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "test-rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "E",
+     "file": "/src/does/not/exist.ts",
+     "line": 1,
+     "message": "m",
+     "ruleId": "test-rule",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d21e44f67f6f",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > silent exclusions suppress unused-exclusion warnings > silent exclusion still filters violations when it matches"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "images\\.ts",
+       "flags": ""
+      }
+     ],
+     "silentIndices": {
+      "$set": [
+       0
+      ]
+     }
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e2341fdb317a",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > bypassFilters meta-findings are not excludable > survives an exclusion that matches its message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "slices",
+      "file": "",
+      "line": 128,
+      "message": "every slice in assignedFrom(...) is empty (globs: \"src/services/**\")",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "src\\/services",
+       "flags": ""
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "slices",
+     "file": "",
+     "line": 128,
+     "message": "every slice in assignedFrom(...) is empty (globs: \"src/services/**\")",
+     "bypassFilters": true
+    }
+   ],
+   "stderr": "[eess] Exclusion '/src\\/services/' in rule 'unnamed' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead.\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e4a287780f5a",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > NEW: matching against file path > exact string matches violation.file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "CallExpression",
+      "file": "/src/routes/images.ts",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler"
+     }
+    ],
+    {
+     "exclusions": [
+      "/src/routes/images.ts"
+     ]
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e7b20a02633d",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > bypassFilters meta-findings are not excludable > warns that the exclusion was REFUSED, not that it is stale"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "slices",
+      "file": "",
+      "line": 128,
+      "message": "app.get(/images) missing preHandler",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "exclusions": [
+      "slices"
+     ],
+     "metadata": {
+      "id": "x/y"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "slices",
+     "file": "",
+     "line": 128,
+     "message": "app.get(/images) missing preHandler",
+     "bypassFilters": true,
+     "ruleId": "x/y",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "stderr": "[eess] Exclusion 'slices' in rule 'x/y' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead.\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "faa9d3d84071",
+   "function": "applyFilters",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > plan 0104: an over-broad exclusion on cycle edges is caught mechanically > CONTROL: an exact-string exclusion matching exactly one cycle edge does not warn"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/src/b/index.ts",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "a -> b",
+      "file": "/src/a/index.ts",
+      "line": 128,
+      "message": "Cycle detected: \"a\" imports \"b\", part of a cycle with: a, b, c",
+      "identity": "cycle-edge::a->b"
+     },
+     {
+      "rule": "test rule",
+      "element": "b -> c",
+      "file": "/src/b/index.ts",
+      "line": 128,
+      "message": "Cycle detected: \"b\" imports \"c\", part of a cycle with: a, b, c",
+      "identity": "cycle-edge::b->c"
+     }
+    ],
+    {
+     "exclusions": [
+      "a -> b"
+     ],
+     "metadata": {
+      "id": "test/no-cycles"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "element": "b -> c",
+     "file": "/src/b/index.ts",
+     "line": 128,
+     "message": "Cycle detected: \"b\" imports \"c\", part of a cycle with: a, b, c",
+     "identity": "cycle-edge::b->c",
+     "ruleId": "test/no-cycles",
+     "because": {
+      "$undefined": true
+     },
+     "suggestion": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

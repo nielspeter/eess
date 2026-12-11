@@ -1,0 +1,264 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/errors.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "ea49b4c958fd",
+   "tests": [
+    "error rules > noGenericErrors() > detects new Error()"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noGenericErrors",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/error-class.ts",
+      "start": 77,
+      "end": 350,
+      "line": 4,
+      "name": "GenericErrorClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "GenericErrorClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/error-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "GenericErrorClass contains new 'Error' at line 7",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | /**\n    2 |  * Fixture: class with generic error throws for testing error rules.\n    3 |  */\n  > 4 | export class GenericErrorClass {\n    5 |   validate(value: unknown): void {\n    6 |     if (value === null) {\n    7 |       throw new Error('Value is null')",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "f2865ccde9e2",
+   "tests": [
+    "error rules > noGenericErrors() > passes for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noGenericErrors",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "605e6ad81e73",
+   "tests": [
+    "error rules > noTypeErrors() > detects new TypeError()"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noTypeErrors",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/error-class.ts",
+      "start": 77,
+      "end": 350,
+      "line": 4,
+      "name": "GenericErrorClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "GenericErrorClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/error-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "GenericErrorClass contains new 'TypeError' at line 13",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | /**\n    2 |  * Fixture: class with generic error throws for testing error rules.\n    3 |  */\n  > 4 | export class GenericErrorClass {\n    5 |   validate(value: unknown): void {\n    6 |     if (value === null) {\n    7 |       throw new Error('Value is null')",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "45ab0e44a304",
+   "tests": [
+    "error rules > noTypeErrors() > passes for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noTypeErrors",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

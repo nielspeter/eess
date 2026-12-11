@@ -1,0 +1,2385 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/false-declaration-reports-both.test.ts",
+ "projects": {
+  "b1e653c180d8fd1b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/routes/d.ts",
+     "./src/domain/e.ts"
+    ]
+   },
+   "files": {
+    "/src/routes/d.ts": "import { x } from 'lodash'\nvoid x\n",
+    "/src/domain/e.ts": "export const e = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "960f9ca87ee7a5e3": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/one.ts"
+    ]
+   },
+   "files": {
+    "/src/one.ts": "export const one = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "56d269b499366e83": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/routes/d.ts",
+     "./src/routes/e.ts",
+     "./src/domain/f.ts"
+    ]
+   },
+   "files": {
+    "/src/routes/d.ts": "import { x } from 'lodash'\nvoid x\n",
+    "/src/routes/e.ts": "import { y } from 'knex'\nvoid y\n",
+    "/src/domain/f.ts": "export const f = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6a8a150598fa4093": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export function f() { eval(\"1\") }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c2c5f0b041316eb3": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/types-only.ts"
+    ]
+   },
+   "files": {
+    "/src/types-only.ts": "export type A = { n: number }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "536eff2f0c17",
+   "tests": [
+    "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "domain": "**/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "domain"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b1e653c180d8fd1b",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "efc2c5f62a47",
+   "tests": [
+    "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "domain": "**/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b1e653c180d8fd1b",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1277c35ab138",
+   "tests": [
+    "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/nowhere/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "knex"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b1e653c180d8fd1b",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/layered/restricted-packages",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "that not (reside in folder matching \"**/nowhere/**\") should not import from \"knex\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options asserted this rule examines nothing, and it examined 2 subjects.",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Remove expectEmpty: ['preset/layered/restricted-packages'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0d895cefeaac",
+   "tests": [
+    "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/domain/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "lodash"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b1e653c180d8fd1b",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/layered/restricted-packages",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "that not (reside in folder matching \"**/domain/**\") should not import from \"lodash\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options asserted this rule examines nothing, and it examined 1 subject.",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Remove expectEmpty: ['preset/layered/restricted-packages'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that not (reside in folder matching \"**/domain/**\") should not import from \"lodash\"",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "d.ts",
+     "file": "/src/routes/d.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "d.ts imports \"lodash\" which matches forbidden [lodash]",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    null,
+    "/src/routes/d.ts::import::lodash::x"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "947020713fb1",
+   "tests": [
+    "a false declaration does not swallow the findings under it > the OTHER family too: correspondence, whose sides declare independently"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "files",
+       [
+        "one",
+        "two"
+       ]
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "one"
+       ]
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "files"
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "960f9ca87ee7a5e3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [files <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "files",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "crossProject side 'files' was declared empty with .expectEmpty('files'), and now matches subjects — so the declaration no longer describes this rule.",
+     "because": null,
+     "suggestion": "Remove .expectEmpty('files') so the side is compared like any other, or narrow the 'files' selector if it was meant to stay empty.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "crossProject [files <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "two",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "files \"two\" has no matching registry",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > the OTHER family too: correspondence, whose sides declare independently"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > the OTHER family too: correspondence, whose sides declare independently": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fca5532a198f",
+   "tests": [
+    "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "domain": "**/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "domain"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "56d269b499366e83",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "aa4174a1fa29",
+   "tests": [
+    "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "domain": "**/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "56d269b499366e83",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1185932f052c",
+   "tests": [
+    "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/domain/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "lodash"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "56d269b499366e83",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/layered/restricted-packages",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "that not (reside in folder matching \"**/domain/**\") should not import from \"lodash\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options asserted this rule examines nothing, and it examined 2 subjects.",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Remove expectEmpty: ['preset/layered/restricted-packages'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that not (reside in folder matching \"**/domain/**\") should not import from \"lodash\"",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "d.ts",
+     "file": "/src/routes/d.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "d.ts imports \"lodash\" which matches forbidden [lodash]",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    null,
+    "/src/routes/d.ts::import::lodash::x"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6bfc5136c149",
+   "tests": [
+    "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/nowhere/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "knex"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "56d269b499366e83",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/layered/restricted-packages",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "that not (reside in folder matching \"**/nowhere/**\") should not import from \"knex\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options asserted this rule examines nothing, and it examined 3 subjects.",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Remove expectEmpty: ['preset/layered/restricted-packages'] in this preset's options and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that not (reside in folder matching \"**/nowhere/**\") should not import from \"knex\"",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "e.ts",
+     "file": "/src/routes/e.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "e.ts imports \"knex\" which matches forbidden [knex]",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    null,
+    "/src/routes/e.ts::import::knex::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8a31b53fd7c7",
+   "tests": [
+    "a false declaration does not swallow the findings under it > the declaration is reported FIRST — configuration before findings produced under it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6a8a150598fa4093",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "x/no-eval",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": ".expectEmpty() asserted this rule examines nothing, and it examined 1 subject.",
+     "because": "b",
+     "suggestion": "Remove .expectEmpty() and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "f contains call to 'eval' at line 1",
+     "because": "b",
+     "suggestion": "s",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    null,
+    "function-body::/src/a.ts::f::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a false declaration does not swallow the findings under it > the declaration is reported FIRST — configuration before findings produced under it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a false declaration does not swallow the findings under it > the declaration is reported FIRST — configuration before findings produced under it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6f790bde94a8",
+   "tests": [
+    "the remedy names a call the reader can actually make > a hand-written rule with a preset/ id gets the BUILDER spelling",
+    "the remedy names a call the reader can actually make > carries the rule id, and a Fix distinct from the message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6a8a150598fa4093",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "preset/recommended/no-eval",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": ".expectEmpty() asserted this rule examines nothing, and it examined 1 subject.",
+     "because": "b",
+     "suggestion": "Remove .expectEmpty() and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "f contains call to 'eval' at line 1",
+     "because": "b",
+     "suggestion": "s",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    null,
+    "function-body::/src/a.ts::f::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the remedy names a call the reader can actually make > a hand-written rule with a preset/ id gets the BUILDER spelling",
+      "the remedy names a call the reader can actually make > carries the rule id, and a Fix distinct from the message"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the remedy names a call the reader can actually make > a hand-written rule with a preset/ id gets the BUILDER spelling": 1,
+      "the remedy names a call the reader can actually make > carries the rule id, and a Fix distinct from the message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "81880afad6bd",
+   "tests": [
+    "the remedy names a call the reader can actually make > a non-preset rule still gets the builder spelling"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "my/own/rule",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "my/own/rule",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6a8a150598fa4093",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "my/own/rule",
+     "ruleId": "my/own/rule",
+     "severity": "error",
+     "element": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": ".expectEmpty() asserted this rule examines nothing, and it examined 1 subject.",
+     "because": "b",
+     "suggestion": "Remove .expectEmpty() and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "my/own/rule",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "f contains call to 'eval' at line 1",
+     "because": "b",
+     "suggestion": "s",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    null,
+    "function-body::/src/a.ts::f::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the remedy names a call the reader can actually make > a non-preset rule still gets the builder spelling"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the remedy names a call the reader can actually make > a non-preset rule still gets the builder spelling": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b5154b337485",
+   "tests": [
+    "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c2c5f0b041316eb3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "33fc96a1df8e",
+   "tests": [
+    "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c2c5f0b041316eb3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "abf27898ce75",
+   "tests": [
+    "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c2c5f0b041316eb3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cd317f6e7060",
+   "tests": [
+    "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c2c5f0b041316eb3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/types-only.ts\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "error",
+     "element": "preset/recommended/no-empty-bodies",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs": [
+   "fn core:dedupe-config-findings.js#dedupeConfigFindings",
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "the remedy names a call the reader can actually make > a REAL preset rule is told the config spelling — the reachable one": [
+   "fn ts:presets/recommended.ts#recommended"
+  ]
+ }
+}

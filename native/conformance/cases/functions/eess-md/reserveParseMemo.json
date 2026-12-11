@@ -1,0 +1,56 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "reserveParseMemo",
+ "modules": [
+  "model/prose"
+ ],
+ "cases": [
+  {
+   "key": "3524a2a46d06",
+   "function": "reserveParseMemo",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > the module memo grows to 2^25 characters and no further, and says so for the largest corpus"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    67108864
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ded8b66f413c",
+   "function": "reserveParseMemo",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > the module memo grows to 2^25 characters and no further, and says so for the largest corpus"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    10
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

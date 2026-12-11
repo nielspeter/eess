@@ -1,0 +1,32 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "proseText",
+ "modules": [
+  "model/prose"
+ ],
+ "cases": [
+  {
+   "key": "03ec9a09f504",
+   "function": "proseText",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "a text is parsed once per process, and no verdict depends on it > two documents of one text share one frozen tree, and a write to it throws and changes nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "# Title\n\n```js\ncode\n```\n",
+    "code-blocks"
+   ],
+   "output": "# Title\n\n\n\n\n",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

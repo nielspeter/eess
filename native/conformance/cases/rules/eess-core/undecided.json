@@ -1,0 +1,1773 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "testFile": "packages/core/tests/undecided.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "9c8cfaabaced",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "core:combinators",
+          "args": [
+           {
+            "description": "have status done",
+            "undecided": {
+             "opaque": "function",
+             "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+            },
+            "test": {
+             "opaque": "function",
+             "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beNamedA",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that not (have status done) should be named a",
+      "element": "open",
+      "file": "open.md",
+      "line": 1,
+      "message": "open is not a"
+     },
+     {
+      "rule": "that not (have status done) should be named a",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1,
+     "undecided": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that not (have status done) should be named a",
+      "element": "open",
+      "file": "open.md",
+      "line": 1,
+      "message": "open is not a"
+     },
+     {
+      "rule": "that not (have status done) should be named a",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > reports the cause once, unsuppressable, and selects only decided subjects"
+    }
+   ]
+  },
+  {
+   "key": "818415ffd0a7",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "and",
+          "from": "core:combinators",
+          "args": [
+           {
+            "description": "in bugs",
+            "test": {
+             "opaque": "function",
+             "source": "(i) => i.folder === folder"
+            }
+           },
+           {
+            "description": "have status done",
+            "undecided": {
+             "opaque": "function",
+             "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+            },
+            "test": {
+             "opaque": "function",
+             "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that in bugs and have status done should not exist",
+      "element": "done",
+      "file": "done.md",
+      "line": 1,
+      "message": "done should not exist"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that in bugs and have status done should not exist",
+      "element": "done",
+      "file": "done.md",
+      "line": 1,
+      "message": "done should not exist"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a subject another input decides is not reported"
+    }
+   ]
+  },
+  {
+   "key": "58820f65f5e2",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "or",
+          "from": "core:combinators",
+          "args": [
+           {
+            "description": "always",
+            "test": {
+             "opaque": "function",
+             "source": "() => true"
+            }
+           },
+           {
+            "description": "have status done",
+            "undecided": {
+             "opaque": "function",
+             "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+            },
+            "test": {
+             "opaque": "function",
+             "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that always or have status done should not exist",
+      "element": "unread",
+      "file": "unread.md",
+      "line": 1,
+      "message": "unread should not exist"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that always or have status done should not exist",
+      "element": "unread",
+      "file": "unread.md",
+      "line": 1,
+      "message": "unread should not exist"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a subject another input decides is not reported"
+    }
+   ]
+  },
+  {
+   "key": "bf789cc5765a",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > one cause shared by many subjects is one finding"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > an absence rule whose every subject is undecided is not green"
+    }
+   ],
+   "executions": 2,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have status done",
+        "undecided": {
+         "opaque": "function",
+         "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have status done should not exist",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have status done should not exist",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "1a2bf39ccd8e",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a more specific zero-examined finding still stands beside the causes"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have status done",
+        "undecided": {
+         "opaque": "function",
+         "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beNamedA",
+      "args": []
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have status done should be named a",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     },
+     {
+      "rule": "that have status done should be named a",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that have status done should be named a",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have status done should be named a",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     },
+     {
+      "rule": "that have status done should be named a",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that have status done should be named a",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "d6794fac9f94",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a rule with no assertion names the causes beside its own finding"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have status done",
+        "undecided": {
+         "opaque": "function",
+         "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have status done",
+      "element": "that have status done",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'that have status done' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     },
+     {
+      "rule": "that have status done",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1,
+     "undecided": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have status done",
+      "element": "that have status done",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'that have status done' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     },
+     {
+      "rule": "that have status done",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "4e9f5017b639",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "core:combinators",
+          "args": [
+           {
+            "description": "have status open",
+            "undecided": {
+             "opaque": "function",
+             "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+            },
+            "test": {
+             "opaque": "function",
+             "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "echo the cause",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(_items, ctx) => [{\n\t\t\t\trule: ctx.rule,\n\t\t\t\telement: \"unread.md:3\",\n\t\t\t\tfile: \"unread.md\",\n\t\t\t\tline: 3,\n\t\t\t\tmessage: \"unread: status cannot be read\"\n\t\t\t}]"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that not (have status open) should echo the cause",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read"
+     },
+     {
+      "rule": "that not (have status open) should echo the cause",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1,
+     "undecided": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that not (have status open) should echo the cause",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read"
+     },
+     {
+      "rule": "that not (have status open) should echo the cause",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a condition finding with the same text does not stand in for the cause"
+    }
+   ]
+  },
+  {
+   "key": "2f6baa1d11cb",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a rule whose every subject is undecided reports the causes and no generic zero-examined finding"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have status done",
+        "undecided": {
+         "opaque": "function",
+         "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beNamedA",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have status done should be named a",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have status done should be named a",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "5f5ca3da3342",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > .excluding() naming the cause does not hide it"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have status done",
+        "undecided": {
+         "opaque": "function",
+         "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "unread.md:3"
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": [
+    {
+     "rule": "that have status done should not exist",
+     "element": "unread.md:3",
+     "file": "unread.md",
+     "line": 3,
+     "message": "unread: status cannot be read",
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have status done should not exist",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "[eess] Unused exclusion 'unread.md:3' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n"
+  },
+  {
+   "key": "8499e10a7cfa",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a .warn() rule with an undecided subject still fails"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "warn",
+   "terminal": "warn",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have status done",
+        "undecided": {
+         "opaque": "function",
+         "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "warn",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have status done should not exist",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "that have status done should not exist",
+       "element": "unread.md:3",
+       "file": "unread.md",
+       "line": 3,
+       "message": "unread: status cannot be read",
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have status done should not exist\n\n  unread: status cannot be read\n  unread.md:3 — unread.md:3\n  Fix: Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+  },
+  {
+   "key": "c02dae438263",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a third-party predicate whose test() does not refuse (ADR-021 clause 6) > a hand wrapper around not().test in a rule refuses rather than selecting the subject"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "wrapped",
+        "test": {
+         "opaque": "function",
+         "source": "(i) => (0,__vite_ssr_import_1__.not)(lenient).test(i)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": null,
+   "filtered": null,
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "test() cannot answer: a predicate cannot judge a subject, and test() hands back no findings to report it. unread.md:3: unread: status cannot be read. Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "test()"
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "d6f66904d253",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the finding says what to do (ADR-021 clause 5) > carries a remedy for the cause and the unsuppressable sentence, never the rule suggestion"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have status done",
+        "undecided": {
+         "opaque": "function",
+         "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "items/none-done",
+        "suggestion": "Move the item to done/."
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have status done should not exist",
+      "ruleId": "items/none-done",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have status done should not exist",
+      "ruleId": "items/none-done",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "3422e100f578",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the finding says what to do (ADR-021 clause 5) > two rules with different ids each report the cause (one per cause per rule)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have status done",
+        "undecided": {
+         "opaque": "function",
+         "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "a"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have status done should not exist",
+      "ruleId": "a",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have status done should not exist",
+      "ruleId": "a",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "c14cc7cbcf7e",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the finding says what to do (ADR-021 clause 5) > two rules with different ids each report the cause (one per cause per rule)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ItemRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new ItemRules",
+      "handWritten": {
+       "class": "ItemRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have status open",
+        "undecided": {
+         "opaque": "function",
+         "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "b"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "ItemRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": 1
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have status open should not exist",
+      "ruleId": "b",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have status open should not exist",
+      "ruleId": "b",
+      "element": "unread.md:3",
+      "file": "unread.md",
+      "line": 3,
+      "message": "unread: status cannot be read",
+      "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  }
+ ]
+}

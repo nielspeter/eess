@@ -1,0 +1,532 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "moduleEdges",
+ "projects": {
+  "05e2894f4aa25988": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/tsconfig.json"
+  },
+  "5bdae48e97395d2a": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export const a = 1",
+    "/b.ts": "export const b = 2",
+    "/c.ts": "export const c = 3",
+    "/main.ts": "import { a } from './a.js'\nimport { b } from './b.js'\nimport { c } from './c.js'\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "68fe359b62fa",
+   "function": "moduleEdges",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-forms.test.ts",
+     "test": "moduleEdges over many files > keys by absolute path and covers every file, including the edgeless ones"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/module-edges.ts",
+   "module": "ts:core/module-edges",
+   "args": [
+    [
+     {
+      "$node": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/ambient.d.ts",
+      "start": 667,
+      "end": 1198,
+      "line": 13
+     },
+     {
+      "$node": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/augment.ts",
+      "start": 238,
+      "end": 313,
+      "line": 4
+     },
+     {
+      "$node": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/cjs.js",
+      "start": 213,
+      "end": 305,
+      "line": 4
+     },
+     {
+      "$node": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/equals.d.ts",
+      "start": 148,
+      "end": 226,
+      "line": 3
+     },
+     {
+      "$node": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/forms.ts",
+      "start": 319,
+      "end": 1714,
+      "line": 5
+     },
+     {
+      "$node": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/plain-require.ts",
+      "start": 77,
+      "end": 192,
+      "line": 2
+     },
+     {
+      "$node": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+      "start": 0,
+      "end": 141,
+      "line": 1
+     }
+    ]
+   ],
+   "output": {
+    "map": [
+     [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/ambient.d.ts",
+      []
+     ],
+     [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/augment.ts",
+      []
+     ],
+     [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/cjs.js",
+      [
+       {
+        "kind": "require",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 4,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 0
+       },
+       {
+        "kind": "require",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 5,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 1
+       }
+      ]
+     ],
+     [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/equals.d.ts",
+      [
+       {
+        "kind": "require",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 3,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 0
+       }
+      ]
+     ],
+     [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/forms.ts",
+      [
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 5,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "RUNTIME"
+        ],
+        "ordinal": 0
+       },
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 6,
+        "typeOnly": true,
+        "erasesModuleRequest": true,
+        "names": [
+         "Erased"
+        ],
+        "ordinal": 1
+       },
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 7,
+        "typeOnly": true,
+        "erasesModuleRequest": true,
+        "names": [
+         "Second"
+        ],
+        "ordinal": 2
+       },
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 8,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 3
+       },
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 9,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 4
+       },
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 10,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 5
+       },
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 11,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 6
+       },
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 12,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "Erased"
+        ],
+        "ordinal": 7
+       },
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 13,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "RUNTIME"
+        ],
+        "ordinal": 8
+       },
+       {
+        "kind": "reexport",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 14,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "OTHER"
+        ],
+        "ordinal": 0
+       },
+       {
+        "kind": "reexport",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 15,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "OUTWARD"
+        ],
+        "ordinal": 1
+       },
+       {
+        "kind": "reexport",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 16,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 2
+       },
+       {
+        "kind": "reexport",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 17,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "STAR_NS"
+        ],
+        "ordinal": 3
+       },
+       {
+        "kind": "reexport",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 18,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 4
+       },
+       {
+        "kind": "reexport",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 19,
+        "typeOnly": true,
+        "erasesModuleRequest": true,
+        "names": [
+         "ErasedOut"
+        ],
+        "ordinal": 5
+       },
+       {
+        "kind": "reexport",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 20,
+        "typeOnly": true,
+        "erasesModuleRequest": true,
+        "names": [
+         "SecondOut"
+        ],
+        "ordinal": 6
+       },
+       {
+        "kind": "reexport",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 21,
+        "typeOnly": true,
+        "erasesModuleRequest": true,
+        "names": [],
+        "ordinal": 7
+       },
+       {
+        "kind": "dynamic",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 22,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 0
+       },
+       {
+        "kind": "dynamic",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 23,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 1
+       },
+       {
+        "kind": "type-expression",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 24,
+        "typeOnly": true,
+        "erasesModuleRequest": true,
+        "names": [],
+        "ordinal": 0
+       },
+       {
+        "kind": "import",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 28,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "OTHER"
+        ],
+        "ordinal": 9
+       },
+       {
+        "kind": "reexport",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 31,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "MULTILINE_REEXPORT"
+        ],
+        "ordinal": 8
+       },
+       {
+        "kind": "dynamic",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 34,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [],
+        "ordinal": 2
+       },
+       {
+        "kind": "type-expression",
+        "specifier": "./target.js",
+        "resolvedPath": "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+        "line": 37,
+        "typeOnly": true,
+        "erasesModuleRequest": true,
+        "names": [],
+        "ordinal": 1
+       }
+      ]
+     ],
+     [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/plain-require.ts",
+      []
+     ],
+     [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts",
+      []
+     ]
+    ]
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "05e2894f4aa25988"
+   ]
+  },
+  {
+   "key": "6f83caf283b9",
+   "function": "moduleEdges",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edges are built once per file > shares the cache with moduleEdges() and the predicate path"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/module-edges.ts",
+   "module": "ts:core/module-edges",
+   "args": [
+    [
+     {
+      "$node": "SourceFile",
+      "file": "/a.ts",
+      "start": 0,
+      "end": 18,
+      "line": 1
+     },
+     {
+      "$node": "SourceFile",
+      "file": "/b.ts",
+      "start": 0,
+      "end": 18,
+      "line": 1
+     },
+     {
+      "$node": "SourceFile",
+      "file": "/c.ts",
+      "start": 0,
+      "end": 18,
+      "line": 1
+     },
+     {
+      "$node": "SourceFile",
+      "file": "/main.ts",
+      "start": 0,
+      "end": 81,
+      "line": 1
+     }
+    ]
+   ],
+   "output": {
+    "map": [
+     [
+      "/a.ts",
+      []
+     ],
+     [
+      "/b.ts",
+      []
+     ],
+     [
+      "/c.ts",
+      []
+     ],
+     [
+      "/main.ts",
+      [
+       {
+        "kind": "import",
+        "specifier": "./a.js",
+        "resolvedPath": "/a.ts",
+        "line": 1,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "a"
+        ],
+        "ordinal": 0
+       },
+       {
+        "kind": "import",
+        "specifier": "./b.js",
+        "resolvedPath": "/b.ts",
+        "line": 2,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "b"
+        ],
+        "ordinal": 0
+       },
+       {
+        "kind": "import",
+        "specifier": "./c.js",
+        "resolvedPath": "/c.ts",
+        "line": 3,
+        "typeOnly": false,
+        "erasesModuleRequest": false,
+        "names": [
+         "c"
+        ],
+        "ordinal": 0
+       }
+      ]
+     ]
+    ]
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5bdae48e97395d2a"
+   ]
+  }
+ ]
+}

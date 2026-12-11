@@ -1,0 +1,693 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/smells/clusters.test.ts",
+ "projects": {
+  "869e784ae049af71": {
+   "tsconfigPath": "/tmp/eess-clusters-B7caVC/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-clusters-B7caVC/family.ts": "\nexport function alpha(items: string[]): number {\n  let alphaTotal = 0\n  for (const each of items) {\n    alphaTotal = alphaTotal + each.length\n  }\n  return alphaTotal\n}\n\nexport function bravo(items: string[]): number {\n  let bravoTotal = 0\n  for (const each of items) {\n    bravoTotal = bravoTotal + each.length\n  }\n  return bravoTotal\n}\n\nexport function charlie(items: string[]): number {\n  let charlieTotal = 0\n  for (const each of items) {\n    charlieTotal = charlieTotal + each.length\n  }\n  return charlieTotal\n}\n\nexport function delta(items: string[]): number {\n  let deltaTotal = 0\n  for (const each of items) {\n    deltaTotal = deltaTotal + each.length\n  }\n  return deltaTotal\n}\n\nexport function echo(items: string[]): number {\n  let echoTotal = 0\n  for (const each of items) {\n    echoTotal = echoTotal + each.length\n  }\n  return echoTotal\n}\n\nexport function foxtrot(items: string[]): number {\n  let foxtrotTotal = 0\n  for (const each of items) {\n    foxtrotTotal = foxtrotTotal + each.length\n  }\n  return foxtrotTotal\n}"
+   },
+   "extra": {
+    "/tmp/eess-clusters-B7caVC/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "b4695e56fc629da7": {
+   "tsconfigPath": "/tmp/eess-clusters-dEBxfc/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-clusters-dEBxfc/pair.ts": "\nexport function alpha(items: string[]): number {\n  let alphaTotal = 0\n  for (const each of items) {\n    alphaTotal = alphaTotal + each.length\n  }\n  return alphaTotal\n}\n\nexport function bravo(items: string[]): number {\n  let bravoTotal = 0\n  for (const each of items) {\n    bravoTotal = bravoTotal + each.length\n  }\n  return bravoTotal\n}"
+   },
+   "extra": {
+    "/tmp/eess-clusters-dEBxfc/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "0645842b11ef1c0c": {
+   "tsconfigPath": "/tmp/eess-clusters-WBZ9VL/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-clusters-WBZ9VL/axes.ts": "\nexport function runCheck(options: string): void {\n  executeCheck(gather(), { reason: 1, metadata: 2 }, options)\n}\nexport function runWarn(options: string): void {\n  executeWarn(gather(), { reason: 1, metadata: 2 }, options)\n}\ndeclare function executeCheck(a: unknown, b: unknown, c: string): void\ndeclare function executeWarn(a: unknown, b: unknown, c: string): void\ndeclare function gather(): unknown\n"
+   },
+   "extra": {
+    "/tmp/eess-clusters-WBZ9VL/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "a120b8bc9c0566ae": {
+   "tsconfigPath": "/tmp/eess-clusters-fIrLCW/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-clusters-fIrLCW/copy.ts": "\nexport function timestampPrefixA(now: Date): string {\n  const iso = now.toISOString()\n  return iso.replace(/[-:.]/g, '').slice(0, 14)\n}\nexport function timestampPrefixB(now: Date): string {\n  const iso = now.toISOString()\n  return iso.replace(/[-:.]/g, '').slice(0, 14)\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-clusters-fIrLCW/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "92ffe1e87008d7b3": {
+   "tsconfigPath": "/tmp/eess-clusters-EvHxSh/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-clusters-EvHxSh/aaa-idiom-one.ts": "\nexport function alpha(rows: string[]): string[] {\n  const out: string[] = []\n  for (const row of rows) {\n    if (row.length > 2) out.push(row.trim())\n  }\n  return out\n}",
+    "/tmp/eess-clusters-EvHxSh/aab-idiom-two.ts": "\nexport function bravo(rows: string[]): string[] {\n  const out: string[] = []\n  for (const row of rows) {\n    if (row.length > 2) out.push(row.trim())\n  }\n  return out\n}",
+    "/tmp/eess-clusters-EvHxSh/aac-idiom-three.ts": "\nexport function charlie(rows: string[]): string[] {\n  const out: string[] = []\n  for (const row of rows) {\n    if (row.length > 2) out.push(row.trim())\n  }\n  return out\n}",
+    "/tmp/eess-clusters-EvHxSh/zza-copy-one.ts": "\nexport function tally(items: string[]): number {\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return total\n}",
+    "/tmp/eess-clusters-EvHxSh/zzb-copy-two.ts": "\nexport function tally(items: string[]): number {\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return total\n}",
+    "/tmp/eess-clusters-EvHxSh/zzc-copy-three.ts": "\nexport function tally(items: string[]): number {\n  let total = 0\n  for (const each of items) {\n    total = total + each.length\n  }\n  return total\n}"
+   },
+   "extra": {
+    "/tmp/eess-clusters-EvHxSh/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "666642a69986",
+   "tests": [
+    "clustered reporting > reports a family of N similar bodies ONCE, not N-squared-over-2 times"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/family",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-clusters-B7caVC/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/family"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "869e784ae049af71",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/family",
+     "severity": "error",
+     "element": "alpha",
+     "file": "/tmp/eess-clusters-B7caVC/family.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "alpha (/tmp/eess-clusters-B7caVC/family.ts:2) is up to 100% similar to 5 other bodies: bravo (/tmp/eess-clusters-B7caVC/family.ts:10), charlie (/tmp/eess-clusters-B7caVC/family.ts:18), delta (/tmp/eess-clusters-B7caVC/family.ts:26), +2 more — 1 varying axis: alphaTotal -> bravoTotal",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "duplicate-cluster::/tmp/eess-clusters-B7caVC/family.ts#alpha::/tmp/eess-clusters-B7caVC/family.ts#bravo::/tmp/eess-clusters-B7caVC/family.ts#charlie::/tmp/eess-clusters-B7caVC/family.ts#delta::/tmp/eess-clusters-B7caVC/family.ts#echo::/tmp/eess-clusters-B7caVC/family.ts#foxtrot"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "clustered reporting > reports a family of N similar bodies ONCE, not N-squared-over-2 times"
+     ],
+     "executions": 1,
+     "byTest": {
+      "clustered reporting > reports a family of N similar bodies ONCE, not N-squared-over-2 times": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fcb56bb99930",
+   "tests": [
+    "clustered reporting > leaves a two-body cluster reporting exactly as it did before"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/pair",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-clusters-dEBxfc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/pair"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b4695e56fc629da7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/pair",
+     "severity": "error",
+     "element": "alpha",
+     "file": "/tmp/eess-clusters-dEBxfc/pair.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "alpha (/tmp/eess-clusters-dEBxfc/pair.ts:2) is 100% similar to bravo (/tmp/eess-clusters-dEBxfc/pair.ts:10) — 1 varying axis: alphaTotal -> bravoTotal",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-clusters-dEBxfc/pair.ts#alpha::/tmp/eess-clusters-dEBxfc/pair.ts#bravo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "clustered reporting > leaves a two-body cluster reporting exactly as it did before"
+     ],
+     "executions": 1,
+     "byTest": {
+      "clustered reporting > leaves a two-body cluster reporting exactly as it did before": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8dc3f54008c4",
+   "tests": [
+    "clustered reporting > names the varying axis, which is what tells a reader whether to consolidate"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/axes",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-clusters-WBZ9VL/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/axes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0645842b11ef1c0c",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 3, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/axes",
+     "severity": "error",
+     "element": "runCheck",
+     "file": "/tmp/eess-clusters-WBZ9VL/axes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "runCheck (/tmp/eess-clusters-WBZ9VL/axes.ts:2) is 100% similar to runWarn (/tmp/eess-clusters-WBZ9VL/axes.ts:5) — 1 varying axis: executeCheck -> executeWarn",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-clusters-WBZ9VL/axes.ts#runCheck::/tmp/eess-clusters-WBZ9VL/axes.ts#runWarn"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "clustered reporting > names the varying axis, which is what tells a reader whether to consolidate"
+     ],
+     "executions": 1,
+     "byTest": {
+      "clustered reporting > names the varying axis, which is what tells a reader whether to consolidate": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5c6ea85b6f46",
+   "tests": [
+    "clustered reporting > calls a byte-identical pair a literal copy rather than printing zero axes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/copy",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-clusters-fIrLCW/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/copy"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a120b8bc9c0566ae",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 3, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/copy",
+     "severity": "error",
+     "element": "timestampPrefixA",
+     "file": "/tmp/eess-clusters-fIrLCW/copy.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "timestampPrefixA (/tmp/eess-clusters-fIrLCW/copy.ts:2) is 100% similar to timestampPrefixB (/tmp/eess-clusters-fIrLCW/copy.ts:6) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-clusters-fIrLCW/copy.ts#timestampPrefixA::/tmp/eess-clusters-fIrLCW/copy.ts#timestampPrefixB"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "clustered reporting > calls a byte-identical pair a literal copy rather than printing zero axes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "clustered reporting > calls a byte-identical pair a literal copy rather than printing zero axes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4973e6a89299",
+   "tests": [
+    "report order puts the most actionable cluster first > ranks a cross-file copy above a cross-file shared idiom"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/rank",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-clusters-EvHxSh/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/rank"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "92ffe1e87008d7b3",
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/rank",
+     "severity": "error",
+     "element": "tally",
+     "file": "/tmp/eess-clusters-EvHxSh/zza-copy-one.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "tally (/tmp/eess-clusters-EvHxSh/zza-copy-one.ts:2) is up to 100% similar to 2 other bodies: tally (/tmp/eess-clusters-EvHxSh/zzb-copy-two.ts:2), tally (/tmp/eess-clusters-EvHxSh/zzc-copy-three.ts:2) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-clusters-EvHxSh/zzb-copy-two.ts",
+      "/tmp/eess-clusters-EvHxSh/zzc-copy-three.ts"
+     ]
+    },
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/rank",
+     "severity": "error",
+     "element": "alpha",
+     "file": "/tmp/eess-clusters-EvHxSh/aaa-idiom-one.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "alpha (/tmp/eess-clusters-EvHxSh/aaa-idiom-one.ts:2) is up to 100% similar to 2 other bodies: bravo (/tmp/eess-clusters-EvHxSh/aab-idiom-two.ts:2), charlie (/tmp/eess-clusters-EvHxSh/aac-idiom-three.ts:2) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-clusters-EvHxSh/aab-idiom-two.ts",
+      "/tmp/eess-clusters-EvHxSh/aac-idiom-three.ts"
+     ]
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "duplicate-cluster::/tmp/eess-clusters-EvHxSh/zza-copy-one.ts#tally::/tmp/eess-clusters-EvHxSh/zzb-copy-two.ts#tally::/tmp/eess-clusters-EvHxSh/zzc-copy-three.ts#tally",
+    "duplicate-cluster::/tmp/eess-clusters-EvHxSh/aaa-idiom-one.ts#alpha::/tmp/eess-clusters-EvHxSh/aab-idiom-two.ts#bravo::/tmp/eess-clusters-EvHxSh/aac-idiom-three.ts#charlie"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "report order puts the most actionable cluster first > ranks a cross-file copy above a cross-file shared idiom"
+     ],
+     "executions": 1,
+     "byTest": {
+      "report order puts the most actionable cluster first > ranks a cross-file copy above a cross-file shared idiom": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "areHtmlElements",
+ "modules": [
+  "predicates/jsx"
+ ],
+ "cases": [
+  {
+   "key": "93e9f17228eb",
+   "function": "areHtmlElements",
+   "module": "predicates/jsx",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/jsx.test.ts",
+     "test": "JSX predicates > areHtmlElements > throws when called with zero tags"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "areHtmlElements() requires at least one tag name. Use areHtmlElements(...STANDARD_HTML_TAGS) for all standard HTML elements.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "areHtmlElements"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

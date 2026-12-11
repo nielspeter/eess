@@ -1,0 +1,39 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "untilDelimiter",
+ "modules": [
+  "model/fields"
+ ],
+ "cases": [
+  {
+   "key": "227ee635a237",
+   "function": "untilDelimiter",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > untilDelimiter cuts at the first delimiter"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    [
+     "—"
+    ]
+   ],
+   "output": {
+    "$notData": "function",
+    "source": "(raw) => {\n\t\tlet end = raw.length;\n\t\tfor (const c of chars) {\n\t\t\tconst at = raw.indexOf(c);\n\t\t\tif (at >= 0 && at < end) end = at;\n\t\t};\n\t\treturn raw.slice(0, end).trim();\n\t}"
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

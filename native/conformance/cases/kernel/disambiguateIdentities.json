@@ -1,0 +1,442 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "disambiguateIdentities",
+ "module": "violation",
+ "cases": [
+  {
+   "key": "33d4202f0af5",
+   "function": "disambiguateIdentities",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-uniqueness.test.ts",
+     "test": "the mechanism: only a collision is touched > the mechanism and the hash read the same subject — one definition, not two"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "same.ts",
+      "file": "/src/same.ts",
+      "line": 1,
+      "message": "msg"
+     },
+     {
+      "rule": "r",
+      "element": "same.ts",
+      "file": "/src/same.ts",
+      "line": 1,
+      "message": "msg"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "same.ts",
+     "file": "/src/same.ts",
+     "line": 1,
+     "message": "msg"
+    },
+    {
+     "rule": "r",
+     "element": "same.ts",
+     "file": "/src/same.ts",
+     "line": 1,
+     "message": "msg",
+     "identity": "same.ts::msg#1"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3c8837f0e3aa",
+   "function": "disambiguateIdentities",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-uniqueness.test.ts",
+     "test": "the mechanism: only a collision is touched > a third and fourth sibling keep counting"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     },
+     {
+      "rule": "r",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     },
+     {
+      "rule": "r",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same"
+    },
+    {
+     "rule": "r",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same",
+     "identity": "x.ts::same#1"
+    },
+    {
+     "rule": "r",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same",
+     "identity": "x.ts::same#2"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "57d142ac6ab1",
+   "function": "disambiguateIdentities",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-uniqueness.test.ts",
+     "test": "the mechanism: only a collision is touched > a generated suffix never lands on a subject a producer already emits"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "a.ts",
+      "file": "/src/a.ts",
+      "line": 1,
+      "message": "m",
+      "identity": "X"
+     },
+     {
+      "rule": "r",
+      "element": "b.ts",
+      "file": "/src/b.ts",
+      "line": 1,
+      "message": "m",
+      "identity": "X"
+     },
+     {
+      "rule": "r",
+      "element": "c.ts",
+      "file": "/src/c.ts",
+      "line": 1,
+      "message": "m",
+      "identity": "X"
+     },
+     {
+      "rule": "r",
+      "element": "d.ts",
+      "file": "/src/d.ts",
+      "line": 1,
+      "message": "m",
+      "identity": "X#1"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "a.ts",
+     "file": "/src/a.ts",
+     "line": 1,
+     "message": "m",
+     "identity": "X"
+    },
+    {
+     "rule": "r",
+     "element": "b.ts",
+     "file": "/src/b.ts",
+     "line": 1,
+     "message": "m",
+     "identity": "X#2"
+    },
+    {
+     "rule": "r",
+     "element": "c.ts",
+     "file": "/src/c.ts",
+     "line": 1,
+     "message": "m",
+     "identity": "X#3"
+    },
+    {
+     "rule": "r",
+     "element": "d.ts",
+     "file": "/src/d.ts",
+     "line": 1,
+     "message": "m",
+     "identity": "X#1"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "726bd821a9fd",
+   "function": "disambiguateIdentities",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-uniqueness.test.ts",
+     "test": "the mechanism: only a collision is touched > and a collision WITHIN one rule still separates when another rule shares the subject"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "rule one",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     },
+     {
+      "rule": "rule one",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     },
+     {
+      "rule": "rule two",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "rule one",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same"
+    },
+    {
+     "rule": "rule one",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same",
+     "identity": "x.ts::same#1"
+    },
+    {
+     "rule": "rule two",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "815fc31dec46",
+   "function": "disambiguateIdentities",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-uniqueness.test.ts",
+     "test": "the mechanism: only a collision is touched > the FIRST of a colliding pair keeps its subject; only the second moves"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     },
+     {
+      "rule": "r",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same"
+    },
+    {
+     "rule": "r",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same",
+     "identity": "x.ts::same#1"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e699c4c3cdbd",
+   "function": "disambiguateIdentities",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-uniqueness.test.ts",
+     "test": "the mechanism: only a collision is touched > a unique subject is returned byte-identical — the theorem the empty migration rests on"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "a.ts",
+      "file": "/src/a.ts",
+      "line": 1,
+      "message": "first"
+     },
+     {
+      "rule": "r",
+      "element": "b.ts",
+      "file": "/src/b.ts",
+      "line": 1,
+      "message": "second"
+     },
+     {
+      "rule": "r",
+      "element": "c.ts",
+      "file": "/src/c.ts",
+      "line": 1,
+      "message": "third",
+      "identity": "explicit"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "a.ts",
+     "file": "/src/a.ts",
+     "line": 1,
+     "message": "first"
+    },
+    {
+     "rule": "r",
+     "element": "b.ts",
+     "file": "/src/b.ts",
+     "line": 1,
+     "message": "second"
+    },
+    {
+     "rule": "r",
+     "element": "c.ts",
+     "file": "/src/c.ts",
+     "line": 1,
+     "message": "third",
+     "identity": "explicit"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f7b7f51bc63f",
+   "function": "disambiguateIdentities",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-uniqueness.test.ts",
+     "test": "the mechanism: only a collision is touched > two findings under DIFFERENT rules are not a collision, and neither moves"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "rule one",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     },
+     {
+      "rule": "rule two",
+      "element": "x.ts",
+      "file": "/src/x.ts",
+      "line": 1,
+      "message": "same"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "rule one",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same"
+    },
+    {
+     "rule": "rule two",
+     "element": "x.ts",
+     "file": "/src/x.ts",
+     "line": 1,
+     "message": "same"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

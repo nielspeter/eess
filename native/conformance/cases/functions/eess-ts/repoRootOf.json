@@ -1,0 +1,77 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "repoRootOf",
+ "modules": [
+  "core/project-relative"
+ ],
+ "cases": [
+  {
+   "key": "1e72bbc54482",
+   "function": "repoRootOf",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > answers no repository root for a relative tsconfig path, rather than the wrong one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "sub/tsconfig.json"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "972e53198eae",
+   "function": "repoRootOf",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > answers no repository root for a relative tsconfig path, rather than the wrong one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "./tsconfig.json"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d6af9b6079ad",
+   "function": "repoRootOf",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > answers no repository root for a relative tsconfig path, rather than the wrong one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/tmp/eess-0348-qE92sf/plain/repo/apps/api/tsconfig.json"
+   ],
+   "output": "/tmp/eess-0348-qE92sf/plain/repo",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

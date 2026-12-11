@@ -1,0 +1,1016 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "attributeOf",
+ "modules": [
+  "model/html-attributes"
+ ],
+ "cases": [
+  {
+   "key": "09698ff93f8c",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > cuts comments and CDATA out, wherever they sit in the node (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./y.md",
+       "quote": "\"",
+       "line": 3
+      }
+     ],
+     "line": 3,
+     "start": 38,
+     "end": 55
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./y.md",
+    "quote": "\"",
+    "line": 3
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1e91c818c84d",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > ends a comment at <!-->, <!---> and --!>, as the HTML tokenizer does (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 3
+      }
+     ],
+     "line": 3,
+     "start": 12,
+     "end": 29
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 3
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "209d993e3cf1",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a fence and a code span inside an HTML block, as GitHub renders them (D4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 3
+      }
+     ],
+     "line": 3,
+     "start": 14,
+     "end": 31
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 3
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2678c4ac39b2",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > keeps the first of two hrefs, and reads a valueless href as \"\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./first.md",
+       "quote": "\"",
+       "line": 1
+      }
+     ],
+     "line": 1,
+     "start": 0,
+     "end": 40
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./first.md",
+    "quote": "\"",
+    "line": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2f9506292357",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > ends a comment at <!-->, <!---> and --!>, as the HTML tokenizer does (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 3
+      }
+     ],
+     "line": 3,
+     "start": 13,
+     "end": 30
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 3
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "32010ebc1ccd",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <script>, <textarea> and <pre> content: tagfilter elements change no state (D5, D6)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 6,
+     "end": 23
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3e765879e221",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./c.md",
+       "quote": "\"",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 6,
+     "end": 25
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./c.md",
+    "quote": "\"",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "53a75d0f66b4",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads an unquoted value to whitespace or >, so href=docs/ is docs/"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "docs/",
+       "quote": {
+        "$undefined": true
+       },
+       "line": 1
+      }
+     ],
+     "line": 1,
+     "start": 0,
+     "end": 14
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "docs/",
+    "quote": {
+     "$undefined": true
+    },
+    "line": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5e1904015479",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <script>, <textarea> and <pre> content: tagfilter elements change no state (D5, D6)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 18,
+     "end": 35
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "67a4b1050e1d",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > keeps the first of two hrefs, and reads a valueless href as \"\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "",
+       "quote": {
+        "$undefined": true
+       },
+       "line": 1
+      }
+     ],
+     "line": 1,
+     "start": 0,
+     "end": 8
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "",
+    "quote": {
+     "$undefined": true
+    },
+    "line": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6c438089fb04",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > decodes a value after tokenizing: ./R&amp;D.md is ./R&D.md, and &lt;a href…&gt; is no tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./R&D.md",
+       "quote": "\"",
+       "line": 1
+      }
+     ],
+     "line": 1,
+     "start": 0,
+     "end": 23
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./R&D.md",
+    "quote": "\"",
+    "line": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "734c357ff7d4",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./a.md",
+       "quote": "\"",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 6,
+     "end": 23
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./a.md",
+    "quote": "\"",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7f8359fe69c1",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > gives each attribute its own line inside a multi-line block"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "title",
+       "value": "t",
+       "quote": "\"",
+       "line": 3
+      },
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 4
+      }
+     ],
+     "line": 2,
+     "start": 6,
+     "end": 37
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 4
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8fea0e3b34d9",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./b.md",
+       "quote": "'",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 6,
+     "end": 23
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./b.md",
+    "quote": "'",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "924fb46aa3ed",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a fence and a code span inside an HTML block, as GitHub renders them (D4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 7,
+     "end": 24
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "94e6d29b956c",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a missing space between attributes (P9) and an @click before href (P10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 2
+      },
+      {
+       "name": "title",
+       "value": "y",
+       "quote": "\"",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 6,
+     "end": 32
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aa8ee7a25340",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <area href> as a link start"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "area",
+     "attributes": [
+      {
+       "name": "shape",
+       "value": "rect",
+       "quote": "\"",
+       "line": 2
+      },
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 2
+      },
+      {
+       "name": "alt",
+       "value": "A",
+       "quote": "\"",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 15,
+     "end": 56
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aec0a6fc2656",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <script>, <textarea> and <pre> content: tagfilter elements change no state (D5, D6)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 11,
+     "end": 28
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bffeb9015811",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "class",
+       "value": "x",
+       "quote": "\"",
+       "line": 3
+      },
+      {
+       "name": "href",
+       "value": "./d.md",
+       "quote": "\"",
+       "line": 4
+      }
+     ],
+     "line": 2,
+     "start": 6,
+     "end": 37
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./d.md",
+    "quote": "\"",
+    "line": 4
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cef4f6064712",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a quoted > as part of the value: title=\"a>b\" (bug 0593)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "title",
+       "value": "a>b",
+       "quote": "\"",
+       "line": 1
+      },
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 1
+      }
+     ],
+     "line": 1,
+     "start": 0,
+     "end": 29
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d62f30536c99",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a missing space between attributes (P9) and an @click before href (P10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "@click",
+       "value": "go",
+       "quote": "\"",
+       "line": 2
+      },
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 2
+      }
+     ],
+     "line": 2,
+     "start": 19,
+     "end": 48
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "daea94b36002",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > JavaScript that builds a tag the tokenizer can finish is read, not silenced (D5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "\\\"\"",
+       "quote": {
+        "$undefined": true
+       },
+       "line": 2
+      },
+      {
+       "name": "+",
+       "value": "",
+       "quote": {
+        "$undefined": true
+       },
+       "line": 2
+      },
+      {
+       "name": "u",
+       "value": "",
+       "quote": {
+        "$undefined": true
+       },
+       "line": 2
+      },
+      {
+       "name": "<",
+       "value": "",
+       "quote": {
+        "$undefined": true
+       },
+       "line": 3
+      },
+      {
+       "name": "script",
+       "value": "",
+       "quote": {
+        "$undefined": true
+       },
+       "line": 3
+      }
+     ],
+     "line": 2,
+     "start": 20,
+     "end": 45
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "\\\"\"",
+    "quote": {
+     "$undefined": true
+    },
+    "line": 2
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dd6cf9998171",
+   "function": "attributeOf",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > ends a comment at <!-->, <!---> and --!>, as the HTML tokenizer does (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "name": "a",
+     "attributes": [
+      {
+       "name": "href",
+       "value": "./x.md",
+       "quote": "\"",
+       "line": 3
+      }
+     ],
+     "line": 3,
+     "start": 18,
+     "end": 35
+    },
+    "href"
+   ],
+   "output": {
+    "name": "href",
+    "value": "./x.md",
+    "quote": "\"",
+    "line": 3
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

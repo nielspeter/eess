@@ -1,0 +1,264 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "notExistCondition",
+ "module": "not-exist",
+ "cases": [
+  {
+   "key": "237127fa90bd",
+   "function": "notExistCondition",
+   "module": "not-exist",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a subject another input decides is not reported"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > one cause shared by many subjects is one finding"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > an absence rule whose every subject is undecided is not green"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > .excluding() naming the cause does not hide it"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a .warn() rule with an undecided subject still fails"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a third-party predicate whose test() does not refuse (ADR-021 clause 6) > a hand wrapper around not().test in a rule refuses rather than selecting the subject"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the finding says what to do (ADR-021 clause 5) > carries a remedy for the cause and the unsuppressable sentence, never the rule suggestion"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the finding says what to do (ADR-021 clause 5) > two rules with different ids each report the cause (one per cause per rule)"
+    }
+   ],
+   "calls": 10,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "name": {
+      "$notData": "function",
+      "source": "(i) => i.name"
+     },
+     "toViolation": {
+      "$notData": "function",
+      "source": "(i, message, ctx) => ({\n\t\t\t\trule: ctx.rule,\n\t\t\t\telement: i.name,\n\t\t\t\tfile: `${i.name}.md`,\n\t\t\t\tline: 1,\n\t\t\t\tmessage\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "description": "not exist",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, ctx) => elements.map((e) => opts.toViolation(e, `${opts.name(e, ctx)} should not exist`, ctx))"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "31dab04bf2ab",
+   "function": "notExistCondition",
+   "module": "not-exist",
+   "tests": [
+    {
+     "file": "packages/core/tests/not-exist.test.ts",
+     "test": "notExistCondition (plan 0456) > an empty selection is green with no finding"
+    },
+    {
+     "file": "packages/core/tests/not-exist.test.ts",
+     "test": "notExistCondition (plan 0456) > two selected elements give two findings through the dialect constructor"
+    },
+    {
+     "file": "packages/core/tests/not-exist.test.ts",
+     "test": "notExistCondition (plan 0456) > composed with another condition, an empty selection is not exempt"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "name": {
+      "$notData": "function",
+      "source": "(w) => w.name"
+     },
+     "toViolation": {
+      "$notData": "function",
+      "source": "(w, message, ctx) => ({\n\t\t\t\trule: ctx.rule,\n\t\t\t\truleId: ctx.ruleId,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: w.file,\n\t\t\t\tline: w.line,\n\t\t\t\tmessage,\n\t\t\t\tbecause: ctx.because,\n\t\t\t\tsuggestion: ctx.suggestion,\n\t\t\t\tdocs: ctx.docs\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "description": "not exist",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, ctx) => elements.map((e) => opts.toViolation(e, `${opts.name(e, ctx)} should not exist`, ctx))"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4927191a00c0",
+   "function": "notExistCondition",
+   "module": "not-exist",
+   "tests": [
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > the fault reds an absence rule with its own message, remedy and bypass"
+    },
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > the selector fault outranks an expectEmpty declaration, and the receipt claims no declaration"
+    },
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > excluding the rule element does not hide the selector fault"
+    },
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > with no fault the absence rule over nothing is green and declared empty"
+    },
+    {
+     "file": "packages/core/tests/cardinality-selector-fault.test.ts",
+     "test": "a cardinality rule reports its selector fault (bug 0460) > an empty source outranks the selector fault"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "name": {
+      "$notData": "function",
+      "source": "(i) => i.name"
+     },
+     "toViolation": {
+      "$notData": "function",
+      "source": "(i, message, ctx) => ({\n\t\t\t\trule: ctx.rule,\n\t\t\t\telement: i.name,\n\t\t\t\tfile: \"x\",\n\t\t\t\tline: 1,\n\t\t\t\tmessage\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "description": "not exist",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, ctx) => elements.map((e) => opts.toViolation(e, `${opts.name(e, ctx)} should not exist`, ctx))"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "88ead3eab11a",
+   "function": "notExistCondition",
+   "module": "not-exist",
+   "tests": [
+    {
+     "file": "packages/core/tests/not-exist.test.ts",
+     "test": "notExistCondition (plan 0456) > the name function sees the condition context"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "name": {
+      "$notData": "function",
+      "source": "(w, ctx) => `${w.name} under ${ctx.rule}`"
+     },
+     "toViolation": {
+      "$notData": "function",
+      "source": "(w, message, ctx) => ({\n\t\t\t\trule: ctx.rule,\n\t\t\t\truleId: ctx.ruleId,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: w.file,\n\t\t\t\tline: w.line,\n\t\t\t\tmessage,\n\t\t\t\tbecause: ctx.because,\n\t\t\t\tsuggestion: ctx.suggestion,\n\t\t\t\tdocs: ctx.docs\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "description": "not exist",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, ctx) => elements.map((e) => opts.toViolation(e, `${opts.name(e, ctx)} should not exist`, ctx))"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d7e2de0bd328",
+   "function": "notExistCondition",
+   "module": "not-exist",
+   "tests": [
+    {
+     "file": "packages/core/tests/not-exist.test.ts",
+     "test": "notExistCondition (plan 0456) > the condition it returns is frozen"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "name": {
+      "$notData": "function",
+      "source": "(w) => w.name"
+     },
+     "toViolation": {
+      "$notData": "function",
+      "source": "() => ({\n\t\t\t\trule: \"\",\n\t\t\t\telement: \"\",\n\t\t\t\tfile: \"\",\n\t\t\t\tline: 0,\n\t\t\t\tmessage: \"\"\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "description": "not exist",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, ctx) => elements.map((e) => opts.toViolation(e, `${opts.name(e, ctx)} should not exist`, ctx))"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

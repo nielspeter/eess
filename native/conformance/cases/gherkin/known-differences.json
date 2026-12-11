@@ -1,0 +1,6 @@
+{
+ "about": "Recorded eess-gherkin runs (gherkin.json) eess-gherkin-native answers otherwise on purpose, each with its cause and record. The replay fails on a difference not listed here and on a listed one that is identical now. The recorded answers are never edited.",
+ "suites": {
+  "gherkin": {}
+ }
+}

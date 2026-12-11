@@ -1,0 +1,1642 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/structural.test.ts",
+ "projects": {
+  "6be6722e2f9f7e45": {
+   "tsconfigPath": "/src/services/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./order.ts"
+    ]
+   },
+   "files": {
+    "/src/services/order.ts": "export class OrderService {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "0f6f2564fe2667c2": {
+   "tsconfigPath": "/src/routes/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./order.ts"
+    ]
+   },
+   "files": {
+    "/src/routes/order.ts": "export class OrderRoute {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "cc70fa2ba0e1efaa": {
+   "tsconfigPath": "/src/api/v2/services/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./order.ts"
+    ]
+   },
+   "files": {
+    "/src/api/v2/services/order.ts": "export class OrderService {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "0f131696da13ba1a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./t.ts"
+    ]
+   },
+   "files": {
+    "/t.ts": "class OrderService {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "3c45b10bf6b0e8b3": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./t.ts"
+    ]
+   },
+   "files": {
+    "/t.ts": "class OrderHelper {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2954150fbdc58a86": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./t.ts"
+    ]
+   },
+   "files": {
+    "/t.ts": "function getItems() {}\nfunction setName() {}\nfunction findUser() {}\nfunction doStuff() {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2bbb05a0c6ebf6ae": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./t.ts"
+    ]
+   },
+   "files": {
+    "/t.ts": "export class Foo {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "9d686c499cf97900": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./t.ts"
+    ]
+   },
+   "files": {
+    "/t.ts": "class Foo {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "41cbebb22bcbbcd5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./t.ts"
+    ]
+   },
+   "files": {
+    "/t.ts": "export function foo() {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "ccc9152158448500": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./t.ts"
+    ]
+   },
+   "files": {
+    "/t.ts": "function foo() {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "4f1013fd48a789f7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./t.ts"
+    ]
+   },
+   "files": {
+    "/t.ts": "export const foo = () => {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "9acb1098541fc4b5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./t.ts"
+    ]
+   },
+   "files": {
+    "/t.ts": "const foo = () => {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "6bc6bc92d2bd",
+   "tests": [
+    "resideInFile() > passes when element is in matching file"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/services/*.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/src/services/order.ts",
+      "start": 0,
+      "end": 28,
+      "line": 1,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6be6722e2f9f7e45",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/services/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "caf5ed68869d",
+   "tests": [
+    "resideInFile() > produces violation when element is in non-matching file",
+    "resideInFile() > violation message includes file path and glob"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/services/*.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/src/routes/order.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1,
+      "name": "OrderRoute"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0f6f2564fe2667c2",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/routes/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "OrderRoute",
+      "file": "/src/routes/order.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "OrderRoute resides in '/src/routes/order.ts' which does not match '**/services/*.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | export class OrderRoute {}",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "c93e8c8c2705",
+   "tests": [
+    "resideInFolder() > passes when element is in matching folder"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/services"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/src/services/order.ts",
+      "start": 0,
+      "end": 28,
+      "line": 1,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6be6722e2f9f7e45",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/services/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "64c6fece060a",
+   "tests": [
+    "resideInFolder() > produces violation for wrong folder"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/services"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/src/routes/order.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1,
+      "name": "OrderRoute"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0f6f2564fe2667c2",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/routes/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "OrderRoute",
+      "file": "/src/routes/order.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "OrderRoute resides in folder '/src/routes' which does not match '**/services'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | export class OrderRoute {}",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "3ed61e8a44a5",
+   "tests": [
+    "resideInFolder() > handles deeply nested folders"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/services"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/src/api/v2/services/order.ts",
+      "start": 0,
+      "end": 28,
+      "line": 1,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cc70fa2ba0e1efaa",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/api/v2/services/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "0e73cc6ef2d4",
+   "tests": [
+    "haveNameMatching() > passes for matching name"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/t.ts",
+      "start": 0,
+      "end": 21,
+      "line": 1,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0f131696da13ba1a",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "8d4719fc1c18",
+   "tests": [
+    "haveNameMatching() > produces violation for non-matching name"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/t.ts",
+      "start": 0,
+      "end": 20,
+      "line": 1,
+      "name": "OrderHelper"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3c45b10bf6b0e8b3",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "OrderHelper",
+      "file": "/t.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "OrderHelper does not have a name matching /Service$/",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | class OrderHelper {}",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "d05ac59cfcb2",
+   "tests": [
+    "haveNameMatching() > works with complex regex"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^(get|set|find)\\w+$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/t.ts",
+      "start": 0,
+      "end": 22,
+      "line": 1,
+      "name": "getItems"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/t.ts",
+      "start": 23,
+      "end": 44,
+      "line": 2,
+      "name": "setName"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/t.ts",
+      "start": 45,
+      "end": 67,
+      "line": 3,
+      "name": "findUser"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/t.ts",
+      "start": 68,
+      "end": 89,
+      "line": 4,
+      "name": "doStuff"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2954150fbdc58a86",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "doStuff",
+      "file": "/t.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "doStuff does not have a name matching /^(get|set|find)\\w+$/",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | function getItems() {}\n    2 | function setName() {}\n    3 | function findUser() {}\n  > 4 | function doStuff() {}",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "16dae64af3ad",
+   "tests": [
+    "beExported() > passes for exported class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/t.ts",
+      "start": 0,
+      "end": 19,
+      "line": 1,
+      "name": "Foo"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2bbb05a0c6ebf6ae",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "d960625db7b3",
+   "tests": [
+    "beExported() > produces violation for non-exported class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/t.ts",
+      "start": 0,
+      "end": 12,
+      "line": 1,
+      "name": "Foo"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9d686c499cf97900",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "Foo",
+      "file": "/t.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "Foo is not exported",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | class Foo {}",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "3d4c22921420",
+   "tests": [
+    "beExported() > passes for exported function"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/t.ts",
+      "start": 0,
+      "end": 24,
+      "line": 1,
+      "name": "foo"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "41cbebb22bcbbcd5",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "42042f11e0d0",
+   "tests": [
+    "beExported() > produces violation for non-exported function"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/t.ts",
+      "start": 0,
+      "end": 17,
+      "line": 1,
+      "name": "foo"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ccc9152158448500",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "foo",
+      "file": "/t.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "foo is not exported",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | function foo() {}",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "b749a35e7cd3",
+   "tests": [
+    "beExported() > passes for exported const"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/t.ts",
+      "start": 13,
+      "end": 27,
+      "line": 1,
+      "name": "foo"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4f1013fd48a789f7",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "3b6c5996e3bc",
+   "tests": [
+    "beExported() > produces violation for non-exported const"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/t.ts",
+      "start": 6,
+      "end": 20,
+      "line": 1,
+      "name": "foo"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9acb1098541fc4b5",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "foo",
+      "file": "/t.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "foo is not exported",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | const foo = () => {}",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "f6ecb5988aa8",
+   "tests": [
+    "against PoC fixtures > resideInFile matches PoC service files"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/*-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 0,
+      "end": 367,
+      "line": 1,
+      "name": "BaseService"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 369,
+      "end": 497,
+      "line": 13,
+      "name": "DomainError"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 260,
+      "end": 373,
+      "line": 13,
+      "name": "UserController"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 375,
+      "end": 515,
+      "line": 20,
+      "name": "UserRepository"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 517,
+      "end": 569,
+      "line": 28,
+      "name": "PlainClass"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 49,
+      "end": 1004,
+      "line": 3,
+      "name": "EdgeCaseService"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1426,
+      "end": 1512,
+      "line": 96,
+      "name": "ReadonlyClass"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1514,
+      "end": 1581,
+      "line": 101,
+      "name": "MutableClass"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1583,
+      "end": 1665,
+      "line": 106,
+      "name": "ClassWithForbiddenProp"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1889,
+      "end": 1984,
+      "line": 121,
+      "name": "ServiceAcceptingDb"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1986,
+      "end": 2075,
+      "line": 127,
+      "name": "CleanService"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2077,
+      "end": 2167,
+      "line": 133,
+      "name": "ServiceWithDbMethod"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2169,
+      "end": 2314,
+      "line": 139,
+      "name": "RepoAcceptingDb"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2410,
+      "end": 2566,
+      "line": 150,
+      "name": "ServiceWithDbEverywhere"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2648,
+      "end": 2803,
+      "line": 160,
+      "name": "ServiceWithDbSetter"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2896,
+      "end": 3055,
+      "line": 169,
+      "name": "ServiceWithLoggerSetter"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3101,
+      "end": 3317,
+      "line": 179,
+      "name": "MixedVisibility"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "UserController",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "line": 13,
+      "kind": "violation",
+      "message": "UserController resides in '<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    10 | export function Controller(_target: Function) {}\n    11 | export function Injectable(_target: Function) {}\n    12 | \n  > 13 | @Controller\n    14 | export class UserController implements Serializable {\n    15 |   serialize(): string {\n    16 |     return 'user'",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "UserRepository",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "line": 20,
+      "kind": "violation",
+      "message": "UserRepository resides in '<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    17 |   }\n    18 | }\n    19 | \n  > 20 | @Injectable\n    21 | export class UserRepository implements Serializable, Loggable {\n    22 |   serialize(): string {\n    23 |     return 'repo'",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "PlainClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "line": 28,
+      "kind": "violation",
+      "message": "PlainClass resides in '<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    25 |   log(): void {}\n    26 | }\n    27 | \n  > 28 | export class PlainClass {\n    29 |   doSomething(): void {}\n    30 | }\n    31 | ",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "EdgeCaseService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "EdgeCaseService resides in '<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "ReadonlyClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 96,
+      "kind": "violation",
+      "message": "ReadonlyClass resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    93 | \n    94 | // --- Class fixtures (plan 0030) ---\n    95 | \n  > 96 | export class ReadonlyClass {\n    97 |   readonly id: string = ''\n    98 |   readonly name: string = ''\n    99 | }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "MutableClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 101,
+      "kind": "violation",
+      "message": "MutableClass resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "ClassWithForbiddenProp",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 106,
+      "kind": "violation",
+      "message": "ClassWithForbiddenProp resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    103 |   name: string = ''\n    104 | }\n    105 | \n  > 106 | export class ClassWithForbiddenProp {\n    107 |   offset: number = 0\n    108 |   filter: string = ''\n    109 | }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "ServiceAcceptingDb",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 121,
+      "kind": "violation",
+      "message": "ServiceAcceptingDb resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    118 | \n    119 | // --- Classes with typed constructor/method params ---\n    120 | \n  > 121 | export class ServiceAcceptingDb {\n    122 |   constructor(private db: DatabaseClient) {\n    123 |     void db\n    124 |   }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "CleanService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 127,
+      "kind": "violation",
+      "message": "CleanService resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    124 |   }\n    125 | }\n    126 | \n  > 127 | export class CleanService {\n    128 |   constructor(private logger: Logger) {\n    129 |     void logger\n    130 |   }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "ServiceWithDbMethod",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 133,
+      "kind": "violation",
+      "message": "ServiceWithDbMethod resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    130 |   }\n    131 | }\n    132 | \n  > 133 | export class ServiceWithDbMethod {\n    134 |   connect(db: DatabaseClient): void {\n    135 |     void db\n    136 |   }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "RepoAcceptingDb",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 139,
+      "kind": "violation",
+      "message": "RepoAcceptingDb resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    136 |   }\n    137 | }\n    138 | \n  > 139 | export class RepoAcceptingDb {\n    140 |   constructor(\n    141 |     private db: DatabaseClient,\n    142 |     private logger: Logger,",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "ServiceWithDbEverywhere",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 150,
+      "kind": "violation",
+      "message": "ServiceWithDbEverywhere resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "ServiceWithDbSetter",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 160,
+      "kind": "violation",
+      "message": "ServiceWithDbSetter resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "ServiceWithLoggerSetter",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 169,
+      "kind": "violation",
+      "message": "ServiceWithLoggerSetter resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    166 | }\n    167 | \n    168 | /** Class with setter accepting Logger (no DatabaseClient) — tests setter negative path */\n  > 169 | export class ServiceWithLoggerSetter {\n    170 |   private _logger: Logger | undefined\n    171 |   set logger(value: Logger) {\n    172 |     this._logger = value",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "MixedVisibility",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 179,
+      "kind": "violation",
+      "message": "MixedVisibility resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/*-service.ts'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    176 | \n    177 | // --- Visibility fixtures (plan 0032) ---\n    178 | \n  > 179 | export class MixedVisibility {\n    180 |   public getPublicData(): string {\n    181 |     return ''\n    182 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "5f75e2c2833b",
+   "tests": [
+    "against PoC fixtures > beExported detects non-exported fixture classes"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 498,
+      "end": 563,
+      "line": 22,
+      "name": "StrictOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "StrictOptions",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "line": 22,
+      "kind": "violation",
+      "message": "StrictOptions is not exported",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    19 | }\n    20 | \n    21 | // Edge case: Partial wrapping a required property\n  > 22 | interface StrictOptions {\n    23 |   sortBy: 'created_at' | 'updated_at'\n    24 | }\n    25 | export type PartialStrictOptions = Partial<StrictOptions>",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

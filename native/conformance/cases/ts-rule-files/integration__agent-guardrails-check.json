@@ -1,0 +1,49 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__agent-guardrails-check.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "721faa48c42c",
+      "rulesFile": "// eess-ts rule case integration__agent-guardrails-check#721faa48c42c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, call, moduleNotContain } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/mistakes.ts\")\n    .should()\n    .satisfy(moduleNotContain(call(\"parseInt\")))\n    .rule({ \"id\": \"preset/agent/no-inline-logic/parseInt\", \"because\": \"an inline parseInt call is logic that belongs behind a named helper\", \"suggestion\": \"extract the parseInt call into a named helper function\", \"imperative\": \"Do NOT call parseInt inline — extract it behind a named helper\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-inline-logic/parseInt'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/mistakes.ts\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": \"preset/agent/no-inline-logic/parseInt\",\n      \"severity\": \"error\",\n      \"element\": \"parseCount\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"parseCount contains call to 'parseInt' at line 2\",\n      \"because\": \"an inline parseInt call is logic that belongs behind a named helper\",\n      \"suggestion\": \"extract the parseInt call into a named helper function\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "78ed5088c6f8",
+      "rulesFile": "// eess-ts rule case integration__agent-guardrails-check#78ed5088c6f8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoGenericErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/mistakes.ts\")\n    .should()\n    .satisfy(moduleNoGenericErrors())\n    .rule({ \"id\": \"preset/agent/no-generic-errors\", \"because\": \"a generic Error loses the type/context callers need to handle it\", \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\", \"imperative\": \"Do NOT throw new Error() — throw a domain-specific error class\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/mistakes.ts\\\" should not contain new 'Error'\",\n      \"ruleId\": \"preset/agent/no-generic-errors\",\n      \"severity\": \"error\",\n      \"element\": \"boom\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"boom contains new 'Error' at line 6\",\n      \"because\": \"a generic Error loses the type/context callers need to handle it\",\n      \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7dd376ec592f",
+      "rulesFile": "// eess-ts rule case integration__agent-guardrails-check#7dd376ec592f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .withMinSimilarity(0.9)\n    .rule({ \"id\": \"preset/agent/no-copy-paste\", \"because\": \"near-identical bodies are copy-paste instead of reuse\", \"suggestion\": \"extract the shared logic into one function\", \"imperative\": \"Do NOT duplicate a function body — extract the shared logic\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-copy-paste'] in this preset's options\" })\n    .asSeverity(\"warn\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 0,\n    \"warnings\": 1,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.9, minLines >= 5, minDistinctVocabulary >= 8)\",\n      \"ruleId\": \"preset/agent/no-copy-paste\",\n      \"severity\": \"warn\",\n      \"element\": \"dupOne\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 17,\n      \"kind\": \"violation\",\n      \"message\": \"dupOne (<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts:17) is 100% similar to dupTwo (<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts:26) — 1 varying axis: x -> y\",\n      \"because\": \"near-identical bodies are copy-paste instead of reuse\",\n      \"suggestion\": \"extract the shared logic into one function\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

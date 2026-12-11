@@ -1,0 +1,229 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "stampGlobs",
+ "module": "glob-site",
+ "cases": [
+  {
+   "key": "45d0ac7599e6",
+   "function": "stampGlobs",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "negateGlobs > inverts op AND flips polarity at every site"
+    },
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "negateGlobs > double negation restores the original op and polarity"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "a",
+       "kind": "file-path",
+       "base": {
+        "$undefined": true
+       }
+      }
+     ]
+    },
+    "selector",
+    {
+     "$notData": "function",
+     "source": "() => \"x\""
+    }
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "glob": "a",
+      "kind": "file-path",
+      "base": {
+       "$undefined": true
+      },
+      "position": "selector",
+      "origin": "x"
+     }
+    ]
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "738cf7c5fab0",
+   "function": "stampGlobs",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "stampGlobs > recurses into nested trees"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "op": "all",
+     "children": [
+      {
+       "op": "any",
+       "children": [
+        {
+         "glob": "a",
+         "kind": "file-path"
+        }
+       ]
+      }
+     ]
+    },
+    "discovery",
+    {
+     "$notData": "function",
+     "source": "() => \"x\""
+    }
+   ],
+   "output": {
+    "op": "all",
+    "children": [
+     {
+      "op": "any",
+      "children": [
+       {
+        "glob": "a",
+        "kind": "file-path",
+        "position": "discovery",
+        "origin": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8a333818032a",
+   "function": "stampGlobs",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "stampGlobs > stamps position and a per-leaf origin onto every declared leaf"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "a",
+       "kind": "file-path",
+       "base": {
+        "$undefined": true
+       }
+      },
+      {
+       "glob": "b",
+       "kind": "file-path",
+       "base": {
+        "$undefined": true
+       }
+      }
+     ]
+    },
+    "selector",
+    {
+     "$notData": "function",
+     "source": "(g) => `origin:${g.glob}`"
+    }
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "glob": "a",
+      "kind": "file-path",
+      "base": {
+       "$undefined": true
+      },
+      "position": "selector",
+      "origin": "origin:a"
+     },
+     {
+      "glob": "b",
+      "kind": "file-path",
+      "base": {
+       "$undefined": true
+      },
+      "position": "selector",
+      "origin": "origin:b"
+     }
+    ]
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e2b986a77244",
+   "function": "stampGlobs",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "stampGlobs > leaves opaque leaves untouched"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "opaque": true
+      }
+     ]
+    },
+    "selector",
+    {
+     "$notData": "function",
+     "source": "() => \"x\""
+    }
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "opaque": true
+     }
+    ]
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

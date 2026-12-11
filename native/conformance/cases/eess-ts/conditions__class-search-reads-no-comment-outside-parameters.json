@@ -1,0 +1,1420 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/class-search-reads-no-comment-outside-parameters.test.ts",
+ "projects": {
+  "8f54eaf213f96201": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "export class C {\n  m(): /* TODO */ number { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "78c3a29500781926": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "export class C {\n  m() /* TODO */ { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ae33909926654ed7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "export class C {\n  m(/* TODO */ g = 1) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "533f24ca603fe732": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "export class C {\n  m(/* TODO */) { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b4473106e00e97d2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "export class C {\n  m() { return 1 } /* TODO */\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b22bcac0b1cf7070": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "export class C {\n  m(a: /* TODO */ number): void\n  m(a?: number): void { return }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "1bd2237606c6f059": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "export class C {\n  m(a: number): void\n  m(a: /* TODO */ number): void { return }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "417a80ba74c5",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8f54eaf213f96201",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8e4e7dc19844",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "78c3a29500781926",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "57af748e1733",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8f54eaf213f96201",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0329-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "aaa3bcea4522",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "78c3a29500781926",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0329-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "057bec259a0d",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ae33909926654ed7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0329-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class C {\n    2 |   m(/* TODO */ g = 1) { return g }\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7f17cafd7a68",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "533f24ca603fe732",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0329-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class C {\n    2 |   m(/* TODO */) { return 1 }\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4b7c3e6510b7",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b4473106e00e97d2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0329-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class C {\n    2 |   m() { return 1 } /* TODO */\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — a comment in a return type or before the body passes a class comment rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1769e306f514",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b22bcac0b1cf7070",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "edcd169e5737",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b22bcac0b1cf7070",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8f8b31921bbb",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1bd2237606c6f059",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0329-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class C {\n    2 |   m(a: number): void\n    3 |   m(a: /* TODO */ number): void { return }\n    4 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "31bf8884899b",
+   "tests": [
+    "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0329-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0329-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1bd2237606c6f059",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0329-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0329: the class search reads no comment outside a member parameter list > KNOWN GAP — an overload signature parameter list is read by neither search": 1
+     }
+    }
+   ]
+  }
+ ]
+}

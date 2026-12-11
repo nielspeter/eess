@@ -1,0 +1,38 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "extend",
+ "modules": [
+  "predicates/class"
+ ],
+ "cases": [
+  {
+   "key": "d34e7fff485c",
+   "function": "extend",
+   "module": "predicates/class",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/class.test.ts",
+     "test": "class predicates > extend() > has a meaningful description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "BaseService"
+   ],
+   "output": {
+    "$members": {
+     "description": "extend \"BaseService\"",
+     "test": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

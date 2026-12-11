@@ -1,0 +1,1344 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/section-holding-predicates.test.ts",
+ "corpora": {
+  "9162cd4c548d3e38": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/kinds.md": "# Kinds\n\n## Empty\n\n## Text\n\nA plain paragraph.\n\n## List\n\n- an item\n\n## Link\n\nSee [the other](./other.md).\n\n## Pointer\n\nSee `src/a.ts:3`.\n\n## TsBlock\n\n```TS\nconst x = 1\n```\n\n## JsBlock\n\n```js\nconst y = 2\n```\n",
+      "docs/other.md": "# Other\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/50f766062ef5c2f8",
+   "documents": [
+    {
+     "relPath": "docs/kinds.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/other.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "f23f83bc5e5d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > sectionsWithContent selects every section with a block after its heading"
+    },
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "sectionsWithContent",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "Text",
+      "depth": 2,
+      "line": 5,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 8
+     },
+     {
+      "name": "List",
+      "depth": 2,
+      "line": 9,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 12
+     },
+     {
+      "name": "Link",
+      "depth": 2,
+      "line": 13,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 16
+     },
+     {
+      "name": "Pointer",
+      "depth": 2,
+      "line": 17,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 20
+     },
+     {
+      "name": "TsBlock",
+      "depth": 2,
+      "line": 21,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 26
+     },
+     {
+      "name": "JsBlock",
+      "depth": 2,
+      "line": 27,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 31
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "69dea5cb1640",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > sectionsWithCodeBlock selects the sections with a code block, and lang in any letter case"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "sectionsWithCodeBlock",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "TsBlock",
+      "depth": 2,
+      "line": 21,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 26
+     },
+     {
+      "name": "JsBlock",
+      "depth": 2,
+      "line": 27,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 31
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "984119cf5b60",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > sectionsWithCodeBlock selects the sections with a code block, and lang in any letter case"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "sectionsWithCodeBlock",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "lang": "ts"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "TsBlock",
+      "depth": 2,
+      "line": 21,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 26
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "36fe888be9eb",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > sectionsWithListItem selects the section with a list item"
+    },
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "sectionsWithListItem",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "List",
+      "depth": 2,
+      "line": 9,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 12
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "1b5923e70818",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > sectionsWithLink selects the section with a link"
+    },
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "sectionsWithLink",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "Link",
+      "depth": 2,
+      "line": 13,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 16
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a0203912821f",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > sectionsWithCodePointer selects the section with a code pointer"
+    },
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "sectionsWithCodePointer",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "Pointer",
+      "depth": 2,
+      "line": 17,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 20
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "341cd81c8fd7",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveContent",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "Text",
+      "depth": 2,
+      "line": 5,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 8
+     },
+     {
+      "name": "List",
+      "depth": 2,
+      "line": 9,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 12
+     },
+     {
+      "name": "Link",
+      "depth": 2,
+      "line": 13,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 16
+     },
+     {
+      "name": "Pointer",
+      "depth": 2,
+      "line": 17,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 20
+     },
+     {
+      "name": "TsBlock",
+      "depth": 2,
+      "line": 21,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 26
+     },
+     {
+      "name": "JsBlock",
+      "depth": 2,
+      "line": 27,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 31
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "dcd9e8b59128",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "sectionsWithCodeBlock",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "lang": "js"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "JsBlock",
+      "depth": 2,
+      "line": 27,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 31
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d17b92915241",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveCodeBlock",
+      "args": [
+       {
+        "lang": "js"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "JsBlock",
+      "depth": 2,
+      "line": 27,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 31
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "5107e146bbcb",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveListItem",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "List",
+      "depth": 2,
+      "line": 9,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 12
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "8d986354d77d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "Link",
+      "depth": 2,
+      "line": 13,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 16
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "cb4668266d2a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/section-holding-predicates.test.ts",
+     "test": "each holding predicate selects its own kind (plan 0636) > each selects the same sections as its builder twin after .that()"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9162cd4c548d3e38"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveCodePointer",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Kinds",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 31
+     },
+     {
+      "name": "Pointer",
+      "depth": 2,
+      "line": 17,
+      "doc": {
+       "$document": "docs/kinds.md",
+       "file": "/__eess_text_corpus__/50f766062ef5c2f8/docs/kinds.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Kinds"
+      ],
+      "endLine": 20
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9162cd4c548d3e38"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

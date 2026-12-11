@@ -1,0 +1,98 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "attributeToRuleFile",
+ "modules": [
+  "cli/rule-file-findings"
+ ],
+ "cases": [
+  {
+   "key": "72981fdd03c8",
+   "function": "attributeToRuleFile",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "attributeToRuleFile > stamps the rule file onto a finding that has no location of its own"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "my/rule-id",
+      "element": "my/rule-id",
+      "file": "",
+      "line": 0,
+      "message": "this rule asserts nothing and can never fail",
+      "suggestion": "Add a condition after .should()",
+      "bypassFilters": true
+     }
+    ],
+    "rules/arch.rules.ts"
+   ],
+   "output": [
+    {
+     "rule": "my/rule-id",
+     "element": "my/rule-id",
+     "file": "rules/arch.rules.ts",
+     "line": 1,
+     "message": "this rule asserts nothing and can never fail",
+     "suggestion": "Add a condition after .should()",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "90c316fbda80",
+   "function": "attributeToRuleFile",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "attributeToRuleFile > leaves a violation that already has a location alone"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "my/rule-id",
+      "element": "my/rule-id",
+      "file": "/src/service.ts",
+      "line": 42,
+      "message": "this rule asserts nothing and can never fail",
+      "suggestion": "Add a condition after .should()",
+      "bypassFilters": {
+       "$undefined": true
+      }
+     }
+    ],
+    "rules/arch.rules.ts"
+   ],
+   "output": [
+    {
+     "rule": "my/rule-id",
+     "element": "my/rule-id",
+     "file": "/src/service.ts",
+     "line": 42,
+     "message": "this rule asserts nothing and can never fail",
+     "suggestion": "Add a condition after .should()",
+     "bypassFilters": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

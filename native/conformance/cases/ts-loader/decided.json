@@ -1,0 +1,247 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "suites": {
+  "ts-loader": {
+   "commonjs-case-clauses-and-import-meta · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5854): the first CommonJS module a rule asks has its exports judged like every other module's (here its unused ones are reported), where stock 8595143 sees none of them because its type checker did not exist yet",
+    "answer": {
+     "count": 2,
+     "sha256": "67cd5fcb22baaf8c0611c7f28b2b2da0659f0b1c8de1de584992295def93b0eb"
+    }
+   },
+   "commonjs-expandos · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 35,
+     "sha256": "6c3dfe94f40a903fe068a24c6be959ae50c4e31ab34d4a7215a201c4ab1a6e62"
+    }
+   },
+   "commonjs-first-module · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5854): the first CommonJS module a rule asks has its exports judged like every other module's (here its unused ones are reported), where stock 8595143 sees none of them because its type checker did not exist yet",
+    "answer": {
+     "count": 4,
+     "sha256": "54b4f5fddc4d9b5bf86fb8b5c236b4d6f3ad101827ed0927519b0e13b846beed"
+    }
+   },
+   "commonjs-require-assigned · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 55,
+     "sha256": "c96f6acdc4a831c1e268d2e94574c43cdc11cb7b3c5bdac21537e3264aba23d8"
+    }
+   },
+   "commonjs-statics · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 58,
+     "sha256": "6f9cc98668591c9e9a1d78eadaea34becedd074970677810b70df9a819bbd3ca"
+    }
+   },
+   "custom-conditions-import-under-bundler · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5854): the first CommonJS module a rule asks has its exports judged like every other module's (here its unused ones are reported), where stock 8595143 sees none of them because its type checker did not exist yet",
+    "answer": {
+     "count": 3,
+     "sha256": "671bbea77e8140da6f9a07da8b98188014f149440357860f0fbae45590a891e0"
+    }
+   },
+   "namespace-member-reads · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 9,
+     "sha256": "2898a1b0198080f219a67529f04d326ae519e75579fc0149978793a500a1c9d3"
+    }
+   },
+   "nodenext-module-files · check · loader/files": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5745): under node16 and nodenext an ES module (.mts, or .ts of a \"type\": \"module\" package) resolves its imports in ES module mode (no extension added, no folder index, exports read under import) and a .cts file in CommonJS mode, as TypeScript's own program does; measured 2026-12-09, the native files and targets equal tsc 5.9.3's program over the staged case; stock 8595143's format-less program resolves them all as CommonJS",
+    "answer": {
+     "count": 8,
+     "sha256": "1310700c40c7a9fe72c4259e42ea8e54d2c48547fa74fee00bec6a1c0d99470c"
+    }
+   },
+   "nodenext-module-files · check · loader/module-file-targets": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5745): under node16 and nodenext an ES module (.mts, or .ts of a \"type\": \"module\" package) resolves its imports in ES module mode (no extension added, no folder index, exports read under import) and a .cts file in CommonJS mode, as TypeScript's own program does; measured 2026-12-09, the native files and targets equal tsc 5.9.3's program over the staged case; stock 8595143's format-less program resolves them all as CommonJS",
+    "answer": {
+     "count": 3,
+     "sha256": "9e53d750dbab05405583769df98d0d421ff48298ab2e04c61db27095b21f12ea"
+    }
+   },
+   "nodenext-own-name-through-the-cache · check · loader/own-name-targets": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5745): under node16 and nodenext an ES module (.mts, or .ts of a \"type\": \"module\" package) resolves its imports in ES module mode (no extension added, no folder index, exports read under import) and a .cts file in CommonJS mode, as TypeScript's own program does; measured 2026-12-09, the native files and targets equal tsc 5.9.3's program over the staged case; stock 8595143's format-less program resolves them all as CommonJS",
+    "answer": {
+     "count": 8,
+     "sha256": "6a817e4a9a945474d887856e1dbbca7f6eeb783975031591bbf53b0c6e11965a"
+    }
+   },
+   "nodenext-own-name-through-the-cache · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5745): under node16 and nodenext an ES module (.mts, or .ts of a \"type\": \"module\" package) resolves its imports in ES module mode (no extension added, no folder index, exports read under import) and a .cts file in CommonJS mode, as TypeScript's own program does; measured 2026-12-09, the native files and targets equal tsc 5.9.3's program over the staged case; stock 8595143's format-less program resolves them all as CommonJS",
+    "answer": {
+     "count": 11,
+     "sha256": "4a19c7b9ef3de3af517d8c38891dd0976256bc18b6d599162d5d20c80fcb9cd8"
+    }
+   },
+   "nodenext-own-name-through-the-cache-in-order · check · loader/own-name-targets": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5745): under node16 and nodenext an ES module (.mts, or .ts of a \"type\": \"module\" package) resolves its imports in ES module mode (no extension added, no folder index, exports read under import) and a .cts file in CommonJS mode, as TypeScript's own program does; measured 2026-12-09, the native files and targets equal tsc 5.9.3's program over the staged case; stock 8595143's format-less program resolves them all as CommonJS",
+    "answer": {
+     "count": 4,
+     "sha256": "7e19178c155a480d3561c82641edf82543294ca1813897a33796cb949276f5ac"
+    }
+   },
+   "nodenext-own-name-through-the-cache-in-order · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5745): under node16 and nodenext an ES module (.mts, or .ts of a \"type\": \"module\" package) resolves its imports in ES module mode (no extension added, no folder index, exports read under import) and a .cts file in CommonJS mode, as TypeScript's own program does; measured 2026-12-09, the native files and targets equal tsc 5.9.3's program over the staged case; stock 8595143's format-less program resolves them all as CommonJS",
+    "answer": {
+     "count": 13,
+     "sha256": "a38c3e0e51e5fa5efba17bf860eb866446c0638fee9bff0d61cbd6924cc6e66d"
+    }
+   },
+   "own-name-past-its-exports-nodenext · check · loader/own-name-targets": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5745): under node16 and nodenext an ES module (.mts, or .ts of a \"type\": \"module\" package) resolves its imports in ES module mode (no extension added, no folder index, exports read under import) and a .cts file in CommonJS mode, as TypeScript's own program does; measured 2026-12-09, the native files and targets equal tsc 5.9.3's program over the staged case; stock 8595143's format-less program resolves them all as CommonJS",
+    "answer": {
+     "count": 5,
+     "sha256": "7adabf6b273dbc4b5e0bf2e4707d07022b0938c213139b938bb9bdef5d1b16e3"
+    }
+   },
+   "whole-module-exports · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 42,
+     "sha256": "ad40e1f18b2221247ebdbc8b37acbfded77eecdf47363ee68ec038044b590709"
+    }
+   },
+   "whole-module-first-token-library-es2015 · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 19,
+     "sha256": "ca66f026ab65727220421e8409a66b6aea48a2489a48bc23b7016e13ecebdf3c"
+    }
+   },
+   "whole-module-first-token-library-es5 · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 17,
+     "sha256": "905d4fc4d91b721661ad5d732774ab3156627a79a62b73972dd71341354365f3"
+    }
+   },
+   "whole-module-first-token-library-webworker · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 17,
+     "sha256": "12a3239226c75f44f6c9a7929029149db8a55fb33fce0d742ee06fe211c2fbaa"
+    }
+   },
+   "whole-module-first-token-members · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 86,
+     "sha256": "bc646011367396ef46e8bb40aa14d0ee02b7107628f1a2dd75d91fe533c0579a"
+    }
+   },
+   "whole-module-first-token-members-of-calls-classes-and-globals · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 107,
+     "sha256": "f47764915d6e158f929d10d3b94ff901d2de617ef0eb42f4bef7d6c1b19612ac"
+    }
+   },
+   "whole-module-first-token-members-of-unread-types · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 23,
+     "sha256": "5a0dca69b70be6203588984c24224f3d934115efe5eea284dc546cc805ea0d26"
+    }
+   },
+   "whole-module-first-token-names · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 94,
+     "sha256": "d171c30b50882c2f91d9cedc87a31c4e9c5ea86f4828350e1c224d09732f0a4d"
+    }
+   },
+   "whole-module-first-token-namespace-exporting-a-type · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 9,
+     "sha256": "f23539ee3aa74baadfef7aa7f06285afd72aceb237f70ab8c6cbaa89c9adecf7"
+    }
+   },
+   "whole-module-first-token-no-default-lib · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 13,
+     "sha256": "c88715c4dbde0a474b97a396a6c9c04ae515537ad0eee6bf6c5baf2378219d6a"
+    }
+   },
+   "whole-module-first-token-no-library · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 13,
+     "sha256": "507e31b0bfb416e79e235854a1a58b16965abb7dbf94a922c077604e6f4b1e00"
+    }
+   },
+   "whole-module-first-token-reference-lib · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 5,
+     "sha256": "2406554a6dba6cb7f5c5eaa17ddb2aad22d4a68043da5cfe3983568ee3bd150b"
+    }
+   },
+   "whole-module-first-token-type-package · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 7,
+     "sha256": "02c46ba08b0a21d745d74dc1fb039ff044781a0801c0e7178b02aaf1c60091b8"
+    }
+   },
+   "whole-module-first-token-type-package-imports · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 15,
+     "sha256": "70b9fc9c3a3ad7d1ce35681f93de83ffac89bc7bbf5752b03af73205ac390af8"
+    }
+   },
+   "whole-module-first-tokens · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 83,
+     "sha256": "fcc493a63036ae8cad82cf0688d9abe83cae23e404694c923000335bcdb8a206"
+    }
+   },
+   "whole-module-first-tokens-used-outside · check · loader/unused-exports": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module (export * as N from, export { ns } of import * as ns) is used where another file imports, re-exports or reads its name, and unused otherwise; stock 8595143 judges it by the references of the target module's first token, so findings appear where nothing uses the export and go where something does",
+    "answer": {
+     "count": 88,
+     "sha256": "1d3ac98dff167e1b86a35e5fe1b4a2e5355ae5f336841215d6a3333385a11426"
+    }
+   }
+  }
+ }
+}

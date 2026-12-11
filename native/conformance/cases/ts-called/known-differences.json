@@ -1,0 +1,4 @@
+{
+ "about": "Calls of eess-ts's exported functions that eess-ts-native answers differently from the recorded answer, keyed `<function> #<its place in stock-8595143.json's cases>` (crates/eess-ts-native/tests/called_cases.rs). A limit of the replay is listed here with its finding and cause; an intended change is pinned in decided.json beside it. The recorded answers are never edited.",
+ "cases": {}
+}

@@ -1,0 +1,1 @@
+{"schema":"eess-watch-cases/1","recorded":"2026-11-30","eess":{"commit":"8595143cef1a05c5a40f40e024dbd6d3eed7dbab","node":"v24.22.0"},"cases":23,"sessions":46,"secondsPerSession":{"min":2.2,"max":9.5},"seconds":52,"jobs":4,"load":{"before":"4.99 15.36 16.47","after":"6.06 14.07 15.97"},"bytes":47029}

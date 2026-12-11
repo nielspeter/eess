@@ -1,0 +1,280 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "new ArchRuleError",
+ "module": "errors",
+ "cases": [
+  {
+   "key": "0d0787d4e9e1",
+   "function": "new ArchRuleError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/errors.test.ts",
+     "test": "ArchRuleError > formats multiple violations summary"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "A",
+      "file": "a.ts",
+      "line": 1,
+      "message": "violation A"
+     },
+     {
+      "rule": "r",
+      "element": "B",
+      "file": "b.ts",
+      "line": 2,
+      "message": "violation B"
+     }
+    ]
+   ],
+   "output": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (2 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "r",
+       "element": "A",
+       "file": "a.ts",
+       "line": 1,
+       "message": "violation A"
+      },
+      {
+       "rule": "r",
+       "element": "B",
+       "file": "b.ts",
+       "line": 2,
+       "message": "violation B"
+      }
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1fbda1aa1a68",
+   "function": "new ArchRuleError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/errors.test.ts",
+     "test": "ArchRuleError > exposes violations array for programmatic access"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "A",
+      "file": "a.ts",
+      "line": 1,
+      "message": "a"
+     },
+     {
+      "rule": "r",
+      "element": "B",
+      "file": "b.ts",
+      "line": 2,
+      "message": "b"
+     }
+    ]
+   ],
+   "output": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (2 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "r",
+       "element": "A",
+       "file": "a.ts",
+       "line": 1,
+       "message": "a"
+      },
+      {
+       "rule": "r",
+       "element": "B",
+       "file": "b.ts",
+       "line": 2,
+       "message": "b"
+      }
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "202a00fb94dd",
+   "function": "new ArchRuleError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/errors.test.ts",
+     "test": "ArchRuleError > includes reason when provided"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "X",
+      "file": "x.ts",
+      "line": 1,
+      "message": "bad"
+     }
+    ],
+    "use shared helper instead"
+   ],
+   "output": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — use shared helper instead",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "r",
+       "element": "X",
+       "file": "x.ts",
+       "line": 1,
+       "message": "bad"
+      }
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "865be450427d",
+   "function": "new ArchRuleError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "collectViolations (bug 0586) > CONTROL: a builder that passes contributes nothing, and one that violates its violations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/rule",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "an ordinary violation"
+     }
+    ]
+   ],
+   "output": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "demo rule",
+       "ruleId": "demo/rule",
+       "element": "a.ts",
+       "file": "a.ts",
+       "line": 1,
+       "message": "an ordinary violation"
+      }
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "942fdb71ed90",
+   "function": "new ArchRuleError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/errors.test.ts",
+     "test": "ArchRuleError > extends Error"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    []
+   ],
+   "output": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (0 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": []
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c795b0dca49d",
+   "function": "new ArchRuleError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/errors.test.ts",
+     "test": "ArchRuleError > formats a single violation summary"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "element": "ProductService.getTotal",
+      "file": "src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt"
+     }
+    ]
+   ],
+   "output": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "test rule",
+       "element": "ProductService.getTotal",
+       "file": "src/service.ts",
+       "line": 42,
+       "message": "bad call to parseInt"
+      }
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

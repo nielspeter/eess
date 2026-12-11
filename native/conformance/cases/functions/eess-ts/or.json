@@ -1,0 +1,199 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "or",
+ "modules": [
+  "core/combinators"
+ ],
+ "cases": [
+  {
+   "key": "40f3552f7a11",
+   "function": "or",
+   "module": "core/combinators",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > keeps a globless input as a retained child rather than dropping it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "resideInFolder",
+      "module": "ts:predicates/identity",
+      "input": [
+       "**/nowhere/**"
+      ]
+     }
+    },
+    {
+     "description": "declares no globs",
+     "test": {
+      "$notData": "function",
+      "source": "() => true"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "reside in folder matching \"**/nowhere/**\" or declares no globs",
+     "test": {
+      "$fn": true
+     },
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "op": "any",
+        "children": [
+         {
+          "glob": "**/nowhere/**",
+          "kind": "parent-dir",
+          "base": "absolute"
+         }
+        ]
+       },
+       {
+        "opaque": true
+       }
+      ]
+     }
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c6552532d067",
+   "function": "or",
+   "module": "core/combinators",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > and() is all, or() is any"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "resideInFolder",
+      "module": "ts:predicates/identity",
+      "input": [
+       "**/a/**"
+      ]
+     }
+    },
+    {
+     "$made": {
+      "function": "resideInFolder",
+      "module": "ts:predicates/identity",
+      "input": [
+       "**/b/**"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "reside in folder matching \"**/a/**\" or reside in folder matching \"**/b/**\"",
+     "test": {
+      "$fn": true
+     },
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "op": "any",
+        "children": [
+         {
+          "glob": "**/a/**",
+          "kind": "parent-dir",
+          "base": "absolute"
+         }
+        ]
+       },
+       {
+        "op": "any",
+        "children": [
+         {
+          "glob": "**/b/**",
+          "kind": "parent-dir",
+          "base": "absolute"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f9d5a6d26719",
+   "function": "or",
+   "module": "core/combinators",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/identity.test.ts",
+     "test": "Predicate interface & combinators > or() — description joins with \" or \""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "description": "positive",
+     "test": {
+      "$notData": "function",
+      "source": "() => true"
+     }
+    },
+    {
+     "description": "even",
+     "test": {
+      "$notData": "function",
+      "source": "() => true"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "positive or even",
+     "test": {
+      "$fn": true
+     },
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "opaque": true
+       },
+       {
+        "opaque": true
+       }
+      ]
+     }
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

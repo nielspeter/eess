@@ -1,0 +1,442 @@
+{
+ "schema": "eess-yaml-verdicts/1",
+ "package": "yaml 2.9.0",
+ "cases": [
+  {
+   "block": "\t!e!\rz",
+   "refusal": "its YAML does not parse (TAB_AS_INDENT at line 2)"
+  },
+  {
+   "block": "\r\n\n- #",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": "[?  b]",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": "\n? [&a ",
+   "refusal": "its YAML does not parse (BAD_INDENT at line 3)"
+  },
+  {
+   "block": ": ''| n",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 2)"
+  },
+  {
+   "block": " \"\\\tx41\"",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": " & :\n & :",
+   "refusal": "its YAML does not parse (BAD_ALIAS at line 2)"
+  },
+  {
+   "block": "[,\n   \n ]",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 2)"
+  },
+  {
+   "block": "[ac, , b]",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 2)"
+  },
+  {
+   "block": "%😀\"\\x4~*a ",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 2)"
+  },
+  {
+   "block": "{-a: b}: c",
+   "refusal": null
+  },
+  {
+   "block": ": 1\n-\n# c\nb",
+   "refusal": "its YAML does not parse (MULTILINE_IMPLICIT_KEY at line 3)"
+  },
+  {
+   "block": "a: \n  |#\n x",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 3)"
+  },
+  {
+   "block": "a: \"\\ud83d\"",
+   "refusal": null
+  },
+  {
+   "block": "!!int😀\n- y&-",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 2)"
+  },
+  {
+   "block": "&\n   truea >",
+   "refusal": "its YAML does not parse (BAD_ALIAS at line 2)"
+  },
+  {
+   "block": " a  : !<!!> b",
+   "refusal": "its YAML does not parse (TAG_RESOLVE_FAILED at line 2)"
+  },
+  {
+   "block": "\tx\nza: |\n\tx\n\tx",
+   "refusal": "its YAML does not parse (TAB_AS_INDENT at line 2)"
+  },
+  {
+   "block": "  !!str [ : a]",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": "0x0: a\n16: <<b",
+   "refusal": null
+  },
+  {
+   "block": "a: !!st%72 \n- ",
+   "refusal": null
+  },
+  {
+   "block": "a: |\n    \n\r  x",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 4)"
+  },
+  {
+   "block": "\"a\r\nb\"!!omap: 1",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 3)"
+  },
+  {
+   "block": "  !!set {a:`~ ~}",
+   "refusal": null
+  },
+  {
+   "block": "\"\n    z\n\r-ytrue?",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 4)"
+  },
+  {
+   "block": "? a\n: 2\n: ]1\n: 2",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 4)"
+  },
+  {
+   "block": "a: !!%E0%180%80 x",
+   "refusal": "its YAML does not parse (TAG_RESOLVE_FAILED at line 2)"
+  },
+  {
+   "block": "a: [b,null\n ---\n]",
+   "refusal": null
+  },
+  {
+   "block": "\t}\n- ?!!omap\n  😀@﻿",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 2)"
+  },
+  {
+   "block": "!!pairs [a, btrue]",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": "- a\n  - \n   b    - c",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": ">-\n ?@.!e!0😀|\n  <<\n\r",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 5)"
+  },
+  {
+   "block": "&a {*a :z0x1F\n? `😀|1.0",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 2)"
+  },
+  {
+   "block": "!!set}!!set1.0b...|\n  b",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 2)"
+  },
+  {
+   "block": "%YAML 1.1\n---\nn: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": "... \"\r[!\n﻿%YAML 1.1\n---",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 2)"
+  },
+  {
+   "block": "9!!int>-\n %YAML 1.1\n---",
+   "refusal": "its YAML does not parse (MULTIPLE_DOCS at line 4)"
+  },
+  {
+   "block": "[\"\\x4\n? \n-  é\\\r\n\r!!set{",
+   "refusal": "its YAML does not parse (BAD_DQ_ESCAPE at line 2)"
+  },
+  {
+   "block": "a: \"b\\\n  \na: \"b\\\n  \r\nc\"",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 3)"
+  },
+  {
+   "block": "!e!{&>-\n !!str!!str\n!e!}",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 2)"
+  },
+  {
+   "block": "!e!|1e3 #ca!e!:-\n  !!set",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 2)"
+  },
+  {
+   "block": "%YAML 1\n 1.5e3: 1500: b}",
+   "refusal": "its YAML does not parse (BAD_DIRECTIVE at line 2)"
+  },
+  {
+   "block": "%YAML 1#--- !timestamp x",
+   "refusal": "its YAML does not parse (BAD_DIRECTIVE at line 2)"
+  },
+  {
+   "block": "!!omap [.nan: 1, .nan: 2]",
+   "refusal": "its YAML does not parse (TAG_RESOLVE_FAILED at line 2)"
+  },
+  {
+   "block": "!!set!e!|\n  1.0<<\n    \n? ",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 2)"
+  },
+  {
+   "block": "%YAML 1.1\n--- !!set {a: 1}",
+   "refusal": "its YAML does not parse (TAG_RESOLVE_FAILED at line 3)"
+  },
+  {
+   "block": "a: !!%C3%A\\9 \na: !!%C3%A9 ",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 2)"
+  },
+  {
+   "block": "%YAML 1.1\n---\n-0b11: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": "{\"a\":1}\n{\"a\":1}%YA\rML 1.1\n--",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 3)"
+  },
+  {
+   "block": "[a #c\r\n\n[a #c%TAG e! x:\n---\n]",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 4)"
+  },
+  {
+   "block": "!\ty%TAG !e! x:\n---\n- &&a - c\"\r\n",
+   "refusal": "its YAML does not parse (MULTIPLE_DOCS at line 3)"
+  },
+  {
+   "block": "[ \n- ~%YAML 1.1\n---%0x1Fb😀null\r",
+   "refusal": "its YAML does not parse (BLOCK_IN_FLOW at line 3)"
+  },
+  {
+   "block": "%YAML 1.1\n--- {0x_: a, 0x_: b}\r\n",
+   "refusal": null
+  },
+  {
+   "block": "--- !!map\n--- \n   !!mnullap\na: 1",
+   "refusal": "its YAML does not parse (MULTIPLE_DOCS at line 3)"
+  },
+  {
+   "block": "a: !<!x> y\na: !<!x> y\na: !<!x> y",
+   "refusal": "its YAML does not parse (DUPLICATE_KEY at line 3)"
+  },
+  {
+   "block": "   a: \"b\"#c!!set\n   a: \"b\"#c!!set",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 2)"
+  },
+  {
+   "block": "%YAML 1!!str.1\n--- {<<: a, <<: b}",
+   "refusal": "its YAML does not parse (BAD_DIRECTIVE at line 2)"
+  },
+  {
+   "block": "%YAML 1.1\n--- !!str\t\n? >-\n z﻿0\r\né",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 6)"
+  },
+  {
+   "block": ">a0x1F%YAML 1.1\n---truenull*a *,.",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 2)"
+  },
+  {
+   "block": "[a:\n\n  [t](./b.md)\n#c\n   ```\nb: c",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 4)"
+  },
+  {
+   "block": "a: |\n\n   See [g].\n\n  [g]: ./gone.md",
+   "refusal": "its YAML does not parse (BAD_INDENT at line 5)"
+  },
+  {
+   "block": "%YAML 1.2 # c\n%YA\nML 1.2 # c\n--- : 1",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 4)"
+  },
+  {
+   "block": "titl<<e: [unclosed\n  bad: 0x1F: \"x4:",
+   "refusal": "its YAML does not parse (MULTILINE_IMPLICIT_KEY at line 2)"
+  },
+  {
+   "block": "trueti,tle: [unclosed\n  bad|\n  : : :",
+   "refusal": "its YAML does not parse (MULTILINE_IMPLICIT_KEY at line 2)"
+  },
+  {
+   "block": "%YAML 1.1\n---\nk: 2001-12-14T21:59:43+",
+   "refusal": null
+  },
+  {
+   "block": "%YAML 1.1\n---\n2001-12-14T1:2:3: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": "a:  -\n    # indented comment rc/a.ts:1",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 2)"
+  },
+  {
+   "block": "%YAML 1.1\n---\n2001-12-14T21:59:: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": "a: \"\\0\\a\\b\\e\\f\\n\\r\\t{\\v\\N\\_\\L\\P\\ \"\\/\\\\\\\t\"",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 2)"
+  },
+  {
+   "block": "%YAML 1.1\n---\n2001-12-14T21:59:43.: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": "just a string\n\n\n    indented src/a.t...s:1",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": "title: Brac\nkets\n   ta!!strgs: [one,- two]",
+   "refusal": "its YAML does not parse (MULTILINE_IMPLICIT_KEY at line 3)"
+  },
+  {
+   "block": "%TAG !e! a b\n%TAG !e! a b\n--- !e!foo !!intx",
+   "refusal": "its YAML does not parse (BAD_DIRECTIVE at line 2)"
+  },
+  {
+   "block": ":\n - & x\n - * |+1\n\n  é\n:\n? : ''''\n - : a\n !",
+   "refusal": "its YAML does not parse (BAD_ALIAS at line 3)"
+  },
+  {
+   "block": "a: \"\\0\\a\\b\\e\\f\\n\\r\\t\\v\\N\\_L\\P\\ \\\"\\/\\...\\\\\t\"",
+   "refusal": "its YAML does not parse (BAD_DQ_ESCAPE at line 2)"
+  },
+  {
+   "block": "%YAML 1.1\n---\n2001-12-15T02:59:43.1Z: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": "%YAML 1.1\n---\n2001-12-14T21:59:43+12:: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": "%YAML 1.1\n---0x1F 1.01!!set%YAML 1.1\n---!!set",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 3)"
+  },
+  {
+   "block": "%YAML 1.1\n%YAML 1.1\n--- {1:0.5: a, 90.5: b\n? }",
+   "refusal": null
+  },
+  {
+   "block": "%YAML 1.1\n---\n2001-12-14 21:59:43.10 -5: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": "- a\n- b\n\n    # indented comment ésrc/a.tstrue:1",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": "%YAML 1.1\n---\n2001-12-14t21:59:43.10-05:00: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": ": |2\n  n\n:\n- :\n! -\n            - E\n            - !",
+   "refusal": "its YAML does not parse (DUPLICATE_KEY at line 4)"
+  },
+  {
+   "block": "%YAML 1.1\n%YAML 1.1\n--- {a: 1}\n...\n%YAML 1.1\n--- b>",
+   "refusal": "its YAML does not parse (MULTIPLE_DOCS at line 7)"
+  },
+  {
+   "block": "- *\n  - |2\n    😀\n   #\n  -\n    ? !!bool true\n   u\n !",
+   "refusal": "its YAML does not parse (BAD_ALIAS at line 2)"
+  },
+  {
+   "block": "%YAML 1.1\n---\n0777777777777777777777777777777: a\nb: c",
+   "refusal": null
+  },
+  {
+   "block": "%YAML 1.1\n---\n- {*a,\n # a:b,\n  -.inf: [\"a\\tb\" ,-.inf]}",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": "-\r: !!timestamp 2001-2-4\r\r\n-\r\r\n : |\r\r\n : >+\n  \r\r\n : ''<:",
+   "refusal": "its YAML does not parse (TAG_RESOLVE_FAILED at line 2)"
+  },
+  {
+   "block": "\r: [ {!!timestamp 2001-2-4: !t[\"\"\n.inf:\n- !!null\n>+\n \r\n<\r\n",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 2)"
+  },
+  {
+   "block": "-\n  - !!timestamp 2001-12--14\n- !!int 1\n- |+1\n    1e0\n    😀",
+   "refusal": "its YAML does not parse (TAG_RESOLVE_FAILED at line 3)"
+  },
+  {
+   "block": " - |+1\n\n -\n     : !!int 1\n     !\"\\t\"b\n  !!timestamp 2001-2-1",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 6)"
+  },
+  {
+   "block": "- &\n       - - é\n       - \"\\t\": ''''\n         & : !!null\n [,{a #",
+   "refusal": "its YAML does not parse (BAD_ALIAS at line 5)"
+  },
+  {
+   "block": "a: 1 # traili\"\\x4ng\nb: \"q\n\n    # indente\n    d comment src/a.ts:1",
+   "refusal": "its YAML does not parse (MISSING_CHAR at line 6)"
+  },
+  {
+   "block": "%YAML 1.1\n--- {2001-12-1 a, 2001-12: b}\n--- {2001-1 a, 2001-12: b}",
+   "refusal": "its YAML does not parse (MULTIPLE_DOCS at line 4)"
+  },
+  {
+   "block": "a: >-\n  more\n  folded\n\n   m\n   ore\n\n    # indented comment src/a.ts:1",
+   "refusal": null
+  },
+  {
+   "block": "%YAML 1.1\n---\n? 2001-12-14T21:59:43.1a\n: x\n? 2001-12-14T21:59:43.1a\n: y",
+   "refusal": "its YAML does not parse (DUPLICATE_KEY at line 6)"
+  },
+  {
+   "block": "- a\n- b\n  # indented comment src/as:1\n \n    # indented comment src/as:1",
+   "refusal": "it is not a YAML mapping"
+  },
+  {
+   "block": "%TAG !ex! tag:example.com,2000:\n%TAG  tag:example.com,2000:\n--- !e!%FF x",
+   "refusal": "its YAML does not parse (BAD_DIRECTIVE at line 3)"
+  },
+  {
+   "block": ": >+\n a\n:\n - !!bool true: .inf\n & !:\n            - \"\\t\"\n            - -.inf",
+   "refusal": "its YAML does not parse (DUPLICATE_KEY at line 4)"
+  },
+  {
+   "block": ": >+\n  .\n !!timestamp 2001-2-4:\n     - !!int 1\n     -\n ? - '''': -.inf\n    .inf",
+   "refusal": "its YAML does not parse (BAD_INDENT at line 4)"
+  },
+  {
+   "block": "- ''''\n    - \"\\t\"\n   - |2\n     x\n   -\n     !!int 1: ? T: > \n     !!timestamp 2001-2-4",
+   "refusal": "its YAML does not parse (BAD_INDENT at line 3)"
+  },
+  {
+   "block": ":\n :\n - > !\n:\n    -\n      ?\n      : :\n      !!timestamp 2001-2-4: |+1\n       -\n     & 1\n    -\n-",
+   "refusal": "its YAML does not parse (MULTILINE_IMPLICIT_KEY at line 4)"
+  },
+  {
+   "block": "%YAML 1.1\n:\n          ? !\n          : #\n          1e0: -.inf\n          0x1\n        - |\n        - !:\"\\t\": a\n e\n2020-1-1: .inf: '''s",
+   "refusal": "its YAML does not parse (DUPLICATE_KEY at line 7)"
+  },
+  {
+   "block": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: 1]",
+   "refusal": "its YAML does not parse (KEY_OVER_1024_CHARS at line 2)"
+  },
+  {
+   "block": "? \n:\n   -\n     xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx:\n       - 1.0\n   -\n     - !!timestamp 2001-12-14",
+   "refusal": null
+  },
+  {
+   "block": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx:\n  ? !!timestamp 2001-12-14\n  :\n    b: -.inf\n    a:\n      -\n         - a:b\n         - yes\n      a: |+1\n         !!str 1 # c # c\n  ? yes\n \n  : {-a: key} # c",
+   "refusal": "its YAML does not parse (BAD_INDENT at line 10)"
+  },
+  {
+   "block": "!!set <<:\n -.inf: !!omap [{!!bool true: !!timestamp 2001-12-14,\n  !!str 1} ,{}]\n  !!int 1:\n   - *b\n          - .inf\n          - &a x\n      :a: key\n  - {\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n:a: 1e0\n      :a:\n        \"a\\tb\": 1e0\n      !!binary aGk=: |+1\n          !t x\n      a:b:\n       ? *a",
+   "refusal": "its YAML does not parse (TAG_RESOLVE_FAILED at line 3)"
+  },
+  {
+   "block": "-\n      *b: &a x\n      \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\":\n          - .inf\n          -\n             0x1: !!binary aGk= # c\n            &a -a: \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\" # c\n- |2\n     !t x",
+   "refusal": "its YAML does not parse (UNEXPECTED_TOKEN at line 3)"
+  },
+  {
+   "block": "    \"a\":\n     !!timestamp 2001-12-14: |+1\n       - \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n     ?a: {a: é, 'a': !!bool true, \"a\": 😀}\n        ? xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n        :\n         :\n          'it''s': key\n          1e0: \"a\\tb\"\n             !!int 1: :a\n         -\n             - !!timestamp 2001-12-14\n             - a b\n    -\n            &a !t !!null: *a\n            -.inf:",
+   "refusal": "its YAML does not parse (DUPLICATE_KEY at line 5)"
+  }
+ ]
+}

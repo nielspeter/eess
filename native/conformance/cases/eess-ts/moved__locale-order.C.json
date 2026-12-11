@@ -1,0 +1,3752 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "../proto/conformance/record/moved/locale-order.test.ts",
+ "projects": {
+  "6acf8420c7877a23": {
+   "tsconfigPath": "/tmp/eess-locale-8HTGAq/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-8HTGAq/src/a/odd10.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/a/one10.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/a/two10.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/å/odd4.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/å/one4.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/å/two4.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ä/odd5.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ä/one5.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ä/two5.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/aa/odd2.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/aa/one2.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/aa/two2.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ab/odd3.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ab/one3.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ab/two3.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ae/odd11.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ae/one11.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ae/two11.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/æ/odd6.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/æ/one6.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/æ/two6.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/az/odd12.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/az/one12.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/az/two12.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/o/odd9.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/o/one9.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/o/two9.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ö/odd7.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ö/one7.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ö/two7.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ø/odd8.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ø/one8.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ø/two8.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ü/odd13.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ü/one13.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/ü/two13.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/v/odd15.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/v/one15.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/v/two15.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/w/odd16.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/w/one16.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/w/two16.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/y/odd14.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/y/one14.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/y/two14.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/z/odd1.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/z/one1.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/z/two1.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/zz/odd0.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-8HTGAq/src/zz/one0.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-8HTGAq/src/zz/two0.ts": "export function two() { this.doIt() }\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-8HTGAq/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "66966a38ff4cbc34": {
+   "tsconfigPath": "/tmp/eess-locale-cl1okl/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-cl1okl/src/c/odd10.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/c/one10.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/c/two10.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ç/odd9.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/ç/one9.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ç/two9.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/d/odd11.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/d/one11.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/d/two11.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/g/odd13.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/g/one13.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/g/two13.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ğ/odd12.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/ğ/one12.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ğ/two12.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/h/odd6.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/h/one6.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/h/two6.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/i/odd1.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/i/one1.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/i/two1.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/İ/odd8.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/İ/one8.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/İ/two8.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ib/odd2.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/ib/one2.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ib/two2.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/iz/odd4.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/iz/one4.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/iz/two4.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ı/odd0.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/ı/one0.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ı/two0.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ıb/odd3.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/ıb/one3.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ıb/two3.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ız/odd5.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/ız/one5.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ız/two5.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/j/odd7.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/j/one7.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/j/two7.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/s/odd15.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/s/one15.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/s/two15.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ş/odd14.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/ş/one14.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/ş/two14.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/t/odd16.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-cl1okl/src/t/one16.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-cl1okl/src/t/two16.ts": "export function two() { this.doIt() }\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-cl1okl/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "ecdd168bb6aa4bda": {
+   "tsconfigPath": "/tmp/eess-locale-FUf2wr/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-FUf2wr/src/a/odd12.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/a/one12.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/a/two12.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ä/odd0.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ä/one0.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ä/two0.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ae/odd1.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ae/one1.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ae/two1.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/af/odd2.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/af/one2.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/af/two2.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ö/odd3.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ö/one3.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ö/two3.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/oe/odd4.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/oe/one4.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/oe/two4.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/of/odd5.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/of/one5.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/of/two5.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ss/odd10.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ss/one10.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ss/two10.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ß/odd9.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ß/one9.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ß/two9.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/st/odd11.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/st/one11.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/st/two11.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ü/odd6.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ü/one6.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ü/two6.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ue/odd7.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ue/one7.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/ue/two7.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/uf/odd8.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/uf/one8.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/uf/two8.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/z/odd13.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-FUf2wr/src/z/one13.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-FUf2wr/src/z/two13.ts": "export function two() { this.doIt() }\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-FUf2wr/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "e60dd74e39d31d54": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/ab/odd0.ts",
+     "./src/ab/one0.ts",
+     "./src/ab/two0.ts",
+     "./src/Ab/odd1.ts",
+     "./src/Ab/one1.ts",
+     "./src/Ab/two1.ts",
+     "./src/AB/odd2.ts",
+     "./src/AB/one2.ts",
+     "./src/AB/two2.ts",
+     "./src/aB/odd3.ts",
+     "./src/aB/one3.ts",
+     "./src/aB/two3.ts",
+     "./src/b/odd4.ts",
+     "./src/b/one4.ts",
+     "./src/b/two4.ts",
+     "./src/B/odd5.ts",
+     "./src/B/one5.ts",
+     "./src/B/two5.ts",
+     "./src/å/odd6.ts",
+     "./src/å/one6.ts",
+     "./src/å/two6.ts",
+     "./src/Å/odd7.ts",
+     "./src/Å/one7.ts",
+     "./src/Å/two7.ts",
+     "./src/aa/odd8.ts",
+     "./src/aa/one8.ts",
+     "./src/aa/two8.ts",
+     "./src/Aa/odd9.ts",
+     "./src/Aa/one9.ts",
+     "./src/Aa/two9.ts",
+     "./src/AA/odd10.ts",
+     "./src/AA/one10.ts",
+     "./src/AA/two10.ts",
+     "./src/ı/odd11.ts",
+     "./src/ı/one11.ts",
+     "./src/ı/two11.ts",
+     "./src/I/odd12.ts",
+     "./src/I/one12.ts",
+     "./src/I/two12.ts",
+     "./src/i/odd13.ts",
+     "./src/i/one13.ts",
+     "./src/i/two13.ts",
+     "./src/İ/odd14.ts",
+     "./src/İ/one14.ts",
+     "./src/İ/two14.ts"
+    ]
+   },
+   "files": {
+    "/src/ab/odd0.ts": "export function odd() { this.skip() }",
+    "/src/ab/one0.ts": "export function one() { this.doIt() }",
+    "/src/ab/two0.ts": "export function two() { this.doIt() }",
+    "/src/Ab/odd1.ts": "export function odd() { this.skip() }",
+    "/src/Ab/one1.ts": "export function one() { this.doIt() }",
+    "/src/Ab/two1.ts": "export function two() { this.doIt() }",
+    "/src/AB/odd2.ts": "export function odd() { this.skip() }",
+    "/src/AB/one2.ts": "export function one() { this.doIt() }",
+    "/src/AB/two2.ts": "export function two() { this.doIt() }",
+    "/src/aB/odd3.ts": "export function odd() { this.skip() }",
+    "/src/aB/one3.ts": "export function one() { this.doIt() }",
+    "/src/aB/two3.ts": "export function two() { this.doIt() }",
+    "/src/b/odd4.ts": "export function odd() { this.skip() }",
+    "/src/b/one4.ts": "export function one() { this.doIt() }",
+    "/src/b/two4.ts": "export function two() { this.doIt() }",
+    "/src/B/odd5.ts": "export function odd() { this.skip() }",
+    "/src/B/one5.ts": "export function one() { this.doIt() }",
+    "/src/B/two5.ts": "export function two() { this.doIt() }",
+    "/src/å/odd6.ts": "export function odd() { this.skip() }",
+    "/src/å/one6.ts": "export function one() { this.doIt() }",
+    "/src/å/two6.ts": "export function two() { this.doIt() }",
+    "/src/Å/odd7.ts": "export function odd() { this.skip() }",
+    "/src/Å/one7.ts": "export function one() { this.doIt() }",
+    "/src/Å/two7.ts": "export function two() { this.doIt() }",
+    "/src/aa/odd8.ts": "export function odd() { this.skip() }",
+    "/src/aa/one8.ts": "export function one() { this.doIt() }",
+    "/src/aa/two8.ts": "export function two() { this.doIt() }",
+    "/src/Aa/odd9.ts": "export function odd() { this.skip() }",
+    "/src/Aa/one9.ts": "export function one() { this.doIt() }",
+    "/src/Aa/two9.ts": "export function two() { this.doIt() }",
+    "/src/AA/odd10.ts": "export function odd() { this.skip() }",
+    "/src/AA/one10.ts": "export function one() { this.doIt() }",
+    "/src/AA/two10.ts": "export function two() { this.doIt() }",
+    "/src/ı/odd11.ts": "export function odd() { this.skip() }",
+    "/src/ı/one11.ts": "export function one() { this.doIt() }",
+    "/src/ı/two11.ts": "export function two() { this.doIt() }",
+    "/src/I/odd12.ts": "export function odd() { this.skip() }",
+    "/src/I/one12.ts": "export function one() { this.doIt() }",
+    "/src/I/two12.ts": "export function two() { this.doIt() }",
+    "/src/i/odd13.ts": "export function odd() { this.skip() }",
+    "/src/i/one13.ts": "export function one() { this.doIt() }",
+    "/src/i/two13.ts": "export function two() { this.doIt() }",
+    "/src/İ/odd14.ts": "export function odd() { this.skip() }",
+    "/src/İ/one14.ts": "export function one() { this.doIt() }",
+    "/src/İ/two14.ts": "export function two() { this.doIt() }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ee14ac9b286d065b": {
+   "tsconfigPath": "/tmp/eess-locale-Tro0YQ/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-Tro0YQ/src/_x/odd8.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/_x/one8.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/_x/two8.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/-x/odd9.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/-x/one9.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/-x/two9.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/(x)/odd14.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/(x)/one14.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/(x)/two14.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/@x/odd15.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/@x/one15.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/@x/two15.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/1/odd11.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/1/one11.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/1/two11.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/10/odd12.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/10/one12.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/10/two12.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/9/odd13.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/9/one13.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/9/two13.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a b/odd5.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a b/one5.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a b/two5.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a_b/odd4.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a_b/one4.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a_b/two4.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a-b/odd3.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a-b/one3.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a-b/two3.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a.b/odd6.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a.b/one6.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a.b/two6.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a1/odd0.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a1/one0.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a1/two0.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a10/odd1.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a10/one1.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a10/two1.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a2/odd2.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a2/one2.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/a2/two2.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/ab/odd7.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/ab/one7.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/ab/two7.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/x/odd10.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/x/one10.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/x/two10.ts": "export function two() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/x~/odd16.ts": "export function odd() { this.skip() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/x~/one16.ts": "export function one() { this.doIt() }\n",
+    "/tmp/eess-locale-Tro0YQ/src/x~/two16.ts": "export function two() { this.doIt() }\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-Tro0YQ/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "f3320646dbecc0c7": {
+   "tsconfigPath": "/tmp/eess-locale-vPPD89/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-vPPD89/src/axes.ts": "export function first(): void {\n  pick(\"aa\")\n  pick(\"å\")\n  pick(\"z\")\n}\nexport function second(): void {\n  pick(\"p1\")\n  pick(\"p2\")\n  pick(\"p3\")\n}\ndeclare function pick(x: string): void\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-vPPD89/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "4a06774605b08453": {
+   "tsconfigPath": "/tmp/eess-locale-f4qbt6/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-f4qbt6/src/axes.ts": "export function first(): void {\n  pick(\"z\")\n  pick(\"ö\")\n  pick(\"ä\")\n}\nexport function second(): void {\n  pick(\"p1\")\n  pick(\"p2\")\n  pick(\"p3\")\n}\ndeclare function pick(x: string): void\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-f4qbt6/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "d072e7314d29b0ec": {
+   "tsconfigPath": "/tmp/eess-locale-O6BnOJ/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-O6BnOJ/src/axes.ts": "export function first(): void {\n  pick(\"ib\")\n  pick(\"ıa\")\n  pick(\"h\")\n}\nexport function second(): void {\n  pick(\"p1\")\n  pick(\"p2\")\n  pick(\"p3\")\n}\ndeclare function pick(x: string): void\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-O6BnOJ/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "1989be0590e88114": {
+   "tsconfigPath": "/tmp/eess-locale-Vg2iQf/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-Vg2iQf/src/axes.ts": "export function first(): void {\n  pick(\"Ab\")\n  pick(\"ab\")\n  pick(\"AB\")\n}\nexport function second(): void {\n  pick(\"p1\")\n  pick(\"p2\")\n  pick(\"p3\")\n}\ndeclare function pick(x: string): void\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-Vg2iQf/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "cfc216282e4325da": {
+   "tsconfigPath": "/tmp/eess-locale-fx2elV/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-fx2elV/src/axes.ts": "export function first(): void {\n  pick(\"a10\")\n  pick(\"a-b\")\n  pick(\"a2\")\n}\nexport function second(): void {\n  pick(\"p1\")\n  pick(\"p2\")\n  pick(\"p3\")\n}\ndeclare function pick(x: string): void\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-fx2elV/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "cb31ece06a472ecb": {
+   "tsconfigPath": "/tmp/eess-locale-Ps4GG2/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-locale-Ps4GG2/src/axes.ts": "export function first(): void {\n  pick(\"ö\")\n  pick(\"aa\")\n  pick(\"z\")\n  pick(\"å\")\n  pick(\"ä\")\n  pick(\"y\")\n}\nexport function second(): void {\n  pick(\"p1\")\n  pick(\"p2\")\n  pick(\"p3\")\n  pick(\"p4\")\n  pick(\"p5\")\n  pick(\"p6\")\n}\ndeclare function pick(x: string): void\n"
+   },
+   "extra": {
+    "/tmp/eess-locale-Ps4GG2/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "bc2a8aa45717",
+   "tests": [
+    "groupByFolder() folder order under the default locale > the Nordic letters: aa, å, ä, ö, æ, ø against z"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-8HTGAq/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.doIt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "groupByFolder",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6acf8420c7877a23",
+     "sourceFiles": 51
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd10.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/a/odd10.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/a use call to 'this.doIt', but odd10.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd4.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/å/odd4.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/å use call to 'this.doIt', but odd4.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd5.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/ä/odd5.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/ä use call to 'this.doIt', but odd5.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd2.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/aa/odd2.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/aa use call to 'this.doIt', but odd2.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd3.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/ab/odd3.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/ab use call to 'this.doIt', but odd3.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd11.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/ae/odd11.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/ae use call to 'this.doIt', but odd11.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd6.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/æ/odd6.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/æ use call to 'this.doIt', but odd6.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd12.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/az/odd12.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/az use call to 'this.doIt', but odd12.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd9.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/o/odd9.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/o use call to 'this.doIt', but odd9.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd7.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/ö/odd7.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/ö use call to 'this.doIt', but odd7.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd8.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/ø/odd8.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/ø use call to 'this.doIt', but odd8.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd13.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/ü/odd13.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/ü use call to 'this.doIt', but odd13.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd15.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/v/odd15.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/v use call to 'this.doIt', but odd15.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd16.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/w/odd16.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/w use call to 'this.doIt', but odd16.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd14.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/y/odd14.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/y use call to 'this.doIt', but odd14.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd1.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/z/odd1.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/z use call to 'this.doIt', but odd1.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd0.ts",
+     "file": "/tmp/eess-locale-8HTGAq/src/zz/odd0.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-8HTGAq/src/zz use call to 'this.doIt', but odd0.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 51,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/a/odd10.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/å/odd4.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/ä/odd5.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/aa/odd2.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/ab/odd3.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/ae/odd11.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/æ/odd6.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/az/odd12.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/o/odd9.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/ö/odd7.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/ø/odd8.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/ü/odd13.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/v/odd15.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/w/odd16.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/y/odd14.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/z/odd1.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-8HTGAq/src/zz/odd0.ts::call to 'this.doIt'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "groupByFolder() folder order under the default locale > the Nordic letters: aa, å, ä, ö, æ, ø against z"
+     ],
+     "executions": 1,
+     "byTest": {
+      "groupByFolder() folder order under the default locale > the Nordic letters: aa, å, ä, ö, æ, ø against z": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "22905c47ee28",
+   "tests": [
+    "groupByFolder() folder order under the default locale > the dotted and dotless i"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-cl1okl/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.doIt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "groupByFolder",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "66966a38ff4cbc34",
+     "sourceFiles": 51
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd10.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/c/odd10.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/c use call to 'this.doIt', but odd10.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd9.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/ç/odd9.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/ç use call to 'this.doIt', but odd9.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd11.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/d/odd11.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/d use call to 'this.doIt', but odd11.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd13.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/g/odd13.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/g use call to 'this.doIt', but odd13.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd12.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/ğ/odd12.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/ğ use call to 'this.doIt', but odd12.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd6.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/h/odd6.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/h use call to 'this.doIt', but odd6.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd1.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/i/odd1.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/i use call to 'this.doIt', but odd1.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd8.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/İ/odd8.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/İ use call to 'this.doIt', but odd8.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd2.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/ib/odd2.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/ib use call to 'this.doIt', but odd2.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd4.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/iz/odd4.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/iz use call to 'this.doIt', but odd4.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd0.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/ı/odd0.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/ı use call to 'this.doIt', but odd0.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd3.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/ıb/odd3.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/ıb use call to 'this.doIt', but odd3.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd5.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/ız/odd5.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/ız use call to 'this.doIt', but odd5.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd7.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/j/odd7.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/j use call to 'this.doIt', but odd7.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd15.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/s/odd15.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/s use call to 'this.doIt', but odd15.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd14.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/ş/odd14.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/ş use call to 'this.doIt', but odd14.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd16.ts",
+     "file": "/tmp/eess-locale-cl1okl/src/t/odd16.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-cl1okl/src/t use call to 'this.doIt', but odd16.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 51,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/c/odd10.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/ç/odd9.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/d/odd11.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/g/odd13.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/ğ/odd12.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/h/odd6.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/i/odd1.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/İ/odd8.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/ib/odd2.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/iz/odd4.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/ı/odd0.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/ıb/odd3.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/ız/odd5.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/j/odd7.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/s/odd15.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/ş/odd14.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-cl1okl/src/t/odd16.ts::call to 'this.doIt'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "groupByFolder() folder order under the default locale > the dotted and dotless i"
+     ],
+     "executions": 1,
+     "byTest": {
+      "groupByFolder() folder order under the default locale > the dotted and dotless i": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ce32d38939d2",
+   "tests": [
+    "groupByFolder() folder order under the default locale > German: umlauts against their spellings, ß"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-FUf2wr/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.doIt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "groupByFolder",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ecdd168bb6aa4bda",
+     "sourceFiles": 42
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd12.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/a/odd12.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/a use call to 'this.doIt', but odd12.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd0.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/ä/odd0.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/ä use call to 'this.doIt', but odd0.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd1.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/ae/odd1.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/ae use call to 'this.doIt', but odd1.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd2.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/af/odd2.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/af use call to 'this.doIt', but odd2.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd3.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/ö/odd3.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/ö use call to 'this.doIt', but odd3.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd4.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/oe/odd4.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/oe use call to 'this.doIt', but odd4.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd5.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/of/odd5.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/of use call to 'this.doIt', but odd5.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd10.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/ss/odd10.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/ss use call to 'this.doIt', but odd10.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd9.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/ß/odd9.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/ß use call to 'this.doIt', but odd9.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd11.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/st/odd11.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/st use call to 'this.doIt', but odd11.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd6.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/ü/odd6.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/ü use call to 'this.doIt', but odd6.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd7.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/ue/odd7.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/ue use call to 'this.doIt', but odd7.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd8.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/uf/odd8.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/uf use call to 'this.doIt', but odd8.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd13.ts",
+     "file": "/tmp/eess-locale-FUf2wr/src/z/odd13.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-FUf2wr/src/z use call to 'this.doIt', but odd13.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 42,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/a/odd12.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/ä/odd0.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/ae/odd1.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/af/odd2.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/ö/odd3.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/oe/odd4.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/of/odd5.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/ss/odd10.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/ß/odd9.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/st/odd11.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/ü/odd6.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/ue/odd7.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/uf/odd8.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-FUf2wr/src/z/odd13.ts::call to 'this.doIt'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "groupByFolder() folder order under the default locale > German: umlauts against their spellings, ß"
+     ],
+     "executions": 1,
+     "byTest": {
+      "groupByFolder() folder order under the default locale > German: umlauts against their spellings, ß": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9313826d7344",
+   "tests": [
+    "groupByFolder() folder order under the default locale > case, in memory"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.doIt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "groupByFolder",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e60dd74e39d31d54",
+     "sourceFiles": 45
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd6.ts",
+     "file": "/src/å/odd6.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/å use call to 'this.doIt', but odd6.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd7.ts",
+     "file": "/src/Å/odd7.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/Å use call to 'this.doIt', but odd7.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd8.ts",
+     "file": "/src/aa/odd8.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/aa use call to 'this.doIt', but odd8.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd9.ts",
+     "file": "/src/Aa/odd9.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/Aa use call to 'this.doIt', but odd9.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd10.ts",
+     "file": "/src/AA/odd10.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/AA use call to 'this.doIt', but odd10.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd0.ts",
+     "file": "/src/ab/odd0.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/ab use call to 'this.doIt', but odd0.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd3.ts",
+     "file": "/src/aB/odd3.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/aB use call to 'this.doIt', but odd3.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd1.ts",
+     "file": "/src/Ab/odd1.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/Ab use call to 'this.doIt', but odd1.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd2.ts",
+     "file": "/src/AB/odd2.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/AB use call to 'this.doIt', but odd2.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd4.ts",
+     "file": "/src/b/odd4.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/b use call to 'this.doIt', but odd4.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd5.ts",
+     "file": "/src/B/odd5.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/B use call to 'this.doIt', but odd5.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd13.ts",
+     "file": "/src/i/odd13.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/i use call to 'this.doIt', but odd13.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd12.ts",
+     "file": "/src/I/odd12.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/I use call to 'this.doIt', but odd12.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd14.ts",
+     "file": "/src/İ/odd14.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/İ use call to 'this.doIt', but odd14.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd11.ts",
+     "file": "/src/ı/odd11.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/ı use call to 'this.doIt', but odd11.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 45,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "inconsistent-sibling::/src/å/odd6.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/Å/odd7.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/aa/odd8.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/Aa/odd9.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/AA/odd10.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/ab/odd0.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/aB/odd3.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/Ab/odd1.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/AB/odd2.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/b/odd4.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/B/odd5.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/i/odd13.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/I/odd12.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/İ/odd14.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/ı/odd11.ts::call to 'this.doIt'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "groupByFolder() folder order under the default locale > case, in memory"
+     ],
+     "executions": 1,
+     "byTest": {
+      "groupByFolder() folder order under the default locale > case, in memory": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0352d39e4ee5",
+   "tests": [
+    "groupByFolder() folder order under the default locale > digits and punctuation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-Tro0YQ/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.doIt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "groupByFolder",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ee14ac9b286d065b",
+     "sourceFiles": 51
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd8.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/_x/odd8.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/_x use call to 'this.doIt', but odd8.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd9.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/-x/odd9.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/-x use call to 'this.doIt', but odd9.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd14.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/(x)/odd14.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/(x) use call to 'this.doIt', but odd14.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd15.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/@x/odd15.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/@x use call to 'this.doIt', but odd15.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd11.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/1/odd11.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/1 use call to 'this.doIt', but odd11.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd12.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/10/odd12.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/10 use call to 'this.doIt', but odd12.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd13.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/9/odd13.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/9 use call to 'this.doIt', but odd13.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd5.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/a b/odd5.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/a b use call to 'this.doIt', but odd5.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd4.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/a_b/odd4.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/a_b use call to 'this.doIt', but odd4.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd3.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/a-b/odd3.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/a-b use call to 'this.doIt', but odd3.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd6.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/a.b/odd6.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/a.b use call to 'this.doIt', but odd6.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd0.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/a1/odd0.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/a1 use call to 'this.doIt', but odd0.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd1.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/a10/odd1.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/a10 use call to 'this.doIt', but odd1.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd2.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/a2/odd2.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/a2 use call to 'this.doIt', but odd2.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd7.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/ab/odd7.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/ab use call to 'this.doIt', but odd7.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd10.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/x/odd10.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/x use call to 'this.doIt', but odd10.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odd16.ts",
+     "file": "/tmp/eess-locale-Tro0YQ/src/x~/odd16.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /tmp/eess-locale-Tro0YQ/src/x~ use call to 'this.doIt', but odd16.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 51,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/_x/odd8.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/-x/odd9.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/(x)/odd14.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/@x/odd15.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/1/odd11.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/10/odd12.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/9/odd13.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/a b/odd5.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/a_b/odd4.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/a-b/odd3.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/a.b/odd6.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/a1/odd0.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/a10/odd1.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/a2/odd2.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/ab/odd7.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/x/odd10.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/tmp/eess-locale-Tro0YQ/src/x~/odd16.ts::call to 'this.doIt'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "groupByFolder() folder order under the default locale > digits and punctuation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "groupByFolder() folder order under the default locale > digits and punctuation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5b92cb86a7af",
+   "tests": [
+    "duplicateBodies axis order under the default locale > aa, å and z"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-vPPD89/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f3320646dbecc0c7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 3, minDistinctVocabulary >= 0)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "first",
+     "file": "/tmp/eess-locale-vPPD89/src/axes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "first (/tmp/eess-locale-vPPD89/src/axes.ts:1) is 100% similar to second (/tmp/eess-locale-vPPD89/src/axes.ts:6) — 3 varying axes: \"å\" -> \"p2\", \"aa\" -> \"p1\", \"z\" -> \"p3\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "duplicate-pair::/tmp/eess-locale-vPPD89/src/axes.ts#first::/tmp/eess-locale-vPPD89/src/axes.ts#second"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "duplicateBodies axis order under the default locale > aa, å and z"
+     ],
+     "executions": 1,
+     "byTest": {
+      "duplicateBodies axis order under the default locale > aa, å and z": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5107566b04f2",
+   "tests": [
+    "duplicateBodies axis order under the default locale > ä, ö and z"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-f4qbt6/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4a06774605b08453",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 3, minDistinctVocabulary >= 0)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "first",
+     "file": "/tmp/eess-locale-f4qbt6/src/axes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "first (/tmp/eess-locale-f4qbt6/src/axes.ts:1) is 100% similar to second (/tmp/eess-locale-f4qbt6/src/axes.ts:6) — 3 varying axes: \"ä\" -> \"p3\", \"ö\" -> \"p2\", \"z\" -> \"p1\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "duplicate-pair::/tmp/eess-locale-f4qbt6/src/axes.ts#first::/tmp/eess-locale-f4qbt6/src/axes.ts#second"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "duplicateBodies axis order under the default locale > ä, ö and z"
+     ],
+     "executions": 1,
+     "byTest": {
+      "duplicateBodies axis order under the default locale > ä, ö and z": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "379a1245866b",
+   "tests": [
+    "duplicateBodies axis order under the default locale > the dotted and dotless i"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-O6BnOJ/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d072e7314d29b0ec",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 3, minDistinctVocabulary >= 0)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "first",
+     "file": "/tmp/eess-locale-O6BnOJ/src/axes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "first (/tmp/eess-locale-O6BnOJ/src/axes.ts:1) is 100% similar to second (/tmp/eess-locale-O6BnOJ/src/axes.ts:6) — 3 varying axes: \"h\" -> \"p3\", \"ib\" -> \"p1\", \"ıa\" -> \"p2\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "duplicate-pair::/tmp/eess-locale-O6BnOJ/src/axes.ts#first::/tmp/eess-locale-O6BnOJ/src/axes.ts#second"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "duplicateBodies axis order under the default locale > the dotted and dotless i"
+     ],
+     "executions": 1,
+     "byTest": {
+      "duplicateBodies axis order under the default locale > the dotted and dotless i": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "98c8801bb95d",
+   "tests": [
+    "duplicateBodies axis order under the default locale > case"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-Vg2iQf/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1989be0590e88114",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 3, minDistinctVocabulary >= 0)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "first",
+     "file": "/tmp/eess-locale-Vg2iQf/src/axes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "first (/tmp/eess-locale-Vg2iQf/src/axes.ts:1) is 100% similar to second (/tmp/eess-locale-Vg2iQf/src/axes.ts:6) — 3 varying axes: \"ab\" -> \"p2\", \"Ab\" -> \"p1\", \"AB\" -> \"p3\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "duplicate-pair::/tmp/eess-locale-Vg2iQf/src/axes.ts#first::/tmp/eess-locale-Vg2iQf/src/axes.ts#second"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "duplicateBodies axis order under the default locale > case"
+     ],
+     "executions": 1,
+     "byTest": {
+      "duplicateBodies axis order under the default locale > case": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c06a209d3d2c",
+   "tests": [
+    "duplicateBodies axis order under the default locale > digits and punctuation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-fx2elV/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cfc216282e4325da",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 3, minDistinctVocabulary >= 0)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "first",
+     "file": "/tmp/eess-locale-fx2elV/src/axes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "first (/tmp/eess-locale-fx2elV/src/axes.ts:1) is 100% similar to second (/tmp/eess-locale-fx2elV/src/axes.ts:6) — 3 varying axes: \"a-b\" -> \"p2\", \"a10\" -> \"p1\", \"a2\" -> \"p3\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "duplicate-pair::/tmp/eess-locale-fx2elV/src/axes.ts#first::/tmp/eess-locale-fx2elV/src/axes.ts#second"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "duplicateBodies axis order under the default locale > digits and punctuation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "duplicateBodies axis order under the default locale > digits and punctuation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "378b4333c08f",
+   "tests": [
+    "duplicateBodies axis order under the default locale > more axes than shown: which three come first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-locale-Ps4GG2/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cb31ece06a472ecb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 3, minDistinctVocabulary >= 0)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "first",
+     "file": "/tmp/eess-locale-Ps4GG2/src/axes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "first (/tmp/eess-locale-Ps4GG2/src/axes.ts:1) is 100% similar to second (/tmp/eess-locale-Ps4GG2/src/axes.ts:9) — 6 varying axes: \"å\" -> \"p4\", \"ä\" -> \"p5\", \"aa\" -> \"p2\", +3 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "env": {
+    "LANG": "C"
+   },
+   "identities": [
+    "duplicate-pair::/tmp/eess-locale-Ps4GG2/src/axes.ts#first::/tmp/eess-locale-Ps4GG2/src/axes.ts#second"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "duplicateBodies axis order under the default locale > more axes than shown: which three come first"
+     ],
+     "executions": 1,
+     "byTest": {
+      "duplicateBodies axis order under the default locale > more axes than shown: which three come first": 1
+     }
+    }
+   ]
+  }
+ ]
+}

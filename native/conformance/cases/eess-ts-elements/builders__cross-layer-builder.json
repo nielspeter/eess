@@ -1,0 +1,78 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/cross-layer-builder.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "8ec8e929c289",
+   "tests": [
+    "empty layer > haveMatchingCounterpart fails when the left layer matched zero files (was a vacuous green)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMatchingCounterpart",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [],
+   "context": {
+    "rule": "test",
+    "layers": [
+     {
+      "name": "empty",
+      "pattern": "**/does-not-exist/**",
+      "files": []
+     },
+     {
+      "name": "schemas",
+      "pattern": "**/schemas/**",
+      "files": []
+     }
+    ]
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "empty",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "Layer \"empty\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+      "because": null,
+      "suggestion": "Fix the .layer(\"empty\", \"**/does-not-exist/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test",
+      "ruleId": null,
+      "element": "schemas",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "Layer \"schemas\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+      "because": null,
+      "suggestion": "Fix the .layer(\"schemas\", \"**/schemas/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

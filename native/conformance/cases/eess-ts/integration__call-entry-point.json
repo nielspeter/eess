@@ -1,0 +1,2741 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/call-entry-point.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "175c9cc18c5c",
+   "tests": [
+    "calls() entry point — end-to-end > Express route patterns > detects route handlers missing handleError()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post|put|delete)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/express-routes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "handleError"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "unhandled errors crash the server"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post|put|delete)$/ and reside in file matching \"**/express-routes.ts\" should have callback containing call to 'handleError'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "line": 26,
+     "kind": "violation",
+     "message": "app.post does not have a callback containing call to 'handleError'",
+     "because": "unhandled errors crash the server",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that on object 'app' and with method matching /^(get|post|put|delete)$/ and reside in file matching \"**/express-routes.ts\" should have callback containing call to 'handleError'\n\n  app.post does not have a callback containing call to 'handleError'\n  tests/fixtures/calls/src/express-routes.ts:26 — app.post\n  Why: unhandled errors crash the server\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that on object 'app' and with method matching /^(get|post|put|delete)$/ and reside in file matching \"**/express-routes.ts\" should have callback containing call to 'handleError'\n\n  app.post does not have a callback containing call to 'handleError'\n  tests/fixtures/calls/src/express-routes.ts:26 — app.post\n  Why: unhandled errors crash the server\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > Express route patterns > detects route handlers missing handleError()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > Express route patterns > detects route handlers missing handleError()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "93b4bfd31f60",
+   "tests": [
+    "calls() entry point — end-to-end > Express route patterns > all routes with /api/admin/** must call authenticate()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post|put|delete)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/api/admin/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "authenticate"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls() entry point — end-to-end > Express route patterns > all routes with /api/admin/** must call authenticate()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > Express route patterns > all routes with /api/admin/** must call authenticate()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "33f67c68e742",
+   "tests": [
+    "calls() entry point — end-to-end > Express route patterns > app.use() calls are selectable separately from routes"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/express-routes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method 'use' and reside in file matching \"**/express-routes.ts\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.use",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "line": 38,
+     "kind": "violation",
+     "message": "app.use should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method 'use' and reside in file matching \"**/express-routes.ts\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.use",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "line": 39,
+     "kind": "violation",
+     "message": "app.use should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    null,
+    "app.use::app.use should not exist#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that on object 'app' and with method 'use' and reside in file matching \"**/express-routes.ts\" should not exist\n\n  app.use should not exist\n  tests/fixtures/calls/src/express-routes.ts:38 — app.use\n\nArchitecture Violation [2 of 2]\n\n  Rule: that on object 'app' and with method 'use' and reside in file matching \"**/express-routes.ts\" should not exist\n\n  app.use should not exist\n  tests/fixtures/calls/src/express-routes.ts:39 — app.use\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that on object 'app' and with method 'use' and reside in file matching \"**/express-routes.ts\" should not exist\n\n  app.use should not exist\n  tests/fixtures/calls/src/express-routes.ts:38 — app.use\n\nArchitecture Violation [2 of 2]\n\n  Rule: that on object 'app' and with method 'use' and reside in file matching \"**/express-routes.ts\" should not exist\n\n  app.use should not exist\n  tests/fixtures/calls/src/express-routes.ts:39 — app.use\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > Express route patterns > app.use() calls are selectable separately from routes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > Express route patterns > app.use() calls are selectable separately from routes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9d6132832966",
+   "tests": [
+    "calls() entry point — end-to-end > framework-agnostic patterns > works with bare function calls (not method calls)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "handleError"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/bare-calls.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'handleError' and reside in file matching \"**/bare-calls.ts\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "handleError",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/bare-calls.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "handleError should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that with method 'handleError' and reside in file matching \"**/bare-calls.ts\" should not exist\n\n  handleError should not exist\n  tests/fixtures/calls/src/bare-calls.ts:6 — handleError\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that with method 'handleError' and reside in file matching \"**/bare-calls.ts\" should not exist\n\n  handleError should not exist\n  tests/fixtures/calls/src/bare-calls.ts:6 — handleError\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > framework-agnostic patterns > works with bare function calls (not method calls)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > framework-agnostic patterns > works with bare function calls (not method calls)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6bca4885603b",
+   "tests": [
+    "calls() entry point — end-to-end > framework-agnostic patterns > works with function expression callbacks"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "router"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "post"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nested-callbacks.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "validateInput"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls() entry point — end-to-end > framework-agnostic patterns > works with function expression callbacks"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > framework-agnostic patterns > works with function expression callbacks": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "61fc7d6863dc",
+   "tests": [
+    "calls() entry point — end-to-end > real-world rule patterns from spec > routes.should().haveCallbackContaining(call(\"handleError\"))"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post|put|delete|patch)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/express-routes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "handleError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post|put|delete|patch)$/ and reside in file matching \"**/express-routes.ts\" should have callback containing call to 'handleError'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "line": 26,
+     "kind": "violation",
+     "message": "app.post does not have a callback containing call to 'handleError'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that on object 'app' and with method matching /^(get|post|put|delete|patch)$/ and reside in file matching \"**/express-routes.ts\" should have callback containing call to 'handleError'\n\n  app.post does not have a callback containing call to 'handleError'\n  tests/fixtures/calls/src/express-routes.ts:26 — app.post\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that on object 'app' and with method matching /^(get|post|put|delete|patch)$/ and reside in file matching \"**/express-routes.ts\" should have callback containing call to 'handleError'\n\n  app.post does not have a callback containing call to 'handleError'\n  tests/fixtures/calls/src/express-routes.ts:26 — app.post\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > real-world rule patterns from spec > routes.should().haveCallbackContaining(call(\"handleError\"))"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > real-world rule patterns from spec > routes.should().haveCallbackContaining(call(\"handleError\"))": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "deb8579583cd",
+   "tests": [
+    "calls() entry point — end-to-end > real-world rule patterns from spec > routes.should().haveCallbackContaining(call(\"normalizePagination\")) for specific GET"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "get"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/api/users"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "normalizePagination"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls() entry point — end-to-end > real-world rule patterns from spec > routes.should().haveCallbackContaining(call(\"normalizePagination\")) for specific GET"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > real-world rule patterns from spec > routes.should().haveCallbackContaining(call(\"normalizePagination\")) for specific GET": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1f28f71f54d9",
+   "tests": [
+    "calls() entry point — end-to-end > real-world rule patterns from spec > calls(p).that().onObject(\"db\").should().notExist() in route files"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "db"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/express-routes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls() entry point — end-to-end > real-world rule patterns from spec > calls(p).that().onObject(\"db\").should().notExist() in route files"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > real-world rule patterns from spec > calls(p).that().onObject(\"db\").should().notExist() in route files": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b860a85726c2",
+   "tests": [
+    "calls() entry point — end-to-end > argument property conditions (plan 0034) > Fastify schema enforcement: all route handlers must have schema"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/route-options.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveArgumentWithProperty",
+      "args": [
+       "schema"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with property \"schema\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "line": 31,
+     "kind": "violation",
+     "message": "app.get has no argument with properties \"schema\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with property \"schema\"\n\n  app.get has no argument with properties \"schema\"\n  tests/fixtures/calls/src/route-options.ts:31 — app.get\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with property \"schema\"\n\n  app.get has no argument with properties \"schema\"\n  tests/fixtures/calls/src/route-options.ts:31 — app.get\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > argument property conditions (plan 0034) > Fastify schema enforcement: all route handlers must have schema"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > argument property conditions (plan 0034) > Fastify schema enforcement: all route handlers must have schema": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "465b7e56f948",
+   "tests": [
+    "calls() entry point — end-to-end > argument property conditions (plan 0034) > multiple required properties: schema + preHandler"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/route-options.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveArgumentWithProperty",
+      "args": [
+       "schema",
+       "preHandler"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with properties \"schema\", \"preHandler\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "line": 22,
+     "kind": "violation",
+     "message": "app.post has no argument with properties \"schema\", \"preHandler\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with properties \"schema\", \"preHandler\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "line": 31,
+     "kind": "violation",
+     "message": "app.get has no argument with properties \"schema\", \"preHandler\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with properties \"schema\", \"preHandler\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "line": 44,
+     "kind": "violation",
+     "message": "app.get has no argument with properties \"schema\", \"preHandler\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    null,
+    null,
+    "app.get::app.get has no argument with properties \"schema\", \"preHandler\"#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with properties \"schema\", \"preHandler\"\n\n  app.post has no argument with properties \"schema\", \"preHandler\"\n  tests/fixtures/calls/src/route-options.ts:22 — app.post\n\nArchitecture Violation [2 of 3]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with properties \"schema\", \"preHandler\"\n\n  app.get has no argument with properties \"schema\", \"preHandler\"\n  tests/fixtures/calls/src/route-options.ts:31 — app.get\n\nArchitecture Violation [3 of 3]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with properties \"schema\", \"preHandler\"\n\n  app.get has no argument with properties \"schema\", \"preHandler\"\n  tests/fixtures/calls/src/route-options.ts:44 — app.get\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with properties \"schema\", \"preHandler\"\n\n  app.post has no argument with properties \"schema\", \"preHandler\"\n  tests/fixtures/calls/src/route-options.ts:22 — app.post\n\nArchitecture Violation [2 of 3]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with properties \"schema\", \"preHandler\"\n\n  app.get has no argument with properties \"schema\", \"preHandler\"\n  tests/fixtures/calls/src/route-options.ts:31 — app.get\n\nArchitecture Violation [3 of 3]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/route-options.ts\" should have argument with properties \"schema\", \"preHandler\"\n\n  app.get has no argument with properties \"schema\", \"preHandler\"\n  tests/fixtures/calls/src/route-options.ts:44 — app.get\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > argument property conditions (plan 0034) > multiple required properties: schema + preHandler"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > argument property conditions (plan 0034) > multiple required properties: schema + preHandler": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cf30fc6041c6",
+   "tests": [
+    "calls() entry point — end-to-end > argument property conditions (plan 0034) > compose with withStringArg: only specific routes need schema"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/users"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/route-options.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveArgumentWithProperty",
+      "args": [
+       "schema"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls() entry point — end-to-end > argument property conditions (plan 0034) > compose with withStringArg: only specific routes need schema"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > argument property conditions (plan 0034) > compose with withStringArg: only specific routes need schema": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d9517bb6c0c0",
+   "tests": [
+    "calls() entry point — end-to-end > argument property conditions (plan 0034) > notHaveArgumentWithProperty detects forbidden property"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/route-options.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentWithProperty",
+      "args": [
+       "deprecated"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and reside in file matching \"**/route-options.ts\" should not have argument with property \"deprecated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "line": 44,
+     "kind": "violation",
+     "message": "app.get argument has forbidden property \"deprecated\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that on object 'app' and reside in file matching \"**/route-options.ts\" should not have argument with property \"deprecated\"\n\n  app.get argument has forbidden property \"deprecated\"\n  tests/fixtures/calls/src/route-options.ts:44 — app.get\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that on object 'app' and reside in file matching \"**/route-options.ts\" should not have argument with property \"deprecated\"\n\n  app.get argument has forbidden property \"deprecated\"\n  tests/fixtures/calls/src/route-options.ts:44 — app.get\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > argument property conditions (plan 0034) > notHaveArgumentWithProperty detects forbidden property"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > argument property conditions (plan 0034) > notHaveArgumentWithProperty detects forbidden property": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3815653e1c66",
+   "tests": [
+    "calls() entry point — end-to-end > argument containing conditions (plan 0036) > notHaveArgumentContaining detects nested additionalProperties: true"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nested-properties.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "app.post argument contains property 'additionalProperties' = true at line 18",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "line": 58,
+     "kind": "violation",
+     "message": "app.post argument contains property 'additionalProperties' = true at line 64",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "call-argument::<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts::PropertyAssignment::app.post :: property 'additionalProperties' = true#1",
+    "call-argument::<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts::PropertyAssignment::app.post :: property 'additionalProperties' = true#1#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true\n\n  app.post argument contains property 'additionalProperties' = true at line 18\n  tests/fixtures/calls/src/nested-properties.ts:8 — app.post\n\nArchitecture Violation [2 of 2]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true\n\n  app.post argument contains property 'additionalProperties' = true at line 64\n  tests/fixtures/calls/src/nested-properties.ts:58 — app.post\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true\n\n  app.post argument contains property 'additionalProperties' = true at line 18\n  tests/fixtures/calls/src/nested-properties.ts:8 — app.post\n\nArchitecture Violation [2 of 2]\n\n  Rule: that on object 'app' and with method matching /^(get|post)$/ and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true\n\n  app.post argument contains property 'additionalProperties' = true at line 64\n  tests/fixtures/calls/src/nested-properties.ts:58 — app.post\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > notHaveArgumentContaining detects nested additionalProperties: true"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > notHaveArgumentContaining detects nested additionalProperties: true": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8cd8545c9d07",
+   "tests": [
+    "calls() entry point — end-to-end > argument containing conditions (plan 0036) > compose with withMethod: only POST routes checked"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "post"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nested-properties.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that on object 'app' and with method 'post' and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "app.post argument contains property 'additionalProperties' = true at line 18",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that on object 'app' and with method 'post' and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.post",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "line": 58,
+     "kind": "violation",
+     "message": "app.post argument contains property 'additionalProperties' = true at line 64",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "call-argument::<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts::PropertyAssignment::app.post :: property 'additionalProperties' = true#1",
+    "call-argument::<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts::PropertyAssignment::app.post :: property 'additionalProperties' = true#1#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that on object 'app' and with method 'post' and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true\n\n  app.post argument contains property 'additionalProperties' = true at line 18\n  tests/fixtures/calls/src/nested-properties.ts:8 — app.post\n\nArchitecture Violation [2 of 2]\n\n  Rule: that on object 'app' and with method 'post' and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true\n\n  app.post argument contains property 'additionalProperties' = true at line 64\n  tests/fixtures/calls/src/nested-properties.ts:58 — app.post\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that on object 'app' and with method 'post' and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true\n\n  app.post argument contains property 'additionalProperties' = true at line 18\n  tests/fixtures/calls/src/nested-properties.ts:8 — app.post\n\nArchitecture Violation [2 of 2]\n\n  Rule: that on object 'app' and with method 'post' and reside in file matching \"**/nested-properties.ts\" should not have argument containing property 'additionalProperties' = true\n\n  app.post argument contains property 'additionalProperties' = true at line 64\n  tests/fixtures/calls/src/nested-properties.ts:58 — app.post\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > compose with withMethod: only POST routes checked"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > compose with withMethod: only POST routes checked": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a5793834c4b7",
+   "tests": [
+    "calls() entry point — end-to-end > argument containing conditions (plan 0036) > haveArgumentContaining passes when property exists"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "post"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nested-properties.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "type",
+           "object"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > haveArgumentContaining passes when property exists"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > haveArgumentContaining passes when property exists": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bfbcfca796ec",
+   "tests": [
+    "calls() entry point — end-to-end > argument containing conditions (plan 0036) > property() with numeric value matches in nested schema"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "get"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/list"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nested-properties.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "maximum",
+           100
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > property() with numeric value matches in nested schema"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > property() with numeric value matches in nested schema": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9ad9085311a8",
+   "tests": [
+    "calls() entry point — end-to-end > argument containing conditions (plan 0036) > clean routes pass notHaveArgumentContaining"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withStringArg",
+      "args": [
+       0,
+       "/health"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nested-properties.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > clean routes pass notHaveArgumentContaining"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > argument containing conditions (plan 0036) > clean routes pass notHaveArgumentContaining": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "89c5abc76707",
+   "tests": [
+    "calls() entry point — end-to-end > custom predicates via .satisfy() > definePredicate<ArchCall> works with CallRuleBuilder"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CallRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "call with get method",
+           {
+            "opaque": "function",
+            "source": "(archCall) => archCall.getMethodName() === \"get\""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "line": 32,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "router.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "router.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "line": 45,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "line": 72,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "line": 44,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/optional-chaining.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "line": 31,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that call with get method should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "app.get",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "line": 44,
+     "kind": "violation",
+     "message": "app.get should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 11,
+   "identities": [
+    null,
+    "app.get::app.get should not exist#1",
+    null,
+    "app.get::app.get should not exist#2",
+    "app.get::app.get should not exist#3",
+    "app.get::app.get should not exist#4",
+    "app.get::app.get should not exist#5",
+    "app.get::app.get should not exist#6",
+    "app.get::app.get should not exist#7",
+    "app.get::app.get should not exist#8",
+    "app.get::app.get should not exist#9"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/express-routes.ts:19 — app.get\n\nArchitecture Violation [2 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/express-routes.ts:32 — app.get\n\nArchitecture Violation [3 of 11]\n\n  Rule: that call with get method should not exist\n\n  router.get should not exist\n  tests/fixtures/calls/src/nested-callbacks.ts:11 — router.get\n\nArchitecture Violation [4 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/nested-properties.ts:45 — app.get\n\nArchitecture Violation [5 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/nested-properties.ts:72 — app.get\n\nArchitecture Violation [6 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/object-callbacks.ts:25 — app.get\n\nArchitecture Violation [7 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/object-callbacks.ts:44 — app.get\n\nArchitecture Violation [8 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/optional-chaining.ts:6 — app.get\n\nArchitecture Violation [9 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/route-options.ts:12 — app.get\n\nArchitecture Violation [10 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/route-options.ts:31 — app.get\n\nArchitecture Violation [11 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/route-options.ts:44 — app.get\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/express-routes.ts:19 — app.get\n\nArchitecture Violation [2 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/express-routes.ts:32 — app.get\n\nArchitecture Violation [3 of 11]\n\n  Rule: that call with get method should not exist\n\n  router.get should not exist\n  tests/fixtures/calls/src/nested-callbacks.ts:11 — router.get\n\nArchitecture Violation [4 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/nested-properties.ts:45 — app.get\n\nArchitecture Violation [5 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/nested-properties.ts:72 — app.get\n\nArchitecture Violation [6 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/object-callbacks.ts:25 — app.get\n\nArchitecture Violation [7 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/object-callbacks.ts:44 — app.get\n\nArchitecture Violation [8 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/optional-chaining.ts:6 — app.get\n\nArchitecture Violation [9 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/route-options.ts:12 — app.get\n\nArchitecture Violation [10 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/route-options.ts:31 — app.get\n\nArchitecture Violation [11 of 11]\n\n  Rule: that call with get method should not exist\n\n  app.get should not exist\n  tests/fixtures/calls/src/route-options.ts:44 — app.get\n"
+     ],
+     "tests": [
+      "calls() entry point — end-to-end > custom predicates via .satisfy() > definePredicate<ArchCall> works with CallRuleBuilder"
+     ],
+     "executions": 1,
+     "byTest": {
+      "calls() entry point — end-to-end > custom predicates via .satisfy() > definePredicate<ArchCall> works with CallRuleBuilder": 1
+     }
+    }
+   ]
+  }
+ ]
+}

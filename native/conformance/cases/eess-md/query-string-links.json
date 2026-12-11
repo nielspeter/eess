@@ -1,0 +1,648 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/query-string-links.test.ts",
+ "corpora": {
+  "feb2ff9eb6a5e834": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/readme.md": "# R\n\n[q](./logo.png?raw=true)\n\n[q2](./a.md?plain=1)\n\n[q3](./a.md?plain=1#a)\n\n[control](./logo.png)\n",
+      "docs/logo.png": "png",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a32397d75d2bdcbb",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/readme.md",
+     "frozen": false
+    }
+   ]
+  },
+  "648f179e46481f7c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/readme.md": "# R\n\n[q](./gone.png?raw=true)\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/de7cd8dea3e8cc60",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/readme.md",
+     "frozen": false
+    }
+   ]
+  },
+  "5d1e07b7b55c52df": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/readme.md": "# R\n\n[q](./a%3F.md)\n",
+      "docs/a?.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/cc31b6e5a82ef862",
+   "documents": [
+    {
+     "relPath": "docs/a?.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/readme.md",
+     "frozen": false
+    }
+   ]
+  },
+  "bfac97ab6a17e134": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/readme.md": "# R\n\n[source](?plain=1)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d1224b9ec9ce0521",
+   "documents": [
+    {
+     "relPath": "docs/readme.md",
+     "frozen": false
+    }
+   ]
+  },
+  "526a50e3fe7a10ed": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/readme.md": "# R\n\n[x](./a.md#x?y)\n",
+      "docs/a.md": "# A\n\n<a id=\"x?y\"></a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9be2cdbe24868471",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/readme.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fbb3d7f29fc7d9dc": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/readme.md": "# R\n\n[old](./completed/r.md?plain=1)\n\n[live](./live.md)\n",
+      "docs/completed/r.md": "# R\n",
+      "docs/live.md": "# L\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/463591520e44a2ce",
+   "documents": [
+    {
+     "relPath": "docs/completed/r.md",
+     "frozen": true
+    },
+    {
+     "relPath": "docs/live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/readme.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f7de0c494049b804": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/readme.md": "# R\n\n[q](./old/guide.md?plain=1#L1)\n",
+      "docs/new/guide.md": "# Guide\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8e9b18e4f4638f6a",
+   "documents": [
+    {
+     "relPath": "docs/new/guide.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/readme.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e463529b2ffd577d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/readme.md": "# R\n\n[q](./old/logo.png?raw=true#x)\n",
+      "docs/new/logo.png": "png"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6ae3120d8d470bd4",
+   "documents": [
+    {
+     "relPath": "docs/readme.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "20a8c0b8b7e9",
+   "tests": [
+    "a local link with a query string resolves to its file (bug 0583) > ?raw=true on an image file, ?plain=1 on a document, and both with a fragment resolve"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "feb2ff9eb6a5e834"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "feb2ff9eb6a5e834"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "8b1df5045c60",
+   "tests": [
+    "a local link with a query string resolves to its file (bug 0583) > a missing file is still broken, with its query"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "648f179e46481f7c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "648f179e46481f7c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/readme.md → ./gone.png?raw=true",
+     "file": "/__eess_text_corpus__/de7cd8dea3e8cc60/docs/readme.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./gone.png?raw=true\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n  > 3 | [q](./gone.png?raw=true)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8b517eac356d",
+   "tests": [
+    "a local link with a query string resolves to its file (bug 0583) > a `?` written %3F is part of the file name, and resolves to that file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5d1e07b7b55c52df"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5d1e07b7b55c52df"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "58cc40b5af35",
+   "tests": [
+    "a local link with a query string resolves to its file (bug 0583) > a URL that is only a query names the document itself"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bfac97ab6a17e134"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "bfac97ab6a17e134"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "8510d61c26f0",
+   "tests": [
+    "the path ends at the first `?` or `#`, whichever comes first (bug 0583) > a `?` after a `#` is part of the fragment, so the path is the file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "526a50e3fe7a10ed"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "526a50e3fe7a10ed"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "fc4304a33778",
+   "tests": [
+    "the path ends at the first `?` or `#`, whichever comes first (bug 0583) > haveLiveTargets reads a query-string link into a frozen record as that record, and drops it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fbb3d7f29fc7d9dc"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveLiveTargets",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fbb3d7f29fc7d9dc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "f66afc1b1ebb",
+   "tests": [
+    "a moved target linked with a query keeps the query and the fragment (bug 0583) > ./old/guide.md?plain=1#L1 is rewritten to the new path with ?plain=1#L1"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f7de0c494049b804"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f7de0c494049b804"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/readme.md → ./old/guide.md?plain=1#L1",
+     "file": "/__eess_text_corpus__/8e9b18e4f4638f6a/docs/readme.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/guide.md?plain=1#L1\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n  > 3 | [q](./old/guide.md?plain=1#L1)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/8e9b18e4f4638f6a/docs/readme.md",
+      "start": 9,
+      "end": 34,
+      "replacement": "./new/guide.md?plain=1#L1",
+      "describe": "rewrite link \"./old/guide.md?plain=1#L1\" → \"./new/guide.md?plain=1#L1\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "effee21be299",
+   "tests": [
+    "a moved target linked with a query keeps the query and the fragment (bug 0583) > ./old/logo.png?raw=true#x gets no fix: the fragment cannot be judged on an image"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e463529b2ffd577d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e463529b2ffd577d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/readme.md → ./old/logo.png?raw=true#x",
+     "file": "/__eess_text_corpus__/6ae3120d8d470bd4/docs/readme.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/logo.png?raw=true#x\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n  > 3 | [q](./old/logo.png?raw=true#x)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

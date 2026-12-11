@@ -1,0 +1,1024 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/no-eval-function-shapes.test.ts",
+ "projects": {
+  "6d05bd5b5cafa3b9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export function a() { return eval(\"1\") }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "ffb7a51029f4b45e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export const a = () => { return eval(\"1\") }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "005fea7cae2d5f9d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export const a = () => eval(\"1\")"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "41f816b32b63ffec": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export const a = function () { return eval(\"1\") }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "f871a6a605a1fd35": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export class A { m() { return eval(\"1\") } }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "7c910c7ff732f17a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export class A { constructor() { eval(\"1\") } }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "519cce510a776be2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export class A { get g() { return eval(\"1\") } }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "fed36b123b683019": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export class A { set s(v: string) { eval(v) } }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "6e572ba16b12b517": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export class A { h = () => eval(\"1\") }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "6ce9e9774c9912c2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export const a = (() => eval(\"1\")) as () => unknown"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "aa651f9f6bd78341": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./probe.ts"
+    ]
+   },
+   "files": {
+    "/probe.ts": "export class A { h = (() => eval(\"1\")) satisfies () => unknown }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2d50e7d4913f914b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./clean.ts"
+    ]
+   },
+   "files": {
+    "/clean.ts": "export const a = () => JSON.parse(\"1\")"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "ce8fe782b218",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a function declaration"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "a",
+     "line": 1,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/probe.ts",
+      "start": 0,
+      "end": 40,
+      "line": 1,
+      "name": "a"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6d05bd5b5cafa3b9",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "a contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "68ef916b3d7c",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a arrow, block body"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "a",
+     "line": 1,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/probe.ts",
+      "start": 13,
+      "end": 43,
+      "line": 1,
+      "name": "a"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ffb7a51029f4b45e",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "a contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "954493090998",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a arrow, concise body"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "a",
+     "line": 1,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/probe.ts",
+      "start": 13,
+      "end": 32,
+      "line": 1,
+      "name": "a"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "005fea7cae2d5f9d",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "a contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "7b9716b7f930",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a function expression"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "a",
+     "line": 1,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/probe.ts",
+      "start": 13,
+      "end": 49,
+      "line": 1,
+      "name": "a"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "41f816b32b63ffec",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "a contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "06dc1baab698",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a class method"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "A.m",
+     "line": 1,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "/probe.ts",
+      "start": 17,
+      "end": 41,
+      "line": 1,
+      "name": "m"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f871a6a605a1fd35",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "A.m",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "A.m contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "ec79f2f65114",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a class constructor"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "A.constructor",
+     "line": 1,
+     "node": {
+      "kind": "Constructor",
+      "file": "/probe.ts",
+      "start": 17,
+      "end": 44,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7c910c7ff732f17a",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "A.constructor",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "A.constructor contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "67498516f9da",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a class getter"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "A.get g",
+     "line": 1,
+     "node": {
+      "kind": "GetAccessor",
+      "file": "/probe.ts",
+      "start": 17,
+      "end": 45,
+      "line": 1,
+      "name": "g"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "519cce510a776be2",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "A.get g",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "A.get g contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "337eb61f24a3",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a class setter"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "A.set s",
+     "line": 1,
+     "node": {
+      "kind": "SetAccessor",
+      "file": "/probe.ts",
+      "start": 17,
+      "end": 45,
+      "line": 1,
+      "name": "s"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fed36b123b683019",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "A.set s",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "A.set s contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "ad27d25eb53c",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a function-valued class property"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "A.h",
+     "line": 1,
+     "node": {
+      "kind": "PropertyDeclaration",
+      "file": "/probe.ts",
+      "start": 17,
+      "end": 36,
+      "line": 1,
+      "name": "h"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6e572ba16b12b517",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "A.h",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "A.h contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "42ce977460ef",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a variable behind as"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "a",
+     "line": 1,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/probe.ts",
+      "start": 13,
+      "end": 51,
+      "line": 1,
+      "name": "a"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6ce9e9774c9912c2",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "a contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "30c74248cb7e",
+   "tests": [
+    "functionNoEval sees every function shape > flags eval in a class property behind satisfies"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "A.h",
+     "line": 1,
+     "node": {
+      "kind": "PropertyDeclaration",
+      "file": "/probe.ts",
+      "start": 17,
+      "end": 62,
+      "line": 1,
+      "name": "h"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "aa651f9f6bd78341",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "A.h",
+      "file": "/probe.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "A.h contains call to 'eval' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "30f7265e685d",
+   "tests": [
+    "functionNoEval sees every function shape > does not flag a function that never calls eval"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoEval",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "a",
+     "line": 1,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/clean.ts",
+      "start": 13,
+      "end": 38,
+      "line": 1,
+      "name": "a"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2d50e7d4913f914b",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

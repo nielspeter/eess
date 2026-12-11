@@ -1,0 +1,495 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/external-root-pointers.test.ts",
+ "corpora": {
+  "e3d18db4cca9f186": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/external-root/repo-ambiguous",
+      "roots": [
+       "docs/**",
+       "pkg-*/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/external-root/repo-ambiguous",
+   "documents": [
+    {
+     "relPath": "docs/ambiguous.md",
+     "frozen": false,
+     "sha1": "6f1dd52334e56ff9a491ed96bc0829a025128d5d"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "4ba8dc479fe9564e": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/external-root/repo",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/external-root/repo",
+   "documents": [
+    {
+     "relPath": "docs/traceability.md",
+     "frozen": false,
+     "sha1": "452debd4f32cf319c4c571b9c615f350fb282e6d"
+    }
+   ],
+   "fileIndexSize": 1
+  }
+ },
+ "cases": [
+  {
+   "key": "c5455037977a",
+   "tests": [
+    "pointers().resolve({ externalRoots }) — plan 0069 Phase 5 > reports the ambiguity when no external root is present on disk"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "corpus/external-pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e3d18db4cca9f186"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "externalRoots": [
+         "<EESS>/packages/md/tests/fixtures/external-root/not-cloned"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "corpus/external-pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e3d18db4cca9f186"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": "corpus/external-pointers",
+     "severity": null,
+     "element": "docs/ambiguous.md → shared.ts:1",
+     "file": "<EESS>/packages/md/tests/fixtures/external-root/repo-ambiguous/docs/ambiguous.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "ambiguous code pointer: \"shared.ts:1\" matches 2 files (pkg-a/lib/shared.ts, pkg-b/lib/shared.ts) — cite a longer suffix so it names one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Ambiguous under external roots (bug 0254)\n    2 | \n  > 3 | A bare name two in-repo packages both have: `shared.ts:1`.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "37d4c2b24fee",
+   "tests": [
+    "pointers().resolve({ externalRoots }) — plan 0069 Phase 5 > reports the ambiguity, not a false \"not in the repo\", when a present root has no match"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "corpus/external-pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e3d18db4cca9f186"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "externalRoots": [
+         "<EESS>/packages/md/tests/fixtures/external-root/legacy"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "corpus/external-pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e3d18db4cca9f186"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": "corpus/external-pointers",
+     "severity": null,
+     "element": "docs/ambiguous.md → shared.ts:1",
+     "file": "<EESS>/packages/md/tests/fixtures/external-root/repo-ambiguous/docs/ambiguous.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "ambiguous code pointer: \"shared.ts:1\" matches 2 files (pkg-a/lib/shared.ts, pkg-b/lib/shared.ts) — cite a longer suffix so it names one; also not under external root(s) <EESS>/packages/md/tests/fixtures/external-root/legacy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Ambiguous under external roots (bug 0254)\n    2 | \n  > 3 | A bare name two in-repo packages both have: `shared.ts:1`.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "00aa845348d6",
+   "tests": [
+    "pointers().resolve({ externalRoots }) — plan 0069 Phase 5 > CONTROL — an external root that DOES resolve still wins over the ambiguity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "corpus/external-pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e3d18db4cca9f186"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "externalRoots": [
+         "<EESS>/packages/md/tests/fixtures/external-root/legacy-with-shared"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "corpus/external-pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e3d18db4cca9f186"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "6fd806fb3a6d",
+   "tests": [
+    "pointers().resolve({ externalRoots }) — plan 0069 Phase 5 > grounds a pointer in the external root (green) and flags stale + missing (red)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "corpus/external-pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4ba8dc479fe9564e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "externalRoots": [
+         "<EESS>/packages/md/tests/fixtures/external-root/legacy"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "corpus/external-pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4ba8dc479fe9564e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": "corpus/external-pointers",
+     "severity": null,
+     "element": "docs/traceability.md → legacy-src/Thing.groovy:99",
+     "file": "<EESS>/packages/md/tests/fixtures/external-root/repo/docs/traceability.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "stale code pointer: <EESS>/packages/md/tests/fixtures/external-root/legacy/legacy-src/Thing.groovy has 5 lines; \"legacy-src/Thing.groovy:99\" references line 99",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Traceability\n    2 | \n    3 | Extracted from `legacy-src/Thing.groovy:3` (controller action).\n  > 4 | Stale citation: `legacy-src/Thing.groovy:99`.\n    5 | Missing: `legacy-src/Gone.groovy:1`.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": "corpus/external-pointers",
+     "severity": null,
+     "element": "docs/traceability.md → legacy-src/Gone.groovy:1",
+     "file": "<EESS>/packages/md/tests/fixtures/external-root/repo/docs/traceability.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken code pointer: \"legacy-src/Gone.groovy:1\" — not in the repo, and not under external root(s) <EESS>/packages/md/tests/fixtures/external-root/legacy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | Extracted from `legacy-src/Thing.groovy:3` (controller action).\n    4 | Stale citation: `legacy-src/Thing.groovy:99`.\n  > 5 | Missing: `legacy-src/Gone.groovy:1`.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "8416c149fbd6",
+   "tests": [
+    "pointers().resolve({ externalRoots }) — plan 0069 Phase 5 > skips (never fails, never silently passes as checked) when no external root exists"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4ba8dc479fe9564e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "externalRoots": [
+         "<EESS>/packages/md/tests/fixtures/external-root/not-cloned"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4ba8dc479fe9564e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3
+  },
+  {
+   "key": "d92307d1dcc9",
+   "tests": [
+    "pointers().resolve({ externalRoots }) — plan 0069 Phase 5 > without externalRoots the legacy pointers are plainly broken (unchanged default)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4ba8dc479fe9564e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4ba8dc479fe9564e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/traceability.md → legacy-src/Thing.groovy:3",
+     "file": "<EESS>/packages/md/tests/fixtures/external-root/repo/docs/traceability.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken code pointer: \"legacy-src/Thing.groovy:3\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Traceability\n    2 | \n  > 3 | Extracted from `legacy-src/Thing.groovy:3` (controller action).\n    4 | Stale citation: `legacy-src/Thing.groovy:99`.\n    5 | Missing: `legacy-src/Gone.groovy:1`.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/traceability.md → legacy-src/Thing.groovy:99",
+     "file": "<EESS>/packages/md/tests/fixtures/external-root/repo/docs/traceability.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken code pointer: \"legacy-src/Thing.groovy:99\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Traceability\n    2 | \n    3 | Extracted from `legacy-src/Thing.groovy:3` (controller action).\n  > 4 | Stale citation: `legacy-src/Thing.groovy:99`.\n    5 | Missing: `legacy-src/Gone.groovy:1`.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/traceability.md → legacy-src/Gone.groovy:1",
+     "file": "<EESS>/packages/md/tests/fixtures/external-root/repo/docs/traceability.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken code pointer: \"legacy-src/Gone.groovy:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | Extracted from `legacy-src/Thing.groovy:3` (controller action).\n    4 | Stale citation: `legacy-src/Thing.groovy:99`.\n  > 5 | Missing: `legacy-src/Gone.groovy:1`.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  }
+ ]
+}

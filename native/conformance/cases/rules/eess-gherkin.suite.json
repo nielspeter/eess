@@ -1,0 +1,31 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "gherkin",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "seams": [
+  "rule execution"
+ ],
+ "command": "node proto/conformance/record/dialect-rules-merge.mjs <recording> gherkin",
+ "reported": {
+  "files": 3,
+  "tests": 16,
+  "passed": 16,
+  "failed": 0
+ },
+ "testsAssigned": 8,
+ "testsSeen": 8,
+ "testsWithACase": 8,
+ "testsNamed": 8,
+ "notNamed": [],
+ "testsWithNoCase": [],
+ "recordedLines": 9,
+ "linesOutsideATest": 0,
+ "linesOfOtherSeams": 0,
+ "casesAfterDeduplication": 9,
+ "caseFiles": 2,
+ "bytes": 26253,
+ "recorderErrors": 0
+}

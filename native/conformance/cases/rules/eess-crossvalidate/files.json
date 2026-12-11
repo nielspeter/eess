@@ -1,0 +1,187 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "crossvalidate",
+ "testFile": "packages/crossvalidate/tests/files.test.ts",
+ "trees": {
+  "55492ae269cfddbc": {
+   "root": "/tmp/eess-files-HyPP1E",
+   "files": {
+    "/tmp/eess-files-HyPP1E/a.md": "# a\n",
+    "/tmp/eess-files-HyPP1E/b.md": "# b\n",
+    "/tmp/eess-files-HyPP1E/node_modules/pkg/skip.md": "# skip\n",
+    "/tmp/eess-files-HyPP1E/sub/c.md": "# c\n",
+    "/tmp/eess-files-HyPP1E/sub/d.txt": "d\n"
+   },
+   "dirs": [],
+   "links": {}
+  }
+ },
+ "cases": [
+  {
+   "key": "5f2aad632e02",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "chain": [
+          {
+           "name": "files",
+           "from": "crossvalidate:files",
+           "args": [
+            {
+             "glob": "**/*.md",
+             "cwd": "/tmp/eess-files-HyPP1E",
+             "label": "file",
+             "identify": {
+              "opaque": "function",
+              "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "a.md"
+          },
+          {
+           "name": "b.md"
+          },
+          {
+           "name": "sub/c.md"
+          },
+          {
+           "name": "ghost.md"
+          }
+         ],
+         "label": "claimed",
+         "identify": {
+          "opaque": "function",
+          "source": "(e) => ({ name: e.name })"
+         }
+        },
+        "keyBy": {
+         "left": {
+          "opaque": "function",
+          "source": "(f) => f.path"
+         },
+         "right": {
+          "opaque": "function",
+          "source": "(e) => e.name"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "both"
+       }
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [
+    "55492ae269cfddbc"
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "ghost.md",
+      "file": "<selection>",
+      "line": 0,
+      "message": "claimed \"ghost.md\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "ghost.md",
+        "file": "<selection>",
+        "line": 0,
+        "message": "claimed \"ghost.md\" has no matching file",
+        "codeFrame": {
+         "$undefined": true
+        }
+       }
+      ],
+      "props": {
+       "examined": 7
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: correspondence\n\n  claimed \"ghost.md\" has no matching file\n  <selection>:0 — ghost.md\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: correspondence\n\n  claimed \"ghost.md\" has no matching file\n  <selection>:0 — ghost.md\n"
+   ],
+   "notNaming": [
+    {
+     "file": "packages/crossvalidate/tests/files.test.ts",
+     "test": "files() > feeds a kernel correspondence() as one side"
+    }
+   ]
+  }
+ ]
+}

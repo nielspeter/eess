@@ -1,0 +1,162 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rows.test.ts",
+ "corpora": {
+  "9a323497bea81193": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "tables.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/rows"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/rows",
+   "documents": [
+    {
+     "relPath": "tables.md",
+     "frozen": false,
+     "sha1": "61fd2727fc46d2a7aa10b979a458f1929e205fcb"
+    }
+   ],
+   "fileIndexSize": 1
+  }
+ },
+ "cases": [
+  {
+   "key": "9198cf9e3abe",
+   "tests": [
+    "rows() > feeds a kernel correspondence() — rows bind to code, drift fails"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "CorrespondenceBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "@nielspeter/eess",
+      "args": [
+       {
+        "left": {
+         "chain": [
+          {
+           "name": "rows",
+           "from": "@nielspeter/eess-md",
+           "args": [
+            {
+             "corpus": "9a323497bea81193"
+            },
+            {
+             "section": {
+              "regex": "^Packages$",
+              "flags": ""
+             },
+             "columns": {
+              "pkg": {
+               "regex": "^Package$",
+               "flags": ""
+              },
+              "status": {
+               "regex": "^Status$",
+               "flags": ""
+              }
+             }
+            }
+           ]
+          },
+          {
+           "name": "select",
+           "args": [
+            {
+             "opaque": "object with functions",
+             "members": [
+              "identify"
+             ],
+             "data": {
+              "label": "spec row"
+             },
+             "sources": {
+              "identify": "(r) => ({\n\t\t\t\tname: r.get(\"pkg\"),\n\t\t\t\tfile: r.doc.relPath,\n\t\t\t\tline: r.line\n\t\t\t})"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        "right": {
+         "opaque": "object with functions",
+         "members": [
+          "identify"
+         ],
+         "data": {
+          "elements": [
+           {
+            "name": "core"
+           }
+          ],
+          "label": "package"
+         },
+         "sources": {
+          "identify": "(p) => ({ name: p.name })"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9a323497bea81193"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "correspondence",
+     "ruleId": null,
+     "severity": null,
+     "element": "ts",
+     "file": "tables.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "spec row \"ts\" has no matching package",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "checkThrew": "ArchRuleError"
+  }
+ ]
+}

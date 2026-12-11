@@ -1,0 +1,3784 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/rule-builder.test.ts",
+ "projects": {
+  "5f08b29e5f2ae498": {
+   "tsconfigPath": "/stub/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/stub/a.ts": "export const a = 1\n",
+    "/stub/b.ts": "export const b = 2\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/stub/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "d635b3fa5843",
+   "tests": [
+    "RuleBuilder > .check() > passes when no violations exist",
+    "RuleBuilder > .warn() > does not log when there are no violations",
+    "RuleBuilder > named selections > reuses predicate chain across multiple rules",
+    "RuleBuilder > named selections > .should() does not mutate the original builder",
+    "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > reflects a named selection without needing .should(), and does not mutate it"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 5,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always passes",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .check() > passes when no violations exist",
+      "RuleBuilder > named selections > reuses predicate chain across multiple rules",
+      "RuleBuilder > named selections > .should() does not mutate the original builder",
+      "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > reflects a named selection without needing .should(), and does not mutate it"
+     ],
+     "executions": 4,
+     "byTest": {
+      "RuleBuilder > .check() > passes when no violations exist": 1,
+      "RuleBuilder > named selections > reuses predicate chain across multiple rules": 1,
+      "RuleBuilder > named selections > .should() does not mutate the original builder": 1,
+      "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > reflects a named selection without needing .should(), and does not mutate it": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .warn() > does not log when there are no violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .warn() > does not log when there are no violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0701e03d5214",
+   "tests": [
+    "RuleBuilder > .check() > throws ArchRuleError when violations exist"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service$/ should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      "RuleBuilder > .check() > throws ArchRuleError when violations exist"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .check() > throws ArchRuleError when violations exist": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "66d79fdd596c",
+   "tests": [
+    "RuleBuilder > .check() > includes violation details in the error",
+    "RuleBuilder > named selections > reuses predicate chain across multiple rules"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"bad\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "bad: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service$/ should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "bad: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"bad\"\n\n  bad: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"bad\"\n\n  bad: OrderService\n  src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"bad\"\n\n  bad: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"bad\"\n\n  bad: OrderService\n  src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      "RuleBuilder > .check() > includes violation details in the error",
+      "RuleBuilder > named selections > reuses predicate chain across multiple rules"
+     ],
+     "executions": 2,
+     "byTest": {
+      "RuleBuilder > .check() > includes violation details in the error": 1,
+      "RuleBuilder > named selections > reuses predicate chain across multiple rules": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8bcece90ac4f",
+   "tests": [
+    "RuleBuilder > .warn() > logs violations to stderr but does not throw"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"warning\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always fails with \"warning\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "warning: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service$/ should always fails with \"warning\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "warning: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"warning\"\n\n  warning: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"warning\"\n\n  warning: OrderService\n  src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"warning\"\n\n  warning: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"warning\"\n\n  warning: OrderService\n  src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      "RuleBuilder > .warn() > logs violations to stderr but does not throw"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .warn() > logs violations to stderr but does not throw": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "608f48bf0193",
+   "tests": [
+    "RuleBuilder > .because() > attaches reason to the error message"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"bad\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "services must follow the pattern"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "bad: UserService",
+     "because": "services must follow the pattern",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service$/ should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "bad: OrderService",
+     "because": "services must follow the pattern",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"bad\"\n\n  bad: UserService\n  src/services/user.ts:5 — UserService\n  Why: services must follow the pattern\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"bad\"\n\n  bad: OrderService\n  src/services/order.ts:3 — OrderService\n  Why: services must follow the pattern\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"bad\"\n\n  bad: UserService\n  src/services/user.ts:5 — UserService\n  Why: services must follow the pattern\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"bad\"\n\n  bad: OrderService\n  src/services/order.ts:3 — OrderService\n  Why: services must follow the pattern\n"
+     ],
+     "tests": [
+      "RuleBuilder > .because() > attaches reason to the error message"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .because() > attaches reason to the error message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8fbf83b9939b",
+   "tests": [
+    "RuleBuilder > .andShould() > fails when any condition has violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always passes",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"second\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always passes and always fails with \"second\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "second: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service$/ should always passes and always fails with \"second\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "second: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always passes and always fails with \"second\"\n\n  second: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always passes and always fails with \"second\"\n\n  second: OrderService\n  src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always passes and always fails with \"second\"\n\n  second: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always passes and always fails with \"second\"\n\n  second: OrderService\n  src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      "RuleBuilder > .andShould() > fails when any condition has violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .andShould() > fails when any condition has violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "69b0e3e60913",
+   "tests": [
+    "RuleBuilder > .andShould() > passes when all conditions pass"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always passes",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always passes",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .andShould() > passes when all conditions pass"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .andShould() > passes when all conditions pass": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a2c7338cde69",
+   "tests": [
+    "RuleBuilder > named selections > .should() does not mutate the original builder"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"rule1\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always fails with \"rule1\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "rule1: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service$/ should always fails with \"rule1\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "rule1: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"rule1\"\n\n  rule1: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"rule1\"\n\n  rule1: OrderService\n  src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"rule1\"\n\n  rule1: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"rule1\"\n\n  rule1: OrderService\n  src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      "RuleBuilder > named selections > .should() does not mutate the original builder"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > named selections > .should() does not mutate the original builder": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "21950a2fa03d",
+   "tests": [
+    "RuleBuilder > empty element set > .check() FAILS when no elements match predicates"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /^NothingMatchesThis$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"unreachable\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /^NothingMatchesThis$/ should always fails with \"unreachable\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that name matches /^NothingMatchesThis$/ should always fails with \"unreachable\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that name matches /^NothingMatchesThis$/ should always fails with \"unreachable\"\n\n  This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that name matches /^NothingMatchesThis$/ should always fails with \"unreachable\"\n\n  This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n"
+     ],
+     "tests": [
+      "RuleBuilder > empty element set > .check() FAILS when no elements match predicates"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > empty element set > .check() FAILS when no elements match predicates": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3496644ce3dd",
+   "tests": [
+    "RuleBuilder > empty element set > .check() FAILS when the element list is empty"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"unreachable\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"unreachable\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "should always fails with \"unreachable\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"unreachable\"\n\n  This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"unreachable\"\n\n  This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n"
+     ],
+     "tests": [
+      "RuleBuilder > empty element set > .check() FAILS when the element list is empty"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > empty element set > .check() FAILS when the element list is empty": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0bd09052b218",
+   "tests": [
+    "RuleBuilder > .asSeverity() > is non-terminal — sets severity, does not throw or warn",
+    "RuleBuilder > .asSeverity() > stamps warn severity onto .violations()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"bad\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "warn",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "bad: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "warn",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "bad: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "warn",
+     "element": "helperFn",
+     "file": "src/helpers/util.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "bad: helperFn",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "warn",
+     "element": "UserRepository",
+     "file": "src/repos/user.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "bad: UserRepository",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .asSeverity() > is non-terminal — sets severity, does not throw or warn",
+      "RuleBuilder > .asSeverity() > stamps warn severity onto .violations()"
+     ],
+     "executions": 2,
+     "byTest": {
+      "RuleBuilder > .asSeverity() > is non-terminal — sets severity, does not throw or warn": 1,
+      "RuleBuilder > .asSeverity() > stamps warn severity onto .violations()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "89c64a30d5ac",
+   "tests": [
+    "RuleBuilder > .asSeverity() > is non-terminal — sets severity, does not throw or warn",
+    "RuleBuilder > .asSeverity() > defaults .violations() severity to error when asSeverity is not called"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"bad\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "bad: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "bad: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "helperFn",
+     "file": "src/helpers/util.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "bad: helperFn",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserRepository",
+     "file": "src/repos/user.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "bad: UserRepository",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .asSeverity() > is non-terminal — sets severity, does not throw or warn",
+      "RuleBuilder > .asSeverity() > defaults .violations() severity to error when asSeverity is not called"
+     ],
+     "executions": 2,
+     "byTest": {
+      "RuleBuilder > .asSeverity() > is non-terminal — sets severity, does not throw or warn": 1,
+      "RuleBuilder > .asSeverity() > defaults .violations() severity to error when asSeverity is not called": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2e613aab02d3",
+   "tests": [
+    "RuleBuilder > rule metadata propagates to violations (agent payload) > falls back because/suggestion/docs from .because()/.rule() when the condition sets none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"bad\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "domain must stay pure"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "suggestion": "extract a helper",
+        "docs": "https://adr/1"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "bad: UserService",
+     "because": "domain must stay pure",
+     "suggestion": "extract a helper",
+     "docs": "https://adr/1",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "bad: OrderService",
+     "because": "domain must stay pure",
+     "suggestion": "extract a helper",
+     "docs": "https://adr/1",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "helperFn",
+     "file": "src/helpers/util.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "bad: helperFn",
+     "because": "domain must stay pure",
+     "suggestion": "extract a helper",
+     "docs": "https://adr/1",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserRepository",
+     "file": "src/repos/user.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "bad: UserRepository",
+     "because": "domain must stay pure",
+     "suggestion": "extract a helper",
+     "docs": "https://adr/1",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > rule metadata propagates to violations (agent payload) > falls back because/suggestion/docs from .because()/.rule() when the condition sets none"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > rule metadata propagates to violations (agent payload) > falls back because/suggestion/docs from .because()/.rule() when the condition sets none": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bc9a59e952e6",
+   "tests": [
+    "RuleBuilder > rule metadata propagates to violations (agent payload) > propagates the rule id to violations that lack their own"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "domain/pure",
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"bad\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "domain/pure"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": "domain/pure",
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "bad: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": "domain/pure",
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "bad: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": "domain/pure",
+     "severity": "error",
+     "element": "helperFn",
+     "file": "src/helpers/util.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "bad: helperFn",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"bad\"",
+     "ruleId": "domain/pure",
+     "severity": "error",
+     "element": "UserRepository",
+     "file": "src/repos/user.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "bad: UserRepository",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > rule metadata propagates to violations (agent payload) > propagates the rule id to violations that lack their own"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > rule metadata propagates to violations (agent payload) > propagates the rule id to violations that lack their own": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "45a57e8d8d70",
+   "tests": [
+    "RuleBuilder > rule metadata propagates to violations (agent payload) > does NOT override a ruleId the condition already set"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "RULE_ID",
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "sets its own ruleId",
+        "sources": {
+         "evaluate": "(els) => els.map((el) => ({\n\t\t\t\t\trule: \"r\",\n\t\t\t\t\truleId: \"CONDITION_ID\",\n\t\t\t\t\telement: el.name,\n\t\t\t\t\tfile: el.file,\n\t\t\t\t\tline: el.line,\n\t\t\t\t\tmessage: \"bad\"\n\t\t\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "RULE_ID"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "r",
+     "ruleId": "CONDITION_ID",
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "bad",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "r",
+     "ruleId": "CONDITION_ID",
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "bad",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "r",
+     "ruleId": "CONDITION_ID",
+     "severity": "error",
+     "element": "helperFn",
+     "file": "src/helpers/util.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "bad",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "r",
+     "ruleId": "CONDITION_ID",
+     "severity": "error",
+     "element": "UserRepository",
+     "file": "src/repos/user.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "bad",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > rule metadata propagates to violations (agent payload) > does NOT override a ruleId the condition already set"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > rule metadata propagates to violations (agent payload) > does NOT override a ruleId the condition already set": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a6985e3a5667",
+   "tests": [
+    "RuleBuilder > rule metadata propagates to violations (agent payload) > does NOT override a suggestion the condition already set (per-violation wins)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "fails with its own suggestion",
+        "sources": {
+         "evaluate": "(els) => els.map((el) => ({\n\t\t\t\t\trule: \"r\",\n\t\t\t\t\telement: el.name,\n\t\t\t\t\tfile: el.file,\n\t\t\t\t\tline: el.line,\n\t\t\t\t\tmessage: \"bad\",\n\t\t\t\t\tsuggestion: \"CONDITION_FIX\"\n\t\t\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "suggestion": "RULE_FIX"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "bad",
+     "because": null,
+     "suggestion": "CONDITION_FIX",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "r",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "bad",
+     "because": null,
+     "suggestion": "CONDITION_FIX",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "r",
+     "ruleId": null,
+     "severity": "error",
+     "element": "helperFn",
+     "file": "src/helpers/util.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "bad",
+     "because": null,
+     "suggestion": "CONDITION_FIX",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "r",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserRepository",
+     "file": "src/repos/user.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "bad",
+     "because": null,
+     "suggestion": "CONDITION_FIX",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "ruleId",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "ruleId",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "ruleId",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "ruleId",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > rule metadata propagates to violations (agent payload) > does NOT override a suggestion the condition already set (per-violation wins)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > rule metadata propagates to violations (agent payload) > does NOT override a suggestion the condition already set (per-violation wins)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fedbd71260f8",
+   "tests": [
+    "RuleBuilder > predicate combination > ANDs multiple predicates together"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "is exported",
+        "sources": {
+         "test": "(el) => el.exported"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"found\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ and is exported should always fails with \"found\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "found: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service$/ and is exported should always fails with \"found\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "found: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ and is exported should always fails with \"found\"\n\n  found: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ and is exported should always fails with \"found\"\n\n  found: OrderService\n  src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ and is exported should always fails with \"found\"\n\n  found: UserService\n  src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ and is exported should always fails with \"found\"\n\n  found: OrderService\n  src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      "RuleBuilder > predicate combination > ANDs multiple predicates together"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > predicate combination > ANDs multiple predicates together": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "87701fd8a19d",
+   "tests": [
+    "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > feeds conditions from the same filter — subjects() equals the condition input (F1 single source)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "record subjects",
+        "sources": {
+         "evaluate": "(els) => {\n\t\t\t\t\tfor (const el of els) seenByCondition.push(el.name);\n\t\t\t\t\treturn [];\n\t\t\t\t}"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > feeds conditions from the same filter — subjects() equals the condition input (F1 single source)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > feeds conditions from the same filter — subjects() equals the condition input (F1 single source)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "96de77bb8ba5",
+   "tests": [
+    "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > fails with a bypass-flagged meta-finding when the selector matches nothing",
+    "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > is now the DEFAULT — the opt-in it used to be is redundant"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /^NothingMatches$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"unreachable\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /^NothingMatches$/ should always fails with \"unreachable\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that name matches /^NothingMatches$/ should always fails with \"unreachable\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > fails with a bypass-flagged meta-finding when the selector matches nothing",
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > is now the DEFAULT — the opt-in it used to be is redundant"
+     ],
+     "executions": 2,
+     "byTest": {
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > fails with a bypass-flagged meta-finding when the selector matches nothing": 1,
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > is now the DEFAULT — the opt-in it used to be is redundant": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ab52aee10389",
+   "tests": [
+    "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > a rule with NO condition reports the missing assertion, not the empty selector"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /^NothingMatches$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /^NothingMatches$/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that name matches /^NothingMatches$/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > a rule with NO condition reports the missing assertion, not the empty selector"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > a rule with NO condition reports the missing assertion, not the empty selector": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "11d568969f42",
+   "tests": [
+    "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > stays green when the selector matches at least one subject"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always passes",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > stays green when the selector matches at least one subject"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > stays green when the selector matches at least one subject": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "74d1cd7607e0",
+   "tests": [
+    "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > is now the DEFAULT — the opt-in it used to be is redundant"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /^NothingMatches$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"unreachable\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /^NothingMatches$/ should always fails with \"unreachable\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that name matches /^NothingMatches$/ should always fails with \"unreachable\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > is now the DEFAULT — the opt-in it used to be is redundant"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > is now the DEFAULT — the opt-in it used to be is redundant": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7604c70896cb",
+   "tests": [
+    "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > survives a .should() fork"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /^NothingMatches$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always passes",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /^NothingMatches$/ should always passes",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that name matches /^NothingMatches$/ should always passes",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > survives a .should() fork"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder > .expectNonEmpty() (F4 / plan 0067 — non-vacuity opt-in) > survives a .should() fork": 1
+     }
+    }
+   ]
+  }
+ ]
+}

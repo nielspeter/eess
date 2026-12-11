@@ -1,0 +1,1474 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/helpers/comment-matcher-reports-every-hit.test.ts",
+ "projects": {
+  "f0105981f5a52f00": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./after-remedy.ts"
+    ]
+   },
+   "files": {
+    "/after-remedy.ts": "export const one = 1\nexport const two = 2\nexport const three = 3\n\nexport function outer(): number {\n  const inner = 4\n  return inner\n}\n\nexport const stacked = 5\n\nexport const block = 6\n\n * and a second line, so the finding must name the opening one\n */\nexport const jsdoc = 7\n\n\n   a second line\n   a third, so getEnd() would name line 31 instead of 29\n*/\nexport const multiline = 9\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "5dcf17c74c5bfd9e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/a.ts": "// @ts-ignore\nexport const one = 1\n// @ts-ignore\nexport const two = 2\n// @ts-ignore\nexport const three = 3\n\nexport function outer(): number {\n  // @ts-ignore\n  const inner = 4\n  // @ts-ignore\n  return inner\n}\n\n// @ts-ignore stacked-first\n// @ts-ignore stacked-second\nexport const stacked = 5\n\n/* @ts-ignore block */\nexport const block = 6\n\n/** @ts-ignore jsdoc, on the opening line\n * and a second line, so the finding must name the opening one\n */\nexport const jsdoc = 7\n\nexport const trailing = 8 // @ts-ignore\n\n/* @ts-ignore multi-line, on the opening line\n   a second line\n   a third, so getEnd() would name line 31 instead of 29\n*/\nexport const multiline = 9\n",
+    "/b.ts": "// @ts-ignore\nexport const one = 1\n// @ts-ignore\nexport const two = 2\n// @ts-ignore\nexport const three = 3\n\nexport function outer(): number {\n  // @ts-ignore\n  const inner = 4\n  // @ts-ignore\n  return inner\n}\n\n// @ts-ignore stacked-first\n// @ts-ignore stacked-second\nexport const stacked = 5\n\n/* @ts-ignore block */\nexport const block = 6\n\n/** @ts-ignore jsdoc, on the opening line\n * and a second line, so the finding must name the opening one\n */\nexport const jsdoc = 7\n\nexport const trailing = 8 // @ts-ignore\n\n/* @ts-ignore multi-line, on the opening line\n   a second line\n   a third, so getEnd() would name line 31 instead of 29\n*/\nexport const multiline = 9\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "1d9ee60b4770",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > reports EVERY directive in the file, and nothing else",
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > reports BOTH of two comments stacked on one node",
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > the remedy remediates — deleting every reported line clears the rule",
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > names the COMMENT line, exactly, not the line of the node it leads",
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > names the OPENING line of a multi-line block comment",
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > covers block, JSDoc and trailing comments, not just line comments",
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > returns the same result when the SAME rule object runs twice",
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > does not report one comment twice",
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > CONTROL: a pattern that matches nothing reports nothing, and one that matches still does"
+   ],
+   "executions": 11,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "@ts-ignore"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "start": 14,
+      "end": 664,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 3",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 5,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 5",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 9,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 9",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 11",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 15,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 15",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 16,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 16",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 19,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 19",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 22,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 22",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 27,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 27",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 29,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 29",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "5e6275c051af",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > the remedy remediates — deleting every reported line clears the rule"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "@ts-ignore"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/after-remedy.ts",
+      "start": 0,
+      "end": 382,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f0105981f5a52f00",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "a5c6a3193864",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > reports a comment that is the entire file"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "@ts-ignore"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/only-a-comment.ts",
+      "start": 14,
+      "end": 14,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "only-a-comment.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/only-a-comment.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "only-a-comment.ts contains comment containing '@ts-ignore' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "9a1c72953cea",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > reports every hit in EVERY file of one evaluation"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "@ts-ignore"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/a.ts",
+      "start": 14,
+      "end": 664,
+      "line": 2
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/b.ts",
+      "start": 14,
+      "end": 664,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5dcf17c74c5bfd9e",
+     "sourceFiles": 2,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a.ts",
+      "file": "/a.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "a.ts contains comment containing '@ts-ignore' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a.ts",
+      "file": "/a.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "a.ts contains comment containing '@ts-ignore' at line 3",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a.ts",
+      "file": "/a.ts",
+      "line": 5,
+      "kind": "violation",
+      "message": "a.ts contains comment containing '@ts-ignore' at line 5",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "/a.ts",
+      "line": 9,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 9",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "/a.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 11",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a.ts",
+      "file": "/a.ts",
+      "line": 15,
+      "kind": "violation",
+      "message": "a.ts contains comment containing '@ts-ignore' at line 15",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a.ts",
+      "file": "/a.ts",
+      "line": 16,
+      "kind": "violation",
+      "message": "a.ts contains comment containing '@ts-ignore' at line 16",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a.ts",
+      "file": "/a.ts",
+      "line": 19,
+      "kind": "violation",
+      "message": "a.ts contains comment containing '@ts-ignore' at line 19",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a.ts",
+      "file": "/a.ts",
+      "line": 22,
+      "kind": "violation",
+      "message": "a.ts contains comment containing '@ts-ignore' at line 22",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a.ts",
+      "file": "/a.ts",
+      "line": 27,
+      "kind": "violation",
+      "message": "a.ts contains comment containing '@ts-ignore' at line 27",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "a.ts",
+      "file": "/a.ts",
+      "line": 29,
+      "kind": "violation",
+      "message": "a.ts contains comment containing '@ts-ignore' at line 29",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "b.ts",
+      "file": "/b.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "b.ts contains comment containing '@ts-ignore' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "b.ts",
+      "file": "/b.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "b.ts contains comment containing '@ts-ignore' at line 3",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "b.ts",
+      "file": "/b.ts",
+      "line": 5,
+      "kind": "violation",
+      "message": "b.ts contains comment containing '@ts-ignore' at line 5",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "/b.ts",
+      "line": 9,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 9",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "/b.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 11",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "b.ts",
+      "file": "/b.ts",
+      "line": 15,
+      "kind": "violation",
+      "message": "b.ts contains comment containing '@ts-ignore' at line 15",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "b.ts",
+      "file": "/b.ts",
+      "line": 16,
+      "kind": "violation",
+      "message": "b.ts contains comment containing '@ts-ignore' at line 16",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "b.ts",
+      "file": "/b.ts",
+      "line": 19,
+      "kind": "violation",
+      "message": "b.ts contains comment containing '@ts-ignore' at line 19",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "b.ts",
+      "file": "/b.ts",
+      "line": 22,
+      "kind": "violation",
+      "message": "b.ts contains comment containing '@ts-ignore' at line 22",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "b.ts",
+      "file": "/b.ts",
+      "line": 27,
+      "kind": "violation",
+      "message": "b.ts contains comment containing '@ts-ignore' at line 27",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "b.ts",
+      "file": "/b.ts",
+      "line": 29,
+      "kind": "violation",
+      "message": "b.ts contains comment containing '@ts-ignore' at line 29",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "0806f2a4d00c",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > reports per-hit lines at function scope too"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "@ts-ignore"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "outer",
+     "line": 8,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "start": 108,
+      "end": 208,
+      "line": 8,
+      "name": "outer"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 8,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 9",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 8,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 11",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "4c1c96be3a6e",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > threads the right matcher through useInsteadOf, which takes two"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleUseInsteadOf",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "@ts-ignore"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "@ts-expect-error"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "start": 14,
+      "end": 664,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 1 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 3 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 5,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 5 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 9,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 9 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "outer contains comment containing '@ts-ignore' at line 11 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 15,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 15 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 16,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 16 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 19,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 19 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 22,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 22 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 27,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 27 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 29,
+      "kind": "violation",
+      "message": "directives.ts contains comment containing '@ts-ignore' at line 29 — use comment containing '@ts-expect-error' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "directives.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "directives.ts does not contain comment containing '@ts-expect-error'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "c38ca1a4fe4e",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > reports in SOURCE order, even when the traversal does not visit that way"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "@ts-ignore"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/ordering.ts",
+      "start": 0,
+      "end": 166,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ordering.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/ordering.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "ordering.ts contains comment containing '@ts-ignore' at line 1",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ordering.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/ordering.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "ordering.ts contains comment containing '@ts-ignore' at line 2",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ordering.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/ordering.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "ordering.ts contains comment containing '@ts-ignore' at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "fdb4c2b171d1",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > CONTROL: a pattern that matches nothing reports nothing, and one that matches still does"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "@ts-nothing-here"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "start": 14,
+      "end": 664,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "a8637437bf52",
+   "tests": [
+    "the comment matcher reports every hit, once, at the right line (bug 0034) > CONTROL: a non-trivia matcher keeps the deepest-match rule"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "inner",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "start": 14,
+      "end": 664,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 10,
+      "kind": "violation",
+      "message": "outer contains expression matching /inner/ at line 10",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 12,
+      "kind": "violation",
+      "message": "outer contains expression matching /inner/ at line 12",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

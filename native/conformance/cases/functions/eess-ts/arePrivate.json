@@ -1,0 +1,36 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "arePrivate",
+ "modules": [
+  "predicates/function"
+ ],
+ "cases": [
+  {
+   "key": "c214cf1c7658",
+   "function": "arePrivate",
+   "module": "predicates/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/function.test.ts",
+     "test": "function predicates > visibility predicates discriminate (bug 0187) > describe themselves by their scope — the strings baselines hash on"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "are private",
+     "test": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "mustNotEndWith",
+ "modules": [
+  "rules/naming"
+ ],
+ "cases": [
+  {
+   "key": "00439717f1bd",
+   "function": "mustNotEndWith",
+   "module": "rules/naming",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > leaves conditions that take a name rather than a path undeclared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "Impl"
+   ],
+   "output": {
+    "$members": {
+     "description": "not have name ending with \"Impl\"",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "10efdab55c59",
+   "function": "mustNotEndWith",
+   "module": "rules/naming",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/naming.test.ts",
+     "test": "naming rules > mustNotEndWith() > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "Entity"
+   ],
+   "output": {
+    "$members": {
+     "description": "not have name ending with \"Entity\"",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

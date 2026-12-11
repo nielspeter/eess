@@ -1,0 +1,170 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "collectEntities",
+ "modules": [
+  "models/er-entity"
+ ],
+ "cases": [
+  {
+   "key": "234df3c96953",
+   "function": "collectEntities",
+   "module": "models/er-entity",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > parses entities with typed attributes, keys, and comments"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseErDiagram",
+      "input": [
+       "erDiagram\n    JobSchedule ||--o{ JobExecutionLog : \"triggers\"\n    JobSchedule {\n        UUID id PK\n        String groupName UK \"job identifier\"\n        String cronExpression\n    }\n    JobExecutionLog {\n        UUID id PK\n        String result\n    }\n"
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "name": "JobSchedule",
+     "declared": true,
+     "attributes": [
+      {
+       "type": "UUID",
+       "name": "id",
+       "keys": [
+        "PK"
+       ]
+      },
+      {
+       "type": "String",
+       "name": "groupName",
+       "keys": [
+        "UK"
+       ],
+       "comment": "job identifier"
+      },
+      {
+       "type": "String",
+       "name": "cronExpression",
+       "keys": []
+      }
+     ]
+    },
+    {
+     "name": "JobExecutionLog",
+     "declared": true,
+     "attributes": [
+      {
+       "type": "UUID",
+       "name": "id",
+       "keys": [
+        "PK"
+       ]
+      },
+      {
+       "type": "String",
+       "name": "result",
+       "keys": []
+      }
+     ]
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3e8082016fa6",
+   "function": "collectEntities",
+   "module": "models/er-entity",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > supports non-identifying lines and multiple keys"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseErDiagram",
+      "input": [
+       "erDiagram\n  X }o..o| Y\n  X { int a PK, FK }\n"
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "name": "X",
+     "declared": true,
+     "attributes": [
+      {
+       "type": "int",
+       "name": "a",
+       "keys": [
+        "PK",
+        "FK"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Y",
+     "declared": false,
+     "attributes": []
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7c60415c6404",
+   "function": "collectEntities",
+   "module": "models/er-entity",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > declares implicit entities from relationship endpoints"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseErDiagram",
+      "input": [
+       "erDiagram\n  A ||--|| B : linked\n"
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "name": "A",
+     "declared": false,
+     "attributes": []
+    },
+    {
+     "name": "B",
+     "declared": false,
+     "attributes": []
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

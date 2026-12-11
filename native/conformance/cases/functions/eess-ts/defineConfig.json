@@ -1,0 +1,45 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "defineConfig",
+ "modules": [
+  "cli/config"
+ ],
+ "cases": [
+  {
+   "key": "535bedf1aed1",
+   "function": "defineConfig",
+   "module": "cli/config",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/config.test.ts",
+     "test": "defineConfig > returns the config object as-is"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "project": "tsconfig.json",
+     "rules": [
+      "arch.rules.ts"
+     ],
+     "baseline": "baseline.json",
+     "format": "auto"
+    }
+   ],
+   "output": {
+    "project": "tsconfig.json",
+    "rules": [
+     "arch.rules.ts"
+    ],
+    "baseline": "baseline.json",
+    "format": "auto"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

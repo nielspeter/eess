@@ -1,0 +1,6111 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+ "projects": {
+  "2b7a46b95b993971": {
+   "tsconfigPath": "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./src/a.ts",
+     "./src/domain/b.ts",
+     "./src/domain/c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0339-eeAZ59/monorepo/.gitignore": "node_modules\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/package.json": "{\"name\":\"monorepo\",\"private\":true,\"workspaces\":[\"packages/*\"]}",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "dfbf09ec42363817": {
+   "tsconfigPath": "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./src/a.ts",
+     "./src/domain/b.ts",
+     "./src/domain/c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0339-eeAZ59/plain/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0339-eeAZ59/monorepo/.gitignore": "node_modules\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/package.json": "{\"name\":\"monorepo\",\"private\":true,\"workspaces\":[\"packages/*\"]}",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "d3c86d5606d4",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "8cf67c20d617",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "d2b72b615b7e",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "41a71ec574cc",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "84961a922ee1",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/*.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "f09a5506f2fd",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/*.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "fce6a6f65ff6",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "958f522a0600",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "38b73cdff148",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/b.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "db30712bbee2",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/b.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "d58d207b0574",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/nowhere/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "7d9532da0f2e",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFile'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/nowhere/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "4482386bc1be",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "3e624d594e07",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "cfd22758457a",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "f3254659af89",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "395bbc1dfa7b",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/*.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "f456c685ce18",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/*.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "7d076c51502d",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "c0d890581b98",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "7241b8690dfa",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/b.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "945f5902bf49",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/b.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "79ff9ed4710b",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/nowhere/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "9fbd368aabab",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'resideInFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/nowhere/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "db6c6eedcf36",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "21885cfd6baf",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "583edf7dbb35",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "5cb080f004a2",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "c499d35bc50e",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/*.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "f8e9ab149750",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/*.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "107360b46f73",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "ac3035b073bd",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "b9518bfec711",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/b.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "c182aeb0e066",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/b.ts"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "f5a40dc9ec5a",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/nowhere/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "aefec7a964ff",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'predicates/identity.ts' · 'havePathMatching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/nowhere/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "48b3b7440f30",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 9,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "a3d8b8da023c",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 9,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "41440118059e",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "src/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "src/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 9,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "bd402b45fc4e",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "src/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "src/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 9,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "b0515c537312",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 9,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "e5f008a46b0d",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 9,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "ab6d42591a41",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 4,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "6d169ad92285",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 4,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "58f681fb2cad",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/b.ts"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/b.ts"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "8a77894b197d",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/b.ts"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/b.ts"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "4327a080b8f6",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/nowhere/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/nowhere/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "6de056717e57",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/cross-layer-builder.ts' · 'layer (pairs)'"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "left",
+       "**/nowhere/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "right",
+       "**/nowhere/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "7974ff44a69d",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "141c737ed826",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "e6216b9a4ab1",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "cca7f0805035",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "7ba551b83584",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/*.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "d80ee444e95f",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/*.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "91ba94c0b49e",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "4dfdf437d124",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "8a253b8456ab",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/b.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "a5b5a36c1be5",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/b.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "bfb080df4506",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "2e3d00d6adbe",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'duplicateBodies().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "06ec4dec9a62",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "67ed7e61f82d",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "601bfa4ae3c5",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "6e064fbe31f5",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "1dcc272dad62",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/*.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "49260e7d42b3",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/*.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "5edfc3b8fb6f",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "058c3a40e729",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "3db12d001f8c",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/b.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "794c7e284a6b",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/b.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "a4d9aba76afd",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "8e9bd1b42f17",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'smells/smell-builder.ts' · 'inconsistentSiblings().inFolder'"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "34544b2a14d0",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "96a86acb2824",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "b7d1078f6921",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "4da6b46a793c",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "4e9cc12bb07e",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "19ecd5ce7972",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "e2ef2108d46b",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "a85109811bd4",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "1fbc31945624",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/b.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "4f6bb96b5c14",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/b.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "1ed8b0a9f115",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/nowhere/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "becb037f670c",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'builders/slice-rule-builder.ts' · 'matching'"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/nowhere/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "46aa078c5db2",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "5dbb1f9af096",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "e8baf677eb11",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "5e4b8f231fd3",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "a274d04daadb",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/*.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "80855997afc3",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/*.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "65becf6cccab",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "d41ebbb0bc77",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "60d5c47e15d8",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/b.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "3c903317ddbf",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/b.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "ed05a3b51e80",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "043a2e3dab2a",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "every classified path-glob surface reads the same project from two paths > 'graphql/resolver-rule-builder.ts' · 'resolvers'"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  }
+ ]
+}

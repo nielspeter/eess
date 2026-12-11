@@ -1,0 +1,1587 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+ "projects": {
+  "850e69f4d4e7ee41": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": true,
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { type Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": true,
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "18c074b368ea704a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": false,
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { type Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": false,
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "80242b86c2d5155c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": true,
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export { type Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": true,
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "d7f4c4a249a44349": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": false,
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export { type Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": false,
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "77f8994b0611b48c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": true,
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import type { Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": true,
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "8dd8efa6152e3bba": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": false,
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import type { Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": false,
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "81b77192355c9757": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": true,
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": true,
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "400de3c8268eb87c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": false,
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": false,
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "b980e9b2a307",
+   "tests": [
+    "ON DISK: the same source, two tsconfigs (plan 0087) > VACUITY: both fixtures actually LOAD their files through project()",
+    "ON DISK: the same source, two tsconfigs (plan 0087) > the flag ON: the cycle is REPORTED — the false negative this plan fixes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/a/index.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:15, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ON DISK: the same source, two tsconfigs (plan 0087) > VACUITY: both fixtures actually LOAD their files through project()",
+      "ON DISK: the same source, two tsconfigs (plan 0087) > the flag ON: the cycle is REPORTED — the false negative this plan fixes"
+     ],
+     "executions": 2,
+     "byTest": {
+      "ON DISK: the same source, two tsconfigs (plan 0087) > VACUITY: both fixtures actually LOAD their files through project()": 1,
+      "ON DISK: the same source, two tsconfigs (plan 0087) > the flag ON: the cycle is REPORTED — the false negative this plan fixes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5686514c9171",
+   "tests": [
+    "ON DISK: the same source, two tsconfigs (plan 0087) > VACUITY: both fixtures actually LOAD their files through project()",
+    "ON DISK: the same source, two tsconfigs (plan 0087) > the flag OFF: the same source has NO cycle"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax-off/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax-off/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ON DISK: the same source, two tsconfigs (plan 0087) > VACUITY: both fixtures actually LOAD their files through project()",
+      "ON DISK: the same source, two tsconfigs (plan 0087) > the flag OFF: the same source has NO cycle"
+     ],
+     "executions": 2,
+     "byTest": {
+      "ON DISK: the same source, two tsconfigs (plan 0087) > VACUITY: both fixtures actually LOAD their files through project()": 1,
+      "ON DISK: the same source, two tsconfigs (plan 0087) > the flag OFF: the same source has NO cycle": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c28a2387d675",
+   "tests": [
+    "ON DISK: the same source, two tsconfigs (plan 0087) > the flag ON: the cycle is REPORTED — the false negative this plan fixes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/a/index.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:15, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ON DISK: the same source, two tsconfigs (plan 0087) > the flag ON: the cycle is REPORTED — the false negative this plan fixes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ON DISK: the same source, two tsconfigs (plan 0087) > the flag ON: the cycle is REPORTED — the false negative this plan fixes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e10d9d70ea27",
+   "tests": [
+    "ON DISK: the same source, two tsconfigs (plan 0087) > the coupling question is unchanged by the flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       [
+        "b"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ON DISK: the same source, two tsconfigs (plan 0087) > the coupling question is unchanged by the flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ON DISK: the same source, two tsconfigs (plan 0087) > the coupling question is unchanged by the flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fb9872466a59",
+   "tests": [
+    "cycles through each flag-dependent form (plan 0087) > the inline-type IMPORT closes a cycle only under the flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "850e69f4d4e7ee41",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "cycles through each flag-dependent form (plan 0087) > the inline-type IMPORT closes a cycle only under the flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "cycles through each flag-dependent form (plan 0087) > the inline-type IMPORT closes a cycle only under the flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ca338bd9136e",
+   "tests": [
+    "cycles through each flag-dependent form (plan 0087) > the inline-type IMPORT closes a cycle only under the flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18c074b368ea704a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "cycles through each flag-dependent form (plan 0087) > the inline-type IMPORT closes a cycle only under the flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "cycles through each flag-dependent form (plan 0087) > the inline-type IMPORT closes a cycle only under the flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1da4c0d89b44",
+   "tests": [
+    "cycles through each flag-dependent form (plan 0087) > the inline-type RE-EXPORT closes a cycle only under the flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "80242b86c2d5155c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "cycles through each flag-dependent form (plan 0087) > the inline-type RE-EXPORT closes a cycle only under the flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "cycles through each flag-dependent form (plan 0087) > the inline-type RE-EXPORT closes a cycle only under the flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3697f1201848",
+   "tests": [
+    "cycles through each flag-dependent form (plan 0087) > the inline-type RE-EXPORT closes a cycle only under the flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d7f4c4a249a44349",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "cycles through each flag-dependent form (plan 0087) > the inline-type RE-EXPORT closes a cycle only under the flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "cycles through each flag-dependent form (plan 0087) > the inline-type RE-EXPORT closes a cycle only under the flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d62f2e09adb8",
+   "tests": [
+    "cycles through each flag-dependent form (plan 0087) > CONTROL: a declaration-level `import type` closes no cycle under either flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "77f8994b0611b48c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "cycles through each flag-dependent form (plan 0087) > CONTROL: a declaration-level `import type` closes no cycle under either flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "cycles through each flag-dependent form (plan 0087) > CONTROL: a declaration-level `import type` closes no cycle under either flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3a1e847d65a2",
+   "tests": [
+    "cycles through each flag-dependent form (plan 0087) > CONTROL: a declaration-level `import type` closes no cycle under either flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8dd8efa6152e3bba",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "cycles through each flag-dependent form (plan 0087) > CONTROL: a declaration-level `import type` closes no cycle under either flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "cycles through each flag-dependent form (plan 0087) > CONTROL: a declaration-level `import type` closes no cycle under either flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "08d1802d1312",
+   "tests": [
+    "cycles through each flag-dependent form (plan 0087) > CONTROL: a value import closes a cycle under either flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "81b77192355c9757",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "cycles through each flag-dependent form (plan 0087) > CONTROL: a value import closes a cycle under either flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "cycles through each flag-dependent form (plan 0087) > CONTROL: a value import closes a cycle under either flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bd62bf966e4f",
+   "tests": [
+    "cycles through each flag-dependent form (plan 0087) > CONTROL: a value import closes a cycle under either flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "400de3c8268eb87c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "cycles through each flag-dependent form (plan 0087) > CONTROL: a value import closes a cycle under either flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "cycles through each flag-dependent form (plan 0087) > CONTROL: a value import closes a cycle under either flag": 1
+     }
+    }
+   ]
+  }
+ ]
+}

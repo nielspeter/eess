@@ -1,0 +1,393 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "embeddedDiagramStats",
+ "modules": [
+  "md-mermaid"
+ ],
+ "cases": [
+  {
+   "key": "05a50b7c76e8",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > skips a FOREIGN fence behind a directive closed mid-line (bug 0429)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-mid-line-directive.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 0,
+    "diagrams": 0,
+    "skipped": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4f28c37bba87",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > does not read a fence tagged mmd as mermaid"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-mmd.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 0,
+    "diagrams": 0,
+    "skipped": 0
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7d7e08c73130",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > counts documents and diagrams independently, and reports what it skipped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-two-diagrams.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 1,
+    "diagrams": 2,
+    "skipped": 0
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7e74fefbfcf9",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > reports nothing examined for a document with no mermaid fence at all"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-none.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 0,
+    "diagrams": 0,
+    "skipped": 0
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ac5575d3bf12",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > skips a FOREIGN fence behind a --- frontmatter block"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-frontmatter-foreign.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 0,
+    "diagrams": 0,
+    "skipped": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ba377ed1a541",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > skips a FOREIGN fence behind a multi-line %%{init}%% block"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-multiline-directive.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 0,
+    "diagrams": 0,
+    "skipped": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bb82d7d15fa9",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > accumulates across documents, not just within one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-two-diagrams.md",
+         "docs/embedded-mixed.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 2,
+    "diagrams": 3,
+    "skipped": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d9608fb70ef8",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > counts nested diagrams in the statistics"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-list-bad.md",
+         "docs/embedded-quote-bad.md",
+         "docs/embedded-list-good.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 3,
+    "diagrams": 3,
+    "skipped": 0
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e75bef2c9810",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > counts documents and diagrams independently, and reports what it skipped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-foreign-only.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 0,
+    "diagrams": 0,
+    "skipped": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ef2c920c211f",
+   "function": "embeddedDiagramStats",
+   "module": "md-mermaid",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > counts documents and diagrams independently, and reports what it skipped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/embedded-mixed.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "documents": 1,
+    "diagrams": 1,
+    "skipped": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

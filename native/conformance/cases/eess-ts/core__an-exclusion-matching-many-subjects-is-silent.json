@@ -1,0 +1,377 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/an-exclusion-matching-many-subjects-is-silent.test.ts",
+ "projects": {
+  "eacf616355f3c5e0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/Audit.ts",
+     "./src/AuditTrail.ts",
+     "./src/Direct.ts"
+    ]
+   },
+   "files": {
+    "/src/Audit.ts": "export class AuditRepository {\n  db(table: string): string {\n    return table\n  }\n  load(): string {\n    return this.db('Audit')\n  }\n}\n",
+    "/src/AuditTrail.ts": "export class AuditTrailRepository {\n  db(table: string): string {\n    return table\n  }\n  load(): string {\n    return this.db('AuditTrail')\n  }\n}\n",
+    "/src/Direct.ts": "export class DirectRepository {\n  db(table: string): string {\n    return table\n  }\n  load(): string {\n    return this.db('Direct')\n  }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "6b75d9a88abd",
+   "tests": [
+    "bug 0298: an exclusion that absorbs several subjects says nothing > KNOWN GAP — one loose exclusion removes two violating subjects and writes nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0298-no-raw-db",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       "Repository"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.db"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0298-no-raw-db"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "eacf616355f3c5e0",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name ending with \"Repository\" should not contain call to 'this.db'",
+     "ruleId": "test/0298-no-raw-db",
+     "severity": "error",
+     "element": "AuditRepository",
+     "file": "/src/Audit.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AuditRepository contains call to 'this.db' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class AuditRepository {\n    2 |   db(table: string): string {\n    3 |     return table\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name ending with \"Repository\" should not contain call to 'this.db'",
+     "ruleId": "test/0298-no-raw-db",
+     "severity": "error",
+     "element": "AuditTrailRepository",
+     "file": "/src/AuditTrail.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AuditTrailRepository contains call to 'this.db' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class AuditTrailRepository {\n    2 |   db(table: string): string {\n    3 |     return table\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name ending with \"Repository\" should not contain call to 'this.db'",
+     "ruleId": "test/0298-no-raw-db",
+     "severity": "error",
+     "element": "DirectRepository",
+     "file": "/src/Direct.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "DirectRepository contains call to 'this.db' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class DirectRepository {\n    2 |   db(table: string): string {\n    3 |     return table\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::/src/Audit.ts::AuditRepository.load::call to 'this.db'#1",
+    "class-body::/src/AuditTrail.ts::AuditTrailRepository.load::call to 'this.db'#1",
+    "class-body::/src/Direct.ts::DirectRepository.load::call to 'this.db'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0298: an exclusion that absorbs several subjects says nothing > KNOWN GAP — one loose exclusion removes two violating subjects and writes nothing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0298: an exclusion that absorbs several subjects says nothing > KNOWN GAP — one loose exclusion removes two violating subjects and writes nothing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "25cdd8d67f2d",
+   "tests": [
+    "bug 0298: an exclusion that absorbs several subjects says nothing > KNOWN GAP — one loose exclusion removes two violating subjects and writes nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0298-no-raw-db",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       "Repository"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.db"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0298-no-raw-db"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": "Audit",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "eacf616355f3c5e0",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name ending with \"Repository\" should not contain call to 'this.db'",
+     "ruleId": "test/0298-no-raw-db",
+     "severity": "error",
+     "element": "DirectRepository",
+     "file": "/src/Direct.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "DirectRepository contains call to 'this.db' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class DirectRepository {\n    2 |   db(table: string): string {\n    3 |     return table\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::/src/Direct.ts::DirectRepository.load::call to 'this.db'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0298: an exclusion that absorbs several subjects says nothing > KNOWN GAP — one loose exclusion removes two violating subjects and writes nothing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0298: an exclusion that absorbs several subjects says nothing > KNOWN GAP — one loose exclusion removes two violating subjects and writes nothing": 1
+     }
+    }
+   ]
+  }
+ ]
+}

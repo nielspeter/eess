@@ -1,0 +1,179 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/conditions__stubs.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "d205b45b7267",
+      "rulesFile": "// eess-ts rule case conditions__stubs#d205b45b7267, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-todo.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"TODO\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-todo.ts\\\" should not contain comment matching /TODO/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"has-todo.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/has-todo.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"has-todo.ts contains comment matching /TODO/ at line 1\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "2df566f4b255",
+      "rulesFile": "// eess-ts rule case conditions__stubs#2df566f4b255, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-fixme-block.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"FIXME\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-fixme-block.ts\\\" should not contain comment matching /FIXME/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"has-fixme-block.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/has-fixme-block.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"has-fixme-block.ts contains comment matching /FIXME/ at line 1\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "21c1be8f484a",
+      "rulesFile": "// eess-ts rule case conditions__stubs#21c1be8f484a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-hack.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"HACK\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-hack.ts\\\" should not contain comment matching /HACK/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"getTimeout\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/has-hack.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"getTimeout contains comment matching /HACK/ at line 2\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "531af60746d1",
+      "rulesFile": "// eess-ts rule case conditions__stubs#531af60746d1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/todo-in-string.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"TODO|FIXME\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "477b2bbca896",
+      "rulesFile": "// eess-ts rule case conditions__stubs#477b2bbca896, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/clean.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "bc17e663500e",
+      "rulesFile": "// eess-ts rule case conditions__stubs#bc17e663500e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-todo.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-todo.ts\\\" should not contain comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"has-todo.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/has-todo.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"has-todo.ts contains comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/ at line 1\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "11bbd3685835",
+      "rulesFile": "// eess-ts rule case conditions__stubs#11bbd3685835, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-fixme-block.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-fixme-block.ts\\\" should not contain comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"has-fixme-block.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/has-fixme-block.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"has-fixme-block.ts contains comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/ at line 1\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "5291daed07d1",
+      "rulesFile": "// eess-ts rule case conditions__stubs#5291daed07d1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-hack.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-hack.ts\\\" should not contain comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"getTimeout\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/has-hack.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"getTimeout contains comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/ at line 2\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e90d28679804",
+      "rulesFile": "// eess-ts rule case conditions__stubs#e90d28679804, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-stub-marker.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/has-stub-marker.ts\\\" should not contain comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"has-stub-marker.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/has-stub-marker.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"has-stub-marker.ts contains comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/ at line 1\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "883e7ebbbaac",
+      "rulesFile": "// eess-ts rule case conditions__stubs#883e7ebbbaac, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, comment } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/has-todo.ts\")\n    .should()\n    .notContain(comment(new RegExp(\"DEFERRED\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d25eec5c06d9",
+      "rulesFile": "// eess-ts rule case conditions__stubs#d25eec5c06d9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/empty-function.ts\")\n    .should()\n    .notHaveEmptyBody(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/empty-function.ts\\\" should not have an empty body\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"emptyStub\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/empty-function.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"emptyStub has an empty body\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in file matching \\\"**/empty-function.ts\\\" should not have an empty body\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"commentOnlyBody\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/empty-function.ts\",\n      \"line\": 5,\n      \"kind\": \"violation\",\n      \"message\": \"commentOnlyBody has an empty body\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in file matching \\\"**/empty-function.ts\\\" should not have an empty body\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"emptyArrow\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/empty-function.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"emptyArrow has an empty body\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "07296f4d3aa5",
+      "rulesFile": "// eess-ts rule case conditions__stubs#07296f4d3aa5, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/empty-function.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^hasBody$\", \"\"))\n    .should()\n    .notHaveEmptyBody(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "bd20b20949da",
+      "rulesFile": "// eess-ts rule case conditions__stubs#bd20b20949da, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/empty-function.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^arrowWithBody$\", \"\"))\n    .should()\n    .notHaveEmptyBody(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "825df057f7a5",
+      "rulesFile": "// eess-ts rule case conditions__stubs#825df057f7a5, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/empty-function.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^commentOnlyBody$\", \"\"))\n    .should()\n    .notHaveEmptyBody(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/empty-function.ts\\\" and have name matching /^commentOnlyBody$/ should not have an empty body\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"commentOnlyBody\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/empty-function.ts\",\n      \"line\": 5,\n      \"kind\": \"violation\",\n      \"message\": \"commentOnlyBody has an empty body\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d8c2e559b372",
+      "rulesFile": "// eess-ts rule case conditions__stubs#d8c2e559b372, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^EmptyClass$\", \"\"))\n    .should()\n    .notHaveEmptyBody(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^EmptyClass$/ should not have an empty body\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EmptyClass\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/stubs/src/empty-class.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"EmptyClass has an empty body (zero members)\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export class EmptyClass {}\\n    2 | \\n    3 | export class NonEmptyClass {\\n    4 |   getValue(): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "64e0fd9ef7dd",
+      "rulesFile": "// eess-ts rule case conditions__stubs#64e0fd9ef7dd, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/stubs/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^NonEmptyClass$\", \"\"))\n    .should()\n    .notHaveEmptyBody(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

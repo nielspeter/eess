@@ -1,0 +1,643 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "parseCliArgs",
+ "modules": [
+  "cli/index"
+ ],
+ "cases": [
+  {
+   "key": "134382bcbf40",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/parse-args.test.ts",
+     "test": "parseCliArgs > parses -v short flag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "-v"
+    ]
+   ],
+   "output": {
+    "values": {
+     "version": true,
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "269a07ea19db",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/run-explain.test.ts",
+     "test": "parseCliArgs — explain arguments > parses explain command with rule files"
+    },
+    {
+     "file": "packages/ts/tests/cli/run-explain.test.ts",
+     "test": "parseCliArgs — explain arguments > defaults --markdown to false"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "explain",
+     "rules.ts"
+    ]
+   ],
+   "output": {
+    "values": {
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "explain",
+     "rules.ts"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "336856d19005",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/parse-args.test.ts",
+     "test": "parseCliArgs > parses --changed --base develop"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "check",
+     "--changed",
+     "--base",
+     "develop"
+    ]
+   ],
+   "output": {
+    "values": {
+     "changed": true,
+     "base": "develop",
+     "markdown": false,
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "check"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "336bea8287bc",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/watch.test.ts",
+     "test": "watch mode — CLI flag parsing > defaults --watch to false"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "check",
+     "rules.ts"
+    ]
+   ],
+   "output": {
+    "values": {
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "check",
+     "rules.ts"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "33dfb93f48ab",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/parse-args.test.ts",
+     "test": "parseCliArgs > defaults --base to main"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "check",
+     "--changed"
+    ]
+   ],
+   "output": {
+    "values": {
+     "changed": true,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "check"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3da7cbffe12e",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/watch.test.ts",
+     "test": "watch mode — CLI flag parsing > parses --watch flag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "check",
+     "--watch",
+     "rules.ts"
+    ]
+   ],
+   "output": {
+    "values": {
+     "watch": true,
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "check",
+     "rules.ts"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "60c4af4eeec2",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/parse-args.test.ts",
+     "test": "parseCliArgs > parses --version flag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "--version"
+    ]
+   ],
+   "output": {
+    "values": {
+     "version": true,
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6767ee1512a8",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/run-explain.test.ts",
+     "test": "parseCliArgs — explain arguments > parses explain with --markdown and --config"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "explain",
+     "--markdown",
+     "--config",
+     "archunit.config.ts"
+    ]
+   ],
+   "output": {
+    "values": {
+     "markdown": true,
+     "config": "archunit.config.ts",
+     "changed": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "explain"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "845efe8579e3",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/run-explain.test.ts",
+     "test": "parseCliArgs — explain arguments > parses explain with multiple rule files"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "explain",
+     "a.ts",
+     "b.ts",
+     "c.ts"
+    ]
+   ],
+   "output": {
+    "values": {
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "explain",
+     "a.ts",
+     "b.ts",
+     "c.ts"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "858959a05b38",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/parse-args.test.ts",
+     "test": "parseCliArgs > parses --format json"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "check",
+     "--format",
+     "json"
+    ]
+   ],
+   "output": {
+    "values": {
+     "format": "json",
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "check"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9c224876c883",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/parse-args.test.ts",
+     "test": "parseCliArgs > parses --baseline flag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "check",
+     "--baseline",
+     "baseline.json"
+    ]
+   ],
+   "output": {
+    "values": {
+     "baseline": "baseline.json",
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "check"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9f7b257529c9",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/run-explain.test.ts",
+     "test": "parseCliArgs — explain arguments > parses --markdown flag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "explain",
+     "--markdown",
+     "rules.ts"
+    ]
+   ],
+   "output": {
+    "values": {
+     "markdown": true,
+     "changed": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "explain",
+     "rules.ts"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a136b36d3373",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/parse-args.test.ts",
+     "test": "parseCliArgs > parses --help flag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "--help"
+    ]
+   ],
+   "output": {
+    "values": {
+     "help": true,
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "adcd88d217e0",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/parse-args.test.ts",
+     "test": "parseCliArgs > parses check command with rule file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "check",
+     "arch.rules.ts"
+    ]
+   ],
+   "output": {
+    "values": {
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "watch": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "check",
+     "arch.rules.ts"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b14f6b811bc3",
+   "function": "parseCliArgs",
+   "module": "cli/index",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/watch.test.ts",
+     "test": "watch mode — CLI flag parsing > parses -w shorthand"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "check",
+     "-w",
+     "rules.ts"
+    ]
+   ],
+   "output": {
+    "values": {
+     "watch": true,
+     "changed": false,
+     "markdown": false,
+     "base": "main",
+     "help": false,
+     "version": false,
+     "force": false,
+     "dry-run": false,
+     "no-baseline": false,
+     "fix": false,
+     "apply": false
+    },
+    "positionals": [
+     "check",
+     "rules.ts"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

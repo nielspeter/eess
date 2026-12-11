@@ -1,0 +1,53 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "arrayOf",
+ "modules": [
+  "helpers/type-matchers"
+ ],
+ "cases": [
+  {
+   "key": "888d07dcb6ce",
+   "function": "arrayOf",
+   "module": "helpers/type-matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > arrayOf() > does not match non-array type"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "isString",
+      "module": "ts:helpers/type-matchers",
+      "input": []
+     }
+    }
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": false,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6962 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/mention-fix.test.ts",
+ "corpora": {
+  "8c2cedb765d572d7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nSee bug 0001.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/20a3cc286b50ba7c",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1952dd843939b623": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nbug 0001 and bug 0002\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/03cd83bd4d05a352",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d1a1dece34a2c556": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nbug 0047, bug 0048\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d0dc49bc2f3ad93c",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "bcd6fc5110c454be": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "docs/notes.md": "# Notes\n\nbug 0001, [bug 0002](../bugs/0002-b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7d105c869c4f5707",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3711da6f676e97d9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nbug 0001, bug 0009\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/06de80999f6bf97c",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "37d4735fc140fc2d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nbug 0001, bug 0002\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4196e0526fc8337a",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d90a9c992223f9cb": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/081-local.md": "# Bug 081\n",
+      "notes.md": "# Notes\n\nbug 0081 and bug 081\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/05a59402b75e9412",
+   "documents": [
+    {
+     "relPath": "bugs/081-local.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4c85771bef69620f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nIn `bug 0001` code.\n\nQuoted ![bug 0001](x.png) here!bug 0002\n\nAn entity inside it: bug&#32;0001.\n\n| x |\n| --- |\n| bug 0049 |\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9ddd4a4c52f6185c",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0c42cd614b7870d3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nbug 0060, bug 0061, bug 0062, bug 0063, bug 0064, bug 0065\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f77f459ffacff67a",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d79e149fc5eb94be": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nsee C:\\bug 0001 now, and C:\\\\bug 0002 too\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/23c2c5267c343818",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "934795940dcbc41a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nsee bug 0001*;* now\n\nsee *;*bug 0002 now\n\nand ~;~bug 0001\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8326ccb9038b2ea9",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9d1d9a835e9a26b6": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n[r]: http://r\n(bug 0001\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e7ba36a483685486",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "dce97e2a29ed89a3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n[r]: http://r\n  (bug 0001\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/19615ed43e2c7008",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a1dbc8b99ee318eb": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nsee bug 0001.\n\n[r]: http://r\n(bug 0002\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/dfbe74e271bbe816",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "74a82445d9c5c66b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n[r]: http://r\n(bug 0001 x\nbug 0002\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e9ed8419ba673fba",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c26c913e7aa3ec9b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\na\n\n---\n\nk: bug 0001\n\n---\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/bece82b157803bb2",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3e405536be042ce8": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nsee bug 0003.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a02bb16460ac8a33",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f554d053c645fb30": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nsee a@b.com.bug0001 now\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/0fbaf8e01a2d7818",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9ed36392f3d83204": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nsee bug 0001* now\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d1192fd650d15669",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "75ecd1984fd19a79": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nSee [x]bug 0001 here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/01b27386cc40eaca",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c4db9157ea42a148": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nThe upstream bug 0001 here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/20387d6c42aac92a",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e86f0028c9cf5811": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nThis came from upstream\\\nbug 0001 there.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3025e774c2eec9f9",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9f4867d75d9144e2": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nThis came from upstream  \nbug 0001 there.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/dc3f114b71853279",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e3e02051864cb511": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n- upstream work\n  - bug 0001\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2dcb52068cf5ddb3",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "00ade90a850f5007": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n- upstream work\n  - nested\n    - bug 0001\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/39aec3760c68e4fe",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b081b9d6fafdee2b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n| upstream | x |\n| --- | --- |\n| bug 0001 | y |\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b8e733e5d45a1b4c",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "99cebcf4d2f97b40": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n| a | b |\n| --- | --- |\n| bug 0001 | upstream |\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c2a7fce09f0a5e48",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2311fc7ccfaba331": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n> The upstream notes.\n>\n> bug 0001 here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/72c616d98e5a3eb4",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9be69ecec8d3e8c3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nFrom upstream:\n\n- a\n  - bug 0001\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6e8d073461d4a262",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4f101861fffab966": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nFrom upstream:\n\n| a |\n| --- |\n| bug 0001 |\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e52136674c7752b6",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2d66283bba24fc9a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n## Upstream\n\n### Detail\n\nbug 0001 here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/70eabe90b53d1c4f",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fee7cf902495b038": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n- upstream work\n- bug 0001\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3ff4ab20609c12ca",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e18976488ef9d482": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n| a |\n| --- |\n| upstream |\n| bug 0001 |\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d8935e98a8105a41",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f34fe2e2d549ec54": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nupstream bug 0001, upstream bug 0002\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3bafc423ed6131ac",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "825cf8b2895422e5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nbug 0001\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/cb889e2781c21ca4",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "25567ddc6e7de05b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n[bug 0001](./bugs/0001-a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f12919a7df236418",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ea41523d0dec14ce": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nbug 0001, [bug 0002](./bugs/0002-b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/de8f62990d8915a5",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "699dd81b8ec73319": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\n[bug 0002](./bugs/0002-b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/659d357a160ede1a",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ed4db0ea59c19f19": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-1OtagS",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-1OtagS",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001-a.md": "# Bug 0001: a\n",
+    "bugs/0002-b.md": "# Bug 0002: b\n",
+    "notes.md": "# Notes\n\nSee bug 0001 and bug 0002.\n"
+   },
+   "fileIndex": [
+    "bugs/0001-a.md",
+    "bugs/0002-b.md",
+    "notes.md"
+   ]
+  },
+  "290a19fb6b86a771": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-1OtagS",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-1OtagS",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/0001-a.md": "# Bug 0001: a\n",
+    "bugs/0002-b.md": "# Bug 0002: b\n",
+    "notes.md": "# Notes\n\nSee [bug 0001](./bugs/0001-a.md) and [bug 0002](./bugs/0002-b.md).\n"
+   },
+   "fileIndex": [
+    "bugs/0001-a.md",
+    "bugs/0002-b.md",
+    "notes.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "9dedab352104",
+   "tests": [
+    "beLinked({ fix }): what is fixed > one record: a fix to that record, relative to the mention's document",
+    "beLinked({ fix }): what is fixed > describe is exactly <file>:<line> link \"<mention>\" → <target>"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8c2cedb765d572d7"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8c2cedb765d572d7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/20a3cc286b50ba7c/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | See bug 0001.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/20a3cc286b50ba7c/notes.md",
+      "start": 13,
+      "end": 21,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:3 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1c5690d088cf",
+   "tests": [
+    "beLinked({ fix }): what is fixed > two mentions on one line are both fixed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1952dd843939b623"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1952dd843939b623"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/03cd83bd4d05a352/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0001 and bug 0002\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/03cd83bd4d05a352/notes.md",
+      "start": 9,
+      "end": 17,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:3 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/03cd83bd4d05a352/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0001 and bug 0002\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/03cd83bd4d05a352/notes.md",
+      "start": 22,
+      "end": 30,
+      "replacement": "[bug 0002](./bugs/0002-b.md)",
+      "describe": "notes.md:3 link \"bug 0002\" → ./bugs/0002-b.md"
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "c824ca680fdf",
+   "tests": [
+    "beLinked({ fix }): what is fixed > a URL target is written verbatim; a path with a space is written in <…>"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d1a1dece34a2c556"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             },
+             {
+              "key": "bug:0047",
+              "target": "https://example.com/up/bugs/0047-y.md"
+             },
+             {
+              "key": "bug:0048",
+              "target": "bugs/0048 two words.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d1a1dece34a2c556"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/d0dc49bc2f3ad93c/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0047\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0047, bug 0048\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/d0dc49bc2f3ad93c/notes.md",
+      "start": 9,
+      "end": 17,
+      "replacement": "[bug 0047](https://example.com/up/bugs/0047-y.md)",
+      "describe": "notes.md:3 link \"bug 0047\" → https://example.com/up/bugs/0047-y.md"
+     }
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/d0dc49bc2f3ad93c/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0048\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0047, bug 0048\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/d0dc49bc2f3ad93c/notes.md",
+      "start": 19,
+      "end": 27,
+      "replacement": "[bug 0048](<./bugs/0048 two words.md>)",
+      "describe": "notes.md:3 link \"bug 0048\" → <./bugs/0048 two words.md>"
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "2c17dd150402",
+   "tests": [
+    "beLinked({ fix }): what is fixed > a linked mention carries no finding, and a mention's fix is written relative to its own folder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bcd6fc5110c454be"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "docs/notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "bcd6fc5110c454be"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file docs/notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/notes.md:3",
+     "file": "/__eess_text_corpus__/7d105c869c4f5707/docs/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0001, [bug 0002](../bugs/0002-b.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/7d105c869c4f5707/docs/notes.md",
+      "start": 9,
+      "end": 17,
+      "replacement": "[bug 0001](../bugs/0001-a.md)",
+      "describe": "docs/notes.md:3 link \"bug 0001\" → ../bugs/0001-a.md"
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "db2b310e4ea3",
+   "tests": [
+    "beLinked({ fix }): what is refused > two records: no fix, both targets named; none: no fix, said so"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3711da6f676e97d9"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             },
+             {
+              "key": "bug:0001",
+              "target": "https://example.com/up/bugs/0001-x.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3711da6f676e97d9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/06de80999f6bf97c/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: 2 records hold bug:0001: bugs/0001-a.md, https://example.com/up/bugs/0001-x.md",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0001, bug 0009\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/06de80999f6bf97c/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0009\" is not a link — not fixed: no record holds bug:0009",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0001, bug 0009\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "8dd374559551",
+   "tests": [
+    "beLinked({ fix }): what is refused > a key that is undefined: no fix, said so"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "37d4735fc140fc2d"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === \"0002\" ? undefined : keyOf(m)",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "37d4735fc140fc2d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/4196e0526fc8337a/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0001, bug 0002\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/4196e0526fc8337a/notes.md",
+      "start": 9,
+      "end": 17,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:3 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/4196e0526fc8337a/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link — not fixed: its key names no record",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0001, bug 0002\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ca3525e6614d",
+   "tests": [
+    "beLinked({ fix }): what is refused > a four-digit mention beside a three-digit record of the same value: no fix"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d90a9c992223f9cb"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:081",
+              "target": "bugs/081-local.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d90a9c992223f9cb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/05a59402b75e9412/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0081\" is not a link — not fixed: no record holds bug:0081",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0081 and bug 081\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/05a59402b75e9412/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 081\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0081 and bug 081\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/05a59402b75e9412/notes.md",
+      "start": 22,
+      "end": 29,
+      "replacement": "[bug 081](./bugs/081-local.md)",
+      "describe": "notes.md:3 link \"bug 081\" → ./bugs/081-local.md"
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "215bbfcf5826",
+   "tests": [
+    "beLinked({ fix }): what is refused > inline code, after \"!\", without a span, and in a table cell with a | in its target: no fix"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4c85771bef69620f"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             },
+             {
+              "key": "bug:0049",
+              "target": "bugs/a|b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4c85771bef69620f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/9ddd4a4c52f6185c/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is in inline code, not a link — not fixed: it is in inline code",
+     "because": null,
+     "suggestion": "Put a link around it, or, if it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | In `bug 0001` code.\n    4 | \n    5 | Quoted ![bug 0001](x.png) here!bug 0002\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:5",
+     "file": "/__eess_text_corpus__/9ddd4a4c52f6185c/notes.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link — not fixed: it follows \"!\", so a link would be an image",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | In `bug 0001` code.\n    4 | \n  > 5 | Quoted ![bug 0001](x.png) here!bug 0002\n    6 | \n    7 | An entity inside it: bug&#32;0001.\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:7",
+     "file": "/__eess_text_corpus__/9ddd4a4c52f6185c/notes.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: its text in the source is not the mention as written (an entity, emphasis or line break in it, or an \"&\" before it that may be an entity)",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | Quoted ![bug 0001](x.png) here!bug 0002\n     6 | \n  >  7 | An entity inside it: bug&#32;0001.\n     8 | \n     9 | | x |\n    10 | | --- |",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:11",
+     "file": "/__eess_text_corpus__/9ddd4a4c52f6185c/notes.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "\"bug 0049\" is not a link — not fixed: its target holds \"|\", which would end its table cell",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | | x |\n    10 | | --- |\n  > 11 | | bug 0049 |\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "notes.md:5",
+     "file": "/__eess_text_corpus__/9ddd4a4c52f6185c/notes.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in an image's alt text, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Take the text out of the alt text; if it names something, name it beside the image.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "cceab5a394b8",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a parenthesis goes in <…>; <, >, \\, # and ? in a path are refused; a path outside the repository is refused"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0c42cd614b7870d3"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             },
+             {
+              "key": "bug:0060",
+              "target": "bugs/0060-a(b).md"
+             },
+             {
+              "key": "bug:0061",
+              "target": "bugs/0061 a>b.md"
+             },
+             {
+              "key": "bug:0062",
+              "target": "bugs/0062\\.md"
+             },
+             {
+              "key": "bug:0063",
+              "target": "bugs/0063#x.md"
+             },
+             {
+              "key": "bug:0064",
+              "target": "/etc/0064.md"
+             },
+             {
+              "key": "bug:0065",
+              "target": "../outside/0065.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0c42cd614b7870d3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/f77f459ffacff67a/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0060\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0060, bug 0061, bug 0062, bug 0063, bug 0064, bug 0065\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/f77f459ffacff67a/notes.md",
+      "start": 9,
+      "end": 17,
+      "replacement": "[bug 0060](<./bugs/0060-a(b).md>)",
+      "describe": "notes.md:3 link \"bug 0060\" → <./bugs/0060-a(b).md>"
+     }
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/f77f459ffacff67a/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0061\" is not a link — not fixed: its target \"bugs/0061 a>b.md\" cannot be written as a link destination",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0060, bug 0061, bug 0062, bug 0063, bug 0064, bug 0065\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/f77f459ffacff67a/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0062\" is not a link — not fixed: its target \"bugs/0062\\.md\" cannot be written as a link destination",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0060, bug 0061, bug 0062, bug 0063, bug 0064, bug 0065\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/f77f459ffacff67a/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0063\" is not a link — not fixed: its target \"bugs/0063#x.md\" cannot be written as a link destination",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0060, bug 0061, bug 0062, bug 0063, bug 0064, bug 0065\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/f77f459ffacff67a/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0064\" is not a link — not fixed: its target \"/etc/0064.md\" is not a path inside the repository",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0060, bug 0061, bug 0062, bug 0063, bug 0064, bug 0065\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/f77f459ffacff67a/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0065\" is not a link — not fixed: its target \"../outside/0065.md\" is not a path inside the repository",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0060, bug 0061, bug 0062, bug 0063, bug 0064, bug 0065\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "9490c1a6de5f",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a mention after an odd run of backslashes is refused, since the link would be escaped; an even run is fixed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d79e149fc5eb94be"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d79e149fc5eb94be"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/23c2c5267c343818/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: it follows a backslash, which would escape the link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | see C:\\bug 0001 now, and C:\\\\bug 0002 too\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/23c2c5267c343818/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | see C:\\bug 0001 now, and C:\\\\bug 0002 too\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/23c2c5267c343818/notes.md",
+      "start": 38,
+      "end": 46,
+      "replacement": "[bug 0002](./bugs/0002-b.md)",
+      "describe": "notes.md:3 link \"bug 0002\" → ./bugs/0002-b.md"
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "9b3293352327",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a mention touching *, _ or ~ is refused, since the link would change the emphasis beside it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "934795940dcbc41a"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "934795940dcbc41a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/8326ccb9038b2ea9/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: it touches \"*\", \"_\" or \"~\", whose emphasis a link beside it would change",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | see bug 0001*;* now\n    4 | \n    5 | see *;*bug 0002 now\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:5",
+     "file": "/__eess_text_corpus__/8326ccb9038b2ea9/notes.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link — not fixed: it touches \"*\", \"_\" or \"~\", whose emphasis a link beside it would change",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | see bug 0001*;* now\n    4 | \n  > 5 | see *;*bug 0002 now\n    6 | \n    7 | and ~;~bug 0001\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:7",
+     "file": "/__eess_text_corpus__/8326ccb9038b2ea9/notes.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: it touches \"*\", \"_\" or \"~\", whose emphasis a link beside it would change",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    4 | \n    5 | see *;*bug 0002 now\n    6 | \n  > 7 | and ~;~bug 0001\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "a5eb77d093fb",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a fix that would turn a paragraph into a link definition's title is refused, found by re-parsing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9d1d9a835e9a26b6"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9d1d9a835e9a26b6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:4",
+     "file": "/__eess_text_corpus__/e7ba36a483685486/notes.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: a link here would change the document around it",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n    3 | [r]: http://r\n  > 4 | (bug 0001\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "38c1b93fb03b",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a fix that would turn a paragraph into a link definition's title is refused, found by re-parsing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dce97e2a29ed89a3"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "dce97e2a29ed89a3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:4",
+     "file": "/__eess_text_corpus__/19615ed43e2c7008/notes.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: a link here would change the document around it",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n    3 | [r]: http://r\n  > 4 |   (bug 0001\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "654291076c3d",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > in one document, a safe fix is kept beside one the re-parse refuses"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a1dbc8b99ee318eb"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a1dbc8b99ee318eb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/dfbe74e271bbe816/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | see bug 0001.\n    4 | \n    5 | [r]: http://r\n    6 | (bug 0002",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/dfbe74e271bbe816/notes.md",
+      "start": 13,
+      "end": 21,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:3 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:6",
+     "file": "/__eess_text_corpus__/dfbe74e271bbe816/notes.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link — not fixed: a link here would change the document around it",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    3 | see bug 0001.\n    4 | \n    5 | [r]: http://r\n  > 6 | (bug 0002\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "d4f04330274a",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a fix that is safe only beside another is refused, since either can be applied alone"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "74a82445d9c5c66b"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "74a82445d9c5c66b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:4",
+     "file": "/__eess_text_corpus__/e9ed8419ba673fba/notes.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n    3 | [r]: http://r\n  > 4 | (bug 0001 x\n    5 | bug 0002\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/e9ed8419ba673fba/notes.md",
+      "start": 24,
+      "end": 32,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:4 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:5",
+     "file": "/__eess_text_corpus__/e9ed8419ba673fba/notes.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link — not fixed: a link here would change the document around it",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | [r]: http://r\n    4 | (bug 0001 x\n  > 5 | bug 0002\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "436e129d3922",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a fix after a thematic break is checked as the document reads it, not as front matter"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c26c913e7aa3ec9b"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c26c913e7aa3ec9b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:7",
+     "file": "/__eess_text_corpus__/bece82b157803bb2/notes.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | ---\n     6 | \n  >  7 | k: bug 0001\n     8 | \n     9 | ---\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/bece82b157803bb2/notes.md",
+      "start": 20,
+      "end": 28,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:7 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3ebf0cddb5fb",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a target holding an entity is refused, since a link destination would decode it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3e405536be042ce8"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             },
+             {
+              "key": "bug:0003",
+              "target": "https://e.com/a&amp;b"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3e405536be042ce8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/a02bb16460ac8a33/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0003\" is not a link — not fixed: its target \"https://e.com/a&amp;b\" holds an entity, which a link destination would decode",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | see bug 0003.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a4c027d3756f",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a fix that would make an e-mail address before it a link is refused, found by re-parsing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f554d053c645fb30"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f554d053c645fb30"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/0fbaf8e01a2d7818/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug0001\" is not a link — not fixed: a link here would change the document around it",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | see a@b.com.bug0001 now\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9b1b5479f334",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a mention whose text starts or ends with a mark the link would change is refused"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9ed36392f3d83204"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<n>\\d{4})\\*?",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9ed36392f3d83204"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/d1192fd650d15669/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001*\" is not a link — not fixed: it starts or ends with a mark the link would change: \"*\", \"_\", \"~\" or \"\\\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | see bug 0001* now\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7d8b5ae8c0ee",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > a mention right after \"]\" is refused, so it never joins the brackets before it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "75ecd1984fd19a79"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "75ecd1984fd19a79"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/01b27386cc40eaca/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: it follows \"]\", so a link would join the brackets before it",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | See [x]bug 0001 here.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "600cf25a76bf",
+   "tests": [
+    "beLinked({ fix }): targets a link cannot hold, and brackets > one record listed twice, under one target, is one record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8c2cedb765d572d7"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             },
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8c2cedb765d572d7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/20a3cc286b50ba7c/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | See bug 0001.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/20a3cc286b50ba7c/notes.md",
+      "start": 13,
+      "end": 21,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:3 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1abed959367c",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in the mention's paragraph refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c4db9157ea42a148"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c4db9157ea42a148"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/20387d6c42aac92a/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"The upstream bug 0001 here.\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | The upstream bug 0001 here.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "76b52eb571c3",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign before a hard line break still refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e86f0028c9cf5811"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e86f0028c9cf5811"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:4",
+     "file": "/__eess_text_corpus__/3025e774c2eec9f9/notes.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"This came from upstream bug 0001 there.\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n    3 | This came from upstream\\\n  > 4 | bug 0001 there.\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "b56de39def92",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign before a hard line break still refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9f4867d75d9144e2"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9f4867d75d9144e2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:4",
+     "file": "/__eess_text_corpus__/dc3f114b71853279/notes.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"This came from upstream bug 0001 there.\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n    3 | This came from upstream  \n  > 4 | bug 0001 there.\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "0d14ff1baeda",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in a list's parent item, or a grandparent item, refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e3e02051864cb511"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e3e02051864cb511"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:4",
+     "file": "/__eess_text_corpus__/2dcb52068cf5ddb3/notes.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"upstream work\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n    3 | - upstream work\n  > 4 |   - bug 0001\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a5bb71a80397",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in a list's parent item, or a grandparent item, refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "00ade90a850f5007"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "00ade90a850f5007"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:5",
+     "file": "/__eess_text_corpus__/39aec3760c68e4fe/notes.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"upstream work\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - upstream work\n    4 |   - nested\n  > 5 |     - bug 0001\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9db404bfd387",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in a table's header, or another cell of its own row, refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b081b9d6fafdee2b"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b081b9d6fafdee2b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:5",
+     "file": "/__eess_text_corpus__/b8e733e5d45a1b4c/notes.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"upstream x\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | | upstream | x |\n    4 | | --- | --- |\n  > 5 | | bug 0001 | y |\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f5cb3acd65bc",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in a table's header, or another cell of its own row, refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "99cebcf4d2f97b40"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "99cebcf4d2f97b40"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:5",
+     "file": "/__eess_text_corpus__/c2a7fce09f0a5e48/notes.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"bug 0001 upstream\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | | a | b |\n    4 | | --- | --- |\n  > 5 | | bug 0001 | upstream |\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c44c50360a90",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in another paragraph of its blockquote refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2311fc7ccfaba331"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2311fc7ccfaba331"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:5",
+     "file": "/__eess_text_corpus__/72c616d98e5a3eb4/notes.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"The upstream notes. bug 0001 here.\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | > The upstream notes.\n    4 | >\n  > 5 | > bug 0001 here.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "b5e3c90e3459",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in a list's lead-in, for a nested item, or a table's lead-in, refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9be69ecec8d3e8c3"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9be69ecec8d3e8c3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:6",
+     "file": "/__eess_text_corpus__/6e8d073461d4a262/notes.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"From upstream:\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    3 | From upstream:\n    4 | \n    5 | - a\n  > 6 |   - bug 0001\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "96c967d879ac",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in a list's lead-in, for a nested item, or a table's lead-in, refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4f101861fffab966"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4f101861fffab966"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:7",
+     "file": "/__eess_text_corpus__/e52136674c7752b6/notes.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"From upstream:\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    4 | \n    5 | | a |\n    6 | | --- |\n  > 7 | | bug 0001 |\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c224a4f6d35f",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign only in a containing section's heading two levels up refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2d66283bba24fc9a"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2d66283bba24fc9a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:7",
+     "file": "/__eess_text_corpus__/70eabe90b53d1c4f/notes.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"Upstream\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    4 | \n    5 | ### Detail\n    6 | \n  > 7 | bug 0001 here.\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "280a80e9c32e",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in a sibling list item or another table row only: fixed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fee7cf902495b038"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fee7cf902495b038"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:4",
+     "file": "/__eess_text_corpus__/3ff4ab20609c12ca/notes.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n    3 | - upstream work\n  > 4 | - bug 0001\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/3ff4ab20609c12ca/notes.md",
+      "start": 27,
+      "end": 35,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:4 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e55729d51345",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > foreign in a sibling list item or another table row only: fixed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e18976488ef9d482"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "\\bupstream\\b",
+           "flags": "i"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e18976488ef9d482"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:6",
+     "file": "/__eess_text_corpus__/d8935e98a8105a41/notes.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    3 | | a |\n    4 | | --- |\n    5 | | upstream |\n  > 6 | | bug 0001 |\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/d8935e98a8105a41/notes.md",
+      "start": 38,
+      "end": 46,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:6 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "b5a778dc57b7",
+   "tests": [
+    "beLinked({ fix }): foreign, the text read around a mention > a g foreign refuses two qualified mentions in one block"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f34fe2e2d549ec54"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "upstream",
+           "flags": "g"
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f34fe2e2d549ec54"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/3bafc423ed6131ac/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link — not fixed: another project is named around it: \"upstream bug 0001, upstream bug 0002\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | upstream bug 0001, upstream bug 0002\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/3bafc423ed6131ac/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link — not fixed: another project is named around it: \"upstream bug 0001, upstream bug 0002\"",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | upstream bug 0001, upstream bug 0002\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "c7d99359981a",
+   "tests": [
+    "beLinked({ fix }): configuration findings > an empty records is a configuration finding, with or without plain mentions, and nothing hides it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "825cf8b2895422e5"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "825cf8b2895422e5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": "md/mention-fix-config",
+     "severity": null,
+     "element": "that reside in file notes.md should be linked: beLinked fix over bugs",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the fix's records, \"bugs\", hold no record, so no mention can be fixed",
+     "because": null,
+     "suggestion": "Pass the records your mentions name, from every source the corpus names.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f214ea5f5e0f",
+   "tests": [
+    "beLinked({ fix }): configuration findings > an empty records is a configuration finding, with or without plain mentions, and nothing hides it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "25567ddc6e7de05b"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "25567ddc6e7de05b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": "md/mention-fix-config",
+     "severity": null,
+     "element": "that reside in file notes.md should be linked: beLinked fix over bugs",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the fix's records, \"bugs\", hold no record, so no mention can be fixed",
+     "because": null,
+     "suggestion": "Pass the records your mentions name, from every source the corpus names.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a217f1dca2be",
+   "tests": [
+    "beLinked({ fix }): configuration findings > keys that meet no record over linked and plain mentions alike are another; keys that meet trip neither"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ea41523d0dec14ce"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             },
+             {
+              "key": "BUG-0001",
+              "target": "bugs/0001-a.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ea41523d0dec14ce"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/de8f62990d8915a5/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0001, [bug 0002](./bugs/0002-b.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/__eess_text_corpus__/de8f62990d8915a5/notes.md",
+      "start": 9,
+      "end": 17,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:3 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "f8cb06239dc8",
+   "tests": [
+    "beLinked({ fix }): configuration findings > keys that meet no record over linked and plain mentions alike are another; keys that meet trip neither"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ea41523d0dec14ce"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "BUG-0001",
+              "target": "bugs/0001-a.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ea41523d0dec14ce"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": "md/mention-fix-config",
+     "severity": null,
+     "element": "that reside in file notes.md should be linked: beLinked fix over bugs",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "no mention's key meets a record's: the mentions give \"bug:0001\", the records \"bugs\" give \"BUG-0001\"",
+     "because": null,
+     "suggestion": "Make key.mention and key.record produce the same key for a mention and the record it names.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/__eess_text_corpus__/de8f62990d8915a5/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | bug 0001, [bug 0002](./bugs/0002-b.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "6a29a9b1819a",
+   "tests": [
+    "beLinked({ fix }): configuration findings > keys that meet no record over linked and plain mentions alike are another; keys that meet trip neither"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "699dd81b8ec73319"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "699dd81b8ec73319"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "4ceeb9ae71df",
+   "tests": [
+    "beLinked({ fix }): the round trip > applied to a temporary copy, the written target is that record's and every link resolves to its record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ed4db0ea59c19f19"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ed4db0ea59c19f19"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/tmp/eess-md-tree-1OtagS/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | See bug 0001 and bug 0002.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-md-tree-1OtagS/notes.md",
+      "start": 13,
+      "end": 21,
+      "replacement": "[bug 0001](./bugs/0001-a.md)",
+      "describe": "notes.md:3 link \"bug 0001\" → ./bugs/0001-a.md"
+     }
+    },
+    {
+     "rule": "that reside in file notes.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md:3",
+     "file": "/tmp/eess-md-tree-1OtagS/notes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # Notes\n    2 | \n  > 3 | See bug 0001 and bug 0002.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-md-tree-1OtagS/notes.md",
+      "start": 26,
+      "end": 34,
+      "replacement": "[bug 0002](./bugs/0002-b.md)",
+      "describe": "notes.md:3 link \"bug 0002\" → ./bugs/0002-b.md"
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "2d1a44aa8e63",
+   "tests": [
+    "beLinked({ fix }): the round trip > applied to a temporary copy, the written target is that record's and every link resolves to its record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "290a19fb6b86a771"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "notes.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "290a19fb6b86a771"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  }
+ ]
+}

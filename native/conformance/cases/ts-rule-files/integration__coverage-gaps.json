@@ -1,0 +1,739 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__coverage-gaps.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "31d17644584c",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#31d17644584c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .importFrom(\"**/shared/**\")\n    .and()\n    .resideInFolder(\"**/domain/**\")\n    .and()\n    .haveNameMatching(new RegExp(\"^(?!typed-service)\", \"\"))\n    .should()\n    .onlyImportFrom(\"**/shared/**\", \"**/domain/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c6194c53f46d",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#c6194c53f46d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .importFrom(\"**/infra/**\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 4,\n    \"errors\": 4,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that import from \\\"**/infra/**\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | import { connect } from '../infra/database.js'\\n    2 | import type { Entity } from '../domain/entity.js'\\n    3 | \\n    4 | export function initDomain(): Entity {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that import from \\\"**/infra/**\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // Re-exports from infra via `export … from` — a dependency edge that\\n    2 | // getImportDeclarations() misses but getDependencyDecls() catches.\\n  > 3 | export { connect } from '../infra/database.js'\\n    4 | \",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that import from \\\"**/infra/**\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export * from '../infra/api-client.js'\\n    2 | \",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that import from \\\"**/infra/**\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // Type-only import from infra — should be allowed with ignoreTypeImports\\n  > 2 | import type { connect } from '../infra/database.js'\\n    3 | \\n    4 | // Type-only import from shared — always allowed\\n    5 | import type { log } from '../shared/logger.js'\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "0deab2841550",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#0deab2841550, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .importFrom(\"**/nonexistent/**\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "eb4628ebf8d6",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#eb4628ebf8d6, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .notImportFrom(\"**/infra/**\")\n    .and()\n    .resideInFolder(\"**/domain/**\")\n    .should()\n    .onlyImportFrom(\"**/domain/**\", \"**/shared/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a153b0dba246",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#a153b0dba246, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .notImportFrom(\"**/infra/**\")\n    .and()\n    .resideInFolder(\"**/bad/**\")\n    .should()\n    .notImportFromCondition(\"**/infra/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1d963505d98a",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#1d963505d98a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .exportSymbolNamed(\"Order\")\n    .should()\n    .onlyImportFrom(\"**/domain/**\", \"**/shared/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "cec4d8255924",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#cec4d8255924, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .exportSymbolNamed(\"Entity\")\n    .should()\n    .onlyImportFrom(\"**/domain/**\", \"**/shared/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1f527a6badbc",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#1f527a6badbc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .exportSymbolNamed(\"NonExistentSymbol\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "cbdd0fd5d582",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#cbdd0fd5d582, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .havePathMatching(\"**/domain/**\")\n    .and()\n    .haveNameMatching(new RegExp(\"^(?!typed-service)\", \"\"))\n    .should()\n    .onlyImportFrom(\"**/domain/**\", \"**/shared/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "73bffed4c7e7",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#73bffed4c7e7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .havePathMatching(\"**/bad/**\")\n    .should()\n    .notImportFromCondition(\"**/infra/**\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have path matching \\\"**/bad/**\\\" should not import from \\\"**/infra/**\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"leaky-domain.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"leaky-domain.ts imports \\\"<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts\\\" which matches forbidden [**/infra/**]\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have path matching \\\"**/bad/**\\\" should not import from \\\"**/infra/**\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"reexport-infra.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"reexport-infra.ts re-exports \\\"<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts\\\" which matches forbidden [**/infra/**]\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have path matching \\\"**/bad/**\\\" should not import from \\\"**/infra/**\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"reexport-star-infra.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"reexport-star-infra.ts re-exports \\\"<EESS>/packages/ts/tests/fixtures/modules/src/infra/api-client.ts\\\" which matches forbidden [**/infra/**]\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e16b19aac6b9",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#e16b19aac6b9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .havePathMatching(\"**/*.ts\")\n    .and()\n    .resideInFolder(\"**/domain/**\")\n    .and()\n    .haveNameMatching(new RegExp(\"^(?!typed-service)\", \"\"))\n    .should()\n    .onlyImportFrom(\"**/domain/**\", \"**/shared/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "71f0fd50592c",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#71f0fd50592c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^order\\\\.ts$\", \"\"))\n    .should()\n    .onlyImportFrom(\"**/domain/**\", \"**/shared/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e7f4339f4aa2",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#e7f4339f4aa2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnsafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isString()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "2fdafa23d470",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#2fdafa23d470, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"SafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isString()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /SafeOptions/ should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type '\\\"created_at\\\" | \\\"updated_at\\\" | \\\"name\\\"' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"     5 | }\\n     6 | \\n     7 | // GOOD: typed union\\n  >  8 | export interface SafeOptions {\\n     9 |   sortBy?: 'created_at' | 'updated_at' | 'name'\\n    10 |   direction?: 'asc' | 'desc'\\n    11 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a350e87aaf76",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#a350e87aaf76, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isNumber } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnrelatedOptions\")\n    .should()\n    .havePropertyType(\"limit\", isNumber()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "0675bdee72f7",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#0675bdee72f7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isNumber } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnsafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isNumber()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /UnsafeOptions/ should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnsafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type 'string' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: bare string — the type checker should flag this\\n  > 2 | export interface UnsafeOptions {\\n    3 |   sortBy?: string\\n    4 |   direction?: 'asc' | 'desc'\\n    5 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a7f3300f7857",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#a7f3300f7857, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isBoolean } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnsafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isBoolean()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /UnsafeOptions/ should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnsafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type 'string' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: bare string — the type checker should flag this\\n  > 2 | export interface UnsafeOptions {\\n    3 |   sortBy?: string\\n    4 |   direction?: 'asc' | 'desc'\\n    5 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d10300a03dc6",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#d10300a03dc6, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isUnionOfLiterals } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"SafeOptions\")\n    .should()\n    .havePropertyType(\"direction\", isUnionOfLiterals()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "154dbe8cb5dc",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#154dbe8cb5dc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isUnionOfLiterals } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnsafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isUnionOfLiterals()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /UnsafeOptions/ should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnsafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type 'string' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: bare string — the type checker should flag this\\n  > 2 | export interface UnsafeOptions {\\n    3 |   sortBy?: string\\n    4 |   direction?: 'asc' | 'desc'\\n    5 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6e99220484dc",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#6e99220484dc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isUnionOfLiterals } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"SingleLiteralOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isUnionOfLiterals()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /SingleLiteralOptions/ should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SingleLiteralOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 31,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type '\\\"created_at\\\"' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    28 | export type PickedOptions = Pick<SafeOptions, 'sortBy'>\\n    29 | \\n    30 | // Edge case: single string literal (not a union, but not bare string)\\n  > 31 | export interface SingleLiteralOptions {\\n    32 |   sortBy?: 'created_at'\\n    33 | }\\n    34 | \",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8923cb7356a8",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#8923cb7356a8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isStringLiteral } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"SingleLiteralOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isStringLiteral()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1a59f311f3fa",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#1a59f311f3fa, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isStringLiteral } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"SingleLiteralOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isStringLiteral(\"created_at\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d2769553e628",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#d2769553e628, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isStringLiteral } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"SingleLiteralOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", isStringLiteral(\"wrong_value\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /SingleLiteralOptions/ should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SingleLiteralOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 31,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type '\\\"created_at\\\"' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    28 | export type PickedOptions = Pick<SafeOptions, 'sortBy'>\\n    29 | \\n    30 | // Edge case: single string literal (not a union, but not bare string)\\n  > 31 | export interface SingleLiteralOptions {\\n    32 |   sortBy?: 'created_at'\\n    33 | }\\n    34 | \",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "16b534f975b7",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#16b534f975b7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, matching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnsafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", matching(new RegExp(\"string\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "bb27c23909c8",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#bb27c23909c8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, matching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnrelatedOptions\")\n    .should()\n    .havePropertyType(\"limit\", matching(new RegExp(\"number\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "11e141a6a299",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#11e141a6a299, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, exactly } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnsafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", exactly(\"string\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "eafbf543064b",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#eafbf543064b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, exactly } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnrelatedOptions\")\n    .should()\n    .havePropertyType(\"limit\", exactly(\"number\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7d1ff8bc5151",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#7d1ff8bc5151, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, exactly } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"SafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", exactly(\"string\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /SafeOptions/ should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type '\\\"created_at\\\" | \\\"updated_at\\\" | \\\"name\\\"' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"     5 | }\\n     6 | \\n     7 | // GOOD: typed union\\n  >  8 | export interface SafeOptions {\\n     9 |   sortBy?: 'created_at' | 'updated_at' | 'name'\\n    10 |   direction?: 'asc' | 'desc'\\n    11 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e40fe41b9d49",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#e40fe41b9d49, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnsafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", not(isString())),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /UnsafeOptions/ should have property \\\"sortBy\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnsafeOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"sortBy\\\" has type 'string' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: bare string — the type checker should flag this\\n  > 2 | export interface UnsafeOptions {\\n    3 |   sortBy?: string\\n    4 |   direction?: 'asc' | 'desc'\\n    5 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d4bc3bb1d1ba",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#d4bc3bb1d1ba, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"SafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", not(isString())),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "dbcace560b0c",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#dbcace560b0c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isNumber, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnsafeOptions\")\n    .should()\n    .havePropertyType(\"sortBy\", not(isNumber())),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "38d7f201e4d7",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#38d7f201e4d7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isNumber, arrayOf } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"UnrelatedOptions\")\n    .should()\n    .havePropertyType(\"limit\", arrayOf(isNumber())),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /UnrelatedOptions/ should have property \\\"limit\\\" with matching type\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UnrelatedOptions\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/options.ts\",\n      \"line\": 36,\n      \"kind\": \"violation\",\n      \"message\": \"property \\\"limit\\\" has type 'number' which does not match the expected type constraint\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    33 | }\\n    34 | \\n    35 | // Edge case: no sortBy property at all\\n  > 36 | export interface UnrelatedOptions {\\n    37 |   limit?: number\\n    38 |   offset?: number\\n    39 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "896fa2e3c117",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#896fa2e3c117, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types, isString, isUnionOfLiterals, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .havePropertyOfType(\"sortBy\", isString())\n    .should()\n    .havePropertyType(\"sortBy\", not(isUnionOfLiterals())),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c6500ea68f74",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#c6500ea68f74, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .extendType(\"Entity\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend type \\\"Entity\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"Order\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"Order should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import type { Entity } from './entity.js'\\n    2 | import { validate } from '../shared/validation.js'\\n    3 | \\n  > 4 | export interface Order extends Entity {\\n    5 |   items: string[]\\n    6 |   total: number\\n    7 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "90a9a751d01a",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#90a9a751d01a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, types } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extendType(\"NonExistentBase\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e065320b88cb",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#e065320b88cb, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, access } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/**\")\n    .should()\n    .notContain(access(\"process.env\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "be50766df117",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#be50766df117, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, access } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"findById\")\n    .should()\n    .contain(access(new RegExp(\"^this\\\\.db\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "46b8a4a4aa02",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#46b8a4a4aa02, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^parse\", \"\"))\n    .should()\n    .notContain(newExpr(\"Error\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "96877fadf5e5",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#96877fadf5e5, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"findById\")\n    .should()\n    .notContain(newExpr(new RegExp(\"Error$\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /findById/ should not contain new matching /Error$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService.findById\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 10,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService.findById contains new matching /Error$/ at line 14\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /findById/ should not contain new matching /Error$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"OrderService.findById\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts\",\n      \"line\": 9,\n      \"kind\": \"violation\",\n      \"message\": \"OrderService.findById contains new matching /Error$/ at line 12\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "31f94d9c0fc0",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#31f94d9c0fc0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, expression } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"parseFooOrder\")\n    .should()\n    .contain(expression(\"isDesc\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": "[eess] expression('isDesc') is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "81d5a1e6bcdf",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#81d5a1e6bcdf, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, expression } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"parseFooOrder\")\n    .should()\n    .contain(expression(new RegExp(\"startsWith\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": "[eess] expression(/startsWith/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e6c5f5202b43",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#e6c5f5202b43, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, expression } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"parseFooOrder\")\n    .should()\n    .contain(expression(\"__nonexistent_token__\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /parseFooOrder/ should contain expression containing '__nonexistent_token__'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseFooOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"parseFooOrder does not contain expression containing '__nonexistent_token__'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": "[eess] expression('__nonexistent_token__') is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f859bfbdabde",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#f859bfbdabde, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"findById\")\n    .and()\n    .resideInFile(\"**/good-service.ts\")\n    .should()\n    .useInsteadOf(newExpr(\"Error\"), newExpr(\"DomainError\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "02bf07b116a5",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#02bf07b116a5, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"findById\")\n    .and()\n    .resideInFile(\"**/bad-service.ts\")\n    .should()\n    .useInsteadOf(newExpr(\"Error\"), newExpr(\"DomainError\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /findById/ and reside in file matching \\\"**/bad-service.ts\\\" should use new 'DomainError' instead of new 'Error'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService.findById\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 10,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService.findById contains new 'Error' at line 14 — use new 'DomainError' instead\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /findById/ and reside in file matching \\\"**/bad-service.ts\\\" should use new 'DomainError' instead of new 'Error'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService.findById\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 10,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService.findById does not contain new 'DomainError'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "23d50057eec9",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#23d50057eec9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"parseFooOrder\")\n    .should()\n    .contain(call(new RegExp(\"startsWith\", \"\"))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "53c73346c79d",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#53c73346c79d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"get\")\n    .and()\n    .resideInFile(\"**/express-routes.ts\")\n    .should()\n    .haveCallbackContaining(call(\"handleError\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f8a365d6d3fe",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#f8a365d6d3fe, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"post\")\n    .and()\n    .resideInFile(\"**/express-routes.ts\")\n    .should()\n    .haveCallbackContaining(call(\"handleError\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and with method 'post' and reside in file matching \\\"**/express-routes.ts\\\" should have callback containing call to 'handleError'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.post\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 26,\n      \"kind\": \"violation\",\n      \"message\": \"app.post does not have a callback containing call to 'handleError'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "37156a0cc5f3",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#37156a0cc5f3, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(new RegExp(\"^(get|post)$\", \"\"))\n    .and()\n    .resideInFile(\"**/express-routes.ts\")\n    .should()\n    .notHaveCallbackContaining(call(\"db.query\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "9dca38dbc588",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#9dca38dbc588, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"get\")\n    .and()\n    .resideInFile(\"**/express-routes.ts\")\n    .should()\n    .notHaveCallbackContaining(call(\"handleError\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'app' and with method 'get' and reside in file matching \\\"**/express-routes.ts\\\" should not have callback containing call to 'handleError'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 19,\n      \"kind\": \"violation\",\n      \"message\": \"app.get has callback containing call to 'handleError' at line 20\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that on object 'app' and with method 'get' and reside in file matching \\\"**/express-routes.ts\\\" should not have callback containing call to 'handleError'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"app.get\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 32,\n      \"kind\": \"violation\",\n      \"message\": \"app.get has callback containing call to 'handleError' at line 34\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "65ca5ac7c3a2",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#65ca5ac7c3a2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"router\")\n    .and()\n    .withMethod(\"get\")\n    .and()\n    .resideInFile(\"**/nested-callbacks.ts\")\n    .should()\n    .haveCallbackContaining(call(\"handleError\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6bca4885603b",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#6bca4885603b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"router\")\n    .and()\n    .withMethod(\"post\")\n    .and()\n    .resideInFile(\"**/nested-callbacks.ts\")\n    .should()\n    .haveCallbackContaining(call(\"validateInput\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "75ddbde6683d",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#75ddbde6683d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .beExported()\n    .andShould()\n    .conditionHaveNameMatching(new RegExp(\"Service$\", \"\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a072a6771c77",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#a072a6771c77, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .beExported()\n    .andShould()\n    .shouldExtend(\"NonExistent\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should be exported and extend \\\"NonExistent\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService does not extend \\\"NonExistent\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should be exported and extend \\\"NonExistent\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService does not extend \\\"NonExistent\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should be exported and extend \\\"NonExistent\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"OrderService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"OrderService does not extend \\\"NonExistent\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService, DomainError } from './base-service.js'\\n    2 | \\n  > 3 | export class OrderService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     return this.normalizeCount(result)\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "57809f5cb86f",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#57809f5cb86f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call, newExpr } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"OrderService\")\n    .should()\n    .notContain(call(\"parseInt\"))\n    .andShould()\n    .notContain(newExpr(\"Error\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "fc598980f71e",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#fc598980f71e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"ProductService\")\n    .should()\n    .notContain(call(\"parseInt\"))\n    .andShould()\n    .beExported(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /ProductService/ should not contain call to 'parseInt' and be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService contains call to 'parseInt' at line 7\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1a3d40dcfc58",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#1a3d40dcfc58, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"ProductService\")\n    .should()\n    .shouldResideInFile(\"**/*.ts\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a075d209a7fb",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#a075d209a7fb, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"ProductService\")\n    .should()\n    .shouldResideInFile(\"**/nonexistent/*.ts\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /ProductService/ should reside in file matching '**/nonexistent/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService resides in '<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts' which does not match '**/nonexistent/*.ts'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "34574f5d1730",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#34574f5d1730, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"ProductService\")\n    .should()\n    .shouldResideInFolder(\"**/src\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d3b3d2696937",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#d3b3d2696937, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"ProductService\")\n    .should()\n    .shouldResideInFolder(\"**/nonexistent\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /ProductService/ should reside in folder matching '**/nonexistent'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService resides in folder '<EESS>/packages/ts/tests/fixtures/poc/src' which does not match '**/nonexistent'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d675cc571898",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#d675cc571898, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .inFolder(\"**/*.ts\")\n    .withMinSimilarity(0.7)\n    .minLines(5),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in **/*.ts (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "4b1c816a3757",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#4b1c816a3757, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .ignorePaths(\"**/file-b.ts\")\n    .withMinSimilarity(0.7)\n    .minLines(5),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d85bd50be735",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#d85bd50be735, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .ignoreTests()\n    .withMinSimilarity(0.7)\n    .minLines(5),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8, ignoring tests)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "9fa801501154",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#9fa801501154, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .groupByFolder()\n    .withMinSimilarity(0.7)\n    .minLines(5),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "08c281db675c",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#08c281db675c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .withMinSimilarity(0.7)\n    .minLines(5)\n    .because(\"consolidate duplicate parsers\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": \"consolidate duplicate parsers\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "67fc83dba577",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#67fc83dba577, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .inFolder(\"**/*.ts\")\n    .ignoreTests()\n    .ignorePaths(\"**/file-c.ts\")\n    .groupByFolder()\n    .withMinSimilarity(0.7)\n    .minLines(5),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in **/*.ts (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8, ignoring **/file-c.ts, ignoring tests)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "40e5c8cf6177",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#40e5c8cf6177, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, crossLayer, haveConsistentExports } from \"@nielspeter/eess-ts\"\n\nexport default [\n  crossLayer(project(\"<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json\"))\n    .layer(\"routes\", \"**/routes/**\")\n    .layer(\"schemas\", \"**/schemas/**\")\n    .mapping(((a, b) => a.getBaseName().replace(\"-route.ts\", \"\") === b.getBaseName().replace(\"-schema.ts\", \"\")))\n    .forEachPair()\n    .should(haveConsistentExports(((file) => {\n\t\t\t\tconst names = [];\n\t\t\t\tfor (const [name] of file.getExportedDeclarations()) {\n\t\t\t\t\tnames.push(name);\n\t\t\t\t};\n\t\t\t\treturn names;\n\t\t\t}), ((file) => {\n\t\t\t\tconst names = [];\n\t\t\t\tfor (const [name] of file.getExportedDeclarations()) {\n\t\t\t\t\tnames.push(name);\n\t\t\t\t};\n\t\t\t\treturn names;\n\t\t\t}))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"cross-layer [routes, schemas] should have consistent exports between paired layers\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"user-route.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/user-route.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Symbol \\\"UserRoute\\\" in \\\"user-route.ts\\\" (routes) has no counterpart in \\\"user-schema.ts\\\" (schemas)\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a18362e94987",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#a18362e94987, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, crossLayer, haveConsistentExports } from \"@nielspeter/eess-ts\"\n\nexport default [\n  crossLayer(project(\"<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json\"))\n    .layer(\"routes\", \"**/routes/**\")\n    .layer(\"schemas\", \"**/schemas/**\")\n    .mapping(((a, b) => a.getBaseName().replace(\"-route.ts\", \"\") === b.getBaseName().replace(\"-schema.ts\", \"\")))\n    .forEachPair()\n    .should(haveConsistentExports(((file) => {\n\t\t\t\tconst names = [];\n\t\t\t\tfor (const [name] of file.getExportedDeclarations()) {\n\t\t\t\t\tnames.push(name.replace(\"Route\", \"\").replace(\"Schema\", \"\"));\n\t\t\t\t};\n\t\t\t\treturn names;\n\t\t\t}), ((file) => {\n\t\t\t\tconst names = [];\n\t\t\t\tfor (const [name] of file.getExportedDeclarations()) {\n\t\t\t\t\tnames.push(name.replace(\"Route\", \"\").replace(\"Schema\", \"\"));\n\t\t\t\t};\n\t\t\t\treturn names;\n\t\t\t}))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "ade025708ec8",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#ade025708ec8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/nonexistent/**\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "21473de3e134",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#21473de3e134, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/domain/**\")\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 4,\n    \"errors\": 4,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"**/domain/**\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export interface Entity {\\n    2 |   id: string\\n    3 | }\\n    4 | \",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in folder matching \\\"**/domain/**\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | import type { Entity } from './entity.js'\\n    2 | import { validate } from '../shared/validation.js'\\n    3 | \\n    4 | export interface Order extends Entity {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in folder matching \\\"**/domain/**\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // Type-only import from infra — should be allowed with ignoreTypeImports\\n  > 2 | import type { connect } from '../infra/database.js'\\n    3 | \\n    4 | // Type-only import from shared — always allowed\\n    5 | import type { log } from '../shared/logger.js'\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in folder matching \\\"**/domain/**\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    4 | // the uniformity guard cannot tell a root-relative implementation from the\\n    5 | // looser rewrite `matching()` uses — and the bug 0033 fix could have shipped\\n    6 | // with the wrong mechanism and stayed green.\\n  > 7 | export const nestedCopy = 1\\n    8 | \",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "53fc25a90e94",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#53fc25a90e94, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .havePathMatching(\"**/non-type-import.ts\")\n    .should()\n    .onlyHaveTypeImportsFrom(\"**/domain/**\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have path matching \\\"**/non-type-import.ts\\\" should only have type imports from \\\"**/domain/**\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"non-type-import.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"non-type-import.ts has a value import from \\\"<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts\\\" which should be a type-only import\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "5cafec4a72e3",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#5cafec4a72e3, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"DomainError\")\n    .should()\n    .contain(call(\"super\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6613150dff2b",
+      "rulesFile": "// eess-ts rule case integration__coverage-gaps#6613150dff2b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(\"DomainError\")\n    .should()\n    .notContain(call(\"parseInt\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "cases": {
+  "3c99c5355787": {
+   "record": "finding 6075",
+   "cause": "finding 6075: intended, fixed in the native release (the owner's decision on the copied stock bugs; finding 5993): a folder whose name is not UTF-8 (`d\\xfe/`) is entered by its bytes and `d\\ufffd/in.md` listed; stock's walk read the entries of `join(dir, name)`, the name decoded with the byte replaced by U+FFFD, a path that does not exist, and passed the folder over without a word",
+   "answer": {
+    "value": [
+     "a.md",
+     "d�/in.md",
+     "x�.md",
+     "z/z.md"
+    ]
+   }
+  }
+ }
+}

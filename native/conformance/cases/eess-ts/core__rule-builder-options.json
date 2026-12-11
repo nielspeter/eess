@@ -1,0 +1,443 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/rule-builder-options.test.ts",
+ "projects": {
+  "5f08b29e5f2ae498": {
+   "tsconfigPath": "/stub/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/stub/a.ts": "export const a = 1\n",
+    "/stub/b.ts": "export const b = 2\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/stub/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "1891bd3ff18a",
+   "tests": [
+    "RuleBuilder with CheckOptions > check({ baseline }) passes when all violations are known"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "TestRuleBuilder",
+     "ruleId": null,
+     "severity": "error",
+     "element": "TestRuleBuilder",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: TestRuleBuilder\n\n  this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: TestRuleBuilder\n\n  this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "RuleBuilder with CheckOptions > check({ baseline }) passes when all violations are known"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with CheckOptions > check({ baseline }) passes when all violations are known": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5dc087f52b6f",
+   "tests": [
+    "RuleBuilder with CheckOptions > check({ baseline }) passes when all violations are known",
+    "RuleBuilder with CheckOptions > check({ baseline }) throws for new violations",
+    "RuleBuilder with CheckOptions > check({ diff }) filters to changed files",
+    "RuleBuilder with CheckOptions > check({ baseline, diff }) combines both filters",
+    "RuleBuilder with CheckOptions > warn({ baseline }) logs only new violations",
+    "RuleBuilder with CheckOptions > check() without options works as before (backward compatible)"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 6,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceA",
+     "file": "/project/src/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: ServiceA",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceB",
+     "file": "/project/src/b.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violated: ServiceB",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceC",
+     "file": "/project/src/c.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "violated: ServiceC",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "baseline": {
+        "opaque": "instance of Baseline"
+       }
+      }
+     ],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder with CheckOptions > check({ baseline }) passes when all violations are known"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with CheckOptions > check({ baseline }) passes when all violations are known": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "baseline": {
+        "opaque": "instance of Baseline"
+       }
+      }
+     ],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceC\n  ../../../../../../../../../project/src/c.ts:15 — ServiceC\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceC\n  ../../../../../../../../../project/src/c.ts:15 — ServiceC\n"
+     ],
+     "tests": [
+      "RuleBuilder with CheckOptions > check({ baseline }) throws for new violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with CheckOptions > check({ baseline }) throws for new violations": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "diff": {
+        "opaque": "instance of DiffFilter"
+       }
+      }
+     ],
+     "stdout": "",
+     "stderr": "[eess] Diff-aware mode is active: this run reports only findings in the 1 file changed since 'the base branch'. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.\nArchitecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceB\n  ../../../../../../../../../project/src/b.ts:10 — ServiceB\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Diff-aware mode is active: this run reports only findings in the 1 file changed since 'the base branch'. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.\n",
+      "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceB\n  ../../../../../../../../../project/src/b.ts:10 — ServiceB\n"
+     ],
+     "tests": [
+      "RuleBuilder with CheckOptions > check({ diff }) filters to changed files"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with CheckOptions > check({ diff }) filters to changed files": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "baseline": {
+        "opaque": "instance of Baseline"
+       },
+       "diff": {
+        "opaque": "instance of DiffFilter"
+       }
+      }
+     ],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceB\n  ../../../../../../../../../project/src/b.ts:10 — ServiceB\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceB\n  ../../../../../../../../../project/src/b.ts:10 — ServiceB\n"
+     ],
+     "tests": [
+      "RuleBuilder with CheckOptions > check({ baseline, diff }) combines both filters"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with CheckOptions > check({ baseline, diff }) combines both filters": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [
+      {
+       "baseline": {
+        "opaque": "instance of Baseline"
+       }
+      }
+     ],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceC\n  ../../../../../../../../../project/src/c.ts:15 — ServiceC\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceC\n  ../../../../../../../../../project/src/c.ts:15 — ServiceC\n"
+     ],
+     "tests": [
+      "RuleBuilder with CheckOptions > warn({ baseline }) logs only new violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with CheckOptions > warn({ baseline }) logs only new violations": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceA\n  ../../../../../../../../../project/src/a.ts:5 — ServiceA\n\nArchitecture Violation [2 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceB\n  ../../../../../../../../../project/src/b.ts:10 — ServiceB\n\nArchitecture Violation [3 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceC\n  ../../../../../../../../../project/src/c.ts:15 — ServiceC\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceA\n  ../../../../../../../../../project/src/a.ts:5 — ServiceA\n\nArchitecture Violation [2 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceB\n  ../../../../../../../../../project/src/b.ts:10 — ServiceB\n\nArchitecture Violation [3 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceC\n  ../../../../../../../../../project/src/c.ts:15 — ServiceC\n"
+     ],
+     "tests": [
+      "RuleBuilder with CheckOptions > check() without options works as before (backward compatible)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with CheckOptions > check() without options works as before (backward compatible)": 1
+     }
+    }
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   }
+  }
+ ],
+ "outputNotAccounted": {
+  "RuleBuilder with CheckOptions > check({ baseline }) passes when all violations are known": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "RuleBuilder with CheckOptions > check({ baseline }) throws for new violations": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "RuleBuilder with CheckOptions > check({ baseline, diff }) combines both filters": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "RuleBuilder with CheckOptions > warn({ baseline }) logs only new violations": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

@@ -1,0 +1,753 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/body-analysis-function.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "32ecde804f0e",
+   "tests": [
+    "functionContain() > passes when function body contains the call"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "ProductService.getTotal",
+     "line": 4,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 101,
+      "end": 324,
+      "line": 4,
+      "name": "getTotal"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "7573b802d533",
+   "tests": [
+    "functionContain() > fails when function body does NOT contain the call",
+    "functionContain() > reports file path and line number"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "listItems",
+     "line": 22,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 888,
+      "end": 931,
+      "line": 22,
+      "name": "listItems"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "listItems",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "line": 22,
+      "kind": "violation",
+      "message": "listItems does not contain call to 'parseInt'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "88b0b4bdfe54",
+   "tests": [
+    "functionContain() > checks multiple functions independently"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "JSON.parse"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "listItems",
+     "line": 22,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 888,
+      "end": 931,
+      "line": 22,
+      "name": "listItems"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "parseFooOrder",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "parseFooOrder does not contain call to 'JSON.parse'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "listItems",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "line": 22,
+      "kind": "violation",
+      "message": "listItems does not contain call to 'JSON.parse'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "2a7eb8763c30",
+   "tests": [
+    "functionNotContain() > passes when function body does NOT contain the call"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "listItems",
+     "line": 22,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 888,
+      "end": 931,
+      "line": 22,
+      "name": "listItems"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "b3f4f9c2e7f8",
+   "tests": [
+    "functionNotContain() > fails when function body contains the call"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "ProductService.getTotal",
+     "line": 4,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 101,
+      "end": 324,
+      "line": 4,
+      "name": "getTotal"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ProductService.getTotal",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "ProductService.getTotal contains call to 'parseInt' at line 7",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "bfd01326fec8",
+   "tests": [
+    "functionNotContain() > reports one violation per matching node"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNotContain",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "EdgeCaseService.withNesting",
+     "line": 18,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 570,
+      "end": 649,
+      "line": 18,
+      "name": "withNesting"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "EdgeCaseService.withMultiple",
+     "line": 28,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 823,
+      "end": 1002,
+      "line": 28,
+      "name": "withMultiple"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "EdgeCaseService.withNesting",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "line": 18,
+      "kind": "violation",
+      "message": "EdgeCaseService.withNesting contains call to 'parseInt' at line 19",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "EdgeCaseService.withMultiple",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "line": 28,
+      "kind": "violation",
+      "message": "EdgeCaseService.withMultiple contains call to 'parseInt' at line 29",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "e62da187a5be",
+   "tests": [
+    "functionUseInsteadOf() > no violations when function avoids bad and uses good"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionUseInsteadOf",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "DomainError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "OrderService.findById",
+     "line": 9,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 229,
+      "end": 390,
+      "line": 9,
+      "name": "findById"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "c72486c980bf",
+   "tests": [
+    "functionUseInsteadOf() > reports bad usage when present",
+    "functionUseInsteadOf() > reports missing good pattern when absent"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionUseInsteadOf",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "DomainError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "ProductService.findById",
+     "line": 10,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 328,
+      "end": 536,
+      "line": 10,
+      "name": "findById"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ProductService.findById",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "line": 10,
+      "kind": "violation",
+      "message": "ProductService.findById contains new 'Error' at line 14 — use new 'DomainError' instead",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ProductService.findById",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "line": 10,
+      "kind": "violation",
+      "message": "ProductService.findById does not contain new 'DomainError'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

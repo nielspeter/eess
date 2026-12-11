@@ -1,0 +1,339 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/zero-examined-unread-form.test.ts",
+ "corpora": {
+  "859e0a0976fe052a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee [[Missing Page]] and [[Other|label]].\n",
+      "b.md": "# B\n\nBack to [[A]].\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/22677a50930cab51",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "61b66f55a3d92677": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee [Missing Page](./missing-page.md) and [label](./other.md).\n",
+      "b.md": "# B\n\nBack to [A](./a.md).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a62a25da77838e9f",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b368fc37933dc12a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# P\n\nsee <a href=./a.md title=a/b>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/078b6a0c09b8425a",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2e34d2cdc07ea9d5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nNo links here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/46eaf4ebf3dfd2a2",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "3a7388636757",
+   "tests": [
+    "a zero-examined rule names a form it does not read as a cause (bug 0589) > over wikilinks only, the message names the unread form and does not offer .expectEmpty() for it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "859e0a0976fe052a"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "859e0a0976fe052a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "0dbe3d92cdd0",
+   "tests": [
+    "a zero-examined rule names a form it does not read as a cause (bug 0589) > the remedy for that cause clears the finding by examining the links, not by declaring them away"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "61b66f55a3d92677"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "61b66f55a3d92677"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → ./missing-page.md",
+     "file": "/__eess_text_corpus__/a62a25da77838e9f/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./missing-page.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [Missing Page](./missing-page.md) and [label](./other.md).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → ./other.md",
+     "file": "/__eess_text_corpus__/a62a25da77838e9f/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./other.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [Missing Page](./missing-page.md) and [label](./other.md).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "f78102789f82",
+   "tests": [
+    "a zero-examined rule names a form it does not read as a cause (bug 0589) > a link this rule reports unread keeps the rule red under .expectEmpty()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b368fc37933dc12a"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b368fc37933dc12a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/078b6a0c09b8425a/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "a4ea1f73b766",
+   "tests": [
+    "a zero-examined rule names a form it does not read as a cause (bug 0589) > a corpus with no link in any form, declared empty, stays green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2e34d2cdc07ea9d5"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2e34d2cdc07ea9d5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  }
+ ]
+}

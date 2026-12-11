@@ -1,0 +1,55 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "codeBlocks",
+ "modules": [
+  "builders/code-blocks"
+ ],
+ "cases": [
+  {
+   "key": "2e9a35cf8368",
+   "function": "codeBlocks",
+   "module": "builders/code-blocks",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > configuration errors throw before anything is selected > throws for a fact object parseCodeBlocks did not build"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0"
+     },
+     "blocks": [],
+     "failure": null,
+     "documentsLoaded": 1,
+     "documents": [],
+     "summary": {
+      "$notData": "function",
+      "source": "() => \"\""
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "codeBlocks() takes the object this copy of eess-md's parseCodeBlocks() returned. A hand-built object would let any verdict through unchecked. If you built it with parseCodeBlocks, two copies of @nielspeter/eess-md are installed; dedupe them.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "codeBlocks"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

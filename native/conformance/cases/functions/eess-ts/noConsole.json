@@ -1,0 +1,36 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "noConsole",
+ "modules": [
+  "rules/security"
+ ],
+ "cases": [
+  {
+   "key": "93313a12232b",
+   "function": "noConsole",
+   "module": "rules/security",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/security.test.ts",
+     "test": "security rules > noConsole() > describes itself by its matcher — the string baselines hash on"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not contain access matching /^console\\./",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

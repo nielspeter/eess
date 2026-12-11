@@ -1,0 +1,3125 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/assertion-gate.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "3da54a9bf094",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition",
+    "assertionAdvice: one remedy per state, and only its own > the remedy remediates: adding a condition clears the finding",
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 1 — \"add a condition after .should()\"",
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 3/4 — \"add .should() and a condition\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition",
+      "assertionAdvice: one remedy per state, and only its own > the remedy remediates: adding a condition clears the finding",
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 1 — \"add a condition after .should()\"",
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 3/4 — \"add .should() and a condition\""
+     ],
+     "executions": 4,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition": 1,
+      "assertionAdvice: one remedy per state, and only its own > the remedy remediates: adding a condition clears the finding": 1,
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 1 — \"add a condition after .should()\"": 1,
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 3/4 — \"add .should() and a condition\"": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3767b266e28a",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ and are async should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^parse/ and are async should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's \"are async\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule's \"are async\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parse/ and are async should not exist\n\n  this rule's \"are async\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parse/ and are async should not exist\n\n  this rule's \"are async\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e0fcc2ac08bc",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition",
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 2 — \"move it before .should()\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition",
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 2 — \"move it before .should()\""
+     ],
+     "executions": 2,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition": 1,
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 2 — \"move it before .should()\"": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "035289eb3e2d",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > the gate finding carries its own identity, remedy and docs — not the author's"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "arch/example",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/example",
+        "because": "the reason the rule exists",
+        "suggestion": "the author's fix for a VIOLATION of the rule",
+        "docs": "https://example.com/author-docs"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "arch/example",
+     "ruleId": "arch/example",
+     "severity": "error",
+     "element": "arch/example",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "the reason the rule exists",
+     "suggestion": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > the gate finding carries its own identity, remedy and docs — not the author's"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > the gate finding carries its own identity, remedy and docs — not the author's": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "84e3e229213a",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > both name derivations are non-empty for a bare entry point"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "FunctionRuleBuilder",
+     "ruleId": null,
+     "severity": "error",
+     "element": "FunctionRuleBuilder",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > both name derivations are non-empty for a bare entry point"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > both name derivations are non-empty for a bare entry point": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a1824587fd6a",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > an assertion-less rule now FAILS, as a configuration finding (0.23.0 flip)",
+    "assertionAdvice: one remedy per state, and only its own > the finding is a configuration finding: error severity, unexcludable, unbaselineable",
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 1 — \"add a condition after .should()\"",
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > the remedy reaches every surface a consumer reads, exactly once"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 6,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^parse/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > an assertion-less rule now FAILS, as a configuration finding (0.23.0 flip)",
+      "assertionAdvice: one remedy per state, and only its own > the finding is a configuration finding: error severity, unexcludable, unbaselineable",
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 1 — \"add a condition after .should()\"",
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > the remedy reaches every surface a consumer reads, exactly once"
+     ],
+     "executions": 4,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > an assertion-less rule now FAILS, as a configuration finding (0.23.0 flip)": 1,
+      "assertionAdvice: one remedy per state, and only its own > the finding is a configuration finding: error severity, unexcludable, unbaselineable": 1,
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 1 — \"add a condition after .should()\"": 1,
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > the remedy reaches every surface a consumer reads, exactly once": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parse/\n\n  this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parse/\n\n  this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > an assertion-less rule now FAILS, as a configuration finding (0.23.0 flip)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > an assertion-less rule now FAILS, as a configuration finding (0.23.0 flip)": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "format": "json"
+      }
+     ],
+     "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^parse/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^parse/\",\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": \"this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \\\"preset/...\\\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"because\": null,\n      \"suggestion\": \"this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \\\"preset/...\\\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^parse/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^parse/\",\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": \"this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \\\"preset/...\\\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"because\": null,\n      \"suggestion\": \"this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \\\"preset/...\\\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > the remedy reaches every surface a consumer reads, exactly once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > the remedy reaches every surface a consumer reads, exactly once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b608a78bc07d",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > the finding is a configuration finding: error severity, unexcludable, unbaselineable"
+   ],
+   "terminals": [
+    "violations",
+    "warn"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^parse/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "warn": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > the finding is a configuration finding: error severity, unexcludable, unbaselineable"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > the finding is a configuration finding: error severity, unexcludable, unbaselineable": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parse/\n\n  this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parse/\n\n  this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > the finding is a configuration finding: error severity, unexcludable, unbaselineable"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > the finding is a configuration finding: error severity, unexcludable, unbaselineable": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "40ff3e411899",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)",
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [bad, controllers, domain, feature-a, feature-b, feature-c, services] should ",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices [bad, controllers, domain, feature-a, feature-b, feature-c, services] should ",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. beFreeOfCycles(), respectLayerOrder(...) or notDependOn(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. beFreeOfCycles(), respectLayerOrder(...) or notDependOn(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)",
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+     ],
+     "executions": 2,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)": 1,
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: slices [bad, controllers, domain, feature-a, feature-b, feature-c, services] should \n\n  this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. beFreeOfCycles(), respectLayerOrder(...) or notDependOn(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: slices [bad, controllers, domain, feature-a, feature-b, feature-c, services] should \n\n  this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. beFreeOfCycles(), respectLayerOrder(...) or notDependOn(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0ea955edaf43",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)",
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "type Query { a: String }"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "queries",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that are queries",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schema that are queries",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. haveFields(...) or acceptArgs(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. haveFields(...) or acceptArgs(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)",
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+     ],
+     "executions": 2,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)": 1,
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: schema that are queries\n\n  this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. haveFields(...) or acceptArgs(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: schema that are queries\n\n  this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. haveFields(...) or acceptArgs(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9dd1aefab82d",
+   "tests": [
+    "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)",
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvers",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. contain(...), notContain(...) or useInsteadOf(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. contain(...), notContain(...) or useInsteadOf(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)",
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+     ],
+     "executions": 2,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)": 1,
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: resolvers\n\n  this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. contain(...), notContain(...) or useInsteadOf(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: resolvers\n\n  this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. contain(...), notContain(...) or useInsteadOf(...). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "assertionAdvice: one remedy per state, and only its own > every builder family fails at the terminal, not only RuleBuilder (0.23.0 flip)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "92d18d506b84",
+   "tests": [
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 2 — \"move it before .should()\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ and are async",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^parse/ and are async",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule asserts nothing: \"are async\" is a predicate, which filters subjects rather than asserting anything about them. Move it before .should(), then add a condition. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule asserts nothing: \"are async\" is a predicate, which filters subjects rather than asserting anything about them. Move it before .should(), then add a condition. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 2 — \"move it before .should()\""
+     ],
+     "executions": 1,
+     "byTest": {
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 2 — \"move it before .should()\"": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b8ba16d300a3",
+   "tests": [
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 3/4 — \"add .should() and a condition\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^parse/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 3/4 — \"add .should() and a condition\""
+     ],
+     "executions": 1,
+     "byTest": {
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > state 3/4 — \"add .should() and a condition\"": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cbb9e99b46a6",
+   "tests": [
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [bad, controllers, domain, feature-a, feature-b, feature-c, services] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-a -> feature-b",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [bad, controllers, domain, feature-a, feature-b, feature-c, services] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-b -> feature-a",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 7,
+   "identities": [
+    "cycle-edge::feature-a->feature-b",
+    "cycle-edge::feature-b->feature-a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dbae8019ce6b",
+   "tests": [
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "type Query { a: String }"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "queries",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f786b0210cd4",
+   "tests": [
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "findUserById",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "findUserById does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "posts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "posts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "post",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 24,
+     "kind": "violation",
+     "message": "post does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "resolvePostAuthor",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "resolvePostAuthor does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "allUsers does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allPosts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "allPosts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "createUser",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/query.resolver.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "createUser does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Query.user",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "schemaResolvers.Query.user does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Query.posts",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "schemaResolvers.Query.posts does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Post.author",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "schemaResolvers.Post.author does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should contain call to 'loader.load'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schemaResolvers.Post.comments",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/schema-map.resolver.ts",
+     "line": 33,
+     "kind": "violation",
+     "message": "schemaResolvers.Post.comments does not contain call to 'loader.load'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 14,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > slice, schema and resolver — each names a condition that clears it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5ccf1e7c2961",
+   "tests": [
+    "every remedy remediates (ADR-009 rule 2, behavioural corollary) > the exclusion refusal names no particular cause"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^parse/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Exclusion '/.*/' in rule 'unnamed' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Exclusion '/.*/' in rule 'unnamed' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead.\n"
+     ],
+     "tests": [
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > the exclusion refusal names no particular cause"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every remedy remediates (ADR-009 rule 2, behavioural corollary) > the exclusion refusal names no particular cause": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ca10ad626aa4",
+   "tests": [
+    "empty-project parity — one string, one place > the SELECTOR path says it too — the row this test never had (bug 0048)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/y/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not import from \"**/y/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that reside in folder matching \"**/src/**\" should not import from \"**/y/**\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "The project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "empty-project parity — one string, one place > the SELECTOR path says it too — the row this test never had (bug 0048)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "empty-project parity — one string, one place > the SELECTOR path says it too — the row this test never had (bug 0048)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "154a5377d583",
+   "tests": [
+    "empty-project parity — one string, one place > the empty-project finding is unsuppressable, as its own message claims"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/empty",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/y/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/empty"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "probe/empty",
+     "ruleId": "probe/empty",
+     "severity": "error",
+     "element": "probe/empty",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "The project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "empty-project parity — one string, one place > the empty-project finding is unsuppressable, as its own message claims"
+     ],
+     "executions": 1,
+     "byTest": {
+      "empty-project parity — one string, one place > the empty-project finding is unsuppressable, as its own message claims": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c2e6b3b94854",
+   "tests": [
+    "empty-project parity — one string, one place > the empty-project finding is unsuppressable, as its own message claims"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/empty",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/y/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/empty"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "probe/empty"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "probe/empty",
+     "ruleId": "probe/empty",
+     "severity": "error",
+     "element": "probe/empty",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "The project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Exclusion 'probe/empty' in rule 'probe/empty' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Exclusion 'probe/empty' in rule 'probe/empty' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead.\n"
+     ],
+     "tests": [
+      "empty-project parity — one string, one place > the empty-project finding is unsuppressable, as its own message claims"
+     ],
+     "executions": 1,
+     "byTest": {
+      "empty-project parity — one string, one place > the empty-project finding is unsuppressable, as its own message claims": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3147bf16a61f",
+   "tests": [
+    "empty-project parity — one string, one place > CONTROL: a genuinely dead glob in a LOADED project still blames the glob"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/no-such-folder-anywhere/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/y/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/no-such-folder-anywhere/**\" should not import from \"**/y/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/no-such-folder-anywhere/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/no-such-folder-anywhere/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/no-such-folder-anywhere/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "empty-project parity — one string, one place > CONTROL: a genuinely dead glob in a LOADED project still blames the glob"
+     ],
+     "executions": 1,
+     "byTest": {
+      "empty-project parity — one string, one place > CONTROL: a genuinely dead glob in a LOADED project still blames the glob": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0f7e31068724",
+   "tests": [
+    "empty-project parity — one string, one place > the doctor's empty-project advice IS the builder's, character for character"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices [] should be free of cycles",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "The project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "empty-project parity — one string, one place > the doctor's empty-project advice IS the builder's, character for character"
+     ],
+     "executions": 1,
+     "byTest": {
+      "empty-project parity — one string, one place > the doctor's empty-project advice IS the builder's, character for character": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f0fff7171057",
+   "tests": [
+    "diagnose() parity — one string, one place > tsconfig() with no requirements fails at .check(), not only in violations()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "tsconfig compiler options must satisfy requirements",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule has no requirements, so it asserts nothing and can never fail. Add .requires({...}) with at least one compiler option, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this rule has no requirements, so it asserts nothing and can never fail. Add .requires({...}) with at least one compiler option, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: tsconfig compiler options must satisfy requirements\n\n  this rule has no requirements, so it asserts nothing and can never fail. Add .requires({...}) with at least one compiler option, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: tsconfig compiler options must satisfy requirements\n\n  this rule has no requirements, so it asserts nothing and can never fail. Add .requires({...}) with at least one compiler option, or delete the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "diagnose() parity — one string, one place > tsconfig() with no requirements fails at .check(), not only in violations()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "diagnose() parity — one string, one place > tsconfig() with no requirements fails at .check(), not only in violations()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8df6da2cf944",
+   "tests": [
+    "diagnose() parity — one string, one place > tsconfig() with no requirements fails at .check(), not only in violations()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "strict": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "diagnose() parity — one string, one place > tsconfig() with no requirements fails at .check(), not only in violations()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "diagnose() parity — one string, one place > tsconfig() with no requirements fails at .check(), not only in violations()": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "assertionAdvice: one remedy per state, and only its own > a misplaced predicate disqualifies the rule even WITH a real condition": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "assertionAdvice: one remedy per state, and only its own > both name derivations are non-empty for a bare entry point": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "assertionAdvice: one remedy per state, and only its own > the finding is a configuration finding: error severity, unexcludable, unbaselineable": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ],
+  "every remedy remediates (ADR-009 rule 2, behavioural corollary) > the remedy reaches every surface a consumer reads, exactly once": [
+   "fn core:format-github.js#formatViolationsGitHub",
+   "fn core:format-json.js#formatViolationsJson",
+   "fn core:format.js#formatViolations",
+   "fn core:format.js#formatViolationsPlain"
+  ],
+  "empty-project parity — one string, one place > the SELECTOR path says it too — the row this test never had (bug 0048)": [
+   "fn ts:core/empty-project-advice.ts#emptyProjectAdvice"
+  ],
+  "empty-project parity — one string, one place > the doctor's empty-project advice IS the builder's, character for character": [
+   "fn ts:builders/module-rule-builder.ts#modules",
+   "fn ts:core/diagnose.ts#diagnose",
+   "fn ts:core/empty-project-advice.ts#emptyProjectAdvice"
+  ]
+ }
+}

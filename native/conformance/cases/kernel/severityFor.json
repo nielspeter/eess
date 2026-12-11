@@ -1,0 +1,146 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "severityFor",
+ "module": "violation",
+ "cases": [
+  {
+   "key": "171cf55fc98c",
+   "function": "severityFor",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "ruleFileFailure > is a configuration finding: error severity whatever the rule asked for"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "eess-ts: rule file",
+     "element": "arch.rules.ts",
+     "file": "rules/arch.rules.ts",
+     "line": 1,
+     "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: malformed rule. The other rule files in this run were still checked.",
+     "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+     "bypassFilters": true
+    },
+    "warn"
+   ],
+   "output": "error",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "204e585068a3",
+   "function": "severityFor",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/core/tests/violation.test.ts",
+     "test": "severityFor > resolves to the fallback for an ordinary violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "f.ts",
+     "line": 1,
+     "message": "m"
+    },
+    "error"
+   ],
+   "output": "error",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "25937bfbce93",
+   "function": "severityFor",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/core/tests/violation.test.ts",
+     "test": "severityFor > resolves to error for a bypassFilters violation, regardless of the fallback"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "",
+     "line": 0,
+     "message": "m",
+     "bypassFilters": true
+    },
+    "error"
+   ],
+   "output": "error",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "52345290d3ad",
+   "function": "severityFor",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/core/tests/violation.test.ts",
+     "test": "severityFor > resolves to error for a bypassFilters violation, regardless of the fallback"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "",
+     "line": 0,
+     "message": "m",
+     "bypassFilters": true
+    },
+    "warn"
+   ],
+   "output": "error",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dc2e99fbdaef",
+   "function": "severityFor",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "packages/core/tests/violation.test.ts",
+     "test": "severityFor > resolves to the fallback for an ordinary violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "r",
+     "element": "e",
+     "file": "f.ts",
+     "line": 1,
+     "message": "m"
+    },
+    "warn"
+   ],
+   "output": "warn",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

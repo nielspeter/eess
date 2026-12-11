@@ -1,0 +1,2279 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/cycle-message-and-identity.test.ts",
+ "projects": {
+  "dca2c841e16f012a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts",
+     "./src/c/index.ts",
+     "./src/d/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { vb } from '../b/index.js'\nexport const va = vb\n",
+    "/src/b/index.ts": "import { vc } from '../c/index.js'\nexport const vb = vc\n",
+    "/src/c/index.ts": "import { vd } from '../d/index.js'\nexport const vc = vd\n",
+    "/src/d/index.ts": "import { va } from '../a/index.js'\nexport const vd = va\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "af26ad9183d113c4": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts",
+     "./src/c/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { vb } from '../b/index.js'\nexport const va = vb\n",
+    "/src/b/index.ts": "import { vc } from '../c/index.js'\nexport const vb = vc\n",
+    "/src/c/index.ts": "import { va } from '../a/index.js'\nexport const vc = va\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "49f4666103ae6bea": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { vb } from '../b/index.js'\nexport const va = vb\n",
+    "/src/b/index.ts": "import { va } from '../a/index.js'\nexport const vb = va\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "dd1ee7cdfd7b3678": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/builders/index.ts",
+     "./src/conditions/index.ts",
+     "./src/helpers/index.ts",
+     "./src/predicates/index.ts"
+    ]
+   },
+   "files": {
+    "/src/builders/index.ts": "import { c } from '../conditions/index.js'\nimport { h } from '../helpers/index.js'\nimport { p } from '../predicates/index.js'\nexport const b = c + h + p\n",
+    "/src/conditions/index.ts": "import { h } from '../helpers/index.js'\nexport const c = h\n",
+    "/src/helpers/index.ts": "import { b } from '../builders/index.js'\nexport const h = b\n",
+    "/src/predicates/index.ts": "import { h } from '../helpers/index.js'\nexport const p = h\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "a4343c3261f908bb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts",
+     "./src/c/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "// nothing to do with the graph\nimport { vb } from '../b/index.js'\nexport const va = vb\n",
+    "/src/b/index.ts": "// nothing to do with the graph\nimport { vc } from '../c/index.js'\nexport const vb = vc\n",
+    "/src/c/index.ts": "// nothing to do with the graph\nimport { va } from '../a/index.js'\nexport const vc = va\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "d722e84064766b79": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts",
+     "./src/c/index.ts",
+     "./src/d/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { vb } from '../b/index.js'\nexport const va = vb\n",
+    "/src/b/index.ts": "import { vc } from '../c/index.js'\nexport const vb = vc\n",
+    "/src/c/index.ts": "import { va } from '../a/index.js'\nimport { vd } from '../d/index.js'\nexport const vc = va + vd\n",
+    "/src/d/index.ts": "import { va } from '../a/index.js'\nexport const vd = va\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "87e087e1af43ec08": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts",
+     "./src/c/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { vb } from '../b/index.js'\nexport const va = vb\n",
+    "/src/b/index.ts": "import { vc } from '../c/index.js'\nexport const vb = vc\n",
+    "/src/c/index.ts": "import { va } from '../a/index.js'\nimport { vb } from '../b/index.js'\nexport const vc = va + vb\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "0afc59eb2eef",
+   "tests": [
+    "the cycle message asserts only real edges (bug 0055) > a 4-ring reports every real edge, with no invented arrows",
+    "the cycle message asserts only real edges (bug 0055) > every one of a 4-ring's edges is LOCATED at a real site, not unknown:0",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity is per edge, and a member joining changes only the affected edges",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > a departing slice makes only its own edges stale"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**",
+        "d": "**/src/d/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dca2c841e16f012a",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c, d] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b, c, d",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c, d] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"c\" at index.ts:1, part of a cycle with: a, b, c, d",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c, d] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> d",
+     "file": "/src/c/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"d\" at index.ts:1, part of a cycle with: a, b, c, d",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c, d] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "d -> a",
+     "file": "/src/d/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"d\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c, d",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->c",
+    "cycle-edge::c->d",
+    "cycle-edge::d->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the cycle message asserts only real edges (bug 0055) > a 4-ring reports every real edge, with no invented arrows",
+      "the cycle message asserts only real edges (bug 0055) > every one of a 4-ring's edges is LOCATED at a real site, not unknown:0",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity is per edge, and a member joining changes only the affected edges",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > a departing slice makes only its own edges stale"
+     ],
+     "executions": 4,
+     "byTest": {
+      "the cycle message asserts only real edges (bug 0055) > a 4-ring reports every real edge, with no invented arrows": 1,
+      "the cycle message asserts only real edges (bug 0055) > every one of a 4-ring's edges is LOCATED at a real site, not unknown:0": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity is per edge, and a member joining changes only the affected edges": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > a departing slice makes only its own edges stale": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "34e2771268be",
+   "tests": [
+    "the cycle message asserts only real edges (bug 0055) > every edge is DETERMINISTIC, not filesystem-dependent",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > reordering imports changes neither the elements nor the hashes",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity is per edge, and a member joining changes only the affected edges",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > the minimal-diff property, on a real fixture: a slice joining leaves every pre-existing edge untouched",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > a departing slice makes only its own edges stale",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > location is per-edge, not shared across edges in one component",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > THE FIX: a new cycle inside an already-waived component is now REPORTED, not absorbed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 7,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "af26ad9183d113c4",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"c\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> a",
+     "file": "/src/c/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->c",
+    "cycle-edge::c->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the cycle message asserts only real edges (bug 0055) > every edge is DETERMINISTIC, not filesystem-dependent",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > reordering imports changes neither the elements nor the hashes",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity is per edge, and a member joining changes only the affected edges",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the minimal-diff property, on a real fixture: a slice joining leaves every pre-existing edge untouched",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > a departing slice makes only its own edges stale",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > location is per-edge, not shared across edges in one component",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > THE FIX: a new cycle inside an already-waived component is now REPORTED, not absorbed"
+     ],
+     "executions": 7,
+     "byTest": {
+      "the cycle message asserts only real edges (bug 0055) > every edge is DETERMINISTIC, not filesystem-dependent": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > reordering imports changes neither the elements nor the hashes": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity is per edge, and a member joining changes only the affected edges": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the minimal-diff property, on a real fixture: a slice joining leaves every pre-existing edge untouched": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > a departing slice makes only its own edges stale": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > location is per-edge, not shared across edges in one component": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > THE FIX: a new cycle inside an already-waived component is now REPORTED, not absorbed": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d65569df2094",
+   "tests": [
+    "the cycle message asserts only real edges (bug 0055) > every edge is DETERMINISTIC, not filesystem-dependent"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "c": "**/src/c/**",
+        "b": "**/src/b/**",
+        "a": "**/src/a/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "af26ad9183d113c4",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [c, b, a] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [c, b, a] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"c\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [c, b, a] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> a",
+     "file": "/src/c/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->c",
+    "cycle-edge::c->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the cycle message asserts only real edges (bug 0055) > every edge is DETERMINISTIC, not filesystem-dependent"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the cycle message asserts only real edges (bug 0055) > every edge is DETERMINISTIC, not filesystem-dependent": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ec9051d38a69",
+   "tests": [
+    "the cycle message asserts only real edges (bug 0055) > a two-slice cycle produces two independently-EXCLUDABLE edges",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > identity survives a message rewrite",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity prefix is distinct at the point of collision, not just in the abstract",
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > the message still starts with \"Cycle detected\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "49f4666103ae6bea",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the cycle message asserts only real edges (bug 0055) > a two-slice cycle produces two independently-EXCLUDABLE edges",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > identity survives a message rewrite",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity prefix is distinct at the point of collision, not just in the abstract",
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the message still starts with \"Cycle detected\""
+     ],
+     "executions": 4,
+     "byTest": {
+      "the cycle message asserts only real edges (bug 0055) > a two-slice cycle produces two independently-EXCLUDABLE edges": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > identity survives a message rewrite": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity prefix is distinct at the point of collision, not just in the abstract": 1,
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the message still starts with \"Cycle detected\"": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1f0759663a12",
+   "tests": [
+    "the cycle message asserts only real edges (bug 0055) > a two-slice cycle produces two independently-EXCLUDABLE edges"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "a -> b"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "49f4666103ae6bea",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the cycle message asserts only real edges (bug 0055) > a two-slice cycle produces two independently-EXCLUDABLE edges"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the cycle message asserts only real edges (bug 0055) > a two-slice cycle produces two independently-EXCLUDABLE edges": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "022c925eb572",
+   "tests": [
+    "the cycle message asserts only real edges (bug 0055) > the historical 4-slice/6-edge shape (bug 0055) produces 6 distinct violations, 6 distinct identities"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "builders": "**/src/builders/**",
+        "conditions": "**/src/conditions/**",
+        "helpers": "**/src/helpers/**",
+        "predicates": "**/src/predicates/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dd1ee7cdfd7b3678",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [builders, conditions, helpers, predicates] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "builders -> conditions",
+     "file": "/src/builders/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"builders\" imports \"conditions\" at index.ts:1, part of a cycle with: builders, conditions, helpers, predicates",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [builders, conditions, helpers, predicates] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "builders -> helpers",
+     "file": "/src/builders/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"builders\" imports \"helpers\" at index.ts:2, part of a cycle with: builders, conditions, helpers, predicates",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [builders, conditions, helpers, predicates] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "builders -> predicates",
+     "file": "/src/builders/index.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Cycle detected: \"builders\" imports \"predicates\" at index.ts:3, part of a cycle with: builders, conditions, helpers, predicates",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [builders, conditions, helpers, predicates] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "conditions -> helpers",
+     "file": "/src/conditions/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"conditions\" imports \"helpers\" at index.ts:1, part of a cycle with: builders, conditions, helpers, predicates",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [builders, conditions, helpers, predicates] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "helpers -> builders",
+     "file": "/src/helpers/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"helpers\" imports \"builders\" at index.ts:1, part of a cycle with: builders, conditions, helpers, predicates",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [builders, conditions, helpers, predicates] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "predicates -> helpers",
+     "file": "/src/predicates/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"predicates\" imports \"helpers\" at index.ts:1, part of a cycle with: builders, conditions, helpers, predicates",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "cycle-edge::builders->conditions",
+    "cycle-edge::builders->helpers",
+    "cycle-edge::builders->predicates",
+    "cycle-edge::conditions->helpers",
+    "cycle-edge::helpers->builders",
+    "cycle-edge::predicates->helpers"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the cycle message asserts only real edges (bug 0055) > the historical 4-slice/6-edge shape (bug 0055) produces 6 distinct violations, 6 distinct identities"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the cycle message asserts only real edges (bug 0055) > the historical 4-slice/6-edge shape (bug 0055) produces 6 distinct violations, 6 distinct identities": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b791dbec5d80",
+   "tests": [
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > reordering imports changes neither the elements nor the hashes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a4343c3261f908bb",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:2, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/src/b/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"c\" at index.ts:2, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> a",
+     "file": "/src/c/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"a\" at index.ts:2, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->c",
+    "cycle-edge::c->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > reordering imports changes neither the elements nor the hashes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > reordering imports changes neither the elements nor the hashes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "31ef7caf7a29",
+   "tests": [
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > the minimal-diff property, on a real fixture: a slice joining leaves every pre-existing edge untouched"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**",
+        "d": "**/src/d/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d722e84064766b79",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c, d] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b, c, d",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c, d] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"c\" at index.ts:1, part of a cycle with: a, b, c, d",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c, d] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> a",
+     "file": "/src/c/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c, d",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c, d] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> d",
+     "file": "/src/c/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"d\" at index.ts:2, part of a cycle with: a, b, c, d",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c, d] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "d -> a",
+     "file": "/src/d/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"d\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c, d",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->c",
+    "cycle-edge::c->a",
+    "cycle-edge::c->d",
+    "cycle-edge::d->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the minimal-diff property, on a real fixture: a slice joining leaves every pre-existing edge untouched"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > the minimal-diff property, on a real fixture: a slice joining leaves every pre-existing edge untouched": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b033765fda99",
+   "tests": [
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > THE FIX: a new cycle inside an already-waived component is now REPORTED, not absorbed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "87e087e1af43ec08",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"c\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> a",
+     "file": "/src/c/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> b",
+     "file": "/src/c/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"b\" at index.ts:2, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->c",
+    "cycle-edge::c->a",
+    "cycle-edge::c->b"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > THE FIX: a new cycle inside an already-waived component is now REPORTED, not absorbed"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > THE FIX: a new cycle inside an already-waived component is now REPORTED, not absorbed": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d93b49fa9888",
+   "tests": [
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > THE FIX: a new cycle inside an already-waived component is now REPORTED, not absorbed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "a -> b",
+       "b -> c",
+       "c -> a"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "87e087e1af43ec08",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> b",
+     "file": "/src/c/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"b\" at index.ts:2, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::c->b"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > THE FIX: a new cycle inside an already-waived component is now REPORTED, not absorbed"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > THE FIX: a new cycle inside an already-waived component is now REPORTED, not absorbed": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "183b6638a58c",
+   "tests": [
+    "a cycle identity is a function of its edges (bug 0056, plan 0104) > a loose regex over the message clause warns against REAL beFreeOfCycles output, not just a synthetic fixture"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": "part of a cycle with: a, b, c",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "af26ad9183d113c4",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Exclusion '/part of a cycle with: a, b, c/' in rule 'test/no-cycles' matched 3 distinct cycle edges (a -> b, b -> c, c -> a). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding('a -> b', 'b -> c', 'c -> a').\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Exclusion '/part of a cycle with: a, b, c/' in rule 'test/no-cycles' matched 3 distinct cycle edges (a -> b, b -> c, c -> a). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding('a -> b', 'b -> c', 'c -> a').\n"
+     ],
+     "tests": [
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > a loose regex over the message clause warns against REAL beFreeOfCycles output, not just a synthetic fixture"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a cycle identity is a function of its edges (bug 0056, plan 0104) > a loose regex over the message clause warns against REAL beFreeOfCycles output, not just a synthetic fixture": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity is per edge, and a member joining changes only the affected edges": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "a cycle identity is a function of its edges (bug 0056, plan 0104) > reordering imports changes neither the elements nor the hashes": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "a cycle identity is a function of its edges (bug 0056, plan 0104) > identity survives a message rewrite": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "a cycle identity is a function of its edges (bug 0056, plan 0104) > the identity prefix is distinct at the point of collision, not just in the abstract": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

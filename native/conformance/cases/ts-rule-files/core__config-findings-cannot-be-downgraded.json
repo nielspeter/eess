@@ -1,0 +1,59 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/core__config-findings-cannot-be-downgraded.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "2d848ad2e142",
+      "rulesFile": "// eess-ts rule case core__config-findings-cannot-be-downgraded#2d848ad2e142, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/nowhere-at-all/**\")\n    .expectNonEmpty()\n    .should()\n    .notHaveDefaultExport(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"**/nowhere-at-all/**\\\" should not have a default export\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"**/nowhere-at-all/**\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule's selector reside in folder matching \\\"**/nowhere-at-all/**\\\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \\\"(\\\", \\\")\\\", \\\"{\\\", \\\"}\\\" or \\\"!\\\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \\\"*\\\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"because\": null,\n      \"suggestion\": \"This rule's selector reside in folder matching \\\"**/nowhere-at-all/**\\\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \\\"(\\\", \\\")\\\", \\\"{\\\", \\\"}\\\" or \\\"!\\\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \\\"*\\\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "31b2f7ef3891",
+      "rulesFile": "// eess-ts rule case core__config-findings-cannot-be-downgraded#31b2f7ef3891, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/bad/**\")\n    .should()\n    .notHaveAliasedImports(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"**/bad/**\\\" should not have aliased imports\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"aliased-import.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"aliased-import.ts aliases \\\"Entity\\\" as \\\"DomainEntity\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in folder matching \\\"**/bad/**\\\" should not have aliased imports\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"aliased-import.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"aliased-import.ts aliases \\\"validate\\\" as \\\"check\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "2dff7e62d922",
+      "rulesFile": "// eess-ts rule case core__config-findings-cannot-be-downgraded#2dff7e62d922, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/nowhere-at-all/**\")\n    .expectNonEmpty()\n    .should()\n    .notHaveDefaultExport()\n    .asSeverity(\"warn\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"**/nowhere-at-all/**\\\" should not have a default export\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"**/nowhere-at-all/**\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule's selector reside in folder matching \\\"**/nowhere-at-all/**\\\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \\\"(\\\", \\\")\\\", \\\"{\\\", \\\"}\\\" or \\\"!\\\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \\\"*\\\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"because\": null,\n      \"suggestion\": \"This rule's selector reside in folder matching \\\"**/nowhere-at-all/**\\\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \\\"(\\\", \\\")\\\", \\\"{\\\", \\\"}\\\" or \\\"!\\\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \\\"*\\\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "9bd0360e97a9",
+      "rulesFile": "// eess-ts rule case core__config-findings-cannot-be-downgraded#9bd0360e97a9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/bad/**\")\n    .should()\n    .notHaveAliasedImports()\n    .asSeverity(\"warn\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 0,\n    \"warnings\": 2,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"**/bad/**\\\" should not have aliased imports\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"aliased-import.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"aliased-import.ts aliases \\\"Entity\\\" as \\\"DomainEntity\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in folder matching \\\"**/bad/**\\\" should not have aliased imports\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"aliased-import.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"aliased-import.ts aliases \\\"validate\\\" as \\\"check\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

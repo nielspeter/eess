@@ -1,0 +1,43 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "nonNullAssertion",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "b44d66274a8a",
+   "function": "nonNullAssertion",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-typescript.test.ts",
+     "test": "nonNullAssertion() matcher > description is \"non-null assertion\""
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers-typescript.test.ts",
+     "test": "nonNullAssertion() matcher > has syntaxKinds: [NonNullExpression]"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "non-null assertion",
+     "syntaxKinds": [
+      236
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

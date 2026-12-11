@@ -1,0 +1,348 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-cardinality-rule-cannot-have-a-discovery-glob.test.ts",
+ "projects": {
+  "7c776c0659abc7e3": {
+   "tsconfigPath": "/tmp/eess-0371-1dqneK/repo/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0371-1dqneK/repo/src/features/a/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0371-1dqneK/repo/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0371-1dqneK/repo/package.json": "{\"name\":\"repo\"}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "a0f58002281b",
+   "function": "assertsCardinality",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-cardinality-rule-cannot-have-a-discovery-glob.test.ts",
+     "test": "bug 0371: a discovery glob and a cardinality assertion cannot meet > every builder that stamps a discovery glob answers false to assertsCardinality()"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0371-1dqneK/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/no-such-area/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7c776c0659abc7e3",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "a31970b88420",
+   "function": "assertsCardinality",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-cardinality-rule-cannot-have-a-discovery-glob.test.ts",
+     "test": "bug 0371: a discovery glob and a cardinality assertion cannot meet > every builder that stamps a discovery glob answers false to assertsCardinality()"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0371-1dqneK/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/no-such-area/**"
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.9
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7c776c0659abc7e3",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "f4f0a5d5bea5",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-cardinality-rule-cannot-have-a-discovery-glob.test.ts",
+     "test": "bug 0371: a discovery glob and a cardinality assertion cannot meet > every builder that stamps a discovery glob answers false to assertsCardinality()"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0371-1dqneK/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/no-such-area/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/no-such-area/***/**",
+       "kind": "file-path",
+       "base": {
+        "$undefined": true
+       },
+       "position": "discovery",
+       "origin": "matching(\"**/no-such-area/**\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7c776c0659abc7e3",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "dd7cfd4b4115",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-cardinality-rule-cannot-have-a-discovery-glob.test.ts",
+     "test": "bug 0371: a discovery glob and a cardinality assertion cannot meet > every builder that stamps a discovery glob answers false to assertsCardinality()"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0371-1dqneK/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/no-such-area/**"
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.9
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/no-such-area/**",
+       "kind": "file-path",
+       "base": "absolute",
+       "position": "discovery",
+       "origin": "inFolder(\"**/no-such-area/**\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7c776c0659abc7e3",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "f261870e4085",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-cardinality-rule-cannot-have-a-discovery-glob.test.ts",
+     "test": "bug 0371: a discovery glob and a cardinality assertion cannot meet > CONTROL: a live discovery glob reports nothing, so the row above is not trivially true"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "slices",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/eess-0371-1dqneK/repo/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "matching",
+        "args": [
+         "**/src/features/*"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "beFreeOfCycles",
+        "args": []
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/0371-live"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7c776c0659abc7e3",
+     "sourceFiles": 1
+    }
+   ]
+  }
+ ]
+}

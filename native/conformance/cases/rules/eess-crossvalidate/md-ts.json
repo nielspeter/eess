@@ -1,0 +1,1733 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "crossvalidate",
+ "testFile": "packages/crossvalidate/tests/md-ts.test.ts",
+ "trees": {
+  "c0244a4edfca1dce": {
+   "root": "/tmp/eess-0506-ZHnOH1",
+   "files": {
+    "/tmp/eess-0506-ZHnOH1/docs/adr/0001.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-1')` | gated |\n",
+    "/tmp/eess-0506-ZHnOH1/docs/adr/0002.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-2')` | gated |\n",
+    "/tmp/eess-0506-ZHnOH1/docs/adr/0003.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-3')` | gated |\n",
+    "/tmp/eess-0506-ZHnOH1/docs/adr/0004.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-4')` | gated |\n"
+   },
+   "dirs": [],
+   "links": {}
+  }
+ },
+ "cases": [
+  {
+   "key": "8b3c50707fcd",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — MD↔TS (AST-grounded) > passes when a cited it() actually exists in the project"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0001-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "b36f8c30d7e3",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — MD↔TS (AST-grounded) > with expectNonEmpty, reds when the ADRs cite no test, however many tests the project holds"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0001-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "dir": "docs/none/**"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "8bb4448b9c90",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — MD↔TS (AST-grounded) > with expectNonEmpty, reds when the ADRs cite no test, however many tests the project holds"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0001-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "dir": "docs/none/**",
+        "expectNonEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "crossval/adr-citations-resolve",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "crossval/adr-citations-resolve",
+        "file": "",
+        "line": 0,
+        "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+        "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+        "because": "an ADR that cites a test must cite one that exists",
+        "bypassFilters": true
+       }
+      ],
+      "props": {
+       "examined": 0,
+       "declaredEmpty": true
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve\n\n  this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().\n  Why: an ADR that cites a test must cite one that exists\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve\n\n  this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().\n  Why: an ADR that cites a test must cite one that exists\n"
+   ]
+  },
+  {
+   "key": "74fb93255e7e",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — MD↔TS (AST-grounded) > fails when a cited it() does not exist"
+    },
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — the caller owns reporting (bug 0097) > without options, prints the dangling citation once and throws with the rule reason"
+    }
+   ],
+   "executions": 2,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0002-bad.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('missing')",
+        "file": "docs/adr/0002-bad.md",
+        "line": 5,
+        "message": "cited it() \"it('missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0002-bad.md:5 — it('missing')\n  Why: an ADR that cites a test must cite one that exists\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0002-bad.md:5 — it('missing')\n  Why: an ADR that cites a test must cite one that exists\n"
+   ]
+  },
+  {
+   "key": "5105fb01eb8e",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — the caller owns reporting (bug 0097) > with report: return, hands the dangling citation back and writes nothing"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0002-bad.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "crossval/adr-citations-resolve",
+      "element": "it('missing')",
+      "file": "docs/adr/0002-bad.md",
+      "line": 5,
+      "message": "cited it() \"it('missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "an ADR that cites a test must cite one that exists"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "fc245d84f26e",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — the caller owns reporting (bug 0097) > with format: json, writes the dangling citation as JSON and still throws"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0002-bad.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "format": "json"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('missing')",
+        "file": "docs/adr/0002-bad.md",
+        "line": 5,
+        "message": "cited it() \"it('missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"an ADR that cites a test must cite one that exists\",\n    \"examined\": 1\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"correspondence\",\n      \"ruleId\": \"crossval/adr-citations-resolve\",\n      \"severity\": \"error\",\n      \"element\": \"it('missing')\",\n      \"file\": \"docs/adr/0002-bad.md\",\n      \"line\": 5,\n      \"kind\": \"violation\",\n      \"message\": \"cited it() \\\"it('missing')\\\" has no matching test\\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\",\n      \"because\": \"an ADR that cites a test must cite one that exists\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+   "stderr": "",
+   "stdoutWrites": [
+    "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"an ADR that cites a test must cite one that exists\",\n    \"examined\": 1\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"correspondence\",\n      \"ruleId\": \"crossval/adr-citations-resolve\",\n      \"severity\": \"error\",\n      \"element\": \"it('missing')\",\n      \"file\": \"docs/adr/0002-bad.md\",\n      \"line\": 5,\n      \"kind\": \"violation\",\n      \"message\": \"cited it() \\\"it('missing')\\\" has no matching test\\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\",\n      \"because\": \"an ADR that cites a test must cite one that exists\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n"
+   ],
+   "stderrWrites": []
+  },
+  {
+   "key": "51349cff0fb0",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — the caller owns reporting (bug 0097) > refuses expectEmpty beside expectNonEmpty, which together can never pass"
+    }
+   ],
+   "executions": 2,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0001-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "expectEmpty": true,
+        "expectNonEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "adrCitationsResolve was given both expectNonEmpty and expectEmpty. Declare that the ADRs cite tests (expectNonEmpty) or that they legitimately cite none (expectEmpty), not both.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "expectEmpty"
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "992231ac4aef",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — the caller owns reporting (bug 0097) > with report: warn, prints the dangling citation once and returns it without throwing"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0002-bad.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "warn"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "crossval/adr-citations-resolve",
+      "element": "it('missing')",
+      "file": "docs/adr/0002-bad.md",
+      "line": 5,
+      "message": "cited it() \"it('missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "an ADR that cites a test must cite one that exists"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0002-bad.md:5 — it('missing')\n  Why: an ADR that cites a test must cite one that exists\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('missing')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0002-bad.md:5 — it('missing')\n  Why: an ADR that cites a test must cite one that exists\n"
+   ]
+  },
+  {
+   "key": "4c987b5af874",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — the caller owns reporting (bug 0097) > with expectEmpty over ADRs that cite tests, reds as an expired declaration"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0001-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "expectEmpty": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/expired-declaration",
+      "ruleId": "emitter/expired-declaration",
+      "element": "emitter/expired-declaration",
+      "file": "",
+      "line": 0,
+      "message": "this verdict was declared empty but examined 1 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand.",
+      "suggestion": "this verdict was declared empty but examined 1 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "cfd4803dde3b",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — the caller owns reporting (bug 0097) > with report: return and expectNonEmpty, returns the finding for zero citations"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0001-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "dir": "docs/none/**",
+        "expectNonEmpty": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "crossval/adr-citations-resolve",
+      "ruleId": "crossval/adr-citations-resolve",
+      "element": "crossval/adr-citations-resolve",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": "an ADR that cites a test must cite one that exists",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "d30b659e9401",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — a title ends at the delimiter that opened it > resolves a citation whose title contains a backtick to the one test it names"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0003-backticked.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "a92f118d5fd6",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — a title ends at the delimiter that opened it > does not resolve a citation against a different test that shares its truncated prefix"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0005-renamed.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/orphan/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('catches `GONE` in a deleted test')",
+        "file": "docs/adr/0005-renamed.md",
+        "line": 8,
+        "message": "cited it() \"it('catches `GONE` in a deleted test')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('catches `GONE` in a deleted test')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0005-renamed.md:8 — it('catches `GONE` in a deleted test')\n  Why: an ADR that cites a test must cite one that exists\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('catches `GONE` in a deleted test')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0005-renamed.md:8 — it('catches `GONE` in a deleted test')\n  Why: an ADR that cites a test must cite one that exists\n"
+   ]
+  },
+  {
+   "key": "5909c3023f74",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — a title ends at the delimiter that opened it > does not resolve a citation that is a strict prefix of a real title"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0009-prefix.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (2 found) — an ADR that cites a test must cite one that exists",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('exist')",
+        "file": "docs/adr/0009-prefix.md",
+        "line": 5,
+        "message": "cited it() \"it('exist')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       },
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('e')",
+        "file": "docs/adr/0009-prefix.md",
+        "line": 5,
+        "message": "cited it() \"it('e')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       }
+      ],
+      "props": {
+       "examined": 2
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('exist')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0009-prefix.md:5 — it('exist')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('e')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0009-prefix.md:5 — it('e')\n  Why: an ADR that cites a test must cite one that exists\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('exist')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0009-prefix.md:5 — it('exist')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('e')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0009-prefix.md:5 — it('e')\n  Why: an ADR that cites a test must cite one that exists\n"
+   ]
+  },
+  {
+   "key": "415fad0f5323",
+   "tests": [],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0004-delimiters.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": [],
+   "notNaming": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — a title ends at the delimiter that opened it > round-trips titles delimited by \", ` and one holding an escaped quote"
+    }
+   ]
+  },
+  {
+   "key": "fdca49d87d6c",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — which callee shapes count as a test > resolves citations to tests written in modifier form (bug 0105)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationStats",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0006-modifiers.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "dir": "docs/adr/**"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "citations": 4,
+    "adrs": 1
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "229beb0f3c35",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — which callee shapes count as a test > resolves citations to tests written in modifier form (bug 0105)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0006-modifiers.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 4
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "c67f2a105ab5",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — which callee shapes count as a test > resolves a citation itself written as it.skip(…) — the form the ADR side already allowed"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationStats",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0007-cited-in-modifier-form.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "dir": "docs/adr/**"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "citations": 1,
+    "adrs": 1
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "5076ad3e9d13",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — which callee shapes count as a test > resolves a citation itself written as it.skip(…) — the form the ADR side already allowed"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0007-cited-in-modifier-form.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "89333b68af97",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — which callee shapes count as a test > refuses a templated title, a conditional modifier, a suite, and the test alias"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationStats",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0008-not-tests.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "dir": "docs/adr/**"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "citations": 4,
+    "adrs": 1
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "8cf54e7467de",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — which callee shapes count as a test > refuses a templated title, a conditional modifier, a suite, and the test alias"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0008-not-tests.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (4 found) — an ADR that cites a test must cite one that exists",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('a templated guarantee %s')",
+        "file": "docs/adr/0008-not-tests.md",
+        "line": 12,
+        "message": "cited it() \"it('a templated guarantee %s')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       },
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('a conditionally skipped guarantee')",
+        "file": "docs/adr/0008-not-tests.md",
+        "line": 12,
+        "message": "cited it() \"it('a conditionally skipped guarantee')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       },
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('a suite that is not a test')",
+        "file": "docs/adr/0008-not-tests.md",
+        "line": 12,
+        "message": "cited it() \"it('a suite that is not a test')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       },
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('an alias-defined guarantee')",
+        "file": "docs/adr/0008-not-tests.md",
+        "line": 12,
+        "message": "cited it() \"it('an alias-defined guarantee')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       }
+      ],
+      "props": {
+       "examined": 4
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('a templated guarantee %s')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0008-not-tests.md:12 — it('a templated guarantee %s')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('a conditionally skipped guarantee')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0008-not-tests.md:12 — it('a conditionally skipped guarantee')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [3 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('a suite that is not a test')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0008-not-tests.md:12 — it('a suite that is not a test')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [4 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('an alias-defined guarantee')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0008-not-tests.md:12 — it('an alias-defined guarantee')\n  Why: an ADR that cites a test must cite one that exists\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('a templated guarantee %s')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0008-not-tests.md:12 — it('a templated guarantee %s')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('a conditionally skipped guarantee')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0008-not-tests.md:12 — it('a conditionally skipped guarantee')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [3 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('a suite that is not a test')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0008-not-tests.md:12 — it('a suite that is not a test')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [4 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('an alias-defined guarantee')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0008-not-tests.md:12 — it('an alias-defined guarantee')\n  Why: an ADR that cites a test must cite one that exists\n"
+   ]
+  },
+  {
+   "key": "efb8dde615f2",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — a g- or y-flagged section matcher > reports the dangling citation in every ADR under a g-flagged section matcher"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/**"
+            ],
+            "cwd": "/tmp/eess-0506-ZHnOH1"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "dir": "docs/adr/**",
+        "section": {
+         "regex": "^enforcement$",
+         "flags": "gi"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [
+    "c0244a4edfca1dce"
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (4 found) — an ADR that cites a test must cite one that exists",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('gone-1')",
+        "file": "docs/adr/0001.md",
+        "line": 3,
+        "message": "cited it() \"it('gone-1')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       },
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('gone-2')",
+        "file": "docs/adr/0002.md",
+        "line": 3,
+        "message": "cited it() \"it('gone-2')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       },
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('gone-3')",
+        "file": "docs/adr/0003.md",
+        "line": 3,
+        "message": "cited it() \"it('gone-3')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       },
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/adr-citations-resolve",
+        "element": "it('gone-4')",
+        "file": "docs/adr/0004.md",
+        "line": 3,
+        "message": "cited it() \"it('gone-4')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "an ADR that cites a test must cite one that exists"
+       }
+      ],
+      "props": {
+       "examined": 4
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('gone-1')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0001.md:3 — it('gone-1')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('gone-2')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0002.md:3 — it('gone-2')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [3 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('gone-3')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0003.md:3 — it('gone-3')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [4 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('gone-4')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0004.md:3 — it('gone-4')\n  Why: an ADR that cites a test must cite one that exists\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('gone-1')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0001.md:3 — it('gone-1')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [2 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('gone-2')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0002.md:3 — it('gone-2')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [3 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('gone-3')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0003.md:3 — it('gone-3')\n  Why: an ADR that cites a test must cite one that exists\n\nArchitecture Violation [4 of 4]\n\n  Rule: crossval/adr-citations-resolve — correspondence\n\n  cited it() \"it('gone-4')\" has no matching test\n  Fix: the cited title is compared as raw source text — if the test was renamed, match the citation to it character for character (escapes included); if it was deleted, restore it or retire the clause it enforced.\n  docs/adr/0004.md:3 — it('gone-4')\n  Why: an ADR that cites a test must cite one that exists\n"
+   ]
+  }
+ ]
+}

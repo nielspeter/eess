@@ -1,0 +1,125 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/conditions/appear-in-the-cited-file.test.ts",
+ "corpora": {
+  "89dd1e32dbc569b0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nx\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ae9f125fe9f8fd18",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "f4e4d75aabfe",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/conditions/appear-in-the-cited-file.test.ts",
+     "test": "plan 0648: appearInTheCitedFile > refuses a reading without keepBackticks when the rule is built, naming the option"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "89dd1e32dbc569b0"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": false
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: appearInTheCitedFile() needs the mentions read with inline code's backticks kept: write mentions(corpus, { pattern, keepBackticks: true }). Without it a pattern written with backticks matches nothing, and nothing says which part of a match is code.",
+   "corpora": [
+    "89dd1e32dbc569b0"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "67f3a9199c2f",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/conditions/appear-in-the-cited-file.test.ts",
+     "test": "plan 0648: appearInTheCitedFile > refuses a pattern without a path group when the rule is built"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "89dd1e32dbc569b0"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>\\w+)`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: appearInTheCitedFile() reads the pattern's named groups \"name\", \"path\"; /`(?<name>\\w+)`/g has no \"path\". Name them with (?<name>…), for example.",
+   "corpora": [
+    "89dd1e32dbc569b0"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

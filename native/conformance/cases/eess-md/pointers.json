@@ -1,0 +1,1035 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/pointers.test.ts",
+ "corpora": {
+  "7b83a6e26fbf1b2e": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/pointers.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/pointers.md",
+     "frozen": false,
+     "sha1": "719f2f2f48451cac2eb25183f124c354cd661dec"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "98de7c56e8147195": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/pointers.md",
+       "docs/completed/old.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/completed/old.md",
+     "frozen": true,
+     "sha1": "7e6a58c9b29ffb4c102fe8e7aebf7a0c24e0f8cd"
+    },
+    {
+     "relPath": "docs/pointers.md",
+     "frozen": false,
+     "sha1": "719f2f2f48451cac2eb25183f124c354cd661dec"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "7b204d3791b08230": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/suffix"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/suffix",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false,
+     "sha1": "8491b560ed1ebd87631c3fafb01139084439d782"
+    }
+   ],
+   "fileIndexSize": 4
+  },
+  "550878f0007ad3b5": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/sanctioned-pointer.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/sanctioned-pointer.md",
+     "frozen": false,
+     "sha1": "0a288816f24b8fdb8130338a90e8d40b403c3d02"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "5fb5f092401ad62f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# P\n\n- `src/two.ts:2` `src/two.ts:3` `src/two.ts:1-2` `src/two.ts:2-3`\n- `src/empty.ts:1`\n- `src/bare.ts:2` `src/bare.ts:3`\n- `src/crlf.ts:2` `src/crlf.ts:3`\n- `src/blank.ts:3` `src/blank.ts:4`\n- `src/newline.ts:1` `src/newline.ts:2`\n- `src/one.ts:1`\n",
+      "src/two.ts": "a\nb\n",
+      "src/empty.ts": "",
+      "src/bare.ts": "a\nb",
+      "src/crlf.ts": "a\r\nb\r\n",
+      "src/blank.ts": "a\nb\n\n",
+      "src/newline.ts": "\n",
+      "src/one.ts": "a"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4827e92ff67f8d9d",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1d25564a7c6032b0": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/external-root/repo-line-count",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/external-root/repo-line-count",
+   "documents": [
+    {
+     "relPath": "docs/past-the-end.md",
+     "frozen": false,
+     "sha1": "54f33dc605375ad9041f605a9bacdb2780411c90"
+    }
+   ],
+   "fileIndexSize": 1
+  }
+ },
+ "cases": [
+  {
+   "key": "534d0c463e90",
+   "tests": [
+    "pointers() > resolve() flags broken, stale and ambiguous live pointers, not ok/fenced",
+    "pointers() > a bare basename resolves when unique"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b83a6e26fbf1b2e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7b83a6e26fbf1b2e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/pointers.md → src/app.ts:99",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "stale code pointer: src/app.ts has 5 lines; \"src/app.ts:99\" references line 99",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Pointers\n    2 | \n    3 | - ok full path: `src/app.ts:3`\n  > 4 | - stale full path: `src/app.ts:99`\n    5 | - broken full path: `src/missing.ts:1`\n    6 | - ok bare basename: `app.ts:2`\n    7 | - ambiguous bare basename: `dup.ts:1`",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/pointers.md → src/missing.ts:1",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - ok full path: `src/app.ts:3`\n    4 | - stale full path: `src/app.ts:99`\n  > 5 | - broken full path: `src/missing.ts:1`\n    6 | - ok bare basename: `app.ts:2`\n    7 | - ambiguous bare basename: `dup.ts:1`\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/pointers.md → dup.ts:1",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "ambiguous code pointer: \"dup.ts:1\" matches 2 files (src/a/dup.ts, src/b/dup.ts) — cite a longer suffix so it names one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | - stale full path: `src/app.ts:99`\n     5 | - broken full path: `src/missing.ts:1`\n     6 | - ok bare basename: `app.ts:2`\n  >  7 | - ambiguous bare basename: `dup.ts:1`\n     8 | \n     9 | ```ts\n    10 | // fenced pointer must be ignored: src/app.ts:1000",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 5
+  },
+  {
+   "key": "0390476c5643",
+   "tests": [
+    "pointers() > areLive excludes frozen docs; areFrozen includes only them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "98de7c56e8147195"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "98de7c56e8147195"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/pointers.md → src/app.ts:99",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "stale code pointer: src/app.ts has 5 lines; \"src/app.ts:99\" references line 99",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Pointers\n    2 | \n    3 | - ok full path: `src/app.ts:3`\n  > 4 | - stale full path: `src/app.ts:99`\n    5 | - broken full path: `src/missing.ts:1`\n    6 | - ok bare basename: `app.ts:2`\n    7 | - ambiguous bare basename: `dup.ts:1`",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/pointers.md → src/missing.ts:1",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - ok full path: `src/app.ts:3`\n    4 | - stale full path: `src/app.ts:99`\n  > 5 | - broken full path: `src/missing.ts:1`\n    6 | - ok bare basename: `app.ts:2`\n    7 | - ambiguous bare basename: `dup.ts:1`\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/pointers.md → dup.ts:1",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "ambiguous code pointer: \"dup.ts:1\" matches 2 files (src/a/dup.ts, src/b/dup.ts) — cite a longer suffix so it names one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | - stale full path: `src/app.ts:99`\n     5 | - broken full path: `src/missing.ts:1`\n     6 | - ok bare basename: `app.ts:2`\n  >  7 | - ambiguous bare basename: `dup.ts:1`\n     8 | \n     9 | ```ts\n    10 | // fenced pointer must be ignored: src/app.ts:1000",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 5
+  },
+  {
+   "key": "d3278cc228bb",
+   "tests": [
+    "pointers() > areLive excludes frozen docs; areFrozen includes only them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "98de7c56e8147195"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areFrozen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "98de7c56e8147195"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are frozen (historical record) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/completed/old.md → src/gone.ts:1",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/completed/old.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/gone.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Old (frozen — historical)\n    2 | \n  > 3 | This delivered record cites `src/gone.ts:1` which no longer exists.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a507dd7da865",
+   "tests": [
+    "pointers() — path-suffix resolution > resolves a unique partial path; the ambiguous and the missing both report",
+    "pointers() — path-suffix resolution > an ambiguous suffix is a violation naming every candidate (bug 0254)",
+    "pointers() — path-suffix resolution > the ambiguous violation carries the remedy, and no autofix",
+    "pointers() — path-suffix resolution > CONTROL — the unique suffix still resolves, so this is not \"flag everything\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b204d3791b08230"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7b204d3791b08230"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → dup/x.ts:2",
+     "file": "<EESS>/packages/md/tests/fixtures/suffix/doc.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "ambiguous code pointer: \"dup/x.ts:2\" matches 2 files (a/dup/x.ts, b/dup/x.ts) — cite a longer suffix so it names one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Suffix resolution fixture\n    2 | \n    3 | - unique partial path resolves: `admin/index.vue:2`\n  > 4 | - ambiguous suffix is skipped (two files end with it): `dup/x.ts:2`\n    5 | - genuinely missing path is broken: `ghost/missing.ts:2`\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → ghost/missing.ts:2",
+     "file": "<EESS>/packages/md/tests/fixtures/suffix/doc.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken code pointer: \"ghost/missing.ts:2\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - unique partial path resolves: `admin/index.vue:2`\n    4 | - ambiguous suffix is skipped (two files end with it): `dup/x.ts:2`\n  > 5 | - genuinely missing path is broken: `ghost/missing.ts:2`\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "820d6e94a4d6",
+   "tests": [
+    "pointers() — path-suffix resolution > exact mode requires the full path — a shortened-but-unique pointer is broken"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b204d3791b08230"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "paths": "exact"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7b204d3791b08230"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → admin/index.vue:2",
+     "file": "<EESS>/packages/md/tests/fixtures/suffix/doc.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken code pointer: \"admin/index.vue:2\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Suffix resolution fixture\n    2 | \n  > 3 | - unique partial path resolves: `admin/index.vue:2`\n    4 | - ambiguous suffix is skipped (two files end with it): `dup/x.ts:2`\n    5 | - genuinely missing path is broken: `ghost/missing.ts:2`\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "<EESS>/packages/md/tests/fixtures/suffix/doc.md",
+      "start": 62,
+      "end": 77,
+      "replacement": "app/pages/admin/index.vue",
+      "describe": "rewrite pointer \"admin/index.vue\" → \"app/pages/admin/index.vue\""
+     }
+    },
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → dup/x.ts:2",
+     "file": "<EESS>/packages/md/tests/fixtures/suffix/doc.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken code pointer: \"dup/x.ts:2\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Suffix resolution fixture\n    2 | \n    3 | - unique partial path resolves: `admin/index.vue:2`\n  > 4 | - ambiguous suffix is skipped (two files end with it): `dup/x.ts:2`\n    5 | - genuinely missing path is broken: `ghost/missing.ts:2`\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → ghost/missing.ts:2",
+     "file": "<EESS>/packages/md/tests/fixtures/suffix/doc.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken code pointer: \"ghost/missing.ts:2\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - unique partial path resolves: `admin/index.vue:2`\n    4 | - ambiguous suffix is skipped (two files end with it): `dup/x.ts:2`\n  > 5 | - genuinely missing path is broken: `ghost/missing.ts:2`\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "fb2ebeb64f1e",
+   "tests": [
+    "pointers() — HTML-comment sanctions (family exclusion mechanism) > an HTML eess-exclude comment above the line sanctions the pointer for its rule id"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "corpus/pointers-resolve",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "550878f0007ad3b5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "corpus/pointers-resolve"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "550878f0007ad3b5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "0b531c9a292c",
+   "tests": [
+    "pointers() — HTML-comment sanctions (family exclusion mechanism) > the sanction is rule-id-scoped: a different id still fails (both forms)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "corpus/other-rule",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "550878f0007ad3b5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "corpus/other-rule"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "550878f0007ad3b5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "corpus/other-rule",
+     "severity": null,
+     "element": "docs/sanctioned-pointer.md → src/missing.ts:1",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/sanctioned-pointer.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | Prose explaining pointer syntax with an example:\n    4 | \n    5 | <!-- eess-exclude corpus/pointers-resolve: illustrative syntax example, not a live claim -->\n  > 6 | An example pointer looks like `src/missing.ts:1` in prose.\n    7 | \n    8 | Block form survives reflow (blank lines allowed inside the range):\n    9 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "corpus/other-rule",
+     "severity": null,
+     "element": "docs/sanctioned-pointer.md → src/missing.ts:2",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/sanctioned-pointer.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:2\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 | \n    10 | <!-- eess-exclude-start corpus/pointers-resolve: block-form example -->\n    11 | \n  > 12 | Another example: `src/missing.ts:2` after a blank line.\n    13 | \n    14 | <!-- eess-exclude-end -->\n    15 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "b5d8fbe944ed",
+   "tests": [
+    "pointers() — a line count reads the lines a file has (bug 0561) > a pointer one past the end of a file ending in a newline is stale, with its real count",
+    "pointers() — a line count reads the lines a file has (bug 0561) > a pointer into an empty file is stale: it has no lines",
+    "pointers() — a line count reads the lines a file has (bug 0561) > exactly the lines past the end are stale, in every shape a file ends in"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5fb5f092401ad62f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5fb5f092401ad62f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → src/two.ts:3",
+     "file": "/__eess_text_corpus__/4827e92ff67f8d9d/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "stale code pointer: src/two.ts has 2 lines; \"src/two.ts:3\" references line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # P\n    2 | \n  > 3 | - `src/two.ts:2` `src/two.ts:3` `src/two.ts:1-2` `src/two.ts:2-3`\n    4 | - `src/empty.ts:1`\n    5 | - `src/bare.ts:2` `src/bare.ts:3`\n    6 | - `src/crlf.ts:2` `src/crlf.ts:3`",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → src/two.ts:2-3",
+     "file": "/__eess_text_corpus__/4827e92ff67f8d9d/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "stale code pointer: src/two.ts has 2 lines; \"src/two.ts:2-3\" references line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # P\n    2 | \n  > 3 | - `src/two.ts:2` `src/two.ts:3` `src/two.ts:1-2` `src/two.ts:2-3`\n    4 | - `src/empty.ts:1`\n    5 | - `src/bare.ts:2` `src/bare.ts:3`\n    6 | - `src/crlf.ts:2` `src/crlf.ts:3`",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → src/empty.ts:1",
+     "file": "/__eess_text_corpus__/4827e92ff67f8d9d/docs/p.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "stale code pointer: src/empty.ts has 0 lines; \"src/empty.ts:1\" references line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # P\n    2 | \n    3 | - `src/two.ts:2` `src/two.ts:3` `src/two.ts:1-2` `src/two.ts:2-3`\n  > 4 | - `src/empty.ts:1`\n    5 | - `src/bare.ts:2` `src/bare.ts:3`\n    6 | - `src/crlf.ts:2` `src/crlf.ts:3`\n    7 | - `src/blank.ts:3` `src/blank.ts:4`",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → src/bare.ts:3",
+     "file": "/__eess_text_corpus__/4827e92ff67f8d9d/docs/p.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "stale code pointer: src/bare.ts has 2 lines; \"src/bare.ts:3\" references line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - `src/two.ts:2` `src/two.ts:3` `src/two.ts:1-2` `src/two.ts:2-3`\n    4 | - `src/empty.ts:1`\n  > 5 | - `src/bare.ts:2` `src/bare.ts:3`\n    6 | - `src/crlf.ts:2` `src/crlf.ts:3`\n    7 | - `src/blank.ts:3` `src/blank.ts:4`\n    8 | - `src/newline.ts:1` `src/newline.ts:2`",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → src/crlf.ts:3",
+     "file": "/__eess_text_corpus__/4827e92ff67f8d9d/docs/p.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "stale code pointer: src/crlf.ts has 2 lines; \"src/crlf.ts:3\" references line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | - `src/two.ts:2` `src/two.ts:3` `src/two.ts:1-2` `src/two.ts:2-3`\n    4 | - `src/empty.ts:1`\n    5 | - `src/bare.ts:2` `src/bare.ts:3`\n  > 6 | - `src/crlf.ts:2` `src/crlf.ts:3`\n    7 | - `src/blank.ts:3` `src/blank.ts:4`\n    8 | - `src/newline.ts:1` `src/newline.ts:2`\n    9 | - `src/one.ts:1`",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → src/blank.ts:4",
+     "file": "/__eess_text_corpus__/4827e92ff67f8d9d/docs/p.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "stale code pointer: src/blank.ts has 3 lines; \"src/blank.ts:4\" references line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | - `src/empty.ts:1`\n     5 | - `src/bare.ts:2` `src/bare.ts:3`\n     6 | - `src/crlf.ts:2` `src/crlf.ts:3`\n  >  7 | - `src/blank.ts:3` `src/blank.ts:4`\n     8 | - `src/newline.ts:1` `src/newline.ts:2`\n     9 | - `src/one.ts:1`\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → src/newline.ts:2",
+     "file": "/__eess_text_corpus__/4827e92ff67f8d9d/docs/p.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "stale code pointer: src/newline.ts has 1 lines; \"src/newline.ts:2\" references line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | - `src/bare.ts:2` `src/bare.ts:3`\n     6 | - `src/crlf.ts:2` `src/crlf.ts:3`\n     7 | - `src/blank.ts:3` `src/blank.ts:4`\n  >  8 | - `src/newline.ts:1` `src/newline.ts:2`\n     9 | - `src/one.ts:1`\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 14
+  },
+  {
+   "key": "07c169a50c6c",
+   "tests": [
+    "pointers() — a line count reads the lines a file has (bug 0561) > a pointer one past the end of a file under an external root is stale"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1d25564a7c6032b0"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "externalRoots": [
+         "<EESS>/packages/md/tests/fixtures/external-root/legacy"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1d25564a7c6032b0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/past-the-end.md → legacy-src/Thing.groovy:6",
+     "file": "<EESS>/packages/md/tests/fixtures/external-root/repo-line-count/docs/past-the-end.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "stale code pointer: <EESS>/packages/md/tests/fixtures/external-root/legacy/legacy-src/Thing.groovy has 5 lines; \"legacy-src/Thing.groovy:6\" references line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Line count\n    2 | \n  > 3 | The last line, `legacy-src/Thing.groovy:5`, and one past it, `legacy-src/Thing.groovy:6`.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

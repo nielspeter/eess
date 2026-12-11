@@ -1,0 +1,43 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "matchedCandidate",
+ "modules": [
+  "core/import-candidates"
+ ],
+ "cases": [
+  {
+   "key": "f77fefc06085",
+   "function": "matchedCandidate",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+     "test": "bug 0014 — bare package specifiers > importCandidates > matchedCandidate returns the PRIMARY when both candidates match"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "<EESS>/node_modules/@types/picomatch/index.d.ts",
+     "picomatch"
+    ],
+    [
+     {
+      "$notData": "function",
+      "source": "(input, returnObject = false) => {\n    const { isMatch, match, output } = picomatch.test(input, regex, options, { glob, posix });\n    const result = { glob, state, regex, posix, input, output, match, isMatch };\n\n    if (typeof opts.onResult === 'function') {\n      opts.onResult(result);\n    }\n\n    if (isMatch === false) {\n      result.isMatch = false;\n      return returnObject ? result : false;\n    }\n\n    if (isIgnored(input)) {\n      if (typeof opts.onIgnore === 'function') {\n        opts.onIgnore(result);\n      }\n      result.isMatch = false;\n      return returnObject ? result : false;\n    }\n\n    if (typeof opts.onMatch === 'function') {\n      opts.onMatch(result);\n    }\n    return returnObject ? result : true;\n  }"
+     }
+    ]
+   ],
+   "output": "<EESS>/node_modules/@types/picomatch/index.d.ts",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

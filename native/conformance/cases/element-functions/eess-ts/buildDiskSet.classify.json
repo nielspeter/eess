@@ -1,0 +1,520 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "{buildDiskSet}.classify",
+ "projects": {
+  "de73dcfab921960d": {
+   "tsconfigPath": "/tmp/ts-archunit-prune-LTQJQs/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/ts-archunit-prune-LTQJQs/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/ts-archunit-prune-LTQJQs/elsewhere/pkg/index.ts": "export const x = 1\n"
+   },
+   "links": {
+    "/tmp/ts-archunit-prune-LTQJQs/node_modules": "/tmp/ts-archunit-prune-LTQJQs/elsewhere"
+   },
+   "originalTsconfig": "{\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "04769f3d5d15a632": {
+   "tsconfigPath": "/tmp/archunit-budget-mT4H5T/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {
+    "/tmp/archunit-budget-mT4H5T/.git": "",
+    "/tmp/archunit-budget-mT4H5T/src/f0.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f1.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f10.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f11.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f12.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f13.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f14.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f15.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f16.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f17.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f18.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f19.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f2.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f20.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f21.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f22.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f23.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f24.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f25.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f26.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f27.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f28.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f29.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f3.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f30.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f31.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f32.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f33.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f34.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f35.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f36.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f37.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f38.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f39.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f4.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f5.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f6.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f7.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f8.ts": "export const x = 1\n",
+    "/tmp/archunit-budget-mT4H5T/src/f9.ts": "export const x = 1\n"
+   },
+   "memory": true,
+   "handBuilt": true
+  },
+  "fa09329967141208": {
+   "tsconfigPath": "/definitely/does/not/exist/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "818a5add5799f24e": {
+   "tsconfigPath": "/relative/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "0dd365021678",
+   "function": "{buildDiskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/the-walk-prunes-a-symlink.test.ts",
+     "test": "the walk prunes a symlinked directory by name (bug 0045) > CONTROL: a genuinely absent path is still absent"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "buildDiskSet",
+      "from": "internal:core/disk-set.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-prune-LTQJQs/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/no-such-folder-anywhere/**"
+   ],
+   "output": "absent",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "de73dcfab921960d",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "11a9f63e7aca",
+   "function": "{buildDiskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/the-walk-prunes-a-symlink.test.ts",
+     "test": "the walk prunes a symlinked directory by name (bug 0045) > a glob under the symlinked node_modules is not-determined, not absent"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "buildDiskSet",
+      "from": "internal:core/disk-set.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-prune-LTQJQs/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/node_modules/nothing-here/**"
+   ],
+   "output": "not-determined",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "de73dcfab921960d",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "1c5169688368",
+   "function": "{buildDiskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > degrades to not-determined above the entry budget"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "buildDiskSet",
+      "from": "internal:core/disk-set.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-budget-mT4H5T/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       5
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/src"
+   ],
+   "output": "not-determined",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "04769f3d5d15a632",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "1d385d1d36c3",
+   "function": "{buildDiskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/disk-set.test.ts",
+     "test": "buildDiskSet — the injectable-budget escape hatch > degrades to not-determined once the entry budget is exhausted"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "buildDiskSet",
+      "from": "internal:core/disk-set.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       1
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/anything/**"
+   ],
+   "output": "not-determined",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ]
+  },
+  {
+   "key": "2e43bfd283ea",
+   "function": "{buildDiskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/disk-set.test.ts",
+     "test": "the input guard — before any walk begins > an absolute tsConfigPath whose root does not exist on disk degrades to not-determined"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "buildDiskSet",
+      "from": "internal:core/disk-set.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/definitely/does/not/exist/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/anything/**"
+   ],
+   "output": "not-determined",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fa09329967141208",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "3d800c5418f8",
+   "function": "{buildDiskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > degrades to not-determined above the entry budget"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "buildDiskSet",
+      "from": "internal:core/disk-set.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-budget-mT4H5T/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       10000
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/src"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "04769f3d5d15a632",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "5d554fc4c669",
+   "function": "{buildDiskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/disk-set.test.ts",
+     "test": "buildDiskSet — the injectable-budget escape hatch > a generous budget still classifies normally"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "buildDiskSet",
+      "from": "internal:core/disk-set.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       50000
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/tests/fixtures/cross-layer/src/routes/**"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ]
+  },
+  {
+   "key": "8e1e4f171526",
+   "function": "{buildDiskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/the-walk-prunes-a-symlink.test.ts",
+     "test": "the walk prunes a symlinked directory by name (bug 0045) > VACUITY: the fixture really is a symlink, and the walk really classifies"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "buildDiskSet",
+      "from": "internal:core/disk-set.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-prune-LTQJQs/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/src/**"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "de73dcfab921960d",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "d69ee18d83c5",
+   "function": "{buildDiskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/disk-set.test.ts",
+     "test": "the input guard — before any walk begins > a relative tsConfigPath degrades to not-determined rather than walking the CWD"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "buildDiskSet",
+      "from": "internal:core/disk-set.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/relative/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/anything/**"
+   ],
+   "output": "not-determined",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "818a5add5799f24e",
+     "sourceFiles": 0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4336 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/correspondence-builder.test.ts",
+ "projects": {
+  "5f08b29e5f2ae498": {
+   "tsconfigPath": "/stub/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/stub/a.ts": "export const a = 1\n",
+    "/stub/b.ts": "export const b = 2\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/stub/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f552f069ba75d606": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export class Alpha {}\n",
+    "/src/b.ts": "export class Beta {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "in-memory",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "25366de8ca58301f": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./routes.ts"
+    ]
+   },
+   "files": {
+    "/src/routes.ts": "declare const app: { get(p: string, h: () => void): void }\napp.get(\"/a\", () => {})\napp.get(\"/b\", () => {})\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "in-memory",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7941d5e241c524b1": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./limits.ts"
+    ]
+   },
+   "files": {
+    "/src/limits.ts": "export class Limits { a = 1; b = 2; c = 3 }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "in-memory",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "dca850322c2f",
+   "tests": [
+    "crossProject() > .beComplete() — A ⊆ B (coverage) > passes when every A key has a B match"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService",
+        "OrderService",
+        "Extra"
+       ]
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 5,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > .beComplete() — A ⊆ B (coverage) > passes when every A key has a B match"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > .beComplete() — A ⊆ B (coverage) > passes when every A key has a B match": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e11b17c0a13f",
+   "tests": [
+    "crossProject() > .beComplete() — A ⊆ B (coverage) > fails, naming the uncovered A key, when a match is missing",
+    "crossProject() > non-vacuity (ADR-008) > a declaration naming no side is a failing finding, not a silent no-op",
+    "crossProject() > non-vacuity (ADR-008) > the expiry remedy remediates: removing the declaration clears it",
+    "crossProject() > terminals + errors > .check() throws ArchRuleError on violations",
+    "crossProject() > terminals + errors > names the rule by the entry point and both sides, because baselines hash on it"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 5,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "services \"OrderService\" has no matching registry",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > .beComplete() — A ⊆ B (coverage) > fails, naming the uncovered A key, when a match is missing",
+      "crossProject() > non-vacuity (ADR-008) > a declaration naming no side is a failing finding, not a silent no-op",
+      "crossProject() > non-vacuity (ADR-008) > the expiry remedy remediates: removing the declaration clears it",
+      "crossProject() > terminals + errors > names the rule by the entry point and both sides, because baselines hash on it"
+     ],
+     "executions": 4,
+     "byTest": {
+      "crossProject() > .beComplete() — A ⊆ B (coverage) > fails, naming the uncovered A key, when a match is missing": 1,
+      "crossProject() > non-vacuity (ADR-008) > a declaration naming no side is a failing finding, not a silent no-op": 1,
+      "crossProject() > non-vacuity (ADR-008) > the expiry remedy remediates: removing the declaration clears it": 1,
+      "crossProject() > terminals + errors > names the rule by the entry point and both sides, because baselines hash on it": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossProject [services <-> registry]\n\n  services \"OrderService\" has no matching registry\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: crossProject [services <-> registry]\n\n  services \"OrderService\" has no matching registry\n"
+     ],
+     "tests": [
+      "crossProject() > terminals + errors > .check() throws ArchRuleError on violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > terminals + errors > .check() throws ArchRuleError on violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "af43f8c3a335",
+   "tests": [
+    "crossProject() > .haveNoOrphans() — B ⊆ A > flags a B key with no A source"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService",
+        "OrderService",
+        "Ghost"
+       ]
+      ]
+     },
+     {
+      "name": "haveNoOrphans",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Ghost",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "registry \"Ghost\" has no matching services",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > .haveNoOrphans() — B ⊆ A > flags a B key with no A source"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > .haveNoOrphans() — B ⊆ A > flags a B key with no A source": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "04179f36b99b",
+   "tests": [
+    "crossProject() > .beBijective() — both directions > passes only when the key sets are identical"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService",
+        "OrderService"
+       ]
+      ]
+     },
+     {
+      "name": "beBijective",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > .beBijective() — both directions > passes only when the key sets are identical"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > .beBijective() — both directions > passes only when the key sets are identical": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "13f1b1fc5e71",
+   "tests": [
+    "crossProject() > .beBijective() — both directions > reports both a missing and an orphan (identity, not cardinality)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService",
+        "Ghost"
+       ]
+      ]
+     },
+     {
+      "name": "beBijective",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "services \"OrderService\" has no matching registry",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Ghost",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "registry \"Ghost\" has no matching services",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > .beBijective() — both directions > reports both a missing and an orphan (identity, not cardinality)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > .beBijective() — both directions > reports both a missing and an orphan (identity, not cardinality)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3cdb9bd6fe57",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > fails when a selection side is empty, and does not run the coverage flood"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /^NothingMatches$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "services",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "crossProject side 'services' matched 0 subjects — a pairing over an empty side certifies nothing. Fix the selector, or call .expectEmpty('services') if an empty side is valid here.",
+     "because": null,
+     "suggestion": "Fix the 'services' selector so it matches at least one subject, or call .expectEmpty('services') if an empty side is the point — that asserts it, and fails the day the side fills up.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > fails when a selection side is empty, and does not run the coverage flood"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > fails when a selection side is empty, and does not run the coverage flood": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "266d7ef7bfc9",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > fails when a keys side is empty"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       []
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "registry",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "crossProject side 'registry' matched 0 subjects — a pairing over an empty side certifies nothing. Fix the selector, or call .expectEmpty('registry') if an empty side is valid here.",
+     "because": null,
+     "suggestion": "Fix the 'registry' selector so it matches at least one subject, or call .expectEmpty('registry') if an empty side is the point — that asserts it, and fails the day the side fills up.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > fails when a keys side is empty"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > fails when a keys side is empty": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1ee5aad0bf9c",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > .expectEmpty(side) declares an empty side, and it stays green"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /^NothingMatches$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "services"
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > .expectEmpty(side) declares an empty side, and it stays green"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > .expectEmpty(side) declares an empty side, and it stays green": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "71c969ca590f",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > a declaration naming no side is a failing finding, not a silent no-op"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "servcies"
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "servcies",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declares something about a side named 'servcies', but its sides are 'services' and 'registry' — so the declaration binds to nothing and asserts nothing.",
+     "because": null,
+     "suggestion": "Correct the side name to one of 'services' and 'registry', or remove the declaration.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > a declaration naming no side is a failing finding, not a silent no-op"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > a declaration naming no side is a failing finding, not a silent no-op": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c2aaae26ac4b",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > a declaration naming no side is a failing finding, not a silent no-op",
+    "crossProject() > non-vacuity (ADR-008) > .expectEmpty(side) FAILS the day that side fills up — plan 0097"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "services"
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "services",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "crossProject side 'services' was declared empty with .expectEmpty('services'), and now matches subjects — so the declaration no longer describes this rule.",
+     "because": null,
+     "suggestion": "Remove .expectEmpty('services') so the side is compared like any other, or narrow the 'services' selector if it was meant to stay empty.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "services \"OrderService\" has no matching registry",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > a declaration naming no side is a failing finding, not a silent no-op",
+      "crossProject() > non-vacuity (ADR-008) > .expectEmpty(side) FAILS the day that side fills up — plan 0097"
+     ],
+     "executions": 2,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > a declaration naming no side is a failing finding, not a silent no-op": 1,
+      "crossProject() > non-vacuity (ADR-008) > .expectEmpty(side) FAILS the day that side fills up — plan 0097": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "95f9be855c88",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > one bad name in BOTH declaration sets is ONE finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "typo"
+      ]
+     },
+     {
+      "name": "distinctKeysOn",
+      "args": [
+       "typo"
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "typo",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declares something about a side named 'typo', but its sides are 'services' and 'registry' — so the declaration binds to nothing and asserts nothing.",
+     "because": null,
+     "suggestion": "Correct the side name to one of 'services' and 'registry', or remove the declaration.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > one bad name in BOTH declaration sets is ONE finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > one bad name in BOTH declaration sets is ONE finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "14ad8f637241",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > two unbound names report two findings, by identity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "servcies"
+      ]
+     },
+     {
+      "name": "distinctKeysOn",
+      "args": [
+       "registrees"
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "servcies",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declares something about a side named 'servcies', but its sides are 'services' and 'registry' — so the declaration binds to nothing and asserts nothing.",
+     "because": null,
+     "suggestion": "Correct the side name to one of 'services' and 'registry', or remove the declaration.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "registrees",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declares something about a side named 'registrees', but its sides are 'services' and 'registry' — so the declaration binds to nothing and asserts nothing.",
+     "because": null,
+     "suggestion": "Correct the side name to one of 'services' and 'registry', or remove the declaration.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > two unbound names report two findings, by identity"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > two unbound names report two findings, by identity": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c36c0112473e",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > distinctKeysOn() with an unbound name is caught by the same check"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "distinctKeysOn",
+      "args": [
+       "registrees"
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "registrees",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declares something about a side named 'registrees', but its sides are 'services' and 'registry' — so the declaration binds to nothing and asserts nothing.",
+     "because": null,
+     "suggestion": "Correct the side name to one of 'services' and 'registry', or remove the declaration.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > distinctKeysOn() with an unbound name is caught by the same check"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > distinctKeysOn() with an unbound name is caught by the same check": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "94ce64477e03",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > declaring EVERY side is not a loop: it does not red asking to declare"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /^NothingMatches$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       []
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "a"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "b"
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > declaring EVERY side is not a loop: it does not red asking to declare"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > declaring EVERY side is not a loop: it does not red asking to declare": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8680e0c311cc",
+   "tests": [
+    "crossProject() > non-vacuity (ADR-008) > every side declared and NON-empty: per-side expiry only, never a whole-rule one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService",
+        "OrderService"
+       ]
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "services"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "registry"
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "services",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "crossProject side 'services' was declared empty with .expectEmpty('services'), and now matches subjects — so the declaration no longer describes this rule.",
+     "because": null,
+     "suggestion": "Remove .expectEmpty('services') so the side is compared like any other, or narrow the 'services' selector if it was meant to stay empty.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "registry",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "crossProject side 'registry' was declared empty with .expectEmpty('registry'), and now matches subjects — so the declaration no longer describes this rule.",
+     "because": null,
+     "suggestion": "Remove .expectEmpty('registry') so the side is compared like any other, or narrow the 'registry' selector if it was meant to stay empty.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > non-vacuity (ADR-008) > every side declared and NON-empty: per-side expiry only, never a whole-rule one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > non-vacuity (ADR-008) > every side declared and NON-empty: per-side expiry only, never a whole-rule one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a8b37d3ed1ec",
+   "tests": [
+    "crossProject() > .distinctKeysOn() — over-normalization guard > fails per collapsed subject when a side maps distinct subjects to one key"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "() => \"same\""
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       [
+        "same"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "distinctKeysOn",
+      "args": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [a <-> b]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "same",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "a maps 3 distinct subjects to the key \"same\" — over-normalization can mask a real mismatch",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "crossProject [a <-> b]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "same",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "a maps 3 distinct subjects to the key \"same\" — over-normalization can mask a real mismatch",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "crossProject [a <-> b]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "same",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "a maps 3 distinct subjects to the key \"same\" — over-normalization can mask a real mismatch",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    null,
+    "same::a maps 3 distinct subjects to the key \"same\" — over-normalization can mask a real mismatch#1",
+    "same::a maps 3 distinct subjects to the key \"same\" — over-normalization can mask a real mismatch#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > .distinctKeysOn() — over-normalization guard > fails per collapsed subject when a side maps distinct subjects to one key"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > .distinctKeysOn() — over-normalization guard > fails per collapsed subject when a side maps distinct subjects to one key": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cae45972e0b8",
+   "tests": [
+    "crossProject() > .distinctKeysOn() — over-normalization guard > fails per collapsed subject when a side maps distinct subjects to one key"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "() => \"same\""
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       [
+        "same"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > .distinctKeysOn() — over-normalization guard > fails per collapsed subject when a side maps distinct subjects to one key"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > .distinctKeysOn() — over-normalization guard > fails per collapsed subject when a side maps distinct subjects to one key": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d4d7dca0e095",
+   "tests": [
+    "crossProject() > multi-key / empty keyFn > a keyFn returning [] contributes no keys (subject deliberately vanishes)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "() => []"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": [
+       "a"
+      ]
+     },
+     {
+      "name": "haveNoOrphans",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [a <-> b]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "b \"UserService\" has no matching a",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > multi-key / empty keyFn > a keyFn returning [] contributes no keys (subject deliberately vanishes)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > multi-key / empty keyFn > a keyFn returning [] contributes no keys (subject deliberately vanishes)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e97fddb7dbd4",
+   "tests": [
+    "crossProject() > terminals + errors > wrong arity is a finding even WITH an assertion chosen (bug 0025)"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       [
+        "x"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [a]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "crossProject [a]",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this crossProject has 1 side(s) and needs exactly two, so it compares nothing. Add the missing .side(name, ...) call. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this crossProject has 1 side(s) and needs exactly two, so it compares nothing. Add the missing .side(name, ...) call. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > terminals + errors > wrong arity is a finding even WITH an assertion chosen (bug 0025)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > terminals + errors > wrong arity is a finding even WITH an assertion chosen (bug 0025)": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossProject [a]\n\n  this crossProject has 1 side(s) and needs exactly two, so it compares nothing. Add the missing .side(name, ...) call. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: crossProject [a]\n\n  this crossProject has 1 side(s) and needs exactly two, so it compares nothing. Add the missing .side(name, ...) call. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "crossProject() > terminals + errors > wrong arity is a finding even WITH an assertion chosen (bug 0025)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "crossProject() > terminals + errors > wrong arity is a finding even WITH an assertion chosen (bug 0025)": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "16888189bb0d",
+   "tests": [
+    "crossProject() > terminals + errors > reports a finding when no assertion is chosen (bug 0019, was a throw)"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       [
+        "x"
+       ]
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       [
+        "x"
+       ]
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [a <-> b]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "crossProject [a <-> b]",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this crossProject asserts nothing: call .beComplete(), .haveNoOrphans(), or .beBijective(). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this crossProject asserts nothing: call .beComplete(), .haveNoOrphans(), or .beBijective(). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > terminals + errors > reports a finding when no assertion is chosen (bug 0019, was a throw)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > terminals + errors > reports a finding when no assertion is chosen (bug 0019, was a throw)": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossProject [a <-> b]\n\n  this crossProject asserts nothing: call .beComplete(), .haveNoOrphans(), or .beBijective(). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: crossProject [a <-> b]\n\n  this crossProject asserts nothing: call .beComplete(), .haveNoOrphans(), or .beBijective(). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "crossProject() > terminals + errors > reports a finding when no assertion is chosen (bug 0019, was a throw)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "crossProject() > terminals + errors > reports a finding when no assertion is chosen (bug 0019, was a throw)": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "83590a2a6205",
+   "tests": [
+    "crossProject() > terminals + errors > the remedy remediates: adding .beComplete() clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       [
+        "x"
+       ]
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       [
+        "x"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > terminals + errors > the remedy remediates: adding .beComplete() clears the finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > terminals + errors > the remedy remediates: adding .beComplete() clears the finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "887c27e3655b",
+   "tests": [
+    "crossProject() > terminals + errors > wrong arity still names arity, not an assertion"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       [
+        "x"
+       ]
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [a]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "crossProject [a]",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this crossProject has 1 side(s) and needs exactly two, so it compares nothing. Add the missing .side(name, ...) call. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this crossProject has 1 side(s) and needs exactly two, so it compares nothing. Add the missing .side(name, ...) call. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > terminals + errors > wrong arity still names arity, not an assertion"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > terminals + errors > wrong arity still names arity, not an assertion": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2cad09c81582",
+   "tests": [
+    "crossProject() > terminals + errors > propagates rule metadata to violations (agent payload)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "route/matrix",
+   "builder": "CrossProjectBuilder",
+   "notData": [
+    "object with functions",
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "services",
+       {
+        "chain": [
+         {
+          "name": "new TestRuleBuilder",
+          "handWritten": {
+           "class": "TestRuleBuilder",
+           "extends": "RuleBuilder",
+           "defines": [
+            "getElements",
+            "withCondition",
+            "withPredicate"
+           ]
+          }
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withPredicate",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "name matches /Service$/",
+            "sources": {
+             "test": "(el) => pattern.test(el.name)"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(e) => e.name"
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "UserService"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "routes must be registered"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "route/matrix",
+        "suggestion": "add it to the registry"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [services <-> registry]",
+     "ruleId": "route/matrix",
+     "severity": "error",
+     "element": "OrderService",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "services \"OrderService\" has no matching registry",
+     "because": "routes must be registered",
+     "suggestion": "add it to the registry",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > terminals + errors > propagates rule metadata to violations (agent payload)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > terminals + errors > propagates rule metadata to violations (agent payload)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c6c91cd37c81",
+   "tests": [
+    "crossProject() > on a real project (location adapter) > attaches real file:line from a ts-morph subject to the violation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "classes",
+       {
+        "chain": [
+         {
+          "name": "classes",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/src/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "byName",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "Alpha"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f552f069ba75d606",
+     "sourceFiles": 2
+    },
+    {
+     "kind": "files",
+     "id": "f552f069ba75d606",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [classes <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Beta",
+     "file": "/src/b.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "classes \"Beta\" has no matching registry",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > on a real project (location adapter) > attaches real file:line from a ts-morph subject to the violation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > on a real project (location adapter) > attaches real file:line from a ts-morph subject to the violation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5559d16fa1bb",
+   "tests": [
+    "crossProject() > on a real project (location adapter) > attaches file:line via a model-wrapper subject (ArchCall.getNode) + unquoted byArg"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "routes",
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/src/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "onObject",
+          "args": [
+           "app"
+          ]
+         },
+         {
+          "name": "and",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "get"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "byArg",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "registry",
+       [
+        "/a"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "25366de8ca58301f",
+     "sourceFiles": 1
+    },
+    {
+     "kind": "files",
+     "id": "25366de8ca58301f",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [routes <-> registry]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "CallExpression",
+     "file": "/src/routes.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "routes \"/b\" has no matching registry",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > on a real project (location adapter) > attaches file:line via a model-wrapper subject (ArchCall.getNode) + unquoted byArg"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > on a real project (location adapter) > attaches file:line via a model-wrapper subject (ArchCall.getNode) + unquoted byArg": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dc3df55a91be",
+   "tests": [
+    "crossProject() > on a real project (location adapter) > fans out one subject to many keys via byPropertyNames (multi-key keyFn)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "fields",
+       {
+        "chain": [
+         {
+          "name": "classes",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/src/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "haveNameMatching",
+          "args": [
+           {
+            "regex": "Limits",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "byPropertyNames",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "enforced",
+       [
+        "a",
+        "b"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7941d5e241c524b1",
+     "sourceFiles": 1
+    },
+    {
+     "kind": "files",
+     "id": "7941d5e241c524b1",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [fields <-> enforced]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Limits",
+     "file": "/src/limits.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "fields \"c\" has no matching enforced",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "crossProject() > on a real project (location adapter) > fans out one subject to many keys via byPropertyNames (multi-key keyFn)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "crossProject() > on a real project (location adapter) > fans out one subject to many keys via byPropertyNames (multi-key keyFn)": 1
+     }
+    }
+   ]
+  }
+ ]
+}

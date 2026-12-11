@@ -1,0 +1,9 @@
+{
+ "suites": {
+  "mermaid-cli": {
+   "rule file: a syntax error · check terminal": "finding 1301: the real CLI (Node v24.22) dies of a rule file that does not parse with Node's dump of an uncaught `[Error: ParseError: …]` and no stack lines, so compare-check.mjs's crash rule (the error's own lines when the dump has `    at` lines) does not apply and the whole dump is compared; the native CLI prints the first line record.mjs kept (`<file>:<line>`). The harness shows the same 3 runs DIFFERENT.",
+   "rule file: a syntax error · check json": "finding 1301: the real CLI (Node v24.22) dies of a rule file that does not parse with Node's dump of an uncaught `[Error: ParseError: …]` and no stack lines, so compare-check.mjs's crash rule (the error's own lines when the dump has `    at` lines) does not apply and the whole dump is compared; the native CLI prints the first line record.mjs kept (`<file>:<line>`). The harness shows the same 3 runs DIFFERENT.",
+   "rule file: a syntax error · check github": "finding 1301: the real CLI (Node v24.22) dies of a rule file that does not parse with Node's dump of an uncaught `[Error: ParseError: …]` and no stack lines, so compare-check.mjs's crash rule (the error's own lines when the dump has `    at` lines) does not apply and the whole dump is compared; the native CLI prints the first line record.mjs kept (`<file>:<line>`). The harness shows the same 3 runs DIFFERENT."
+  }
+ }
+}

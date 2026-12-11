@@ -1,0 +1,3149 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/conditions/agree-with-path.test.ts",
+ "corpora": {
+  "def9721777c30321": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-mre8PB",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-mre8PB",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "An introduction.\n\n# Note 0002: a\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md"
+   ]
+  },
+  "537ba31bc178cc4f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-xIPyFQ",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-xIPyFQ",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md"
+   ]
+  },
+  "51d96b7c3e942990": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-qbDPUB",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-qbDPUB",
+   "documents": [
+    {
+     "relPath": "n/0042-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0043-b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0042-a.md": "# Note 042: a\n",
+    "n/0043-b.md": "# Note 044: b\n"
+   },
+   "fileIndex": [
+    "n/0042-a.md",
+    "n/0043-b.md"
+   ]
+  },
+  "08545142d0b08019": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-q135Uj",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-q135Uj",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/notes.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n",
+    "n/notes.md": "# Note 0002: x\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/notes.md"
+   ]
+  },
+  "7e3b621d7172c0fe": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-G4DeTn",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-G4DeTn",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0004-d.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n",
+    "n/0002-b.md": "No heading at all.\n",
+    "n/0003-c.md": "## Note 0003: deep\n",
+    "n/0004-d.md": "> # Note 0004: quoted\n\n## Body\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/0002-b.md",
+    "n/0003-c.md",
+    "n/0004-d.md"
+   ]
+  },
+  "7894399366f41604": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-6xpwrb",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-6xpwrb",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0002-b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n",
+    "n/0002-b.md": "# 0002 — another form\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/0002-b.md"
+   ]
+  },
+  "82360a0e74232bbf": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-xEnBpb",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-xEnBpb",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n",
+    "n/b.md": "# Elsewhere\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/b.md"
+   ]
+  },
+  "33a269aa5a3c92fc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-dSQ51J",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-dSQ51J",
+   "documents": [
+    {
+     "relPath": "n/-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/-x.md": "# Note x\n",
+    "n/0001-x.md": "# Note 0001\n"
+   },
+   "fileIndex": [
+    "n/-x.md",
+    "n/0001-x.md"
+   ]
+  },
+  "1a68f78cde7a7a9c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-rtm38v",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-rtm38v",
+   "documents": [
+    {
+     "relPath": "n/-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/-x.md": "# Note 0\n",
+    "n/0001-x.md": "# Note 1\n"
+   },
+   "fileIndex": [
+    "n/-x.md",
+    "n/0001-x.md"
+   ]
+  },
+  "30e6ab74021d39cd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-6ZEwAb",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-6ZEwAb",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0002-b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n",
+    "n/0002-b.md": "# Note 0002: b\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/0002-b.md"
+   ]
+  },
+  "03f1d1c01833c0b5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-1VU7cd",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-1VU7cd",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0003-c/README.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n",
+    "n/0002-b.md": "# 0002 — b\n",
+    "n/0003-c/README.md": "# 0003 — c\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/0002-b.md",
+    "n/0003-c/README.md"
+   ]
+  },
+  "4b56153ac83e43e1": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ebhaYQ",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ebhaYQ",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: follows Note 0002: x\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md"
+   ]
+  },
+  "464a3897eae2767f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-jZaWkt",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-jZaWkt",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0003-c.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# About Note 0002: then Note 0001: x\n",
+    "n/0003-c.md": "# Note 0003: c\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/0003-c.md"
+   ]
+  },
+  "476249494cd83236": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-L15wMh",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-L15wMh",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0002-b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n",
+    "n/0002-b.md": "# Note 0002: b\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/0002-b.md"
+   ]
+  },
+  "65eb767d1bed36bd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-BpBKfU",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-BpBKfU",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0003-c.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n",
+    "n/0002-b.md": "# Note 0002: b\n",
+    "n/0003-c.md": "# Note 0003: c\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/0002-b.md",
+    "n/0003-c.md"
+   ]
+  },
+  "0527e5aec8893679": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-rApndw",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-rApndw",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0002-b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "text\n",
+    "n/0002-b.md": "text\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/0002-b.md"
+   ]
+  },
+  "23a820fad1c6469f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-teE5KK",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-teE5KK",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Elsewhere\n",
+    "n/b.md": "# Note 0002: b\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/b.md"
+   ]
+  },
+  "462c0ffdedc41c82": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ZwEFVW",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ZwEFVW",
+   "documents": [
+    {
+     "relPath": "m/0003-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "m/0003-c.md": "# Note 0003: c\n",
+    "n/0001-a.md": "# Elsewhere\n",
+    "n/b.md": "# Note 0002: b\n"
+   },
+   "fileIndex": [
+    "m/0003-c.md",
+    "n/0001-a.md",
+    "n/b.md"
+   ]
+  },
+  "23545eb4ba7d44a5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-aCgsQx",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-aCgsQx",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "n/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Elsewhere\n",
+    "n/b.md": "# Note 0002: b\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md",
+    "n/b.md"
+   ]
+  },
+  "ba342df18d065ec5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-J1zr6Y",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-J1zr6Y",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md"
+   ]
+  },
+  "989b1992b53030dc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-jr0AUv",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": [
+       "done/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-jr0AUv",
+   "documents": [
+    {
+     "relPath": "done/0001-a.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "done/0001-a.md": "# Note 0002: a\n"
+   },
+   "fileIndex": [
+    "done/0001-a.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "687253410222",
+   "tests": [
+    "agreeWithPath: P4, the two sides differ > a title naming another number is red, with both values as written, at the title line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "def9721777c30321"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "def9721777c30321"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0001-a.md:3",
+     "file": "/tmp/eess-md-tree-mre8PB/n/0001-a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the path says 0001 and the title says 0002: correct the one that is wrong, by renaming the file or editing the title",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | An introduction.\n    2 | \n  > 3 | # Note 0002: a\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "aedbacce20dc",
+   "tests": [
+    "agreeWithPath: P4, the two sides differ > agreeing sides are green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "537ba31bc178cc4f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "537ba31bc178cc4f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "822df5586ae0",
+   "tests": [
+    "agreeWithPath: P4, the two sides differ > normalize applies to both sides, and a difference after it names the compared values"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "51d96b7c3e942990"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "normalize"
+        ],
+        "data": {
+         "path": {
+          "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+          "flags": ""
+         },
+         "title": {
+          "regex": "^Note (?<value>\\d+):",
+          "flags": ""
+         }
+        },
+        "sources": {
+         "normalize": "(v) => v.replace(/^0+(?=\\d)/, \"\")"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "51d96b7c3e942990"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d+):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0043-b.md:1",
+     "file": "/tmp/eess-md-tree-qbDPUB/n/0043-b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "the path says 0043 and the title says 044 (compared as 43 and 44 after normalize): correct the one that is wrong, by renaming the file or editing the title",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note 044: b\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "5dc5928cf059",
+   "tests": [
+    "agreeWithPath: a side that cannot be read > P1: a path the pattern does not read is red, naming the path and the pattern"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "08545142d0b08019"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "08545142d0b08019"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/notes.md:1",
+     "file": "/tmp/eess-md-tree-q135Uj/n/notes.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "n/notes.md holds no value the path pattern reads (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/): name the file as the pattern expects, or widen the pattern",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note 0002: x\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "1bfcd60bce2f",
+   "tests": [
+    "agreeWithPath: a side that cannot be read > P2: no title is titleFault's own message, verbatim, for each of its causes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7e3b621d7172c0fe"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7e3b621d7172c0fe"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0002-b.md:1",
+     "file": "/tmp/eess-md-tree-G4DeTn/n/0002-b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no title: the document has no heading",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | No heading at all.\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0003-c.md:1",
+     "file": "/tmp/eess-md-tree-G4DeTn/n/0003-c.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no title: the first heading, \"Note 0003: deep\" at line 1, is at depth 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Note 0003: deep\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0004-d.md:3",
+     "file": "/tmp/eess-md-tree-G4DeTn/n/0004-d.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no title: the first heading, \"Body\" at line 3, is at depth 2; the heading \"Note 0004: quoted\" at line 1 is inside a blockquote, which does not start a section",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | > # Note 0004: quoted\n    2 | \n  > 3 | ## Body\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "1a735006be08",
+   "tests": [
+    "agreeWithPath: a side that cannot be read > P3: a title the pattern does not read is red, quoting the title and the pattern"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7894399366f41604"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7894399366f41604"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0002-b.md:1",
+     "file": "/tmp/eess-md-tree-6xpwrb/n/0002-b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "its title \"0002 — another form\" holds no value the title pattern reads (/^Note (?<value>\\d{4}):/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # 0002 — another form\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "0c11330fd336",
+   "tests": [
+    "agreeWithPath: a side that cannot be read > a document failing on both sides reports both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "82360a0e74232bbf"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "82360a0e74232bbf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/b.md:1",
+     "file": "/tmp/eess-md-tree-xEnBpb/n/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "n/b.md holds no value the path pattern reads (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/): name the file as the pattern expects, or widen the pattern",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Elsewhere\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/b.md:1",
+     "file": "/tmp/eess-md-tree-xEnBpb/n/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "its title \"Elsewhere\" holds no value the title pattern reads (/^Note (?<value>\\d{4}):/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Elsewhere\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ffdf9383379a",
+   "tests": [
+    "agreeWithPath: a side that cannot be read > an empty capture is no value: two empty sides never agree"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "33a269aa5a3c92fc"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?<value>\\d*)-x\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d*)",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "33a269aa5a3c92fc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?<value>\\d*)-x\\.md$/ and the title's /^Note (?<value>\\d*)/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/-x.md:1",
+     "file": "/tmp/eess-md-tree-dSQ51J/n/-x.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "n/-x.md holds no value the path pattern reads (/(?<value>\\d*)-x\\.md$/): name the file as the pattern expects, or widen the pattern",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note x\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?<value>\\d*)-x\\.md$/ and the title's /^Note (?<value>\\d*)/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/-x.md:1",
+     "file": "/tmp/eess-md-tree-dSQ51J/n/-x.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "its title \"Note x\" holds no value the title pattern reads (/^Note (?<value>\\d*)/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note x\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "72e28680b807",
+   "tests": [
+    "agreeWithPath: a side that cannot be read > an empty capture is no value even when normalize would make one of it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1a68f78cde7a7a9c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "normalize"
+        ],
+        "data": {
+         "path": {
+          "regex": "(?<value>\\d*)-x\\.md$",
+          "flags": ""
+         },
+         "title": {
+          "regex": "^Note (?<value>\\d+)",
+          "flags": ""
+         }
+        },
+        "sources": {
+         "normalize": "(v) => String(Number(v))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1a68f78cde7a7a9c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?<value>\\d*)-x\\.md$/ and the title's /^Note (?<value>\\d+)/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/-x.md:1",
+     "file": "/tmp/eess-md-tree-rtm38v/n/-x.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "n/-x.md holds no value the path pattern reads (/(?<value>\\d*)-x\\.md$/): name the file as the pattern expects, or widen the pattern",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note 0\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "74d51113bfbd",
+   "tests": [
+    "agreeWithPath: a side that cannot be read > a value normalize makes empty is no value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "30e6ab74021d39cd"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "normalize"
+        ],
+        "data": {
+         "path": {
+          "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+          "flags": ""
+         },
+         "title": {
+          "regex": "^Note (?<value>\\d{4}):",
+          "flags": ""
+         }
+        },
+        "sources": {
+         "normalize": "(v) => v === \"0002\" ? \"\" : v"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "30e6ab74021d39cd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0002-b.md:1",
+     "file": "/tmp/eess-md-tree-6ZEwAb/n/0002-b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "n/0002-b.md holds no value the path pattern reads (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/): name the file as the pattern expects, or widen the pattern",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note 0002: b\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0002-b.md:1",
+     "file": "/tmp/eess-md-tree-6ZEwAb/n/0002-b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "its title \"Note 0002: b\" holds no value the title pattern reads (/^Note (?<value>\\d{4}):/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note 0002: b\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "cd119c51a042",
+   "tests": [
+    "agreeWithPath: the value group > an alternation reads `value` from whichever branch matched, on each side"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "03f1d1c01833c0b5"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?:(?<value>\\d{4})-[^/]*\\.md|(?<value>\\d{4})-[^/]*\\/README\\.md)$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^(?:Note (?<value>\\d{4}):|(?<value>\\d{4}) —)",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "03f1d1c01833c0b5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3
+  },
+  {
+   "key": "cb6fccab4b1b",
+   "tests": [
+    "agreeWithPath: the value group > the leftmost match is read: an unanchored pattern reads the record a title names first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4b56153ac83e43e1"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4b56153ac83e43e1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "54d6755882fc",
+   "tests": [
+    "agreeWithPath: the value group > the leftmost match is read: an unanchored pattern reads the record a title names first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "464a3897eae2767f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "464a3897eae2767f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0001-a.md:1",
+     "file": "/tmp/eess-md-tree-jZaWkt/n/0001-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "the path says 0001 and the title says 0002: correct the one that is wrong, by renaming the file or editing the title",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # About Note 0002: then Note 0001: x\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "aecddb2878fd",
+   "tests": [
+    "agreeWithPath: the value group > the leftmost match is read: an unanchored pattern reads the record a title names first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "464a3897eae2767f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "464a3897eae2767f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0001-a.md:1",
+     "file": "/tmp/eess-md-tree-jZaWkt/n/0001-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "its title \"About Note 0002: then Note 0001: x\" holds no value the title pattern reads (/^Note (?<value>\\d{4}):/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # About Note 0002: then Note 0001: x\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "93d597e0886c",
+   "tests": [
+    "agreeWithPath: the value group > a caller's g or y flag shares no lastIndex: two runs read alike"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "476249494cd83236"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-",
+         "flags": "g"
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4})",
+         "flags": "g"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "476249494cd83236"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "398da4ef21c6",
+   "tests": [
+    "agreeWithPath: the value group > a caller's g or y flag shares no lastIndex: two runs read alike"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "476249494cd83236"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "^n\\/(?<value>\\d{4})-",
+         "flags": "y"
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4})",
+         "flags": "y"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "476249494cd83236"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "03dbe14fe06e",
+   "tests": [
+    "agreeWithPath: one mistake, one finding (P5) > a title pattern that reads no title is one unsuppressable finding, and no P3 per document"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "65eb767d1bed36bd"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Nte (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "65eb767d1bed36bd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Nte (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/",
+     "file": "/tmp/eess-md-tree-BpBKfU/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 3 documents, judged none: the title pattern /^Nte (?<value>\\d{4}):/ read none of 3 titles",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "f3fe10ecfaae",
+   "tests": [
+    "agreeWithPath: one mistake, one finding (P5) > the same for the path pattern"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "65eb767d1bed36bd"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{5})-",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "65eb767d1bed36bd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{5})-/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{5})-/",
+     "file": "/tmp/eess-md-tree-BpBKfU/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 3 documents, judged none: the path pattern /(?:^|\\/)(?<value>\\d{5})-/ read none of 3 paths",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "71281e10aa04",
+   "tests": [
+    "agreeWithPath: one mistake, one finding (P5) > a selection where no document has a title: a P2 each, and no title-pattern cause"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0527e5aec8893679"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0527e5aec8893679"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0001-a.md:1",
+     "file": "/tmp/eess-md-tree-rApndw/n/0001-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no title: the document has no heading",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | text\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0002-b.md:1",
+     "file": "/tmp/eess-md-tree-rApndw/n/0002-b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no title: the document has no heading",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | text\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/",
+     "file": "/tmp/eess-md-tree-rApndw/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 2 documents, judged none: none of the 2 documents has a title",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "9fd7c7dd3240",
+   "tests": [
+    "agreeWithPath: a selection that judged none > is one finding naming both counts, and no suppression removes it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "23a820fad1c6469f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "23a820fad1c6469f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0001-a.md:1",
+     "file": "/tmp/eess-md-tree-teE5KK/n/0001-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "its title \"Elsewhere\" holds no value the title pattern reads (/^Note (?<value>\\d{4}):/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Elsewhere\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/b.md:1",
+     "file": "/tmp/eess-md-tree-teE5KK/n/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "n/b.md holds no value the path pattern reads (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/): name the file as the pattern expects, or widen the pattern",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note 0002: b\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/",
+     "file": "/tmp/eess-md-tree-teE5KK/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 2 documents, judged none: the path pattern read 1 and the title pattern 1, but none on the same document",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "5f283079bb24",
+   "tests": [
+    "agreeWithPath: a selection that judged none > is one finding naming both counts, and no suppression removes it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "23a820fad1c6469f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "23a820fad1c6469f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/",
+     "file": "/tmp/eess-md-tree-teE5KK/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 2 documents, judged none: the path pattern read 1 and the title pattern 1, but none on the same document",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "328ebd9d4e4a",
+   "tests": [
+    "agreeWithPath: a selection that judged none > beside another condition, red, and examined is the selection"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "23a820fad1c6469f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(d) => d.relPath"
+       },
+       "path"
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "23a820fad1c6469f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/) and be unique by path",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/",
+     "file": "/tmp/eess-md-tree-teE5KK/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 2 documents, judged none: the path pattern read 1 and the title pattern 1, but none on the same document",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "1179163c8931",
+   "tests": [
+    "agreeWithPath: a selection that judged none > on a rule declared empty, the kernel says the declaration expired"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "23a820fad1c6469f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "23a820fad1c6469f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/",
+     "file": "/tmp/eess-md-tree-teE5KK/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 2 documents, judged none: the path pattern read 1 and the title pattern 1, but none on the same document",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declared .expectEmpty() but examined 2 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+     "because": null,
+     "suggestion": "this rule declared .expectEmpty() but examined 2 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "declaredEmpty": true
+  },
+  {
+   "key": "2dafabfa80d5",
+   "tests": [
+    "agreeWithPath: a selection that judged none > beside a second agreement that judges its documents, still reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "23a820fad1c6469f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?<value>[ab])[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "(?<value>[ab])$",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "23a820fad1c6469f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?<value>[ab])[^/]*\\.md$/ and the title's /(?<value>[ab])$/) and agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/",
+     "file": "/tmp/eess-md-tree-teE5KK/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 2 documents, judged none: the path pattern read 1 and the title pattern 1, but none on the same document",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "73c3121df1cc",
+   "tests": [
+    "agreeWithPath: run state > two copies of one chain, sharing its agreement, run alternately: each reads its own run"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "462c0ffdedc41c82"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "n/**"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "462c0ffdedc41c82"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder n/** should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0001-a.md:1",
+     "file": "/tmp/eess-md-tree-ZwEFVW/n/0001-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "its title \"Elsewhere\" holds no value the title pattern reads (/^Note (?<value>\\d{4}):/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Elsewhere\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder n/** should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/b.md:1",
+     "file": "/tmp/eess-md-tree-ZwEFVW/n/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "n/b.md holds no value the path pattern reads (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/): name the file as the pattern expects, or widen the pattern",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note 0002: b\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder n/** should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/",
+     "file": "/tmp/eess-md-tree-ZwEFVW/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 2 documents, judged none: the path pattern read 1 and the title pattern 1, but none on the same document",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ddcb7ed1a34d",
+   "tests": [
+    "agreeWithPath: run state > two copies of one chain, sharing its agreement, run alternately: each reads its own run"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "462c0ffdedc41c82"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "m/**"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "462c0ffdedc41c82"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "6bee22d6e3c5",
+   "tests": [
+    "agreeWithPath: run state > a run that selects nothing does not report the last run's finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "23545eb4ba7d44a5"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "n/**"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "23545eb4ba7d44a5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder n/** should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/0001-a.md:1",
+     "file": "/tmp/eess-md-tree-aCgsQx/n/0001-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "its title \"Elsewhere\" holds no value the title pattern reads (/^Note (?<value>\\d{4}):/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Elsewhere\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder n/** should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "n/b.md:1",
+     "file": "/tmp/eess-md-tree-aCgsQx/n/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "n/b.md holds no value the path pattern reads (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/): name the file as the pattern expects, or widen the pattern",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note 0002: b\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder n/** should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "agreeWithPath → /(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/",
+     "file": "/tmp/eess-md-tree-aCgsQx/n/0001-a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "selected 2 documents, judged none: the path pattern read 1 and the title pattern 1, but none on the same document",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "bfcd4a27b5aa",
+   "tests": [
+    "agreeWithPath: run state > a run that selects nothing does not report the last run's finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "23545eb4ba7d44a5"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "none/**"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "23545eb4ba7d44a5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "617dd89969e2",
+   "tests": [
+    "agreeWithPath: run state > a fork that selects nothing gets the kernel finding, not the agreement one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ba342df18d065ec5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "none/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ba342df18d065ec5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder none/** should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder none/** should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "9ec95fa55658",
+   "tests": [
+    "agreeWithPath: run state > a frozen document is judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "989b1992b53030dc"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "989b1992b53030dc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should agree with their path (/(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$/ and the title's /^Note (?<value>\\d{4}):/)",
+     "ruleId": null,
+     "severity": null,
+     "element": "done/0001-a.md:1",
+     "file": "/tmp/eess-md-tree-jr0AUv/done/0001-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "the path says 0001 and the title says 0002: correct the one that is wrong, by renaming the file or editing the title",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Note 0002: a\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

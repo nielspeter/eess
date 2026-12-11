@@ -1,0 +1,1230 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/jsx.test.ts",
+ "projects": {
+  "cba764883bf25135": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div>\n          <img src=\"a.png\" alt=\"A\" />\n          <img src=\"b.png\" alt=\"B\" />\n        </div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2b31b97193a98149": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div>\n          <img src=\"a.png\" alt=\"A\" />\n          <img src=\"b.png\" />\n        </div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "ed5812d4b392008c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <img src=\"a.png\" />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c6ebd8bd67ec1470": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div><span>text</span></div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "49bc0f34b4cd53ad": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <div style={{color: 'red'}}>styled</div>\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "9baff125fc43967e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <input type=\"text\" />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "4d11a3af1b939da1": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <input type=\"submit\" />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "26ec36b4435ff709": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <input />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "6e070e61e6481c84": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div className=\"error-box\" />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c3978b3af1b1aa5a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <input disabled />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "82536726b7ba5005": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "9b5b067e7206d3d7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div className=\"visible\" />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "11de31aabf226267": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "const x = <div className=\"hidden-panel\" />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "acef48c09772cf9d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "./test.tsx"
+    ]
+   },
+   "files": {
+    "/test.tsx": "\n        const x = <Button {...props} disabled />\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "11938f2aebb6",
+   "tests": [
+    "JSX conditions > haveAttribute > returns no violations when all elements have the attribute"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveAttribute",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "alt"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "img",
+     "line": 3,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 35,
+      "end": 62,
+      "line": 3
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "jsx",
+     "name": "img",
+     "line": 4,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 73,
+      "end": 100,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cba764883bf25135",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "c92850da637b",
+   "tests": [
+    "JSX conditions > haveAttribute > returns violations when elements are missing the attribute"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveAttribute",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "alt"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "img",
+     "line": 3,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 35,
+      "end": 62,
+      "line": 3
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "jsx",
+     "name": "img",
+     "line": 4,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 73,
+      "end": 92,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b31b97193a98149",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "<img>",
+      "file": "/test.tsx",
+      "line": 4,
+      "kind": "violation",
+      "message": "<img> is missing required attribute \"alt\"",
+      "because": "test reason",
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | \n    2 |         const x = <div>\n    3 |           <img src=\"a.png\" alt=\"A\" />\n  > 4 |           <img src=\"b.png\" />\n    5 |         </div>\n    6 |       ",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "743845b3a473",
+   "tests": [
+    "JSX conditions > haveAttribute > violation includes code frame"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveAttribute",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "alt"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "img",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 29,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ed5812d4b392008c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "<img>",
+      "file": "/test.tsx",
+      "line": 1,
+      "kind": "violation",
+      "message": "<img> is missing required attribute \"alt\"",
+      "because": "test reason",
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | const x = <img src=\"a.png\" />",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "41ab831748bd",
+   "tests": [
+    "JSX conditions > notHaveAttribute > returns no violations when no elements have the attribute"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveAttribute",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "style"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 47,
+      "line": 2
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "jsx",
+     "name": "span",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 24,
+      "end": 41,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c6ebd8bd67ec1470",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "7990a2fbb5b4",
+   "tests": [
+    "JSX conditions > notHaveAttribute > returns violations when elements have the forbidden attribute"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveAttribute",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "style"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 2,
+     "node": {
+      "kind": "JsxElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 59,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "49bc0f34b4cd53ad",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "<div>",
+      "file": "/test.tsx",
+      "line": 2,
+      "kind": "violation",
+      "message": "<div> should not have attribute \"style\"",
+      "because": "test reason",
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | \n  > 2 |         const x = <div style={{color: 'red'}}>styled</div>\n    3 |       ",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "bfc90137b227",
+   "tests": [
+    "JSX conditions > haveAttributeMatching > passes when attribute matches string value"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveAttributeMatching",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "type",
+       "text"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "input",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 31,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9baff125fc43967e",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "7efc87bce296",
+   "tests": [
+    "JSX conditions > haveAttributeMatching > fails when attribute value does not match"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveAttributeMatching",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "type",
+       "text"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "input",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 33,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4d11a3af1b939da1",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "<input>",
+      "file": "/test.tsx",
+      "line": 1,
+      "kind": "violation",
+      "message": "<input> attribute \"type\" value \"submit\" does not match \"text\"",
+      "because": "test reason",
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | const x = <input type=\"submit\" />",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "9ccb254f36e6",
+   "tests": [
+    "JSX conditions > haveAttributeMatching > fails when attribute is absent"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveAttributeMatching",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "type",
+       "text"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "input",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 19,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "26ec36b4435ff709",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "<input>",
+      "file": "/test.tsx",
+      "line": 1,
+      "kind": "violation",
+      "message": "<input> is missing attribute \"type\"",
+      "because": "test reason",
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | const x = <input />",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "cd4a522fc513",
+   "tests": [
+    "JSX conditions > haveAttributeMatching > matches with regex"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveAttributeMatching",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "className",
+       {
+        "regex": "error",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 39,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6e070e61e6481c84",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "6a96ed4e0805",
+   "tests": [
+    "JSX conditions > haveAttributeMatching > fails with valueless message when attribute is present but valueless"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveAttributeMatching",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "disabled",
+       "true"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "input",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 28,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c3978b3af1b1aa5a",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "<input>",
+      "file": "/test.tsx",
+      "line": 1,
+      "kind": "violation",
+      "message": "<input> attribute \"disabled\" is valueless, expected a value matching \"true\"",
+      "because": "test reason",
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | const x = <input disabled />",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "e8d459065a6c",
+   "tests": [
+    "JSX conditions > notHaveAttributeMatching > passes when attribute is absent"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveAttributeMatching",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "className",
+       {
+        "regex": "hidden",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 17,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82536726b7ba5005",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "1d0d5bec428d",
+   "tests": [
+    "JSX conditions > notHaveAttributeMatching > passes when attribute value does not match"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveAttributeMatching",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "className",
+       {
+        "regex": "hidden",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 37,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b5b067e7206d3d7",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "3ee46f4b4625",
+   "tests": [
+    "JSX conditions > notHaveAttributeMatching > fails when attribute value matches"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveAttributeMatching",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "className",
+       {
+        "regex": "hidden",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "div",
+     "line": 1,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 10,
+      "end": 42,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "11de31aabf226267",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "<div>",
+      "file": "/test.tsx",
+      "line": 1,
+      "kind": "violation",
+      "message": "<div> should not have attribute \"className\" matching /hidden/",
+      "because": "test reason",
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "  > 1 | const x = <div className=\"hidden-panel\" />",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "b94b86c8db00",
+   "tests": [
+    "JSX conditions > spread attribute safety > haveAttribute works correctly with mixed named and spread attrs"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveAttribute",
+      "from": "internal:conditions/jsx.ts",
+      "args": [
+       "disabled"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "jsx",
+     "name": "Button",
+     "line": 2,
+     "node": {
+      "kind": "JsxSelfClosingElement",
+      "file": "/test.tsx",
+      "start": 19,
+      "end": 49,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule",
+    "because": "test reason"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "acef48c09772cf9d",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

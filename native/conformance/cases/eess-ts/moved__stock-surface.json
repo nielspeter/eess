@@ -1,0 +1,1064 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "../proto/conformance/record/moved/stock-surface.test.ts",
+ "projects": {
+  "997818ab53042b77": {
+   "tsconfigPath": "/tmp/eess-moved-PsIB2b/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-moved-PsIB2b/src/a/x.ts": "declare const require: (id: string) => unknown\nexport const y = require('../b/y')\n",
+    "/tmp/eess-moved-PsIB2b/src/a/z.ts": "import { w } from '../c/w'\nexport const z = w\n",
+    "/tmp/eess-moved-PsIB2b/src/b/y.ts": "export const y = 1\n",
+    "/tmp/eess-moved-PsIB2b/src/c/w.ts": "export const w = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-moved-PsIB2b/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "54261556c7d2de39": {
+   "tsconfigPath": "/tmp/eess-moved-1LROQH/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-moved-1LROQH/src/f.ts": "export default function () {}\nexport function parseX() {}\n",
+    "/tmp/eess-moved-1LROQH/src/k.ts": "export default class {}\nexport class Named {}\n"
+   },
+   "extra": {
+    "/tmp/eess-moved-1LROQH/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  },
+  "4862345ec45d91be": {
+   "tsconfigPath": "/tmp/eess-moved-ypG0Z5/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-moved-ypG0Z5/src/e.ts": "export function shown() {}\nfunction hidden() {}\nexport const use = hidden\n"
+   },
+   "extra": {
+    "/tmp/eess-moved-ypG0Z5/tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"noEmit\":true},\"include\":[\"src\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "c9421bd549c5",
+   "tests": [
+    "slice-and-module-agree.test.ts > the two families agree by construction, not by two lists > and the constant they share still excludes require"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-moved-PsIB2b/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "src/a/**",
+        "b": "src/b/**",
+        "c": "src/c/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "b",
+       "c"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "997818ab53042b77",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c] should not depend on [b, c]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "z.ts",
+     "file": "/tmp/eess-moved-PsIB2b/src/a/z.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"a\" imports forbidden slice \"c\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "env": {
+    "LANG": "en_US.UTF-8"
+   },
+   "identities": [
+    "a->c::/tmp/eess-moved-PsIB2b/src/a/z.ts::import::../c/w::w"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "slice-and-module-agree.test.ts > the two families agree by construction, not by two lists > and the constant they share still excludes require"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slice-and-module-agree.test.ts > the two families agree by construction, not by two lists > and the constant they share still excludes require": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "44fa8fe87d25",
+   "tests": [
+    "slice-and-module-agree.test.ts > the two families agree by construction, not by two lists > and the constant they share still excludes require"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-moved-PsIB2b/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/src/b/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "997818ab53042b77",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "env": {
+    "LANG": "en_US.UTF-8"
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "slice-and-module-agree.test.ts > the two families agree by construction, not by two lists > and the constant they share still excludes require"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slice-and-module-agree.test.ts > the two families agree by construction, not by two lists > and the constant they share still excludes require": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "30fd810277d2",
+   "tests": [
+    "slice-and-module-agree.test.ts > the two families agree by construction, not by two lists > and the constant they share still excludes require"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-moved-PsIB2b/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/src/c/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "997818ab53042b77",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/a/**\" should not import from \"**/src/c/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "z.ts",
+     "file": "/tmp/eess-moved-PsIB2b/src/a/z.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "z.ts imports \"/tmp/eess-moved-PsIB2b/src/c/w.ts\" which matches forbidden [**/src/c/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "env": {
+    "LANG": "en_US.UTF-8"
+   },
+   "identities": [
+    "/tmp/eess-moved-PsIB2b/src/a/z.ts::import::/tmp/eess-moved-PsIB2b/src/c/w.ts::w"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "slice-and-module-agree.test.ts > the two families agree by construction, not by two lists > and the constant they share still excludes require"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slice-and-module-agree.test.ts > the two families agree by construction, not by two lists > and the constant they share still excludes require": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cd1707759348",
+   "tests": [
+    "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-moved-1LROQH/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameStartingWith",
+      "args": [
+       ""
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "54261556c7d2de39",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name starting with \"\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Named",
+     "file": "/tmp/eess-moved-1LROQH/src/k.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Named should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export default class {}\n  > 2 | export class Named {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "env": {
+    "LANG": "en_US.UTF-8"
+   },
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements"
+     ],
+     "executions": 1,
+     "byTest": {
+      "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "37ed67cf9255",
+   "tests": [
+    "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-moved-1LROQH/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       ""
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "54261556c7d2de39",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name ending with \"\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Named",
+     "file": "/tmp/eess-moved-1LROQH/src/k.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Named should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export default class {}\n  > 2 | export class Named {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "env": {
+    "LANG": "en_US.UTF-8"
+   },
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements"
+     ],
+     "executions": 1,
+     "byTest": {
+      "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "95ba55bf67b1",
+   "tests": [
+    "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-moved-1LROQH/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameStartingWith",
+      "args": [
+       ""
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "54261556c7d2de39",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name starting with \"\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseX",
+     "file": "/tmp/eess-moved-1LROQH/src/f.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseX should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "env": {
+    "LANG": "en_US.UTF-8"
+   },
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements"
+     ],
+     "executions": 1,
+     "byTest": {
+      "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "54223fde30d2",
+   "tests": [
+    "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-moved-1LROQH/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       ""
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "54261556c7d2de39",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name ending with \"\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseX",
+     "file": "/tmp/eess-moved-1LROQH/src/f.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseX should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "env": {
+    "LANG": "en_US.UTF-8"
+   },
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements"
+     ],
+     "executions": 1,
+     "byTest": {
+      "identity.test.ts > haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "09b78a4999f4",
+   "tests": [
+    "identity.test.ts > edge cases > composing with not: not(areExported()) equivalent to areNotExported()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-moved-ypG0Z5/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "areExported",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4862345ec45d91be",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that not (are exported) should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "hidden",
+     "file": "/tmp/eess-moved-ypG0Z5/src/e.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "hidden should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "env": {
+    "LANG": "en_US.UTF-8"
+   },
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity.test.ts > edge cases > composing with not: not(areExported()) equivalent to areNotExported()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "identity.test.ts > edge cases > composing with not: not(areExported()) equivalent to areNotExported()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "adbfc2e94ac8",
+   "tests": [
+    "identity.test.ts > edge cases > composing with not: not(areExported()) equivalent to areNotExported()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-moved-ypG0Z5/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areNotExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4862345ec45d91be",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are not exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "hidden",
+     "file": "/tmp/eess-moved-ypG0Z5/src/e.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "hidden should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "env": {
+    "LANG": "en_US.UTF-8"
+   },
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity.test.ts > edge cases > composing with not: not(areExported()) equivalent to areNotExported()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "identity.test.ts > edge cases > composing with not: not(areExported()) equivalent to areNotExported()": 1
+     }
+    }
+   ]
+  }
+ ]
+}

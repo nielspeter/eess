@@ -1,0 +1,6651 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "parseUncached",
+ "modules": [
+  "model/prose"
+ ],
+ "cases": [
+  {
+   "key": "010a3fe4a8cf",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<A HREF=\"./a.md\">a</A>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<A HREF=\"./a.md\">a</A>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 35
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 36
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "040e032cdbd4",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > gives each attribute its own line inside a multi-line block"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a\n  title=\"t\"\n  href=\"./x.md\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a\n  title=\"t\"\n  href=\"./x.md\">x</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 5,
+        "column": 7,
+        "offset": 49
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 6,
+      "column": 1,
+      "offset": 50
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0488a3dacad9",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > P15: a blank line inside a quoted value with no > so far is split-tag"
+    },
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > without its source, a node cannot tell a blank line, so its unfinished tag is unterminated"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href=\"./x\n\nmd\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href=\"./x",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 13,
+        "offset": 18
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "md\">x",
+        "position": {
+         "start": {
+          "line": 4,
+          "column": 1,
+          "offset": 20
+         },
+         "end": {
+          "line": 4,
+          "column": 6,
+          "offset": 25
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 4,
+          "column": 6,
+          "offset": 25
+         },
+         "end": {
+          "line": 4,
+          "column": 10,
+          "offset": 29
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 4,
+        "column": 1,
+        "offset": 20
+       },
+       "end": {
+        "line": 4,
+        "column": 10,
+        "offset": 29
+       }
+      }
+     },
+     {
+      "type": "html",
+      "value": "</div>",
+      "position": {
+       "start": {
+        "line": 5,
+        "column": 1,
+        "offset": 30
+       },
+       "end": {
+        "line": 5,
+        "column": 7,
+        "offset": 36
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 6,
+      "column": 1,
+      "offset": 37
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "05316c549464",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads an unquoted value to whitespace or >, so href=docs/ is docs/"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<a href=docs/>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "html",
+        "value": "<a href=docs/>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 15,
+          "offset": 14
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": "x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 15,
+          "offset": 14
+         },
+         "end": {
+          "line": 1,
+          "column": 16,
+          "offset": 15
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 16,
+          "offset": 15
+         },
+         "end": {
+          "line": 1,
+          "column": 20,
+          "offset": 19
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 20,
+        "offset": 19
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 20
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "07bf729c2724",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads </ before anything but a letter as a bogus comment, to the next >"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n</ <a href=\"./x.md\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n</ <a href=\"./x.md\">x</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 38
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 39
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0a399d260156",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > ends a comment at <!-->, <!---> and --!>, as the HTML tokenizer does (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<!--->\n<a href=\"./x.md\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<!--->\n<a href=\"./x.md\">x</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 7,
+        "offset": 42
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "column": 1,
+      "offset": 43
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0ae5cdb05b33",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds no start in an image’s alt, a link’s title or its destination (A1 to A4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "[x](y.md \"<a href=./z.md>\")\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "link",
+        "title": "<a href=./z.md>",
+        "url": "y.md",
+        "children": [
+         {
+          "type": "text",
+          "value": "x",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 2,
+            "offset": 1
+           },
+           "end": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 28,
+          "offset": 27
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 28,
+        "offset": 27
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 28
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1083f12dd4c3",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds no start in a tag micromark accepted, which is an html node"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=x.md>x</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see ",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "<a href=x.md>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         },
+         "end": {
+          "line": 1,
+          "column": 18,
+          "offset": 17
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": "x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 18,
+          "offset": 17
+         },
+         "end": {
+          "line": 1,
+          "column": 19,
+          "offset": 18
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 19,
+          "offset": 18
+         },
+         "end": {
+          "line": 1,
+          "column": 23,
+          "offset": 22
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 23,
+          "offset": 22
+         },
+         "end": {
+          "line": 1,
+          "column": 28,
+          "offset": 27
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 28,
+        "offset": 27
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 28
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "11b303fa472d",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > B3: a quote that never closes is unterminated, though a later paragraph holds \" and >"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href=\"./gone.md>x</a>\n</div>\n\nSee \"this\" -> there.\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href=\"./gone.md>x</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 37
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "See \"this\" -> there.",
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 39
+         },
+         "end": {
+          "line": 5,
+          "column": 21,
+          "offset": 59
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 5,
+        "column": 1,
+        "offset": 39
+       },
+       "end": {
+        "line": 5,
+        "column": 21,
+        "offset": 59
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 6,
+      "column": 1,
+      "offset": 60
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "14e0c83338fd",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > reads a tag with no href as no-href (Q7), and prose that names a tag as no tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "Write an <a href attribute on the tag.\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Write an <a href attribute on the tag.",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 39,
+          "offset": 38
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 39,
+        "offset": 38
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 39
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "17c1a4386378",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds no start in an image’s alt, a link’s title or its destination (A1 to A4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "![logo <a href=\"./x.md\">](y.png)\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "image",
+        "title": null,
+        "url": "y.png",
+        "alt": "logo <a href=\"./x.md\">",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 33,
+          "offset": 32
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 33,
+        "offset": 32
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 33
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1ca4a9f18cb8",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > reads what GitHub renders as text as no tag (P7, P8, foo=bar=baz, the unclosed quote)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=\"./x.md>x</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=\"./x.md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 22,
+          "offset": 21
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 22,
+          "offset": 21
+         },
+         "end": {
+          "line": 1,
+          "column": 26,
+          "offset": 25
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 26,
+          "offset": 25
+         },
+         "end": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 31,
+        "offset": 30
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 31
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "238824732ed2",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > steps a blockquote prefix over when the tag continues on the next line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "> see <a class=\"c\"\n> href=./x.md>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "blockquote",
+      "children": [
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "value": "see <a class=\"c\"\nhref=./x.md>x",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 2,
+            "column": 16,
+            "offset": 34
+           }
+          }
+         },
+         {
+          "type": "html",
+          "value": "</a>",
+          "position": {
+           "start": {
+            "line": 2,
+            "column": 16,
+            "offset": 34
+           },
+           "end": {
+            "line": 2,
+            "column": 20,
+            "offset": 38
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 3,
+          "offset": 2
+         },
+         "end": {
+          "line": 2,
+          "column": 20,
+          "offset": 38
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 20,
+        "offset": 38
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 3,
+      "column": 1,
+      "offset": 39
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2b3e2b167526",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href='./b.md'>b</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href='./b.md'>b</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 35
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 36
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2f24eee5026e",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > does not read data-href, :href, xlink:href or href= inside another value as href"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a xlink:href=\"./x.md\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a xlink:href=\"./x.md\">x</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 41
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 42
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "32b46ea483d8",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag is matched by the tag’s offset: an earlier tag on its line does not keep it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href=\"./y.md\">y</a> <a href=\"./x\n\nprose without gt\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href=\"./y.md\">y</a> <a href=\"./x",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 36,
+        "offset": 41
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "prose without gt",
+        "position": {
+         "start": {
+          "line": 4,
+          "column": 1,
+          "offset": 43
+         },
+         "end": {
+          "line": 4,
+          "column": 17,
+          "offset": 59
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 4,
+        "column": 1,
+        "offset": 43
+       },
+       "end": {
+        "line": 4,
+        "column": 17,
+        "offset": 59
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "column": 1,
+      "offset": 60
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3931e547d660",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > reads a tag with no href as no-href (Q7), and prose that names a tag as no tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a name=a/b>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a name=a/b>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 18,
+          "offset": 17
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 18,
+          "offset": 17
+         },
+         "end": {
+          "line": 1,
+          "column": 22,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 22,
+        "offset": 21
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 22
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3ce87f053dda",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a\n  class=\"x\"\n  href=\"./d.md\">d</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a\n  class=\"x\"\n  href=\"./d.md\">d</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 5,
+        "column": 7,
+        "offset": 49
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 6,
+      "column": 1,
+      "offset": 50
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3e5c756762df",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > removing the whole run of blank lines decides split-tag, not only the first"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href=\"./a.md\"\n\n\ntitle=\"t\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href=\"./a.md\"",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 17,
+        "offset": 22
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "title=\"t\">x",
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 25
+         },
+         "end": {
+          "line": 5,
+          "column": 12,
+          "offset": 36
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 12,
+          "offset": 36
+         },
+         "end": {
+          "line": 5,
+          "column": 16,
+          "offset": 40
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 5,
+        "column": 1,
+        "offset": 25
+       },
+       "end": {
+        "line": 5,
+        "column": 16,
+        "offset": 40
+       }
+      }
+     },
+     {
+      "type": "html",
+      "value": "</div>",
+      "position": {
+       "start": {
+        "line": 6,
+        "column": 1,
+        "offset": 41
+       },
+       "end": {
+        "line": 6,
+        "column": 7,
+        "offset": 47
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 7,
+      "column": 1,
+      "offset": 48
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41ee0fe7031f",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds no start in an image’s alt, a link’s title or its destination (A1 to A4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "[x](<a href=./z.md>)\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "link",
+        "title": null,
+        "url": "a href=./z.md",
+        "children": [
+         {
+          "type": "text",
+          "value": "x",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 2,
+            "offset": 1
+           },
+           "end": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 21,
+        "offset": 20
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 21
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "44e3203828dc",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > counts backslashes: \\<a is no start, \\\\<a is (Q4); &lt;a is none (P14)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see \\\\<a href=./x.md>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see \\<a href=./x.md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 23,
+          "offset": 22
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 23,
+          "offset": 22
+         },
+         "end": {
+          "line": 1,
+          "column": 27,
+          "offset": 26
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 27,
+        "offset": 26
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 27
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "456f54c792ab",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "- <div>\n  <a href=\"./x\n\nmd\">x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "list",
+      "ordered": false,
+      "start": null,
+      "spread": false,
+      "children": [
+       {
+        "type": "listItem",
+        "spread": false,
+        "checked": null,
+        "children": [
+         {
+          "type": "html",
+          "value": "<div>\n<a href=\"./x",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 2,
+            "column": 15,
+            "offset": 22
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 2,
+          "column": 15,
+          "offset": 22
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 15,
+        "offset": 22
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "md\">x",
+        "position": {
+         "start": {
+          "line": 4,
+          "column": 1,
+          "offset": 24
+         },
+         "end": {
+          "line": 4,
+          "column": 6,
+          "offset": 29
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 4,
+          "column": 6,
+          "offset": 29
+         },
+         "end": {
+          "line": 4,
+          "column": 10,
+          "offset": 33
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 4,
+        "column": 1,
+        "offset": 24
+       },
+       "end": {
+        "line": 4,
+        "column": 10,
+        "offset": 33
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "column": 1,
+      "offset": 34
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4756bcd92e4f",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a refused tag whole, though micromark split it across nodes (Q1, Q2, Q3, Q6, Q10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a title=\"`\" href=./x.md>x`</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a title=\"",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 15,
+          "offset": 14
+         }
+        }
+       },
+       {
+        "type": "inlineCode",
+        "value": "\" href=./x.md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 15,
+          "offset": 14
+         },
+         "end": {
+          "line": 1,
+          "column": 32,
+          "offset": 31
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 32,
+          "offset": 31
+         },
+         "end": {
+          "line": 1,
+          "column": 36,
+          "offset": 35
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 36,
+        "offset": 35
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 36
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "50c076373c0f",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > ends a comment at <!-->, <!---> and --!>, as the HTML tokenizer does (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<!-- a --!>\n<a href=\"./x.md\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<!-- a --!>\n<a href=\"./x.md\">x</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 7,
+        "offset": 47
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "column": 1,
+      "offset": 48
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5180ad333036",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a missing space between attributes (P9) and an @click before href (P10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href=\"./x.md\"title=\"y\">W</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href=\"./x.md\"title=\"y\">W</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 44
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 45
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "58d0633d505e",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a tag micromark refused for an unquoted / (row 3, P1, P3, P5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "| h |\n| - |\n| <a href=./x.md>x</a> |\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "table",
+      "align": [
+       null
+      ],
+      "children": [
+       {
+        "type": "tableRow",
+        "children": [
+         {
+          "type": "tableCell",
+          "children": [
+           {
+            "type": "text",
+            "value": "h",
+            "position": {
+             "start": {
+              "line": 1,
+              "column": 3,
+              "offset": 2
+             },
+             "end": {
+              "line": 1,
+              "column": 4,
+              "offset": 3
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 1,
+            "offset": 0
+           },
+           "end": {
+            "line": 1,
+            "column": 6,
+            "offset": 5
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 6,
+          "offset": 5
+         }
+        }
+       },
+       {
+        "type": "tableRow",
+        "children": [
+         {
+          "type": "tableCell",
+          "children": [
+           {
+            "type": "text",
+            "value": "<a href=./x.md>x",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 14
+             },
+             "end": {
+              "line": 3,
+              "column": 19,
+              "offset": 30
+             }
+            }
+           },
+           {
+            "type": "html",
+            "value": "</a>",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 19,
+              "offset": 30
+             },
+             "end": {
+              "line": 3,
+              "column": 23,
+              "offset": 34
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 12
+           },
+           "end": {
+            "line": 3,
+            "column": 25,
+            "offset": 36
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 12
+         },
+         "end": {
+          "line": 3,
+          "column": 25,
+          "offset": 36
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 25,
+        "offset": 36
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 37
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "592ffb73dbfd",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > cuts comments and CDATA out, wherever they sit in the node (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<![CDATA[\n<a href=\"./x.md\">D</a>\n]]>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<![CDATA[\n<a href=\"./x.md\">D</a>\n]]>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 4,
+        "offset": 36
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 37
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5e1460ee848c",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > B1 and B2: a block its container ended is unterminated"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "> <div>\n> <a\nhref=\"./gone.md\">x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "blockquote",
+      "children": [
+       {
+        "type": "html",
+        "value": "<div>\n<a",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 3,
+          "offset": 2
+         },
+         "end": {
+          "line": 2,
+          "column": 5,
+          "offset": 12
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 5,
+        "offset": 12
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "href=\"./gone.md\">x",
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 13
+         },
+         "end": {
+          "line": 3,
+          "column": 19,
+          "offset": 31
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 19,
+          "offset": 31
+         },
+         "end": {
+          "line": 3,
+          "column": 23,
+          "offset": 35
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 3,
+        "column": 1,
+        "offset": 13
+       },
+       "end": {
+        "line": 3,
+        "column": 23,
+        "offset": 35
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 36
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5fe41161f928",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > decodes a value after tokenizing: ./R&amp;D.md is ./R&D.md, and &lt;a href…&gt; is no tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<a href=\"./R&amp;D.md\">x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "html",
+        "value": "<a href=\"./R&amp;D.md\">",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 24,
+          "offset": 23
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": "x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 24,
+          "offset": 23
+         },
+         "end": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+         },
+         "end": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 29,
+        "offset": 28
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 29
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "62480e9df5af",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > reads what GitHub renders as text as no tag (P7, P8, foo=bar=baz, the unclosed quote)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=\"./x.md\"title=\"y\">W</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=\"./x.md\"title=\"y\">W",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 32,
+          "offset": 31
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 32,
+          "offset": 31
+         },
+         "end": {
+          "line": 1,
+          "column": 36,
+          "offset": 35
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 36,
+          "offset": 35
+         },
+         "end": {
+          "line": 1,
+          "column": 41,
+          "offset": 40
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 41,
+        "offset": 40
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 41
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "62a27e604344",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a fence and a code span inside an HTML block, as GitHub renders them (D4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n`<a href=\"./x.md\">C</a>`\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n`<a href=\"./x.md\">C</a>`\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 37
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 38
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "65d3eefaf11a",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a fence and a code span inside an HTML block, as GitHub renders them (D4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<details>\n```\n<a href=\"./x.md\">F</a>\n```\n</details>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<details>\n```\n<a href=\"./x.md\">F</a>\n```\n</details>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 5,
+        "column": 11,
+        "offset": 51
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 6,
+      "column": 1,
+      "offset": 52
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "67e9acca67e7",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href = \"./c.md\">c</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href = \"./c.md\">c</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 37
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 38
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "69d1313e9f61",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > ends a comment at <!-->, <!---> and --!>, as the HTML tokenizer does (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<!-->\n<a href=\"./x.md\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<!-->\n<a href=\"./x.md\">x</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 7,
+        "offset": 41
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "column": 1,
+      "offset": 42
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6a771486e8a1",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <script>, <textarea> and <pre> content: tagfilter elements change no state (D5, D6)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<pre>\n<a href=\"./x.md\">P</a>\n</pre>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<pre>\n<a href=\"./x.md\">P</a>\n</pre>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 35
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 36
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6bb26ce90b00",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href=\"./x\n\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href=\"./x",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 13,
+        "offset": 18
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 20
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6c708cae4c45",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a fence and a code span inside an HTML block, as GitHub renders them (D4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<details>\n\n```\n<a href=\"./x.md\">F</a>\n```\n\n</details>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<details>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 10,
+        "offset": 9
+       }
+      }
+     },
+     {
+      "type": "code",
+      "lang": null,
+      "meta": null,
+      "value": "<a href=\"./x.md\">F</a>",
+      "position": {
+       "start": {
+        "line": 3,
+        "column": 1,
+        "offset": 11
+       },
+       "end": {
+        "line": 5,
+        "column": 4,
+        "offset": 41
+       }
+      }
+     },
+     {
+      "type": "html",
+      "value": "</details>",
+      "position": {
+       "start": {
+        "line": 7,
+        "column": 1,
+        "offset": 43
+       },
+       "end": {
+        "line": 7,
+        "column": 11,
+        "offset": 53
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 8,
+      "column": 1,
+      "offset": 54
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "706a421ac04f",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unfinished tag inside a tagfilter element whose end tag the node holds is silenced (D5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<textarea>\n<a href=\"x\n</textarea>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<textarea>\n<a href=\"x\n</textarea>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 12,
+        "offset": 33
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 34
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "76a6c18519d0",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unclosed <textarea> has no inside, so P15’s split after it is split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<textarea>\n<a href=\"./x\n\nmd\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<textarea>\n<a href=\"./x",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 13,
+        "offset": 29
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "md\">x",
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 31
+         },
+         "end": {
+          "line": 5,
+          "column": 6,
+          "offset": 36
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 6,
+          "offset": 36
+         },
+         "end": {
+          "line": 5,
+          "column": 10,
+          "offset": 40
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 5,
+        "column": 1,
+        "offset": 31
+       },
+       "end": {
+        "line": 5,
+        "column": 10,
+        "offset": 40
+       }
+      }
+     },
+     {
+      "type": "html",
+      "value": "</div>",
+      "position": {
+       "start": {
+        "line": 6,
+        "column": 1,
+        "offset": 41
+       },
+       "end": {
+        "line": 6,
+        "column": 7,
+        "offset": 47
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 7,
+      "column": 1,
+      "offset": 48
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "78cd5ee65870",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > reads an entity before a tag as source text, so it hides nothing (Q5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see R&amp;D <a href=./x.md>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see R&D <a href=./x.md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+         },
+         "end": {
+          "line": 1,
+          "column": 33,
+          "offset": 32
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 33,
+        "offset": 32
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 33
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7aa93e95e461",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > reads what GitHub renders as text as no tag (P7, P8, foo=bar=baz, the unclosed quote)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a @click=\"go\" href=\"./x.md\">C</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a @click=\"go\" href=\"./x.md\">C",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 35,
+          "offset": 34
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 35,
+          "offset": 34
+         },
+         "end": {
+          "line": 1,
+          "column": 39,
+          "offset": 38
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 39,
+          "offset": 38
+         },
+         "end": {
+          "line": 1,
+          "column": 44,
+          "offset": 43
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 44,
+        "offset": 43
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 44
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7b94a8ed4ff4",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > E3: P15 inside a blockquote is split-tag: the blank line there is a lone >"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "> <div>\n> <a href=\"./x\n>\n> md\">x</a>\n> </div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "blockquote",
+      "children": [
+       {
+        "type": "html",
+        "value": "<div>\n<a href=\"./x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 3,
+          "offset": 2
+         },
+         "end": {
+          "line": 2,
+          "column": 15,
+          "offset": 22
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "value": "md\">x",
+          "position": {
+           "start": {
+            "line": 4,
+            "column": 3,
+            "offset": 27
+           },
+           "end": {
+            "line": 4,
+            "column": 8,
+            "offset": 32
+           }
+          }
+         },
+         {
+          "type": "html",
+          "value": "</a>",
+          "position": {
+           "start": {
+            "line": 4,
+            "column": 8,
+            "offset": 32
+           },
+           "end": {
+            "line": 4,
+            "column": 12,
+            "offset": 36
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 4,
+          "column": 3,
+          "offset": 27
+         },
+         "end": {
+          "line": 4,
+          "column": 12,
+          "offset": 36
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</div>",
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 3,
+          "offset": 39
+         },
+         "end": {
+          "line": 5,
+          "column": 9,
+          "offset": 45
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 5,
+        "column": 9,
+        "offset": 45
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 6,
+      "column": 1,
+      "offset": 46
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7d6b754eac6d",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a missing space between attributes (P9) and an @click before href (P10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div align=center>\n<a @click=\"go\" href=\"./x.md\">C</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div align=center>\n<a @click=\"go\" href=\"./x.md\">C</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 60
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 61
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7db2cc50a757",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a refused tag whole, though micromark split it across nodes (Q1, Q2, Q3, Q6, Q10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=./x.md title=~~t~~>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=./x.md title=",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 26,
+          "offset": 25
+         }
+        }
+       },
+       {
+        "type": "delete",
+        "children": [
+         {
+          "type": "text",
+          "value": "t",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 28,
+            "offset": 27
+           },
+           "end": {
+            "line": 1,
+            "column": 29,
+            "offset": 28
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 26,
+          "offset": 25
+         },
+         "end": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": ">x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         },
+         "end": {
+          "line": 1,
+          "column": 33,
+          "offset": 32
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 33,
+          "offset": 32
+         },
+         "end": {
+          "line": 1,
+          "column": 37,
+          "offset": 36
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 37,
+        "offset": 36
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 37
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7ec3dc12d988",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > does not read data-href, :href, xlink:href or href= inside another value as href"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a :href=\"foo\">x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see ",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "<a :href=\"foo\">",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         },
+         "end": {
+          "line": 1,
+          "column": 20,
+          "offset": 19
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": "x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 20,
+          "offset": 19
+         },
+         "end": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+         },
+         "end": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 25,
+        "offset": 24
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 25
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "80f727b70c75",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > B1 and B2: a block its container ended is unterminated"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "- <div>\n  <a\nhref=\"./gone.md\">x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "list",
+      "ordered": false,
+      "start": null,
+      "spread": false,
+      "children": [
+       {
+        "type": "listItem",
+        "spread": false,
+        "checked": null,
+        "children": [
+         {
+          "type": "html",
+          "value": "<div>\n<a",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 2,
+            "column": 5,
+            "offset": 12
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 2,
+          "column": 5,
+          "offset": 12
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 5,
+        "offset": 12
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "href=\"./gone.md\">x",
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 13
+         },
+         "end": {
+          "line": 3,
+          "column": 19,
+          "offset": 31
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 19,
+          "offset": 31
+         },
+         "end": {
+          "line": 3,
+          "column": 23,
+          "offset": 35
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 3,
+        "column": 1,
+        "offset": 13
+       },
+       "end": {
+        "line": 3,
+        "column": 23,
+        "offset": 35
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 36
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "84355b753c5b",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > reads what GitHub renders as text as no tag (P7, P8, foo=bar=baz, the unclosed quote)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=\"./x.md\" foo=bar=baz>B</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=\"./x.md\" foo=bar=baz>B",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 35,
+          "offset": 34
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 35,
+          "offset": 34
+         },
+         "end": {
+          "line": 1,
+          "column": 39,
+          "offset": 38
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 39,
+          "offset": 38
+         },
+         "end": {
+          "line": 1,
+          "column": 44,
+          "offset": 43
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 44,
+        "offset": 43
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 44
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8a7900a9704c",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href=\"./x.md\n\nSee this.\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href=\"./x.md",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 16,
+        "offset": 21
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "See this.",
+        "position": {
+         "start": {
+          "line": 4,
+          "column": 1,
+          "offset": 23
+         },
+         "end": {
+          "line": 4,
+          "column": 10,
+          "offset": 32
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 4,
+        "column": 1,
+        "offset": 23
+       },
+       "end": {
+        "line": 4,
+        "column": 10,
+        "offset": 32
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "column": 1,
+      "offset": 33
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8baf5e311f31",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > JavaScript that builds a tag the tokenizer can finish is read, not silenced (D5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<script>\nconst s = \"<a href=\\\"\" + u\n</script>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<script>\nconst s = \"<a href=\\\"\" + u\n</script>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 10,
+        "offset": 45
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 46
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8fd6cd3f0b72",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > keeps the first of two hrefs, and reads a valueless href as \"\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<a href=\"./first.md\" href=\"./second.md\">D</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "html",
+        "value": "<a href=\"./first.md\" href=\"./second.md\">",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 41,
+          "offset": 40
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": "D",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 41,
+          "offset": 40
+         },
+         "end": {
+          "line": 1,
+          "column": 42,
+          "offset": 41
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 42,
+          "offset": 41
+         },
+         "end": {
+          "line": 1,
+          "column": 46,
+          "offset": 45
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 46,
+        "offset": 45
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 46
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "964090d37797",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a refused tag whole, though micromark split it across nodes (Q1, Q2, Q3, Q6, Q10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=./a*b*.md>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=./a",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 16,
+          "offset": 15
+         }
+        }
+       },
+       {
+        "type": "emphasis",
+        "children": [
+         {
+          "type": "text",
+          "value": "b",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 17,
+            "offset": 16
+           },
+           "end": {
+            "line": 1,
+            "column": 18,
+            "offset": 17
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 16,
+          "offset": 15
+         },
+         "end": {
+          "line": 1,
+          "column": 19,
+          "offset": 18
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": ".md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 19,
+          "offset": 18
+         },
+         "end": {
+          "line": 1,
+          "column": 24,
+          "offset": 23
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 24,
+          "offset": 23
+         },
+         "end": {
+          "line": 1,
+          "column": 28,
+          "offset": 27
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 28,
+        "offset": 27
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 28
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "98db1cfbf4ff",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > counts backslashes: \\<a is no start, \\\\<a is (Q4); &lt;a is none (P14)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see &lt;a href=./x.md>x\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=./x.md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 24,
+          "offset": 23
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 24,
+        "offset": 23
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 24
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9ec5d9476491",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > counts backslashes: \\<a is no start, \\\\<a is (Q4); &lt;a is none (P14)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see \\<a href=./x.md>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=./x.md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 22,
+          "offset": 21
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 22,
+          "offset": 21
+         },
+         "end": {
+          "line": 1,
+          "column": 26,
+          "offset": 25
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 26,
+        "offset": 25
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 26
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a0c69cd99dbb",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > does not read data-href, :href, xlink:href or href= inside another value as href"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a data-href=\"./x.md\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a data-href=\"./x.md\">x</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 40
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 41
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a293246e08aa",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "> <div>\n> <a href=\"./x\n\nmd\">x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "blockquote",
+      "children": [
+       {
+        "type": "html",
+        "value": "<div>\n<a href=\"./x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 3,
+          "offset": 2
+         },
+         "end": {
+          "line": 2,
+          "column": 15,
+          "offset": 22
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 15,
+        "offset": 22
+       }
+      }
+     },
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "md\">x",
+        "position": {
+         "start": {
+          "line": 4,
+          "column": 1,
+          "offset": 24
+         },
+         "end": {
+          "line": 4,
+          "column": 6,
+          "offset": 29
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 4,
+          "column": 6,
+          "offset": 29
+         },
+         "end": {
+          "line": 4,
+          "column": 10,
+          "offset": 33
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 4,
+        "column": 1,
+        "offset": 24
+       },
+       "end": {
+        "line": 4,
+        "column": 10,
+        "offset": 33
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "column": 1,
+      "offset": 34
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aa4ee24e45a2",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unfinished tag inside a tagfilter element whose end tag the node holds is silenced (D5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<script>\nconst s = '<a href=\"' + u\n</script>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<script>\nconst s = '<a href=\"' + u\n</script>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 10,
+        "offset": 44
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 45
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ab05a89ea18c",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > keeps the first of two hrefs, and reads a valueless href as \"\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "the <a href>element</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "the ",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "<a href>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         },
+         "end": {
+          "line": 1,
+          "column": 13,
+          "offset": 12
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": "element",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 13,
+          "offset": 12
+         },
+         "end": {
+          "line": 1,
+          "column": 20,
+          "offset": 19
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 20,
+          "offset": 19
+         },
+         "end": {
+          "line": 1,
+          "column": 24,
+          "offset": 23
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 24,
+          "offset": 23
+         },
+         "end": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 29,
+        "offset": 28
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 29
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "abc2c744b3e0",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a quoted > as part of the value: title=\"a>b\" (bug 0593)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a title=\"a>b\" href=\"./x.md\">x</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see ",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "<a title=\"a>b\" href=\"./x.md\">",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         },
+         "end": {
+          "line": 1,
+          "column": 34,
+          "offset": 33
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": "x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 34,
+          "offset": 33
+         },
+         "end": {
+          "line": 1,
+          "column": 35,
+          "offset": 34
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 35,
+          "offset": 34
+         },
+         "end": {
+          "line": 1,
+          "column": 39,
+          "offset": 38
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 39,
+          "offset": 38
+         },
+         "end": {
+          "line": 1,
+          "column": 44,
+          "offset": 43
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 44,
+        "offset": 43
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 44
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aeb8a7dc98fd",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an end tag must be the element’s own: </scripts> closes no <script> (E11)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<script>\nconst s = '<a href=\"' + u\n</scripts>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<script>\nconst s = '<a href=\"' + u\n</scripts>\n",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 46
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 46
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b091e9ce0d99",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds no start in an image’s alt, a link’s title or its destination (A1 to A4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "![logo <a href=./x.md>](y.png)\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "image",
+        "title": null,
+        "url": "y.png",
+        "alt": "logo <a href=./x.md>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 31,
+        "offset": 30
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 31
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b14cb19fe3d0",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a tag micromark refused for an unquoted / (row 3, P1, P3, P5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=x.md title=a/b>x</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=x.md title=a/b>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+         },
+         "end": {
+          "line": 1,
+          "column": 33,
+          "offset": 32
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 33,
+          "offset": 32
+         },
+         "end": {
+          "line": 1,
+          "column": 38,
+          "offset": 37
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 38,
+        "offset": 37
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 38
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b29546baaddc",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a refused tag whole, though micromark split it across nodes (Q1, Q2, Q3, Q6, Q10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=\"./x.md\" data-x=a/_b_>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=\"./x.md\" data-x=a/",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         }
+        }
+       },
+       {
+        "type": "emphasis",
+        "children": [
+         {
+          "type": "text",
+          "value": "b",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 32,
+            "offset": 31
+           },
+           "end": {
+            "line": 1,
+            "column": 33,
+            "offset": 32
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         },
+         "end": {
+          "line": 1,
+          "column": 34,
+          "offset": 33
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": ">x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 34,
+          "offset": 33
+         },
+         "end": {
+          "line": 1,
+          "column": 36,
+          "offset": 35
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 36,
+          "offset": 35
+         },
+         "end": {
+          "line": 1,
+          "column": 40,
+          "offset": 39
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 40,
+        "offset": 39
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 40
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b333f7b66dbd",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > E1, E2: a tag the end of the document cuts is unterminated, not split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href=\"./x.md\"\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href=\"./x.md\"",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 17,
+        "offset": 22
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 3,
+      "column": 1,
+      "offset": 23
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bab469ada0c7",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads no tag inside another tag’s quoted value: <img alt=\"<a href=…>\">"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <img alt=\"<a href='./g.md'>\"> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see ",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "<img alt=\"<a href='./g.md'>\">",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 5,
+          "offset": 4
+         },
+         "end": {
+          "line": 1,
+          "column": 34,
+          "offset": 33
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 34,
+          "offset": 33
+         },
+         "end": {
+          "line": 1,
+          "column": 39,
+          "offset": 38
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 39,
+        "offset": 38
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 39
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bd2032cb2d3a",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > cuts comments and CDATA out, wherever they sit in the node (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<!-- <a href=\"./x.md\">K</a> -->\n<a href=\"./y.md\">Y</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<!-- <a href=\"./x.md\">K</a> -->\n<a href=\"./y.md\">Y</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 7,
+        "offset": 67
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "column": 1,
+      "offset": 68
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "be780290e1e8",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a refused tag whole, though micromark split it across nodes (Q1, Q2, Q3, Q6, Q10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=./x.md title=*t*>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=./x.md title=",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 26,
+          "offset": 25
+         }
+        }
+       },
+       {
+        "type": "emphasis",
+        "children": [
+         {
+          "type": "text",
+          "value": "t",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 27,
+            "offset": 26
+           },
+           "end": {
+            "line": 1,
+            "column": 28,
+            "offset": 27
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 26,
+          "offset": 25
+         },
+         "end": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": ">x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+         },
+         "end": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         },
+         "end": {
+          "line": 1,
+          "column": 35,
+          "offset": 34
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 35,
+        "offset": 34
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 35
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c3ae07a3663a",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > does not read data-href, :href, xlink:href or href= inside another value as href"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a title=\"href=./x.md\">x</a>\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a title=\"href=./x.md\">x</a>\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 41
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 42
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c5b33a87f733",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a tag micromark refused for an unquoted / (row 3, P1, P3, P5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=./x.md title=a/b>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=./x.md title=a/b>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 31,
+          "offset": 30
+         },
+         "end": {
+          "line": 1,
+          "column": 35,
+          "offset": 34
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 35,
+        "offset": 34
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 35
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c74a8dfa3c6a",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds no start inside an earlier tag’s quoted value (E25)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=./x.md title=\"<a href=./y.md>\">x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=./x.md title=\"<a href=./y.md>\">x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 45,
+          "offset": 44
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 45,
+          "offset": 44
+         },
+         "end": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 49,
+        "offset": 48
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 49
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d0f518430b03",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a tag micromark refused for an unquoted / (row 3, P1, P3, P5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a\nhref=./x.md>x</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a\nhref=./x.md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 2,
+          "column": 14,
+          "offset": 20
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 2,
+          "column": 14,
+          "offset": 20
+         },
+         "end": {
+          "line": 2,
+          "column": 18,
+          "offset": 24
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 2,
+          "column": 18,
+          "offset": 24
+         },
+         "end": {
+          "line": 2,
+          "column": 23,
+          "offset": 29
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 23,
+        "offset": 29
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 3,
+      "column": 1,
+      "offset": 30
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d1e46f6acf99",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > decodes a value after tokenizing: ./R&amp;D.md is ./R&D.md, and &lt;a href…&gt; is no tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n&lt;a href=\"./x.md\"&gt;\n</div>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n&lt;a href=\"./x.md\"&gt;\n</div>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 36
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 37
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d4383412b540",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <area href> as a link start"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<map name=\"m\">\n<area shape=\"rect\" href=\"./x.md\" alt=\"A\">\n</map>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<map name=\"m\">\n<area shape=\"rect\" href=\"./x.md\" alt=\"A\">\n</map>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 7,
+        "offset": 63
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 64
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "db215f0d1821",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <script>, <textarea> and <pre> content: tagfilter elements change no state (D5, D6)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<textarea>\n<a href=\"./x.md\">S</a>\n</textarea>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<textarea>\n<a href=\"./x.md\">S</a>\n</textarea>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 12,
+        "offset": 45
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 46
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e18e99e06e86",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > gives each start its own line in a multi-line paragraph"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "one\ntwo <a href=./x.md>x</a>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "one\ntwo <a href=./x.md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 2,
+          "column": 21,
+          "offset": 24
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 2,
+          "column": 21,
+          "offset": 24
+         },
+         "end": {
+          "line": 2,
+          "column": 25,
+          "offset": 28
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 25,
+        "offset": 28
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 3,
+      "column": 1,
+      "offset": 29
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e9c213dc1d2d",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <script>, <textarea> and <pre> content: tagfilter elements change no state (D5, D6)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<script>\nvar s = '<a href=\"./x.md\">S</a>'\n</script>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<script>\nvar s = '<a href=\"./x.md\">S</a>'\n</script>",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 3,
+        "column": 10,
+        "offset": 51
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 4,
+      "column": 1,
+      "offset": 52
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ea71b1e355cd",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > E1, E2: a tag the end of the document cuts is unterminated, not split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\n<a href=\"./x\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\n<a href=\"./x",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 13,
+        "offset": 18
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 3,
+      "column": 1,
+      "offset": 19
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f0d0b42feecb",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unfinished end tag is not reported: it is no link (E7)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<div>\nx</a\n\n>\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "html",
+      "value": "<div>\nx</a",
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 2,
+        "column": 5,
+        "offset": 10
+       }
+      }
+     },
+     {
+      "type": "blockquote",
+      "children": [],
+      "position": {
+       "start": {
+        "line": 4,
+        "column": 1,
+        "offset": 12
+       },
+       "end": {
+        "line": 4,
+        "column": 2,
+        "offset": 13
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "column": 1,
+      "offset": 14
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f1577256bb4a",
+   "function": "parseUncached",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "in a paragraph, heading or table cell the owner applies CommonMark’s open tag (D7) > finds a tag micromark refused for an unquoted / (row 3, P1, P3, P5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "see <a href=./x.md>x</a> here\n"
+   ],
+   "output": {
+    "type": "root",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "see <a href=./x.md>x",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "</a>",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+         },
+         "end": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+         }
+        }
+       },
+       {
+        "type": "text",
+        "value": " here",
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 25,
+          "offset": 24
+         },
+         "end": {
+          "line": 1,
+          "column": 30,
+          "offset": 29
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 1,
+        "column": 30,
+        "offset": 29
+       }
+      }
+     }
+    ],
+    "position": {
+     "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 2,
+      "column": 1,
+      "offset": 30
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,220 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "cleanValue",
+ "modules": [
+  "model/fields"
+ ],
+ "cases": [
+  {
+   "key": "124683e696b6",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "**Fixed**"
+   ],
+   "output": "Fixed",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4a5065d01a51",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "✅ Fixed"
+   ],
+   "output": "Fixed",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4ce499d4d4fb",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    " Fixed  "
+   ],
+   "output": "Fixed",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4e9f732524ea",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "`Fixed`"
+   ],
+   "output": "Fixed",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "761de2d99336",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "in_progress"
+   ],
+   "output": "in_progress",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7e6117d88f72",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "High — the reason"
+   ],
+   "output": "High — the reason",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c95c3e6d8c4b",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "_Fixed_"
+   ],
+   "output": "Fixed",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d6a13de9da71",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "~~Fixed~~"
+   ],
+   "output": "Fixed",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d6a58a1a377d",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "C++"
+   ],
+   "output": "C++",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f3a294f23e0d",
+   "function": "cleanValue",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > cleanValue removes paired emphasis and a pictograph, and keeps in_progress and C++"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "won’t do"
+   ],
+   "output": "won’t do",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

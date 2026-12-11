@@ -1,0 +1,500 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/errors-functions.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "47de6aa89528",
+   "tests": [
+    "error rules — function variants (integration) > functionNoGenericErrors() > catches new Error() in functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/error-functions.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^throwGeneric$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoGenericErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/error-functions.ts\" and have name matching /^throwGeneric$/ should not contain new 'Error'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "throwGeneric",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/error-functions.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "throwGeneric contains new 'Error' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/rules/src/error-functions.ts::throwGeneric::new 'Error'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/error-functions.ts\" and have name matching /^throwGeneric$/ should not contain new 'Error'\n\n  throwGeneric contains new 'Error' at line 5\n  tests/fixtures/rules/src/error-functions.ts:4 — throwGeneric\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/error-functions.ts\" and have name matching /^throwGeneric$/ should not contain new 'Error'\n\n  throwGeneric contains new 'Error' at line 5\n  tests/fixtures/rules/src/error-functions.ts:4 — throwGeneric\n"
+     ],
+     "tests": [
+      "error rules — function variants (integration) > functionNoGenericErrors() > catches new Error() in functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "error rules — function variants (integration) > functionNoGenericErrors() > catches new Error() in functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "86259454dbfa",
+   "tests": [
+    "error rules — function variants (integration) > functionNoGenericErrors() > allows new CustomError() in functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/error-functions.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^throwCustom$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoGenericErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "error rules — function variants (integration) > functionNoGenericErrors() > allows new CustomError() in functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "error rules — function variants (integration) > functionNoGenericErrors() > allows new CustomError() in functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "57e98983c044",
+   "tests": [
+    "error rules — function variants (integration) > functionNoTypeErrors() > catches new TypeError() in functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/error-functions.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^throwTypeError$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoTypeErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/error-functions.ts\" and have name matching /^throwTypeError$/ should not contain new 'TypeError'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "throwTypeError",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/error-functions.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "throwTypeError contains new 'TypeError' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/rules/src/error-functions.ts::throwTypeError::new 'TypeError'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/error-functions.ts\" and have name matching /^throwTypeError$/ should not contain new 'TypeError'\n\n  throwTypeError contains new 'TypeError' at line 9\n  tests/fixtures/rules/src/error-functions.ts:8 — throwTypeError\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/error-functions.ts\" and have name matching /^throwTypeError$/ should not contain new 'TypeError'\n\n  throwTypeError contains new 'TypeError' at line 9\n  tests/fixtures/rules/src/error-functions.ts:8 — throwTypeError\n"
+     ],
+     "tests": [
+      "error rules — function variants (integration) > functionNoTypeErrors() > catches new TypeError() in functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "error rules — function variants (integration) > functionNoTypeErrors() > catches new TypeError() in functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4f9cc8019f8c",
+   "tests": [
+    "error rules — function variants (integration) > functionNoTypeErrors() > passes for clean functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/error-functions.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^throwCustom$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoTypeErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "error rules — function variants (integration) > functionNoTypeErrors() > passes for clean functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "error rules — function variants (integration) > functionNoTypeErrors() > passes for clean functions": 1
+     }
+    }
+   ]
+  }
+ ]
+}

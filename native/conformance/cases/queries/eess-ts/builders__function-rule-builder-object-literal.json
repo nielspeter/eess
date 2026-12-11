@@ -1,0 +1,225 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/builders/function-rule-builder-object-literal.test.ts",
+ "projects": {
+  "04b31e32dd88dbb6": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./routes.ts"
+    ]
+   },
+   "files": {
+    "/src/routes.ts": "export const app = {\n  routes: {\n    \"/owners/:id\": { GET: async () => {}, POST(req: unknown) { return req } },\n  },\n}\nexport function named() {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "d8baeac971cb901d": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./r.ts"
+    ]
+   },
+   "files": {
+    "/src/r.ts": "const k = \"x\"\nexport const routes = { [k]: () => {} }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "f62ba0fe387c",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/function-rule-builder-object-literal.test.ts",
+     "test": "functions({ includeObjectLiteralFunctions }) (proposal 016) > default (OFF) does not collect object-literal functions"
+    },
+    {
+     "file": "packages/ts/tests/builders/function-rule-builder-object-literal.test.ts",
+     "test": "functions({ includeObjectLiteralFunctions }) (proposal 016) > ADR-008 acceptance: ON = OFF ∪ exactly the handler set, by identity (name+file:line)"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "named",
+      "line": 6,
+      "async": false,
+      "exported": true
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "04b31e32dd88dbb6",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "b32f9b322c85",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/function-rule-builder-object-literal.test.ts",
+     "test": "functions({ includeObjectLiteralFunctions }) (proposal 016) > ON collects arrow + method-shorthand handlers, named by qualified key path"
+    },
+    {
+     "file": "packages/ts/tests/builders/function-rule-builder-object-literal.test.ts",
+     "test": "functions({ includeObjectLiteralFunctions }) (proposal 016) > ADR-008 acceptance: ON = OFF ∪ exactly the handler set, by identity (name+file:line)"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "named",
+      "line": 6,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "app.routes[\"/owners/:id\"].GET",
+      "line": 3,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "app.routes[\"/owners/:id\"].POST",
+      "line": 3,
+      "async": false,
+      "exported": false
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "04b31e32dd88dbb6",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "02433c9eab82",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/function-rule-builder-object-literal.test.ts",
+     "test": "functions({ includeObjectLiteralFunctions }) (proposal 016) > names a computed-key handler <computed>, still owner-qualified (no invented remedy)"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "routes[\"<computed>\"]",
+      "line": 2,
+      "async": false,
+      "exported": false
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8baeac971cb901d",
+     "sourceFiles": 1
+    }
+   ]
+  }
+ ]
+}

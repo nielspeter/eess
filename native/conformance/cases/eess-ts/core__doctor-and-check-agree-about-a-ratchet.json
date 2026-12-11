@@ -1,0 +1,1171 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/doctor-and-check-agree-about-a-ratchet.test.ts",
+ "projects": {
+  "e67f3bbadaffb959": {
+   "tsconfigPath": "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0357-7AElsa/repo/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.wide.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\",\"../legacy/src\"]}",
+    "/tmp/eess-0357-7AElsa/repo/apps/assets/img/logo.svg": "<svg/>\n",
+    "/tmp/eess-0357-7AElsa/repo/apps/legacy/src/old.ts": "export const o = 1\n",
+    "/tmp/eess-0357-7AElsa/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "fc81d3e2e1e7ab5f": {
+   "tsconfigPath": "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.wide.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0357-7AElsa/repo/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0357-7AElsa/repo/apps/legacy/src/old.ts": "export const o = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.wide.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\",\"../legacy/src\"]}",
+    "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0357-7AElsa/repo/apps/assets/img/logo.svg": "<svg/>\n",
+    "/tmp/eess-0357-7AElsa/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "ceca0f4a315b",
+   "tests": [
+    "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases",
+    "bug 0357: doctor and check agree about a cardinality rule > the remedy matches the cause on each admission route",
+    "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "test/0357",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0357"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e67f3bbadaffb959",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0357",
+     "ruleId": "test/0357",
+     "severity": "error",
+     "element": "**/apps/legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases",
+      "bug 0357: doctor and check agree about a cardinality rule > the remedy matches the cause on each admission route",
+      "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes"
+     ],
+     "executions": 3,
+     "byTest": {
+      "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases": 1,
+      "bug 0357: doctor and check agree about a cardinality rule > the remedy matches the cause on each admission route": 1,
+      "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8a5163f99cf4",
+   "tests": [
+    "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases",
+    "bug 0357: doctor and check agree about a cardinality rule > only a path holding TypeScript contradicts the absence claim"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0357",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/deleted-long-ago/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0357"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e67f3bbadaffb959",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases",
+      "bug 0357: doctor and check agree about a cardinality rule > only a path holding TypeScript contradicts the absence claim"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases": 1,
+      "bug 0357: doctor and check agree about a cardinality rule > only a path holding TypeScript contradicts the absence claim": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8865ca264889",
+   "tests": [
+    "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases",
+    "bug 0357: doctor and check agree about a cardinality rule > the third row is agreement about a FAILING rule, not silence from both",
+    "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "test/0357",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/api/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0357"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e67f3bbadaffb959",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/apps/api/src/**\" should not exist",
+     "ruleId": "test/0357",
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "/tmp/eess-0357-7AElsa/repo/apps/api/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export const a = 1\n    2 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases",
+      "bug 0357: doctor and check agree about a cardinality rule > the third row is agreement about a FAILING rule, not silence from both",
+      "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes"
+     ],
+     "executions": 4,
+     "byTest": {
+      "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases": 1,
+      "bug 0357: doctor and check agree about a cardinality rule > the third row is agreement about a FAILING rule, not silence from both": 2,
+      "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d98d7c4dbdde",
+   "tests": [
+    "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases",
+    "bug 0357: doctor and check agree about a cardinality rule > the remedy matches the cause on each admission route",
+    "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes",
+    "bug 0357: doctor and check agree about a cardinality rule > a broken glob reads the same scope whatever the rule asserts",
+    "bug 0357: doctor and check agree about a cardinality rule > the Fix line names the edit, not just the direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": "test/0357",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "./src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0357"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e67f3bbadaffb959",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0357",
+     "ruleId": "test/0357",
+     "severity": "error",
+     "element": "./src/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"./src/**\" can never match anything in any project, so the absence it asserts was never actually checked — a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"). Correct the selector — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"). Correct the selector — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases",
+      "bug 0357: doctor and check agree about a cardinality rule > the remedy matches the cause on each admission route",
+      "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes",
+      "bug 0357: doctor and check agree about a cardinality rule > a broken glob reads the same scope whatever the rule asserts",
+      "bug 0357: doctor and check agree about a cardinality rule > the Fix line names the edit, not just the direction"
+     ],
+     "executions": 5,
+     "byTest": {
+      "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases": 1,
+      "bug 0357: doctor and check agree about a cardinality rule > the remedy matches the cause on each admission route": 1,
+      "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes": 1,
+      "bug 0357: doctor and check agree about a cardinality rule > a broken glob reads the same scope whatever the rule asserts": 1,
+      "bug 0357: doctor and check agree about a cardinality rule > the Fix line names the edit, not just the direction": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f587524d346f",
+   "tests": [
+    "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0357",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.wide.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0357"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fc81d3e2e1e7ab5f",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/apps/legacy/**\" should not exist",
+     "ruleId": "test/0357",
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "/tmp/eess-0357-7AElsa/repo/apps/legacy/src/old.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export const o = 1\n    2 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0357: doctor and check agree about a cardinality rule > the stated fix, applied, clears the finding on both cardinality routes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "687f1f3253fe",
+   "tests": [
+    "bug 0357: doctor and check agree about a cardinality rule > a broken glob reads the same scope whatever the rule asserts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0357",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "./src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/nowhere/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0357"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e67f3bbadaffb959",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0357",
+     "ruleId": "test/0357",
+     "severity": "error",
+     "element": "./src/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"./src/**\" can never match anything in any project, so it has no subjects and cannot fail — a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"). Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"./src/**\" can never match anything in any project, so it has no subjects and cannot fail — a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"). Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0357: doctor and check agree about a cardinality rule > a broken glob reads the same scope whatever the rule asserts"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0357: doctor and check agree about a cardinality rule > a broken glob reads the same scope whatever the rule asserts": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a391c8bdbac2",
+   "tests": [
+    "bug 0357: doctor and check agree about a cardinality rule > the third admission route is not offered the tsconfig either"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0357",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/api/src/a**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0357"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e67f3bbadaffb959",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0357",
+     "ruleId": "test/0357",
+     "severity": "error",
+     "element": "**/apps/api/src/a**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/api/src/a**\" can never match anything in this project, so the absence it asserts was never actually checked — this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0357: doctor and check agree about a cardinality rule > the third admission route is not offered the tsconfig either"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0357: doctor and check agree about a cardinality rule > the third admission route is not offered the tsconfig either": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cc0841e3a74b",
+   "tests": [
+    "bug 0357: doctor and check agree about a cardinality rule > only a path holding TypeScript contradicts the absence claim"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0357",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/assets/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0357"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e67f3bbadaffb959",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0357: doctor and check agree about a cardinality rule > only a path holding TypeScript contradicts the absence claim"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0357: doctor and check agree about a cardinality rule > only a path holding TypeScript contradicts the absence claim": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "15ac8cef4b85",
+   "tests": [
+    "bug 0357: doctor and check agree about a cardinality rule > CONTROL: a non-cardinality rule is untouched in both tools"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0357",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0357-7AElsa/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/deleted-long-ago/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/no-such-package/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0357"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e67f3bbadaffb959",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0357",
+     "ruleId": "test/0357",
+     "severity": "error",
+     "element": "**/apps/deleted-long-ago/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/deleted-long-ago/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/apps/deleted-long-ago/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0357: doctor and check agree about a cardinality rule > CONTROL: a non-cardinality rule is untouched in both tools"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0357: doctor and check agree about a cardinality rule > CONTROL: a non-cardinality rule is untouched in both tools": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0357: doctor and check agree about a cardinality rule > agree on all four cases": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "bug 0357: doctor and check agree about a cardinality rule > only a path holding TypeScript contradicts the absence claim": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "bug 0357: doctor and check agree about a cardinality rule > the third row is agreement about a FAILING rule, not silence from both": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "bug 0357: doctor and check agree about a cardinality rule > CONTROL: a non-cardinality rule is untouched in both tools": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ]
+ }
+}

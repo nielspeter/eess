@@ -1,0 +1,1098 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/tsconfig/tsconfig.test.ts",
+ "projects": {
+  "ef0debbeb8efab6f": {
+   "tsconfigPath": "/mem/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/mem/tsconfig.json",
+    "options": {
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7d6adacd8a6920fc": {
+   "tsconfigPath": "/mem/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": false
+    },
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/mem/tsconfig.json",
+    "options": {
+     "strict": false
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ffcd44203e33ed0d": {
+   "tsconfigPath": "/mem/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": false,
+     "noEmit": false
+    },
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/mem/tsconfig.json",
+    "options": {
+     "strict": false,
+     "noEmit": false
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "a8dea98aa9b2b490": {
+   "tsconfigPath": "/mem/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "strictNullChecks": false
+    },
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/mem/tsconfig.json",
+    "options": {
+     "strict": true,
+     "strictNullChecks": false
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f98adcca2722a352": {
+   "tsconfigPath": "/mem/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "target": "ES2020"
+    },
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/mem/tsconfig.json",
+    "options": {
+     "target": 7
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "756d9d8da7fd33ab": {
+   "tsconfigPath": "/mem/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "lib": [
+      "es2022",
+      "dom"
+     ]
+    },
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/mem/tsconfig.json",
+    "options": {
+     "lib": [
+      "lib.es2022.d.ts",
+      "lib.dom.d.ts"
+     ]
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "07deec7a4490",
+   "tests": [
+    "tsconfig().requires — direct flags > passes when the required flag matches"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "strict": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ef0debbeb8efab6f",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — direct flags > passes when the required flag matches"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — direct flags > passes when the required flag matches": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "096af5effe90",
+   "tests": [
+    "tsconfig().requires — direct flags > flags a mismatch with expected/actual in the message, keyed by flag name"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "strict": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7d6adacd8a6920fc",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "strict",
+     "file": "/mem/tsconfig.json",
+     "line": 1,
+     "kind": "violation",
+     "message": "compiler option \"strict\": required true, actual false",
+     "because": null,
+     "suggestion": "Set \"strict\": true in compilerOptions.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — direct flags > flags a mismatch with expected/actual in the message, keyed by flag name"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — direct flags > flags a mismatch with expected/actual in the message, keyed by flag name": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "56fa783c7c3c",
+   "tests": [
+    "tsconfig().requires — direct flags > reports one violation per mismatched flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "strict": true,
+        "noEmit": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ffcd44203e33ed0d",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "strict",
+     "file": "/mem/tsconfig.json",
+     "line": 1,
+     "kind": "violation",
+     "message": "compiler option \"strict\": required true, actual false",
+     "because": null,
+     "suggestion": "Set \"strict\": true in compilerOptions.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "noEmit",
+     "file": "/mem/tsconfig.json",
+     "line": 1,
+     "kind": "violation",
+     "message": "compiler option \"noEmit\": required true, actual false",
+     "because": null,
+     "suggestion": "Set \"noEmit\": true in compilerOptions.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — direct flags > reports one violation per mismatched flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — direct flags > reports one violation per mismatched flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "18640a226630",
+   "tests": [
+    "tsconfig().requires — strict-family resolution > treats strict: true as enabling each sub-flag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "strictNullChecks": true,
+        "noImplicitAny": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ef0debbeb8efab6f",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — strict-family resolution > treats strict: true as enabling each sub-flag"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — strict-family resolution > treats strict: true as enabling each sub-flag": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "799dd7af3320",
+   "tests": [
+    "tsconfig().requires — strict-family resolution > an explicit sub-flag override under strict yields the remove-override suggestion"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "strictNullChecks": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a8dea98aa9b2b490",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "strictNullChecks",
+     "file": "/mem/tsconfig.json",
+     "line": 1,
+     "kind": "violation",
+     "message": "compiler option \"strictNullChecks\": required true, actual false",
+     "because": null,
+     "suggestion": "Remove the explicit \"strictNullChecks\": false override — it disables a flag \"strict\" turns on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — strict-family resolution > an explicit sub-flag override under strict yields the remove-override suggestion"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — strict-family resolution > an explicit sub-flag override under strict yields the remove-override suggestion": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3d933ab4ca5f",
+   "tests": [
+    "tsconfig().requires — enum rendering > renders target/module by name, not raw number"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "target": 9,
+        "module": 100
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f98adcca2722a352",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "target",
+     "file": "/mem/tsconfig.json",
+     "line": 1,
+     "kind": "violation",
+     "message": "compiler option \"target\": required ES2022, actual ES2020",
+     "because": null,
+     "suggestion": "Set \"target\": \"ES2022\" in compilerOptions.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "module",
+     "file": "/mem/tsconfig.json",
+     "line": 1,
+     "kind": "violation",
+     "message": "compiler option \"module\": required Node16, actual (unset)",
+     "because": null,
+     "suggestion": "Set \"module\": \"Node16\" in compilerOptions.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — enum rendering > renders target/module by name, not raw number"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — enum rendering > renders target/module by name, not raw number": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "db5c4c2d40d7",
+   "tests": [
+    "tsconfig().requires — set-valued options and excluding > compares lib order-insensitively"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "lib": [
+         "lib.dom.d.ts",
+         "lib.es2022.d.ts"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "756d9d8da7fd33ab",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — set-valued options and excluding > compares lib order-insensitively"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — set-valued options and excluding > compares lib order-insensitively": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f3d27167e994",
+   "tests": [
+    "tsconfig().requires — set-valued options and excluding > .excluding(flag) filters a violation by its flag name"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "strict": true,
+        "noEmit": true
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "strict"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ffcd44203e33ed0d",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "noEmit",
+     "file": "/mem/tsconfig.json",
+     "line": 1,
+     "kind": "violation",
+     "message": "compiler option \"noEmit\": required true, actual false",
+     "because": null,
+     "suggestion": "Set \"noEmit\": true in compilerOptions.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — set-valued options and excluding > .excluding(flag) filters a violation by its flag name"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — set-valued options and excluding > .excluding(flag) filters a violation by its flag name": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3d71f9f4a9e1",
+   "tests": [
+    "tsconfig().requires — a held builder is immutable (bug 0016) > two branches off one held builder do not accumulate each other’s requirements"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "strict": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ffcd44203e33ed0d",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "strict",
+     "file": "/mem/tsconfig.json",
+     "line": 1,
+     "kind": "violation",
+     "message": "compiler option \"strict\": required true, actual false",
+     "because": null,
+     "suggestion": "Set \"strict\": true in compilerOptions.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — a held builder is immutable (bug 0016) > two branches off one held builder do not accumulate each other’s requirements"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — a held builder is immutable (bug 0016) > two branches off one held builder do not accumulate each other’s requirements": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7ac8960e4093",
+   "tests": [
+    "tsconfig().requires — a held builder is immutable (bug 0016) > two branches off one held builder do not accumulate each other’s requirements"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/mem/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "noEmit": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ffcd44203e33ed0d",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "ruleId": null,
+     "severity": "error",
+     "element": "noEmit",
+     "file": "/mem/tsconfig.json",
+     "line": 1,
+     "kind": "violation",
+     "message": "compiler option \"noEmit\": required true, actual false",
+     "because": null,
+     "suggestion": "Set \"noEmit\": true in compilerOptions.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "tsconfig().requires — a held builder is immutable (bug 0016) > two branches off one held builder do not accumulate each other’s requirements"
+     ],
+     "executions": 1,
+     "byTest": {
+      "tsconfig().requires — a held builder is immutable (bug 0016) > two branches off one held builder do not accumulate each other’s requirements": 1
+     }
+    }
+   ]
+  }
+ ]
+}

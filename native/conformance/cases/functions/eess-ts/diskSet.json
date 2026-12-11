@@ -1,0 +1,1600 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "diskSet",
+ "modules": [
+  "core/disk-set"
+ ],
+ "cases": [
+  {
+   "key": "3b0faf5a46a9",
+   "function": "diskSet",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > the exhaustion fact is on the DiskSet, so the classification is not the only signal"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/api/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/package.json",
+     "text": "{\"name\":\"repo\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo",
+     "exists": true
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo",
+     "entries": [
+      {
+       "name": "apps",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "generated-output",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "package.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps",
+     "entries": [
+      {
+       "name": "api",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "legacy",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/api",
+     "entries": [
+      {
+       "name": "src",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/api/src",
+     "entries": [
+      {
+       "name": "a.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/legacy",
+     "entries": [
+      {
+       "name": "src",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/apps/legacy/src",
+     "entries": [
+      {
+       "name": "old.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/generated-output",
+     "entries": [
+      {
+       "name": "chunk0",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk1",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk10",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk11",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk12",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk13",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk14",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk15",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk16",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk17",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk18",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk19",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk2",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk20",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk21",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk22",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk23",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk24",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk25",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk26",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk27",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk28",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk29",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk3",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk30",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk31",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk32",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk33",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk34",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk35",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk36",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk37",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk38",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk39",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk4",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk5",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk6",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk7",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk8",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "chunk9",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/generated-output/chunk0",
+     "entries": [
+      {
+       "name": "f0.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f1.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f2.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f3.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f4.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f5.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f6.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f7.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f8.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f9.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/generated-output/chunk1",
+     "entries": [
+      {
+       "name": "f0.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f1.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f2.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f3.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f4.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f5.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f6.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f7.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f8.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f9.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/generated-output/chunk10",
+     "entries": [
+      {
+       "name": "f0.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f1.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f2.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f3.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f4.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f5.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f6.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f7.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f8.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f9.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/generated-output/chunk11",
+     "entries": [
+      {
+       "name": "f0.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f1.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f2.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f3.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f4.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f5.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f6.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f7.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f8.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f9.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/generated-output/chunk12",
+     "entries": [
+      {
+       "name": "f0.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f1.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f2.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f3.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f4.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f5.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f6.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f7.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f8.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f9.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/generated-output/chunk13",
+     "entries": [
+      {
+       "name": "f0.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f1.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f2.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f3.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f4.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f5.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f6.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f7.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f8.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f9.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/generated-output/chunk14",
+     "entries": [
+      {
+       "name": "f0.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f1.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f2.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f3.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f4.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f5.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f6.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f7.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f8.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f9.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0359-O7gQvu/repo/generated-output/chunk15",
+     "entries": [
+      {
+       "name": "f0.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f1.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f2.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f3.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f4.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f5.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f6.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f7.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f8.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "f9.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    {
+     "tsConfigPath": "/tmp/eess-0359-O7gQvu/repo/apps/api/tsconfig.json",
+     "_project": {
+      "$notData": "instance of Project"
+     },
+     "getSourceFiles": {
+      "$notData": "function",
+      "source": "getSourceFiles() {\n\t\t\treturn tsMorphProject.getSourceFiles();\n\t\t}"
+     },
+     "getCompilerOptions": {
+      "$notData": "function",
+      "source": "getCompilerOptions() {\n\t\t\treturn tsMorphProject.getCompilerOptions();\n\t\t}"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "classify": {
+      "$fn": true
+     },
+     "matchesOnlyFiles": {
+      "$fn": true
+     },
+     "exhaustion": {
+      "root": "/tmp/eess-0359-O7gQvu/repo",
+      "budget": 120,
+      "consumers": [
+       {
+        "dir": "generated-output",
+        "entries": 120
+       },
+       {
+        "dir": "apps",
+        "entries": 7
+       },
+       {
+        "dir": ".",
+        "entries": 3
+       }
+      ]
+     }
+    }
+   },
+   "inputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5571ce6cd078",
+   "function": "diskSet",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > a project with no repository above it is not walked at all"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "tsConfigPath": "/tsconfig.json",
+     "_project": {
+      "$notData": "instance of Project"
+     },
+     "getSourceFiles": {
+      "$notData": "function",
+      "source": "() => tsm.getSourceFiles()"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "classify": {
+      "$fn": true
+     },
+     "matchesOnlyFiles": {
+      "$fn": true
+     }
+    }
+   },
+   "inputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "84ede7b94575",
+   "function": "diskSet",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > a project with no repository above it is not walked at all"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/",
+     "exists": true
+    }
+   ],
+   "input": [
+    {
+     "tsConfigPath": "/tsconfig.json",
+     "_project": {
+      "$notData": "instance of Project"
+     },
+     "getSourceFiles": {
+      "$notData": "function",
+      "source": "() => tsm.getSourceFiles()"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "classify": {
+      "$fn": true
+     },
+     "matchesOnlyFiles": {
+      "$fn": true
+     }
+    }
+   },
+   "inputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "classify",
+     "input": [
+      "**/anything/**"
+     ],
+     "output": "not-determined"
+    }
+   ]
+  },
+  {
+   "key": "960d026476f6",
+   "function": "diskSet",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > the exhaustion fact is on the DiskSet, so the classification is not the only signal"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "tsConfigPath": "/tmp/eess-0359-O7gQvu/repo/apps/api/tsconfig.json",
+     "_project": {
+      "$notData": "instance of Project"
+     },
+     "getSourceFiles": {
+      "$notData": "function",
+      "source": "getSourceFiles() {\n\t\t\treturn tsMorphProject.getSourceFiles();\n\t\t}"
+     },
+     "getCompilerOptions": {
+      "$notData": "function",
+      "source": "getCompilerOptions() {\n\t\t\treturn tsMorphProject.getCompilerOptions();\n\t\t}"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "classify": {
+      "$fn": true
+     },
+     "matchesOnlyFiles": {
+      "$fn": true
+     },
+     "exhaustion": {
+      "root": "/tmp/eess-0359-O7gQvu/repo",
+      "budget": 120,
+      "consumers": [
+       {
+        "dir": "generated-output",
+        "entries": 120
+       },
+       {
+        "dir": "apps",
+        "entries": 7
+       },
+       {
+        "dir": ".",
+        "entries": 3
+       }
+      ]
+     }
+    }
+   },
+   "inputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "classify",
+     "input": [
+      "**/never-existed/**"
+     ],
+     "output": "not-determined"
+    }
+   ]
+  },
+  {
+   "key": "d7c9d13eb71d",
+   "function": "diskSet",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > the exhaustion fact is on the DiskSet, so the classification is not the only signal"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "tsConfigPath": "/tmp/eess-0359-O7gQvu/repo/apps/api/tsconfig.json",
+     "_project": {
+      "$notData": "instance of Project"
+     },
+     "getSourceFiles": {
+      "$notData": "function",
+      "source": "getSourceFiles() {\n\t\t\treturn tsMorphProject.getSourceFiles();\n\t\t}"
+     },
+     "getCompilerOptions": {
+      "$notData": "function",
+      "source": "getCompilerOptions() {\n\t\t\treturn tsMorphProject.getCompilerOptions();\n\t\t}"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "classify": {
+      "$fn": true
+     },
+     "matchesOnlyFiles": {
+      "$fn": true
+     },
+     "exhaustion": {
+      "root": "/tmp/eess-0359-O7gQvu/repo",
+      "budget": 120,
+      "consumers": [
+       {
+        "dir": "generated-output",
+        "entries": 120
+       },
+       {
+        "dir": "apps",
+        "entries": 7
+       },
+       {
+        "dir": ".",
+        "entries": 3
+       }
+      ]
+     }
+    }
+   },
+   "inputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "classify",
+     "input": [
+      "**/generated-output/**"
+     ],
+     "output": "not-determined"
+    }
+   ]
+  },
+  {
+   "key": "ef87a1298e1c",
+   "function": "diskSet",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > the exhaustion fact is on the DiskSet, so the classification is not the only signal"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "tsConfigPath": "/tmp/eess-0359-O7gQvu/repo/apps/api/tsconfig.json",
+     "_project": {
+      "$notData": "instance of Project"
+     },
+     "getSourceFiles": {
+      "$notData": "function",
+      "source": "getSourceFiles() {\n\t\t\treturn tsMorphProject.getSourceFiles();\n\t\t}"
+     },
+     "getCompilerOptions": {
+      "$notData": "function",
+      "source": "getCompilerOptions() {\n\t\t\treturn tsMorphProject.getCompilerOptions();\n\t\t}"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "classify": {
+      "$fn": true
+     },
+     "matchesOnlyFiles": {
+      "$fn": true
+     },
+     "exhaustion": {
+      "root": "/tmp/eess-0359-O7gQvu/repo",
+      "budget": 120,
+      "consumers": [
+       {
+        "dir": "generated-output",
+        "entries": 120
+       },
+       {
+        "dir": "apps",
+        "entries": 7
+       },
+       {
+        "dir": ".",
+        "entries": 3
+       }
+      ]
+     }
+    }
+   },
+   "inputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "classify",
+     "input": [
+      "**/apps/legacy/**"
+     ],
+     "output": "not-determined"
+    }
+   ]
+  },
+  {
+   "key": "fb84cbb17872",
+   "function": "diskSet",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts",
+     "test": "bug 0359: a walk that gave up says so > the exhaustion fact is on the DiskSet, so the classification is not the only signal"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "tsConfigPath": "/tmp/eess-0359-O7gQvu/repo/apps/api/tsconfig.json",
+     "_project": {
+      "$notData": "instance of Project"
+     },
+     "getSourceFiles": {
+      "$notData": "function",
+      "source": "getSourceFiles() {\n\t\t\treturn tsMorphProject.getSourceFiles();\n\t\t}"
+     },
+     "getCompilerOptions": {
+      "$notData": "function",
+      "source": "getCompilerOptions() {\n\t\t\treturn tsMorphProject.getCompilerOptions();\n\t\t}"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "classify": {
+      "$fn": true
+     },
+     "matchesOnlyFiles": {
+      "$fn": true
+     },
+     "exhaustion": {
+      "root": "/tmp/eess-0359-O7gQvu/repo",
+      "budget": 120,
+      "consumers": [
+       {
+        "dir": "generated-output",
+        "entries": 120
+       },
+       {
+        "dir": "apps",
+        "entries": 7
+       },
+       {
+        "dir": ".",
+        "entries": 3
+       }
+      ]
+     }
+    }
+   },
+   "inputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "classify",
+     "input": [
+      "**/apps/api/src/**"
+     ],
+     "output": "not-determined"
+    }
+   ]
+  }
+ ]
+}

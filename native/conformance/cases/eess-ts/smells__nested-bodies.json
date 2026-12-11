@@ -1,0 +1,235 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/smells/nested-bodies.test.ts",
+ "projects": {
+  "38f96c3acb35c1e4": {
+   "tsconfigPath": "/tmp/eess-nested-VhTfGq/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-nested-VhTfGq/subject.ts": "\nexport const aRule = () => ({\n  description: 'every element carries a stable identifier',\n  evaluate: (elements: string[]) => {\n    const seen = new Map<string, string>()\n    const duplicates: string[] = []\n    const singles: string[] = []\n    for (const element of elements) {\n      const key = element.toLowerCase().trim()\n      const previous = seen.get(key)\n      if (previous !== undefined) {\n        duplicates.push(`${previous} collides with ${element}`)\n        continue\n      }\n      seen.set(key, element)\n      singles.push(element)\n    }\n    const summary = duplicates.length > 0 ? 'collisions found' : 'all unique'\n    return { duplicates, singles, summary, total: elements.length }\n  },\n})\n"
+   },
+   "extra": {
+    "/tmp/eess-nested-VhTfGq/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "bc6ab2a0ce8a7a34": {
+   "tsconfigPath": "/tmp/eess-nested-vPubit/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-nested-vPubit/subject.ts": "\nexport const aRule = () => ({\n  description: 'every element carries a stable identifier',\n  evaluate: (elements: string[]) => {\n    const seen = new Map<string, string>()\n    const duplicates: string[] = []\n    const singles: string[] = []\n    for (const element of elements) {\n      const key = element.toLowerCase().trim()\n      const previous = seen.get(key)\n      if (previous !== undefined) {\n        duplicates.push(`${previous} collides with ${element}`)\n        continue\n      }\n      seen.set(key, element)\n      singles.push(element)\n    }\n    const summary = duplicates.length > 0 ? 'collisions found' : 'all unique'\n    return { duplicates, singles, summary, total: elements.length }\n  },\n})\n\n\nexport const bRule = () => ({\n  description: 'every element carries a stable identifier',\n  evaluate: (elements: string[]) => {\n    const seen = new Map<string, string>()\n    const duplicates: string[] = []\n    const singles: string[] = []\n    for (const element of elements) {\n      const key = element.toLowerCase().trim()\n      const previous = seen.get(key)\n      if (previous !== undefined) {\n        duplicates.push(`${previous} collides with ${element}`)\n        continue\n      }\n      seen.set(key, element)\n      singles.push(element)\n    }\n    const summary = duplicates.length > 0 ? 'collisions found' : 'all unique'\n    return { duplicates, singles, summary, total: elements.length }\n  },\n})\n"
+   },
+   "extra": {
+    "/tmp/eess-nested-vPubit/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "78246f4433e6",
+   "tests": [
+    "a body is never compared with a body nested inside it > reports nothing for a factory returning an object with one method"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/nested",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-nested-VhTfGq/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/nested"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "38f96c3acb35c1e4",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a body is never compared with a body nested inside it > reports nothing for a factory returning an object with one method"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a body is never compared with a body nested inside it > reports nothing for a factory returning an object with one method": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "28f104a7589c",
+   "tests": [
+    "a body is never compared with a body nested inside it > still reports two SEPARATE factories of the same shape"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/nested-control",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-nested-vPubit/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/nested-control"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bc6ab2a0ce8a7a34",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 3, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/nested-control",
+     "severity": "error",
+     "element": "aRule",
+     "file": "/tmp/eess-nested-vPubit/subject.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "aRule (/tmp/eess-nested-vPubit/subject.ts:2) is up to 100% similar to 3 other bodies: evaluate (/tmp/eess-nested-vPubit/subject.ts:4), bRule (/tmp/eess-nested-vPubit/subject.ts:24), evaluate (/tmp/eess-nested-vPubit/subject.ts:26) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "duplicate-cluster::/tmp/eess-nested-vPubit/subject.ts#aRule::/tmp/eess-nested-vPubit/subject.ts#bRule::/tmp/eess-nested-vPubit/subject.ts#evaluate::/tmp/eess-nested-vPubit/subject.ts#evaluate"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a body is never compared with a body nested inside it > still reports two SEPARATE factories of the same shape"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a body is never compared with a body nested inside it > still reports two SEPARATE factories of the same shape": 1
+     }
+    }
+   ]
+  }
+ ]
+}

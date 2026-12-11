@@ -1,0 +1,922 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/mentions-html-link.test.ts",
+ "corpora": {
+  "8ef7f63a85eb2c4f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee <a href=\"./b.md\">bug 0001</a> here.\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7d335691f9e80c93",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "211a357fac206f26": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nbug 0001 then <a href=\"./b.md\">x</a> then bug 0002.\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3c57ab909104eba4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "41e76f7f68a23d5b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee <a href=\"./b.md\">bug 0001 and no end.\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/282767836c4ae68c",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f681a304baf9683a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee <a name=\"x\">bug 0001</a> here.\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b2524234b6fb19a8",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "254932fcb4ce3126": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<a href=\"./b.md\">see [y](./c.md) bug 0001</a>\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/497d033aefc07736",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d6dbda0b76b4bddd": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<a href=\"./b.md\">see <a name=\"x\">bug 0001</a></a>\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c07e869dc97d56ae",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3ae1ffd1659b6a4c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<a href=\"./b.md\">see <a href=\"./c.md\">bug 0001</a></a>\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7fc3f7f3b46959a4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2ee7b6fe08acac96": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<a href=\"./b.md\">[x][r] bug 0001</a>\n\n[r]: ./c.md\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e4445f86d6a5bfda",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a07102e6aae5f9f1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<a href=\"./b.md\">[bug 0001](./c.md)</a>\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c5f09b3730fb3077",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4327c3926891f49f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<a href=\"\">bug 0001</a> and <a href=\"#\">bug 0002</a>\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a8e16918713e64b6",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "0fb70e9f158f",
+   "tests": [
+    "a mention inside an HTML link is judged linked (bug 0601) > a mention in a readable inline <a href> is linked, to the tag’s target"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8ef7f63a85eb2c4f"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "8ef7f63a85eb2c4f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "0f8b40798c61",
+   "tests": [
+    "a mention inside an HTML link is judged linked (bug 0601) > text before and after the <a> is not linked"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "211a357fac206f26"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "211a357fac206f26"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/3c57ab909104eba4/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | bug 0001 then <a href=\"./b.md\">x</a> then bug 0002.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/3c57ab909104eba4/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | bug 0001 then <a href=\"./b.md\">x</a> then bug 0002.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "107518f00692",
+   "tests": [
+    "a mention inside an HTML link is judged linked (bug 0601) > an <a> its block never closes stays md/unread-mention"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "41e76f7f68a23d5b"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "41e76f7f68a23d5b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/282767836c4ae68c/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "a8dccc8c4d0a",
+   "tests": [
+    "a mention inside an HTML link is judged linked (bug 0601) > an <a> with no href is no link: the mention in it is not linked"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f681a304baf9683a"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f681a304baf9683a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/b2524234b6fb19a8/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See <a name=\"x\">bug 0001</a> here.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "47a1e18da5a6",
+   "tests": [
+    "another link inside a held <a> fails closed (bug 0601 review) > a Markdown link inside an <a href>: unread, not linked to the outer href"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "254932fcb4ce3126"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "254932fcb4ce3126"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/497d033aefc07736/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "bad6647ba38f",
+   "tests": [
+    "another link inside a held <a> fails closed (bug 0601 review) > an <a name> inside an <a href>: unread, not linked"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d6dbda0b76b4bddd"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d6dbda0b76b4bddd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/c07e869dc97d56ae/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "f10895d968d9",
+   "tests": [
+    "another link inside a held <a> fails closed (bug 0601 review) > an <a href> inside an <a href>: unread, not linked to the outer one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1ffd1659b6a4c"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1ffd1659b6a4c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/7fc3f7f3b46959a4/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "2e137a4fd2e2",
+   "tests": [
+    "another link inside a held <a> fails closed (bug 0601 review) > a reference-style link inside an <a href>: unread, not linked to the outer href"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2ee7b6fe08acac96"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2ee7b6fe08acac96"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/e4445f86d6a5bfda/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "b5262176a241",
+   "tests": [
+    "another link inside a held <a> fails closed (bug 0601 review) > a mention in a Markdown link inside an <a href> is unread"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a07102e6aae5f9f1"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a07102e6aae5f9f1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/c5f09b3730fb3077/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "82c600a82275",
+   "tests": [
+    "another link inside a held <a> fails closed (bug 0601 review) > an <a> whose href points nowhere (\"\" or #) links nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4327c3926891f49f"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4327c3926891f49f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/a8e16918713e64b6/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | <a href=\"\">bug 0001</a> and <a href=\"#\">bug 0002</a>\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/a8e16918713e64b6/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | <a href=\"\">bug 0001</a> and <a href=\"#\">bug 0002</a>\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

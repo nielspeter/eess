@@ -1,0 +1,677 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "89d1f72e0fa5",
+   "tests": [
+    "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name",
+    "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "app": "**/app/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "app",
+        "services"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name",
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+     ],
+     "executions": 3,
+     "byTest": {
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name": 1,
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "e835d45c64f0",
+   "tests": [
+    "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name",
+    "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "app": "**/app/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name",
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+     ],
+     "executions": 3,
+     "byTest": {
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name": 1,
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "b0eb3004094e",
+   "tests": [
+    "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/services/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "picomatch"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that not (reside in folder matching \"**/services/**\") should not import from \"picomatch\"",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "installed-package.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "installed-package.ts imports \"picomatch\" which matches forbidden [picomatch]",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts::import::<EESS>/node_modules/@types/picomatch/index.d.ts::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a15638ca73be",
+   "tests": [
+    "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/app/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "picomatch"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that not (reside in folder matching \"**/app/**\") should not import from \"picomatch\"",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "installed-package.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "installed-package.ts imports \"picomatch\" which matches forbidden [picomatch]",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts::import::<EESS>/node_modules/@types/picomatch/index.d.ts::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8f3e34e9fa74",
+   "tests": [
+    "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/bare-imports/src"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "picomatch"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ]
+ }
+}

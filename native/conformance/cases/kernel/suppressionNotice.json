@@ -1,0 +1,291 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "suppressionNotice",
+ "module": "diff-disclosure",
+ "cases": [
+  {
+   "key": "1d132b76cc02",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "suppressionNotice > is undefined when nothing was suppressed, so a caller cannot print a blank line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    -1,
+    5,
+    "main"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3c527f9a8899",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > returns undefined when nothing was suppressed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    -1
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "85911174b289",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > drops the file-count clause when changedFiles is a negative sentinel"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    3,
+    -1
+   ],
+   "output": "[eess] Diff-aware mode suppressed 3 findings outside the changed files. Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8debd7233790",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > returns undefined when nothing was suppressed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    0
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "911cb0022c3f",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > names the base branch when given"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    1,
+    2,
+    "main"
+   ],
+   "output": "[eess] Diff-aware mode suppressed 1 finding outside the 2 changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9396ce75bffc",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "suppressionNotice > says the findings are still real, not that they passed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    3,
+    1,
+    "main"
+   ],
+   "output": "[eess] Diff-aware mode suppressed 3 findings outside the 1 changed file (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "976394f25620",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > names the count, singular vs plural"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > is not gated by process-level state — repeatable across calls"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    1
+   ],
+   "output": "[eess] Diff-aware mode suppressed 1 finding outside the changed files. Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "97fc32665399",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > names the count, singular vs plural"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    2
+   ],
+   "output": "[eess] Diff-aware mode suppressed 2 findings outside the changed files. Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9e9a8ab86174",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > names the changed-file scope when given"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    3,
+    5
+   ],
+   "output": "[eess] Diff-aware mode suppressed 3 findings outside the 5 changed files. Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c5f4a6ff0a8d",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "suppressionNotice > is undefined when nothing was suppressed, so a caller cannot print a blank line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    0,
+    5,
+    "main"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d586e19221f4",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "suppressionNotice > drops the branch clause rather than naming a branch it was not given"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    2,
+    1
+   ],
+   "output": "[eess] Diff-aware mode suppressed 2 findings outside the 1 changed file. Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "da99cea75ede",
+   "function": "suppressionNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "suppressionNotice > drops the file count rather than guessing when the filter does not expose one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    2,
+    {
+     "$undefined": true
+    },
+    "main"
+   ],
+   "output": "[eess] Diff-aware mode suppressed 2 findings outside the changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

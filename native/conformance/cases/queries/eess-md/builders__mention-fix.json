@@ -1,0 +1,567 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/mention-fix.test.ts",
+ "corpora": {
+  "825cf8b2895422e5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: a\n",
+      "bugs/0002-b.md": "# Bug 0002: b\n",
+      "notes.md": "# Notes\n\nbug 0001\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/cb889e2781c21ca4",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/0002-b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "1ff6499b0457",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mention-fix.test.ts",
+     "test": "beLinked({ fix }): foreign, the text read around a mention > a missing records, key or target, a missing foreign (an untyped object), a non-RegExp one and an empty-matching one each throw ArchConfigError at build"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "825cf8b2895422e5"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: beLinked: the fix's records must be a selection, { elements, label, identify }, of the records a mention names",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "825cf8b2895422e5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ea422603990a",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mention-fix.test.ts",
+     "test": "beLinked({ fix }): foreign, the text read around a mention > a missing records, key or target, a missing foreign (an untyped object), a non-RegExp one and an empty-matching one each throw ArchConfigError at build"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "825cf8b2895422e5"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "foreign": {
+           "regex": "(?!)",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: beLinked: the fix's key must hold two functions, mention and record, that key a mention and a record alike",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "825cf8b2895422e5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "0372fd7a3536",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mention-fix.test.ts",
+     "test": "beLinked({ fix }): foreign, the text read around a mention > a missing records, key or target, a missing foreign (an untyped object), a non-RegExp one and an empty-matching one each throw ArchConfigError at build"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "825cf8b2895422e5"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "records": {
+          "opaque": "object with functions",
+          "members": [
+           "identify"
+          ],
+          "data": {
+           "elements": [
+            {
+             "key": "bug:0001",
+             "target": "bugs/0001-a.md"
+            },
+            {
+             "key": "bug:0002",
+             "target": "bugs/0002-b.md"
+            }
+           ],
+           "label": "bugs"
+          },
+          "sources": {
+           "identify": "(r) => ({ name: r.key })"
+          }
+         },
+         "key": {
+          "opaque": "object with functions",
+          "members": [
+           "mention",
+           "record"
+          ],
+          "data": {},
+          "sources": {
+           "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+           "record": "(r) => r.key"
+          }
+         },
+         "foreign": {
+          "regex": "(?!)",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: beLinked: the fix's target must be a function giving a record's path or URL",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "825cf8b2895422e5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "22098ad9cb61",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mention-fix.test.ts",
+     "test": "beLinked({ fix }): foreign, the text read around a mention > a missing records, key or target, a missing foreign (an untyped object), a non-RegExp one and an empty-matching one each throw ArchConfigError at build"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "825cf8b2895422e5"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [
+             {
+              "key": "bug:0001",
+              "target": "bugs/0001-a.md"
+             },
+             {
+              "key": "bug:0002",
+              "target": "bugs/0002-b.md"
+             }
+            ],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: beLinked: the fix's foreign must be a RegExp naming how this corpus names another project; got nothing. A corpus that names no other project passes /(?!)/, which matches nothing.",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "825cf8b2895422e5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "9aced1e24725",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mention-fix.test.ts",
+     "test": "beLinked({ fix }): foreign, the text read around a mention > a missing records, key or target, a missing foreign (an untyped object), a non-RegExp one and an empty-matching one each throw ArchConfigError at build"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "825cf8b2895422e5"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": "upstream"
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: beLinked: the fix's foreign must be a RegExp naming how this corpus names another project; got string. A corpus that names no other project passes /(?!)/, which matches nothing.",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "825cf8b2895422e5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f97d4e5eaabb",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mention-fix.test.ts",
+     "test": "beLinked({ fix }): foreign, the text read around a mention > a missing records, key or target, a missing foreign (an untyped object), a non-RegExp one and an empty-matching one each throw ArchConfigError at build"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "825cf8b2895422e5"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug)s?\\s+(?<n>\\d{3,4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": [
+       {
+        "fix": {
+         "opaque": "object with functions",
+         "members": [
+          "target"
+         ],
+         "data": {
+          "records": {
+           "opaque": "object with functions",
+           "members": [
+            "identify"
+           ],
+           "data": {
+            "elements": [],
+            "label": "bugs"
+           },
+           "sources": {
+            "identify": "(r) => ({ name: r.key })"
+           }
+          },
+          "key": {
+           "opaque": "object with functions",
+           "members": [
+            "mention",
+            "record"
+           ],
+           "data": {},
+           "sources": {
+            "mention": "(m) => m.groups[\"n\"] === undefined ? undefined : `bug:${m.groups[\"n\"]}`",
+            "record": "(r) => r.key"
+           }
+          },
+          "foreign": {
+           "regex": "x*",
+           "flags": ""
+          }
+         },
+         "sources": {
+          "target": "(r) => r.target"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: beLinked: the fix's foreign /x*/ matches the empty string, so it would refuse every fix. Write a pattern that needs at least one character.",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "825cf8b2895422e5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

@@ -1,0 +1,236 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "cac6195c233b",
+   "function": "isDescribable",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+     "test": "the message is honest in both configurations > TRIPWIRE: no string claims entry-point enforcement the rule does not do"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess",
+   "module": "core:rule-description",
+   "args": [
+    {
+     "opaque": "a SliceRuleBuilder built outside the recorder"
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "a SliceRuleBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "2d8b5a271306",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+     "test": "the message is honest in both configurations > TRIPWIRE: no string claims entry-point enforcement the rule does not do"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "SliceRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "preset/boundaries/no-cycles",
+    "id": "preset/boundaries/no-cycles",
+    "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+    "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT create an import cycle between boundaries"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "SliceRuleBuilder"
+   ]
+  },
+  {
+   "key": "9aef2b4bb3c0",
+   "function": "isDescribable",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+     "test": "the message is honest in both configurations > TRIPWIRE: no string claims entry-point enforcement the rule does not do"
+    }
+   ],
+   "calls": 4,
+   "from": "@nielspeter/eess",
+   "module": "core:rule-description",
+   "args": [
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "a ModuleRuleBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "68f03b0f0de6",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+     "test": "the message is honest in both configurations > TRIPWIRE: no string claims entry-point enforcement the rule does not do"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "ModuleRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**\", \"**/src/shared/**\"",
+    "id": "preset/boundaries/no-cross-boundary",
+    "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+    "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**), or remove the dependency on the other boundary.",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT import a file outside this boundary or its shared modules"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "ModuleRuleBuilder"
+   ]
+  },
+  {
+   "key": "d5ef89e6dcbd",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+     "test": "the message is honest in both configurations > TRIPWIRE: no string claims entry-point enforcement the rule does not do"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "ModuleRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\", \"**/src/shared/**\"",
+    "id": "preset/boundaries/no-cross-boundary",
+    "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+    "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared/**), or remove the dependency on the other boundary.",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT import a file outside this boundary or its shared modules"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "ModuleRuleBuilder"
+   ]
+  },
+  {
+   "key": "d4575db7814a",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+     "test": "the message is honest in both configurations > TRIPWIRE: no string claims entry-point enforcement the rule does not do"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "ModuleRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in file matching \"**/src/shared/**\" or reside in folder matching \"**/src/shared/**\" should not import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/**\"",
+    "id": "preset/boundaries/shared-isolation",
+    "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+    "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT import a boundary from shared code — invert the dependency"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "ModuleRuleBuilder"
+   ]
+  },
+  {
+   "key": "666515adb737",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries-folder-level.test.ts",
+     "test": "the message is honest in both configurations > TRIPWIRE: no string claims entry-point enforcement the rule does not do"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "ModuleRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in file matching \"**/src/shared/**\" or reside in folder matching \"**/src/shared/**\" should not import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/reporting/**\"",
+    "id": "preset/boundaries/shared-isolation",
+    "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+    "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT import a boundary from shared code — invert the dependency"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "ModuleRuleBuilder"
+   ]
+  }
+ ]
+}

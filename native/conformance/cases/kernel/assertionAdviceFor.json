@@ -1,0 +1,108 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "assertionAdviceFor",
+ "module": "assertion-advice",
+ "cases": [
+  {
+   "key": "39782f7b72a1",
+   "function": "assertionAdviceFor",
+   "module": "assertion-advice",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "assertionAdviceFor > says what an assertion-less rule lacks, by its state"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "reachedShould": true,
+     "misplaced": [
+      "a",
+      "b"
+     ],
+     "conditionCount": 2
+    }
+   ],
+   "output": "This rule's \"a\", \"b\" are predicates, which filter subjects rather than asserting anything about them, and they come after .should() — so them narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move them before .should(), where the filtering is explicit.",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e222b0984f83",
+   "function": "assertionAdviceFor",
+   "module": "assertion-advice",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "assertionAdviceFor > says what an assertion-less rule lacks, by its state"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "reachedShould": true,
+     "misplaced": [
+      "that are exported"
+     ],
+     "conditionCount": 0
+    }
+   ],
+   "output": "This rule asserts nothing: \"that are exported\" is a predicate, which filters subjects rather than asserting anything about them. Move it before .should(), then add a condition.",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f2e7aa358f7c",
+   "function": "assertionAdviceFor",
+   "module": "assertion-advice",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "assertionAdviceFor > says what an assertion-less rule lacks, by its state"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "reachedShould": true,
+     "misplaced": [],
+     "conditionCount": 0
+    }
+   ],
+   "output": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert.",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fbf2a00eece2",
+   "function": "assertionAdviceFor",
+   "module": "assertion-advice",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "assertionAdviceFor > says what an assertion-less rule lacks, by its state"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "reachedShould": false,
+     "misplaced": [],
+     "conditionCount": 0
+    }
+   ],
+   "output": "This rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule.",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

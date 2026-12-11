@@ -1,0 +1,821 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rules/ledger-two-states.test.ts",
+ "corpora": {
+  "1011f88f7c1d16b0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**State:** Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/54700a4dbba4121c",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8673e7407f851e72": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Done\n**State:** Draft\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f4879d3d80d102b7",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "eed7eb92a4192868": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**State:** Draft\n**State:** Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8664927e519d956b",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6aca28f86efb9d26": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Done\n**State:** Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/cdc573f77185aca9",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4386f0ecf7f81832": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** done\n**State:** Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a07e56badc30a7f9",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f262d2c1d3b7929b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/completed/0009-x.md": "# Plan 9\n\n**State:** Won't-do\n**State:** Won’t-do\n\n- [x] done\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4d9ceafeeba3015d",
+   "documents": [
+    {
+     "relPath": "work/plans/completed/0009-x.md",
+     "frozen": true
+    }
+   ]
+  },
+  "9f5c1151bf71b76f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**State:** Shipped\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f49e1d3ab3e782f9",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a5571070c3fbd11b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**Status:** Draft\n\n## Status: Done\n\n- [ ] a box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ce5cc5dffefe423f",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "942ac04cc6c3c0a8": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n\n## Problem\n\nState: kept in Redis\n\n- [ ] a box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f507ea1c0592377b",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6ef1b5413230bb4c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n\n## Problem\n\nThe state is kept in Redis\n\n- [ ] a box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ffb17ba06c8ef16e",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7255fd9bb0c032b9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e55fe4762c32a853",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "ca5315e9a883",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > Draft then Done: the record says it is done too, so it is reported"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "1011f88f7c1d16b0"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1011f88f7c1d16b0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/54700a4dbba4121c/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Draft', line 4 'Done'); keep one. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by its first state passes whatever its second one says",
+     "suggestion": "Keep the one state the record means, and delete or correct the others.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "497c2f8848aa",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > Done then Draft: reported the same way; the box check still reads the first line"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "8673e7407f851e72"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8673e7407f851e72"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/f4879d3d80d102b7/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Done', line 4 'Draft'); keep one. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by its first state passes whatever its second one says",
+     "suggestion": "Keep the one state the record means, and delete or correct the others.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/f4879d3d80d102b7/work/plans/0009-x.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "a173c651c2a5",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > three lines name each, at the first that disagrees"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "eed7eb92a4192868"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "eed7eb92a4192868"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/8664927e519d956b/work/plans/0009-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "State is given 3 times (line 3 'Draft', line 4 'Draft', line 5 'Done'); keep one. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by its first state passes whatever its second one says",
+     "suggestion": "Keep the one state the record means, and delete or correct the others.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "de46fb206641",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > Done twice agrees, so it reads as Done, as before"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "6aca28f86efb9d26"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6aca28f86efb9d26"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/cdc573f77185aca9/work/plans/0009-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/cdc573f77185aca9/work/plans/0009-x.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "a711a1f2bc3c",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > a case or apostrophe variant agrees: done and Done, Won’t-do and Won't-do"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "4386f0ecf7f81832"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4386f0ecf7f81832"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/a07e56badc30a7f9/work/plans/0009-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/a07e56badc30a7f9/work/plans/0009-x.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "bc842e9fbe88",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > a case or apostrophe variant agrees: done and Done, Won’t-do and Won't-do"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "f262d2c1d3b7929b"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f262d2c1d3b7929b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "dfe508ae5409",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > a second line outside the vocabulary is a disagreement, not an unknown state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "9f5c1151bf71b76f"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9f5c1151bf71b76f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/f49e1d3ab3e782f9/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Draft', line 4 'Shipped'); keep one. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by its first state passes whatever its second one says",
+     "suggestion": "If line 4 is not this record's state, reword it so it does not open with `State:`; otherwise keep the one state the record means.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "f0175589d064",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > a heading-form state is compared too, under the caller's label"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "a5571070c3fbd11b"
+       },
+       {
+        "report": "return",
+        "label": "Status"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a5571070c3fbd11b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/ce5cc5dffefe423f/work/plans/0009-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "Status is given twice (line 3 'Draft', line 5 'Done'); keep one. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by its first state passes whatever its second one says",
+     "suggestion": "Keep the one state the record means, and delete or correct the others.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "44c2ed9fabb1",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > a prose line opening with the label is named in the remedy, and rewording it clears it"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "942ac04cc6c3c0a8"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "942ac04cc6c3c0a8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/f507ea1c0592377b/work/plans/0009-x.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "State is given twice (line 3 'Draft', line 7 'kept in Redis'); keep one. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by its first state passes whatever its second one says",
+     "suggestion": "If line 7 is not this record's state, reword it so it does not open with `State:`; otherwise keep the one state the record means.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "0db95cbc1df2",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > a prose line opening with the label is named in the remedy, and rewording it clears it"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "6ef1b5413230bb4c"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6ef1b5413230bb4c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "bceaf7aef15d",
+   "tests": [
+    "two states that disagree are a finding, never the first of them (bug 0623) > control: one Draft and an open box is not a finding"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "7255fd9bb0c032b9"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7255fd9bb0c032b9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  }
+ ]
+}

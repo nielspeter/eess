@@ -1,0 +1,124 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "globNode",
+ "module": "glob-site",
+ "cases": [
+  {
+   "key": "017fbb91ca78",
+   "function": "globNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator-soundness.test.ts",
+     "test": "glob tree evaluator — exhaustive soundness > never reports a fault for an expression that can select something"
+    },
+    {
+     "file": "packages/ts/tests/core/glob-evaluator-soundness.test.ts",
+     "test": "glob tree evaluator — exhaustive soundness > reports a fault for every expression that provably selects nothing"
+    },
+    {
+     "file": "packages/ts/tests/core/glob-evaluator-soundness.test.ts",
+     "test": "glob tree evaluator — exhaustive soundness > the four shapes that broke earlier revisions"
+    }
+   ],
+   "calls": 11487,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/nothing-here.ts",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test(**/nothing-here.ts)"
+    }
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "glob": "**/nothing-here.ts",
+      "kind": "file-path",
+      "position": "selector",
+      "origin": "test(**/nothing-here.ts)"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "338c2868597d",
+   "function": "globNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator-soundness.test.ts",
+     "test": "glob tree evaluator — exhaustive soundness > never reports a fault for an expression that can select something"
+    },
+    {
+     "file": "packages/ts/tests/core/glob-evaluator-soundness.test.ts",
+     "test": "glob tree evaluator — exhaustive soundness > reports a fault for every expression that provably selects nothing"
+    },
+    {
+     "file": "packages/ts/tests/core/glob-evaluator-soundness.test.ts",
+     "test": "glob tree evaluator — exhaustive soundness > the four shapes that broke earlier revisions"
+    }
+   ],
+   "calls": 8924,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/live.ts",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test(**/live.ts)"
+    }
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "glob": "**/live.ts",
+      "kind": "file-path",
+      "position": "selector",
+      "origin": "test(**/live.ts)"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3a2d89525f8e",
+   "function": "globNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "globNode > wraps a single leaf as a one-element any tree"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "glob": "x",
+     "kind": "file-path"
+    }
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "glob": "x",
+      "kind": "file-path"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/code-block-parse.test.ts",
+ "corpora": {
+  "cc00afad58fe7e75": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "valid/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/code-block-parse"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+   "documents": [
+    {
+     "relPath": "valid/a.md",
+     "frozen": false,
+     "sha1": "fc262a9090e66a975057bd6f9d4018f265a0798e"
+    },
+    {
+     "relPath": "valid/b.md",
+     "frozen": false,
+     "sha1": "173878a6b8e5d9f174c0bcf7ea39723949a2dd80"
+    }
+   ],
+   "fileIndexSize": 6
+  }
+ },
+ "cases": [
+  {
+   "key": "de236c354a40",
+   "function": "parseCodeBlocks",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses a canary list whose read throws, naming the parser"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "parseCodeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cc00afad58fe7e75"
+       },
+       {
+        "opaque": "unreadable"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: parseCodeBlocks: the canaries of stub@1.0.0 could not be read: length exploded",
+   "notData": [
+    "object with functions",
+    "unreadable"
+   ],
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

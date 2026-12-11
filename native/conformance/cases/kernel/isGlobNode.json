@@ -1,0 +1,310 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "isGlobNode",
+ "module": "glob-site",
+ "cases": [
+  {
+   "key": "0fa6efb2641f",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > declares a set, not a single glob, for the variadic family"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/vendor/**",
+     "kind": "import-target",
+     "base": {
+      "$undefined": true
+     }
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2465b72766bf",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > populates globs on every condition that takes one, with the right kind"
+    },
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > does not hand a path-universe kind to the import family, or withhold one from onlyBeImportedVia"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/legacy/**",
+     "kind": "file-path",
+     "base": {
+      "$undefined": true
+     }
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3109550d7565",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > populates globs on every condition that takes one, with the right kind"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/legacy/**",
+     "kind": "parent-dir",
+     "base": "absolute"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3250796b6f9a",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "negateGlobs > inverts op AND flips polarity at every site"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "glob": "a",
+     "kind": "file-path",
+     "base": {
+      "$undefined": true
+     },
+     "position": "selector",
+     "origin": "x",
+     "polarity": "negative"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3a7d49ae15d5",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > populates globs on every condition that takes one, with the right kind"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/legacy/**",
+     "kind": "file-path",
+     "base": "absolute"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41ef6a31abdb",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "isGlobNode / isOpaqueGlob > narrows a tree node vs a leaf vs opaque"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "glob": "x",
+     "kind": "file-path"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "69cdd8122ead",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "stampGlobs > recurses into nested trees"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "a",
+       "kind": "file-path",
+       "position": "discovery",
+       "origin": "x"
+      }
+     ]
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9144ac56a136",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "negateGlobs > recurses into nested trees, inverting every level"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "op": "all",
+     "children": [
+      {
+       "glob": "a",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "x",
+       "polarity": "negative"
+      }
+     ]
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9835ec2eac66",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "isGlobNode / isOpaqueGlob > narrows a tree node vs a leaf vs opaque"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "op": "any",
+     "children": []
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9e19d51a94a3",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > populates globs on every condition that takes one, with the right kind"
+    },
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > declares a set, not a single glob, for the variadic family"
+    },
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > does not hand a path-universe kind to the import family, or withhold one from onlyBeImportedVia"
+    }
+   ],
+   "calls": 9,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/legacy/**",
+     "kind": "import-target",
+     "base": {
+      "$undefined": true
+     }
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e46777cbfea2",
+   "function": "isGlobNode",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "negateGlobs > double negation restores the original op and polarity"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "glob": "a",
+     "kind": "file-path",
+     "base": {
+      "$undefined": true
+     },
+     "position": "selector",
+     "origin": "x",
+     "polarity": "positive"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

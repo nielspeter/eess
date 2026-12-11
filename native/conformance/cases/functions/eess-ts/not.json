@@ -1,0 +1,216 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "not",
+ "modules": [
+  "core/combinators"
+ ],
+ "cases": [
+  {
+   "key": "20bf2e2a4521",
+   "function": "not",
+   "module": "core/combinators",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > not() > inverts a matcher"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "isString",
+      "module": "ts:helpers/type-matchers",
+      "input": []
+     }
+    }
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": false,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "58274235dc72",
+   "function": "not",
+   "module": "core/combinators",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > not() > passes when inner matcher fails"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "isString",
+      "module": "ts:helpers/type-matchers",
+      "input": []
+     }
+    }
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": true,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "7048726ddb39",
+   "function": "not",
+   "module": "core/combinators",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > not() inverts op as well as polarity"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "and",
+      "module": "ts:core/combinators",
+      "input": [
+       {
+        "$made": {
+         "function": "resideInFolder",
+         "module": "ts:predicates/identity",
+         "input": [
+          "**/a/**"
+         ]
+        }
+       },
+       {
+        "$made": {
+         "function": "resideInFolder",
+         "module": "ts:predicates/identity",
+         "input": [
+          "**/b/**"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "not (reside in folder matching \"**/a/**\" and reside in folder matching \"**/b/**\")",
+     "test": {
+      "$fn": true
+     },
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "op": "all",
+        "children": [
+         {
+          "glob": "**/a/**",
+          "kind": "parent-dir",
+          "base": "absolute",
+          "polarity": "negative"
+         }
+        ]
+       },
+       {
+        "op": "all",
+        "children": [
+         {
+          "glob": "**/b/**",
+          "kind": "parent-dir",
+          "base": "absolute",
+          "polarity": "negative"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9f654cf4e5e6",
+   "function": "not",
+   "module": "core/combinators",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/identity.test.ts",
+     "test": "Predicate interface & combinators > not() — description wraps with \"not (...)\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "description": "are exported",
+     "test": {
+      "$notData": "function",
+      "source": "() => true"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "not (are exported)",
+     "test": {
+      "$fn": true
+     },
+     "globs": {
+      "$undefined": true
+     }
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

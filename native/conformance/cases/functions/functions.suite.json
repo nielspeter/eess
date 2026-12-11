@@ -1,0 +1,1939 @@
+{
+ "schema": "eess-function-cases/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "suites": {
+  "packages/ts/tests": {
+   "tests": 3984,
+   "testsAssigned": 405,
+   "testsRecorded": 374,
+   "calls": 7900,
+   "callsInOtherTests": 15940,
+   "callsOutsideATest": 165,
+   "callsLeftToTheElementRecorder": 86,
+   "testsAssignedWithoutACall": 31
+  },
+  "packages/md/tests": {
+   "tests": 1326,
+   "testsAssigned": 220,
+   "testsRecorded": 215,
+   "calls": 582,
+   "callsInOtherTests": 1394,
+   "callsOutsideATest": 57,
+   "callsLeftToTheQueryRecorder": 68,
+   "testsAssignedWithoutACall": 5
+  },
+  "packages/mermaid/tests": {
+   "tests": 173,
+   "testsAssigned": 111,
+   "testsRecorded": 110,
+   "calls": 313,
+   "callsInOtherTests": 45,
+   "callsOutsideATest": 3,
+   "testsAssignedWithoutACall": 1
+  },
+  "packages/crossvalidate/tests": {
+   "tests": 170,
+   "testsAssigned": 78,
+   "testsRecorded": 75,
+   "calls": 173,
+   "callsInOtherTests": 347,
+   "callsOutsideATest": 40,
+   "testsAssignedWithoutACall": 3
+  },
+  "packages/gherkin/tests": {
+   "tests": 16,
+   "testsAssigned": 5,
+   "testsRecorded": 5,
+   "calls": 5,
+   "callsInOtherTests": 0,
+   "callsOutsideATest": 0,
+   "testsAssignedWithoutACall": 0
+  }
+ },
+ "packages": {
+  "eess-crossvalidate": {
+   "functions": 11,
+   "cases": 93,
+   "perFunction": {
+    "adrCitationStats": {
+     "modules": [
+      "md-ts"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "citedItTitles": {
+     "modules": [
+      "it-title"
+     ],
+     "cases": 8,
+     "calls": 8,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "embeddedDiagramStats": {
+     "modules": [
+      "md-mermaid"
+     ],
+     "cases": 10,
+     "calls": 10,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "embeddedDiagramsMatchCode": {
+     "modules": [
+      "md-mermaid"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "files": {
+     "modules": [
+      "files"
+     ],
+     "cases": 9,
+     "calls": 9,
+     "notData": 9,
+     "stateful": 0,
+     "readsDisk": 9,
+     "writesDisk": 0
+    },
+    "itOrTestTitleOf": {
+     "modules": [
+      "it-title"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "itTitleOf": {
+     "modules": [
+      "it-title"
+     ],
+     "cases": 13,
+     "calls": 14,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "scenarioCitationStats": {
+     "modules": [
+      "md-gherkin"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "scenarioCitationsResolve": {
+     "modules": [
+      "md-gherkin"
+     ],
+     "cases": 18,
+     "calls": 18,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "tableErAgree": {
+     "modules": [
+      "md-mermaid-er"
+     ],
+     "cases": 18,
+     "calls": 18,
+     "notData": 18,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "tableErStats": {
+     "modules": [
+      "md-mermaid-er"
+     ],
+     "cases": 9,
+     "calls": 9,
+     "notData": 9,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    }
+   }
+  },
+  "eess-gherkin": {
+   "functions": 1,
+   "cases": 13,
+   "perFunction": {
+    "features": {
+     "modules": [
+      "load"
+     ],
+     "cases": 13,
+     "calls": 25,
+     "notData": 13,
+     "stateful": 0,
+     "readsDisk": 13,
+     "writesDisk": 0
+    }
+   }
+  },
+  "eess-md": {
+   "functions": 29,
+   "cases": 535,
+   "perFunction": {
+    "attributeOf": {
+     "modules": [
+      "model/html-attributes"
+     ],
+     "cases": 23,
+     "calls": 23,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "citedPaths": {
+     "modules": [
+      "model/code-path"
+     ],
+     "cases": 3,
+     "calls": 6,
+     "notData": 3,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "cleanValue": {
+     "modules": [
+      "model/fields"
+     ],
+     "cases": 10,
+     "calls": 10,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "codeBlocks": {
+     "modules": [
+      "builders/code-blocks"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 1,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "collectMentions": {
+     "modules": [
+      "model/mentions"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "collectTaskItems": {
+     "modules": [
+      "model/task-items"
+     ],
+     "cases": 6,
+     "calls": 6,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "corpus": {
+     "modules": [
+      "corpus"
+     ],
+     "cases": 115,
+     "calls": 177,
+     "notData": 99,
+     "stateful": 0,
+     "readsDisk": 115,
+     "writesDisk": 0
+    },
+    "corpusFromText": {
+     "modules": [
+      "corpus"
+     ],
+     "cases": 46,
+     "calls": 57,
+     "notData": 23,
+     "stateful": 0,
+     "readsDisk": 26,
+     "writesDisk": 0
+    },
+    "createParseMemo": {
+     "modules": [
+      "model/parse-memo"
+     ],
+     "cases": 7,
+     "calls": 11,
+     "notData": 7,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "decodeReferences": {
+     "modules": [
+      "model/html-attributes"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "findState": {
+     "modules": [
+      "rules/ledger"
+     ],
+     "cases": 7,
+     "calls": 7,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "inDocuments": {
+     "modules": [
+      "predicates/in-documents"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 1,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "inlineKind": {
+     "modules": [
+      "model/html-attributes"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "inlineTagStarts": {
+     "modules": [
+      "model/html-attributes"
+     ],
+     "cases": 29,
+     "calls": 29,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isLinkStart": {
+     "modules": [
+      "model/html-attributes"
+     ],
+     "cases": 51,
+     "calls": 52,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isOnlyComment": {
+     "modules": [
+      "model/html-attributes"
+     ],
+     "cases": 9,
+     "calls": 9,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "longestOf": {
+     "modules": [
+      "model/fields"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 2,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "parseCodeBlocks": {
+     "modules": [
+      "model/code-block-parse"
+     ],
+     "cases": 20,
+     "calls": 21,
+     "notData": 20,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "parseMemoNotice": {
+     "modules": [
+      "model/prose"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 2,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "parseMemoStats": {
+     "modules": [
+      "model/prose"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "parseUncached": {
+     "modules": [
+      "model/prose"
+     ],
+     "cases": 78,
+     "calls": 79,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "presentExternalRoots": {
+     "modules": [
+      "conditions/pointer-resolve"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 1,
+     "writesDisk": 0
+    },
+    "proseText": {
+     "modules": [
+      "model/prose"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "readHtmlNode": {
+     "modules": [
+      "model/html-attributes"
+     ],
+     "cases": 70,
+     "calls": 70,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "reserveParseMemo": {
+     "modules": [
+      "model/prose"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "resolveFieldValue": {
+     "modules": [
+      "model/field-verdict"
+     ],
+     "cases": 36,
+     "calls": 56,
+     "notData": 2,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "tokenizeHtml": {
+     "modules": [
+      "model/html-attributes"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "untilDelimiter": {
+     "modules": [
+      "model/fields"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 1,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "vocabulary": {
+     "modules": [
+      "builders/vocabulary"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 3,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    }
+   }
+  },
+  "eess-mermaid": {
+   "functions": 15,
+   "cases": 230,
+   "perFunction": {
+    "collectEntities": {
+     "modules": [
+      "models/er-entity"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "collectErRelationships": {
+     "modules": [
+      "models/er-entity"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "createMermaidParser": {
+     "modules": [
+      "mermaid-js/create-mermaid-parser"
+     ],
+     "cases": 9,
+     "calls": 11,
+     "notData": 9,
+     "stateful": 0,
+     "readsDisk": 9,
+     "writesDisk": 0
+    },
+    "diagramKind": {
+     "modules": [
+      "parser/diagram-kind"
+     ],
+     "cases": 28,
+     "calls": 28,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "diagramPreamble": {
+     "modules": [
+      "parser/diagram-kind"
+     ],
+     "cases": 48,
+     "calls": 55,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "findDirective": {
+     "modules": [
+      "parser/parse-directives"
+     ],
+     "cases": 4,
+     "calls": 4,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "frontmatterYaml": {
+     "modules": [
+      "parser/mermaid-line-map"
+     ],
+     "cases": 4,
+     "calls": 4,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "hasTrailingComment": {
+     "modules": [
+      "parser/mermaid-line-map"
+     ],
+     "cases": 32,
+     "calls": 35,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "mermaidLineMap": {
+     "modules": [
+      "parser/mermaid-line-map"
+     ],
+     "cases": 32,
+     "calls": 83,
+     "notData": 32,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "mermaidParser": {
+     "modules": [
+      "mermaid-js/mermaid-parser"
+     ],
+     "cases": 1,
+     "calls": 13,
+     "notData": 1,
+     "stateful": 0,
+     "readsDisk": 1,
+     "writesDisk": 0
+    },
+    "notExist": {
+     "modules": [
+      "conditions/class"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 1,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "parseClassDiagram": {
+     "modules": [
+      "parser/parse-class-diagram"
+     ],
+     "cases": 48,
+     "calls": 55,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "parseDirectives": {
+     "modules": [
+      "parser/parse-directives"
+     ],
+     "cases": 7,
+     "calls": 7,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "parseErDiagram": {
+     "modules": [
+      "parser/parse-er-diagram"
+     ],
+     "cases": 5,
+     "calls": 6,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "validateReferences": {
+     "modules": [
+      "parser/validate-diagram"
+     ],
+     "cases": 5,
+     "calls": 5,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    }
+   }
+  },
+  "eess-ts": {
+   "functions": 112,
+   "cases": 1558,
+   "perFunction": {
+    "access": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 2,
+     "calls": 4,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "allDescendants": {
+     "modules": [
+      "core/descendant-cache"
+     ],
+     "cases": 3,
+     "calls": 18,
+     "notData": 3,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "anchorIndex": {
+     "modules": [
+      "smells/duplicate-report"
+     ],
+     "cases": 5,
+     "calls": 5,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "and": {
+     "modules": [
+      "core/combinators"
+     ],
+     "cases": 2,
+     "calls": 3,
+     "notData": 1,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "anyCase": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 12,
+     "calls": 14,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "applyFilters": {
+     "modules": [
+      "core/execute-rule"
+     ],
+     "cases": 36,
+     "calls": 36,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 19,
+     "writesDisk": 0
+    },
+    "areAsync": {
+     "modules": [
+      "predicates/function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "areHtmlElements": {
+     "modules": [
+      "predicates/jsx"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "areNotAsync": {
+     "modules": [
+      "predicates/function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "arePrivate": {
+     "modules": [
+      "predicates/function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "areProtected": {
+     "modules": [
+      "predicates/function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "arePublic": {
+     "modules": [
+      "predicates/function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "arrayOf": {
+     "modules": [
+      "helpers/type-matchers"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "attributeToRuleFile": {
+     "modules": [
+      "cli/rule-file-findings"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "beAsync": {
+     "modules": [
+      "conditions/function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "beExported": {
+     "modules": [
+      "conditions/function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "byArg": {
+     "modules": [
+      "builders/correspondence-builder"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "byName": {
+     "modules": [
+      "builders/correspondence-builder"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "byPropertyNames": {
+     "modules": [
+      "builders/correspondence-builder"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "call": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 4,
+     "calls": 12,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "candidatesFor": {
+     "modules": [
+      "core/import-candidates"
+     ],
+     "cases": 350,
+     "calls": 3264,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "checkAll": {
+     "modules": [
+      "core/check-all"
+     ],
+     "cases": 11,
+     "calls": 12,
+     "notData": 10,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "classContain": {
+     "modules": [
+      "conditions/body-analysis"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "classUseInsteadOf": {
+     "modules": [
+      "conditions/body-analysis"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "comment": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "computeSimilarity": {
+     "modules": [
+      "smells/fingerprint"
+     ],
+     "cases": 6,
+     "calls": 6,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "contradictsAbsence": {
+     "modules": [
+      "core/disk-set"
+     ],
+     "cases": 4,
+     "calls": 8,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "cyclomaticComplexity": {
+     "modules": [
+      "helpers/complexity"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "defineConfig": {
+     "modules": [
+      "cli/config"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "definePattern": {
+     "modules": [
+      "helpers/pattern"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "dependOn": {
+     "modules": [
+      "conditions/dependency"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "descendantsOfKind": {
+     "modules": [
+      "core/descendant-cache"
+     ],
+     "cases": 3,
+     "calls": 30,
+     "notData": 3,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "diagnose": {
+     "modules": [
+      "core/diagnose"
+     ],
+     "cases": 5,
+     "calls": 5,
+     "notData": 5,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "diagnoseGlob": {
+     "modules": [
+      "core/glob-diagnosis"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "diskSet": {
+     "modules": [
+      "core/disk-set"
+     ],
+     "cases": 7,
+     "calls": 11,
+     "notData": 7,
+     "stateful": 0,
+     "readsDisk": 2,
+     "writesDisk": 0
+    },
+    "edgesOf": {
+     "modules": [
+      "core/module-edges"
+     ],
+     "cases": 592,
+     "calls": 806,
+     "notData": 592,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "exactly": {
+     "modules": [
+      "helpers/type-matchers"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "expression": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 5,
+     "calls": 8,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "extend": {
+     "modules": [
+      "predicates/class"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "failureOrViolations": {
+     "modules": [
+      "cli/rule-file-findings"
+     ],
+     "cases": 2,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "fromCallExpression": {
+     "modules": [
+      "models/arch-call"
+     ],
+     "cases": 1,
+     "calls": 2,
+     "notData": 1,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "functionContain": {
+     "modules": [
+      "conditions/body-analysis-function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "functionNotContain": {
+     "modules": [
+      "conditions/body-analysis-function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "functionUseInsteadOf": {
+     "modules": [
+      "conditions/body-analysis-function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "generateBaseline": {
+     "modules": [
+      "helpers/baseline"
+     ],
+     "cases": 5,
+     "calls": 5,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 5,
+     "writesDisk": 5
+    },
+    "globSitesOf": {
+     "modules": [
+      "core/glob-evaluator"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "hashViolation": {
+     "modules": [
+      "helpers/baseline"
+     ],
+     "cases": 9,
+     "calls": 12,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "haveArgumentWithProperty": {
+     "modules": [
+      "conditions/call"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "haveAttribute": {
+     "modules": [
+      "conditions/jsx"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "haveNameMatching": {
+     "modules": [
+      "conditions/function"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "haveParameterCount": {
+     "modules": [
+      "predicates/function"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "havePropertyNamed": {
+     "modules": [
+      "conditions/members"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "identifyMatches": {
+     "modules": [
+      "conditions/match-identity"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "importCandidates": {
+     "modules": [
+      "core/import-candidates"
+     ],
+     "cases": 227,
+     "calls": 3261,
+     "notData": 227,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "importFrom": {
+     "modules": [
+      "predicates/module"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isBoolean": {
+     "modules": [
+      "helpers/type-matchers"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isDeadGlobTree": {
+     "modules": [
+      "core/glob-evaluator"
+     ],
+     "cases": 10,
+     "calls": 10,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isDeadSite": {
+     "modules": [
+      "core/glob-evaluator"
+     ],
+     "cases": 6,
+     "calls": 6,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isGraphQLAvailable": {
+     "modules": [
+      "graphql/schema-loader"
+     ],
+     "cases": 3,
+     "calls": 5,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 2,
+     "writesDisk": 0
+    },
+    "isNumber": {
+     "modules": [
+      "helpers/type-matchers"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isProjectRelative": {
+     "modules": [
+      "core/project-relative"
+     ],
+     "cases": 3,
+     "calls": 6,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isString": {
+     "modules": [
+      "helpers/type-matchers"
+     ],
+     "cases": 3,
+     "calls": 6,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isStringLiteral": {
+     "modules": [
+      "helpers/type-matchers"
+     ],
+     "cases": 4,
+     "calls": 5,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "isUnionOfLiterals": {
+     "modules": [
+      "helpers/type-matchers"
+     ],
+     "cases": 2,
+     "calls": 7,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "jsxElement": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 2,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "jsxText": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "loadSchemaFromGlob": {
+     "modules": [
+      "graphql/schema-loader"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 2,
+     "stateful": 0,
+     "readsDisk": 3,
+     "writesDisk": 0
+    },
+    "loadSchemaFromSDL": {
+     "modules": [
+      "graphql/schema-loader"
+     ],
+     "cases": 7,
+     "calls": 7,
+     "notData": 3,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "matchedCandidate": {
+     "modules": [
+      "core/import-candidates"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 1,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "matching": {
+     "modules": [
+      "helpers/type-matchers"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "mustMatchName": {
+     "modules": [
+      "rules/naming"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "mustNotEndWith": {
+     "modules": [
+      "rules/naming"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "newExpr": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 2,
+     "calls": 9,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "noAnyProperties": {
+     "modules": [
+      "rules/typescript"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "noConsole": {
+     "modules": [
+      "rules/security"
+     ],
+     "cases": 1,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "noConsoleLog": {
+     "modules": [
+      "rules/security"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "noJsonParse": {
+     "modules": [
+      "rules/security"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "noTypeAssertions": {
+     "modules": [
+      "rules/typescript"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "nonNullAssertion": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 1,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "not": {
+     "modules": [
+      "core/combinators"
+     ],
+     "cases": 4,
+     "calls": 4,
+     "notData": 1,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "notExist": {
+     "modules": [
+      "conditions/function",
+      "conditions/jsx",
+      "conditions/call",
+      "conditions/structural"
+     ],
+     "cases": 16,
+     "calls": 17,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "notHaveAliasedImports": {
+     "modules": [
+      "conditions/dependency"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "notHaveArgumentWithProperty": {
+     "modules": [
+      "conditions/call"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "notHavePropertyNamed": {
+     "modules": [
+      "conditions/members"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "notImportFrom": {
+     "modules": [
+      "predicates/module"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "or": {
+     "modules": [
+      "core/combinators"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 2,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "parseCliArgs": {
+     "modules": [
+      "cli/index"
+     ],
+     "cases": 15,
+     "calls": 16,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "parseExclusionComments": {
+     "modules": [
+      "core/exclusion-comments"
+     ],
+     "cases": 29,
+     "calls": 29,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "pathGlobMatcher": {
+     "modules": [
+      "core/project-relative"
+     ],
+     "cases": 4,
+     "calls": 4,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "project": {
+     "modules": [
+      "core/project"
+     ],
+     "cases": 11,
+     "calls": 20,
+     "notData": 5,
+     "stateful": 0,
+     "readsDisk": 3,
+     "writesDisk": 0
+    },
+    "property": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 5,
+     "calls": 5,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "relativeToRepoRoot": {
+     "modules": [
+      "core/project-relative"
+     ],
+     "cases": 2,
+     "calls": 8,
+     "notData": 2,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "relativeToRoot": {
+     "modules": [
+      "core/project-relative"
+     ],
+     "cases": 3,
+     "calls": 6,
+     "notData": 3,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "repoRootOf": {
+     "modules": [
+      "core/project-relative"
+     ],
+     "cases": 3,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "resetGraphQLLoaderForTests": {
+     "modules": [
+      "graphql/schema-loader"
+     ],
+     "cases": 1,
+     "calls": 5,
+     "notData": 0,
+     "stateful": 1,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "resetProjectCache": {
+     "modules": [
+      "core/project"
+     ],
+     "cases": 1,
+     "calls": 51,
+     "notData": 0,
+     "stateful": 1,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "resideInFolder": {
+     "modules": [
+      "predicates/identity"
+     ],
+     "cases": 3,
+     "calls": 7,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "rootFromTsConfigPath": {
+     "modules": [
+      "core/project-relative"
+     ],
+     "cases": 2,
+     "calls": 4,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "ruleFileFailure": {
+     "modules": [
+      "cli/rule-file-findings"
+     ],
+     "cases": 7,
+     "calls": 7,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "setDiskWalkBudgetForTests": {
+     "modules": [
+      "core/disk-set"
+     ],
+     "cases": 2,
+     "calls": 3,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "setGraphQLLoaderForTests": {
+     "modules": [
+      "graphql/schema-loader"
+     ],
+     "cases": 4,
+     "calls": 4,
+     "notData": 4,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "shouldExtend": {
+     "modules": [
+      "conditions/class"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "shouldHaveMethodNamed": {
+     "modules": [
+      "conditions/class"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "shouldImplement": {
+     "modules": [
+      "conditions/class"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "syntacticFault": {
+     "modules": [
+      "core/glob-diagnosis"
+     ],
+     "cases": 9,
+     "calls": 9,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "tarjanSCC": {
+     "modules": [
+      "helpers/tarjan"
+     ],
+     "cases": 7,
+     "calls": 7,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "typeAssertion": {
+     "modules": [
+      "helpers/matchers"
+     ],
+     "cases": 1,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "typeOnlyFrom": {
+     "modules": [
+      "rules/dependencies"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "varianceSummary": {
+     "modules": [
+      "smells/duplicate-report"
+     ],
+     "cases": 2,
+     "calls": 2,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "variationBetween": {
+     "modules": [
+      "smells/variation"
+     ],
+     "cases": 5,
+     "calls": 5,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "withCallerAggregating": {
+     "modules": [
+      "core/execute-rule"
+     ],
+     "cases": 1,
+     "calls": 1,
+     "notData": 0,
+     "stateful": 0,
+     "readsDisk": 0,
+     "writesDisk": 0
+    },
+    "workspace": {
+     "modules": [
+      "core/project"
+     ],
+     "cases": 9,
+     "calls": 14,
+     "notData": 2,
+     "stateful": 0,
+     "readsDisk": 2,
+     "writesDisk": 0
+    }
+   }
+  }
+ }
+}

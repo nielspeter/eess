@@ -1,0 +1,417 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/select.test.ts",
+ "corpora": {
+  "445b6c0db7eaa0e0": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/links.md",
+       "docs/pointers.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/links.md",
+     "frozen": false,
+     "sha1": "1873bf0c4c8c91ff9c568db757b00b1c969af725"
+    },
+    {
+     "relPath": "docs/pointers.md",
+     "frozen": false,
+     "sha1": "719f2f2f48451cac2eb25183f124c354cd661dec"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "620999c95fb7656a": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/good.md",
+       "docs/bad.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/bad.md",
+     "frozen": false,
+     "sha1": "ce96623e6fdc6c1fc8dca2f94d4c4a3f526a42a5"
+    },
+    {
+     "relPath": "docs/good.md",
+     "frozen": false,
+     "sha1": "703f40276751695299fba53395d930bf4889ebdc"
+    }
+   ],
+   "fileIndexSize": 23
+  }
+ },
+ "cases": [
+  {
+   "key": "6c216c75ed91",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/select.test.ts",
+     "test": "md builders → .select() → correspondence() > docs().select() yields a Selection of documents"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "620999c95fb7656a"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "doc"
+     },
+     "sources": {
+      "identify": "(d) => ({\n\t\t\t\tname: d.relPath,\n\t\t\t\tfile: d.file\n\t\t\t})"
+     }
+    }
+   ],
+   "builder": "DocsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "$document": "docs/bad.md",
+      "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/bad.md",
+      "frozen": false
+     },
+     {
+      "$document": "docs/good.md",
+      "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/good.md",
+      "frozen": false
+     }
+    ],
+    "label": "doc",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "620999c95fb7656a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "90ab917c7123",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/select.test.ts",
+     "test": "md builders → .select() → correspondence() > links().select() and pointers().select() yield Selections"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "445b6c0db7eaa0e0"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({\n\t\t\t\tname: l.url,\n\t\t\t\tfile: l.doc.file,\n\t\t\t\tline: l.line\n\t\t\t})"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "./bad.md",
+      "text": "the bad ADR",
+      "line": 3,
+      "external": false,
+      "urlStart": 41,
+      "urlEnd": 49,
+      "block": {
+       "line": 3,
+       "text": "A valid link to [the bad ADR](./bad.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "A valid link to [the bad ADR](./bad.md)"
+       }
+      ],
+      "sectionPath": [
+       "Links"
+      ],
+      "doc": {
+       "$document": "docs/links.md",
+       "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/links.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "./missing.md",
+      "text": "a missing doc",
+      "line": 4,
+      "external": false,
+      "urlStart": 86,
+      "urlEnd": 98,
+      "block": {
+       "line": 4,
+       "text": "A broken link to [a missing doc](./missing.md)"
+      },
+      "blockPath": [
+       {
+        "line": 4,
+        "text": "A broken link to [a missing doc](./missing.md)"
+       }
+      ],
+      "sectionPath": [
+       "Links"
+      ],
+      "doc": {
+       "$document": "docs/links.md",
+       "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/links.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "https://example.com",
+      "text": "example",
+      "line": 5,
+      "external": true,
+      "urlStart": 132,
+      "urlEnd": 151,
+      "block": {
+       "line": 5,
+       "text": "An external link to [example](https://example.com)"
+      },
+      "blockPath": [
+       {
+        "line": 5,
+        "text": "An external link to [example](https://example.com)"
+       }
+      ],
+      "sectionPath": [
+       "Links"
+      ],
+      "doc": {
+       "$document": "docs/links.md",
+       "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/links.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "./good.md#enforcement",
+      "text": "good",
+      "line": 6,
+      "external": false,
+      "urlStart": 187,
+      "urlEnd": 208,
+      "block": {
+       "line": 6,
+       "text": "A link with an anchor to [good](./good.md#enforcement)"
+      },
+      "blockPath": [
+       {
+        "line": 6,
+        "text": "A link with an anchor to [good](./good.md#enforcement)"
+       }
+      ],
+      "sectionPath": [
+       "Links"
+      ],
+      "doc": {
+       "$document": "docs/links.md",
+       "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/links.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "445b6c0db7eaa0e0"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "09c74dced10d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/select.test.ts",
+     "test": "md builders → .select() → correspondence() > links().select() and pointers().select() yield Selections"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "445b6c0db7eaa0e0"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "pointer"
+     },
+     "sources": {
+      "identify": "(p) => ({\n\t\t\t\tname: p.raw,\n\t\t\t\tfile: p.doc.file,\n\t\t\t\tline: p.line\n\t\t\t})"
+     }
+    }
+   ],
+   "builder": "PointerRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "path": "src/app.ts",
+      "startLine": 3,
+      "endLine": 3,
+      "raw": "src/app.ts:3",
+      "line": 3,
+      "pathStart": 29,
+      "pathEnd": 39,
+      "doc": {
+       "$document": "docs/pointers.md",
+       "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+       "frozen": false
+      }
+     },
+     {
+      "path": "src/app.ts",
+      "startLine": 99,
+      "endLine": 99,
+      "raw": "src/app.ts:99",
+      "line": 4,
+      "pathStart": 63,
+      "pathEnd": 73,
+      "doc": {
+       "$document": "docs/pointers.md",
+       "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+       "frozen": false
+      }
+     },
+     {
+      "path": "src/missing.ts",
+      "startLine": 1,
+      "endLine": 1,
+      "raw": "src/missing.ts:1",
+      "line": 5,
+      "pathStart": 99,
+      "pathEnd": 113,
+      "doc": {
+       "$document": "docs/pointers.md",
+       "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+       "frozen": false
+      }
+     },
+     {
+      "path": "app.ts",
+      "startLine": 2,
+      "endLine": 2,
+      "raw": "app.ts:2",
+      "line": 6,
+      "pathStart": 138,
+      "pathEnd": 144,
+      "doc": {
+       "$document": "docs/pointers.md",
+       "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+       "frozen": false
+      }
+     },
+     {
+      "path": "dup.ts",
+      "startLine": 1,
+      "endLine": 1,
+      "raw": "dup.ts:1",
+      "line": 7,
+      "pathStart": 176,
+      "pathEnd": 182,
+      "doc": {
+       "$document": "docs/pointers.md",
+       "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/pointers.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "pointer",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "445b6c0db7eaa0e0"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

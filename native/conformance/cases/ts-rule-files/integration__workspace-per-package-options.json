@@ -1,0 +1,99 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__workspace-per-package-options.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "e33c181e1f8f",
+      "rulesFile": "// eess-ts rule case integration__workspace-per-package-options#e33c181e1f8f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json\"))\n    .assignedFrom({ \"a\": \"**/verbatim-module-syntax/src/a/**\", \"b\": \"**/verbatim-module-syntax/src/b/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"a -> b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/a/index.ts\",\n      \"line\": 15,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"a\\\" imports \\\"b\\\" at index.ts:15, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"b -> a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/b/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"b\\\" imports \\\"a\\\" at index.ts:1, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "ec3c3cff9338",
+      "rulesFile": "// eess-ts rule case integration__workspace-per-package-options#ec3c3cff9338, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax-off/tsconfig.json\"))\n    .assignedFrom({ \"a\": \"**/verbatim-module-syntax-off/src/a/**\", \"b\": \"**/verbatim-module-syntax-off/src/b/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "21642efdeca3",
+      "rulesFile": "// eess-ts rule case integration__workspace-per-package-options#21642efdeca3, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { workspace, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(workspace([\"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json\", \"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax-off/tsconfig.json\"]))\n    .assignedFrom({ \"a\": \"**/verbatim-module-syntax/src/a/**\", \"b\": \"**/verbatim-module-syntax/src/b/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"a -> b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/a/index.ts\",\n      \"line\": 15,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"a\\\" imports \\\"b\\\" at index.ts:15, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"b -> a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/b/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"b\\\" imports \\\"a\\\" at index.ts:1, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a647682fb0dd",
+      "rulesFile": "// eess-ts rule case integration__workspace-per-package-options#a647682fb0dd, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { workspace, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(workspace([\"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json\", \"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax-off/tsconfig.json\"]))\n    .assignedFrom({ \"a\": \"**/verbatim-module-syntax-off/src/a/**\", \"b\": \"**/verbatim-module-syntax-off/src/b/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "ca101c74b72e",
+      "rulesFile": "// eess-ts rule case integration__workspace-per-package-options#ca101c74b72e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { workspace, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(workspace([\"<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/tsconfig.json\", \"<EESS>/packages/ts/tests/fixtures/zz-bb-verbatim-off/tsconfig.json\"]))\n    .assignedFrom({ \"a\": \"**/zz-bb-verbatim-off/src/a/**\", \"b\": \"**/zz-bb-verbatim-off/src/b/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b5e1498a8487",
+      "rulesFile": "// eess-ts rule case integration__workspace-per-package-options#b5e1498a8487, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { workspace, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(workspace([\"<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/tsconfig.json\", \"<EESS>/packages/ts/tests/fixtures/zz-bb-verbatim-off/tsconfig.json\"]))\n    .assignedFrom({ \"a\": \"**/zz-aa-verbatim-on/src/a/**\", \"b\": \"**/zz-aa-verbatim-on/src/b/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"a -> b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/src/a/index.ts\",\n      \"line\": 15,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"a\\\" imports \\\"b\\\" at index.ts:15, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"b -> a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/src/b/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"b\\\" imports \\\"a\\\" at index.ts:1, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "97140115fde9",
+      "rulesFile": "// eess-ts rule case integration__workspace-per-package-options#97140115fde9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { workspace, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(workspace([\"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json\", \"<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/tsconfig.json\"]))\n    .assignedFrom({ \"a\": \"**/verbatim-module-syntax/src/a/**\", \"b\": \"**/verbatim-module-syntax/src/b/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"a -> b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/a/index.ts\",\n      \"line\": 15,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"a\\\" imports \\\"b\\\" at index.ts:15, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"b -> a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/b/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"b\\\" imports \\\"a\\\" at index.ts:1, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3632c681c6ea",
+      "rulesFile": "// eess-ts rule case integration__workspace-per-package-options#3632c681c6ea, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { workspace, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(workspace([\"<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/tsconfig.json\", \"<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/tsconfig.json\"]))\n    .assignedFrom({ \"a\": \"**/zz-aa-verbatim-on/src/a/**\", \"b\": \"**/zz-aa-verbatim-on/src/b/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"a -> b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/src/a/index.ts\",\n      \"line\": 15,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"a\\\" imports \\\"b\\\" at index.ts:15, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [a, b] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"b -> a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/src/b/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"b\\\" imports \\\"a\\\" at index.ts:1, part of a cycle with: a, b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

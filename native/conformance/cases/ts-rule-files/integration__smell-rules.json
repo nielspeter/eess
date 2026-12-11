@@ -1,0 +1,79 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__smell-rules.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "dc3a7f14b232",
+      "rulesFile": "// eess-ts rule case integration__smell-rules#dc3a7f14b232, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .withMinSimilarity(0.7)\n    .minLines(5),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "fc7433e88782",
+      "rulesFile": "// eess-ts rule case integration__smell-rules#fc7433e88782, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .withMinSimilarity(1)\n    .minLines(5),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "cb4dda6bcef7",
+      "rulesFile": "// eess-ts rule case integration__smell-rules#cb4dda6bcef7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .withMinSimilarity(0.7)\n    .minLines(5)\n    .because(\"copy-pasted parsers should be consolidated\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": \"copy-pasted parsers should be consolidated\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "5db4dd5b6a8d",
+      "rulesFile": "// eess-ts rule case integration__smell-rules#5db4dd5b6a8d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .inconsistentSiblings(project(\"<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json\"))\n    .forPattern(call(\"this.extractCount\"))\n    .minLines(3),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"Sibling files should consistently use call to 'this.extractCount'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"archive-repo.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"Sibling files should consistently use call to 'this.extractCount'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"legacy-repo.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7e4f4f9702a7",
+      "rulesFile": "// eess-ts rule case integration__smell-rules#7e4f4f9702a7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/tsconfig.json\"))\n    .withMinSimilarity(0.9)\n    .minLines(4),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.9, minLines >= 4, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"routes.createUser\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"routes.createUser (<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts:6) is up to 100% similar to 2 other bodies: routes.createTeam (<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts:14), routes.createGroup (<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts:22) — identical text: a literal copy\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "eacba6ab2b55",
+      "rulesFile": "// eess-ts rule case integration__smell-rules#eacba6ab2b55, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .inconsistentSiblings(project(\"<EESS>/packages/ts/tests/fixtures/smells/object-literal-siblings/tsconfig.json\"))\n    .forPattern(call(\"validateInput\"))\n    .minLines(3),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"Sibling files should consistently use call to 'validateInput'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"legacy.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/object-literal-siblings/handlers/legacy.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"3 of 4 files in <EESS>/packages/ts/tests/fixtures/smells/object-literal-siblings/handlers use call to 'validateInput', but legacy.ts does not\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

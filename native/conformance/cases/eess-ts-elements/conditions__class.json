@@ -1,0 +1,627 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/class.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "0b6e4aed34e8",
+   "tests": [
+    "class conditions > shouldExtend() > passes for classes extending the named base"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "shouldExtend",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "BaseService"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "075560395262",
+   "tests": [
+    "class conditions > shouldExtend() > reports violation for classes not extending the named base"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "shouldExtend",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "BaseService"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 369,
+      "end": 497,
+      "line": 13,
+      "name": "DomainError"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "DomainError",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "line": 13,
+      "kind": "violation",
+      "message": "DomainError does not extend \"BaseService\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    10 |   }\n    11 | }\n    12 | \n  > 13 | export class DomainError extends Error {\n    14 |   constructor(message: string) {\n    15 |     super(message)\n    16 |     this.name = 'DomainError'",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "319c0ba2f41c",
+   "tests": [
+    "class conditions > shouldExtend() > reports violations for multiple non-conforming classes"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "shouldExtend",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "BaseService"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 369,
+      "end": 497,
+      "line": 13,
+      "name": "DomainError"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "DomainError",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "line": 13,
+      "kind": "violation",
+      "message": "DomainError does not extend \"BaseService\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    10 |   }\n    11 | }\n    12 | \n  > 13 | export class DomainError extends Error {\n    14 |   constructor(message: string) {\n    15 |     super(message)\n    16 |     this.name = 'DomainError'",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "037c1ff791de",
+   "tests": [
+    "class conditions > shouldImplement() > passes for classes implementing the named interface"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "shouldImplement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Serializable"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 260,
+      "end": 373,
+      "line": 13,
+      "name": "UserController"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "8e0f81e1b73f",
+   "tests": [
+    "class conditions > shouldImplement() > reports violation for classes not implementing the interface"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "shouldImplement",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Serializable"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 517,
+      "end": 569,
+      "line": 28,
+      "name": "PlainClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "PlainClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "line": 28,
+      "kind": "violation",
+      "message": "PlainClass does not implement \"Serializable\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    25 |   log(): void {}\n    26 | }\n    27 | \n  > 28 | export class PlainClass {\n    29 |   doSomething(): void {}\n    30 | }\n    31 | ",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "4e4f6fa4b2d5",
+   "tests": [
+    "class conditions > shouldHaveMethodNamed() > passes for classes with the named method"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "shouldHaveMethodNamed",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "getTotal"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "8706987a1f14",
+   "tests": [
+    "class conditions > shouldHaveMethodNamed() > reports violation for classes without the named method"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "shouldHaveMethodNamed",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "init"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "OrderService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "OrderService does not have method \"init\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "f4216d7ae748",
+   "tests": [
+    "class conditions > shouldNotHaveMethodMatching() > passes when no methods match the regex"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "shouldNotHaveMethodMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^zzz",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "a607bf21d4ac",
+   "tests": [
+    "class conditions > shouldNotHaveMethodMatching() > reports violation when methods match the forbidden regex"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "shouldNotHaveMethodMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^get",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "OrderService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "OrderService has methods matching /^get/: getTotal",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

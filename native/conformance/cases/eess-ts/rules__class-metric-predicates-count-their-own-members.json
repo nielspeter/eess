@@ -1,0 +1,407 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/class-metric-predicates-count-their-own-members.test.ts",
+ "projects": {
+  "6b51bb486d402fb2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/Handlers.ts"
+    ]
+   },
+   "files": {
+    "/src/Handlers.ts": "export class Handlers {\n  onX = (a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }\n  onY = () => 1\n  onZ = () => 2\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "1ed74d6c5b45afa0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/Methods.ts"
+    ]
+   },
+   "files": {
+    "/src/Methods.ts": "export class Methods {\n  onX(a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n  onY() { return 1 }\n  onZ() { return 2 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "24f44df301d4",
+   "tests": [
+    "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — haveCyclomaticComplexity does not select a class whose complex member is a function-valued property"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0311-cc",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0311-cc"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6b51bb486d402fb2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0311-cc",
+     "severity": "error",
+     "element": "Handlers.onX",
+     "file": "/src/Handlers.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Handlers.onX has cyclomatic complexity 3 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Handlers {\n  > 2 |   onX = (a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }\n    3 |   onY = () => 1\n    4 |   onZ = () => 2\n    5 | }",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/Handlers.ts::Handlers.onX::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — haveCyclomaticComplexity does not select a class whose complex member is a function-valued property"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — haveCyclomaticComplexity does not select a class whose complex member is a function-valued property": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "886085a64a4b",
+   "tests": [
+    "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — maxMethods and haveMoreMethodsThan count declared methods only"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0311-methods",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0311-methods"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6b51bb486d402fb2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — maxMethods and haveMoreMethodsThan count declared methods only"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — maxMethods and haveMoreMethodsThan count declared methods only": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1c8ee36e8bef",
+   "tests": [
+    "bug 0311: the class metric predicates and maxMethods count their own members > CONTROL — the same members declared as methods are selected and counted"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0311-methods-c",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0311-methods-c"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1ed74d6c5b45afa0",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 1 methods",
+     "ruleId": "test/0311-methods-c",
+     "severity": "error",
+     "element": "Methods",
+     "file": "/src/Methods.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Methods has 3 methods (max: 1) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Methods {\n    2 |   onX(a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n    3 |   onY() { return 1 }\n    4 |   onZ() { return 2 }",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/Methods.ts::Methods::methods"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0311: the class metric predicates and maxMethods count their own members > CONTROL — the same members declared as methods are selected and counted"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0311: the class metric predicates and maxMethods count their own members > CONTROL — the same members declared as methods are selected and counted": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — haveCyclomaticComplexity does not select a class whose complex member is a function-valued property": [
+   "fn ts:predicates/metrics.ts#haveCyclomaticComplexity"
+  ],
+  "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — maxMethods and haveMoreMethodsThan count declared methods only": [
+   "fn ts:predicates/metrics.ts#haveMoreMethodsThan"
+  ],
+  "bug 0311: the class metric predicates and maxMethods count their own members > CONTROL — the same members declared as methods are selected and counted": [
+   "fn ts:predicates/metrics.ts#haveCyclomaticComplexity",
+   "fn ts:predicates/metrics.ts#haveMoreMethodsThan"
+  ]
+ }
+}

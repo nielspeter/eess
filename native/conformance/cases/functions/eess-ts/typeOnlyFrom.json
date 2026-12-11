@@ -1,0 +1,50 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "typeOnlyFrom",
+ "modules": [
+  "rules/dependencies"
+ ],
+ "cases": [
+  {
+   "key": "e764c854a36a",
+   "function": "typeOnlyFrom",
+   "module": "rules/dependencies",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/dependencies.test.ts",
+     "test": "dependency rules > typeOnlyFrom() > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/domain/**"
+   ],
+   "output": {
+    "$members": {
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "glob": "**/domain/**",
+        "kind": "import-target",
+        "base": {
+         "$undefined": true
+        }
+       }
+      ]
+     },
+     "description": "only have type imports from \"**/domain/**\"",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__baseline.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "364a2770ad59",
+      "rulesFile": "// eess-ts rule case integration__baseline#364a2770ad59, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .notContain(call(\"parseInt\"))\n    .because(\"use this.normalizeCount() instead\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService contains call to 'parseInt' at line 7\",\n      \"because\": \"use this.normalizeCount() instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains call to 'parseInt' at line 19\",\n      \"because\": \"use this.normalizeCount() instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains call to 'parseInt' at line 29\",\n      \"because\": \"use this.normalizeCount() instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "022b2c47eea1",
+      "rulesFile": "// eess-ts rule case integration__baseline#022b2c47eea1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .notContain(call(\"parseInt\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ProductService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"ProductService contains call to 'parseInt' at line 7\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class ProductService extends BaseService {\\n    4 |   async getTotal(): Promise<number> {\\n    5 |     const result = { count: '42' }\\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains call to 'parseInt' at line 19\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that extend \\\"BaseService\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService contains call to 'parseInt' at line 29\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | import { BaseService } from './base-service.js'\\n    2 | \\n  > 3 | export class EdgeCaseService extends BaseService {\\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\\n    5 |   withOptionalChain() {\\n    6 |     const result = { count: '5' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

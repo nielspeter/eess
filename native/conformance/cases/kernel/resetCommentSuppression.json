@@ -1,0 +1,85 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "resetCommentSuppression",
+ "module": "comment-suppression",
+ "cases": [
+  {
+   "key": "901c63f7db64",
+   "function": "resetCommentSuppression",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > returns undefined when nothing was suppressed"
+    },
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > records and reports a single suppression"
+    },
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > deduplicates identical (ruleId, file) pairs into one line with a count"
+    },
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently"
+    },
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > reset() clears state for the next run"
+    },
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > a file-less suppression prints \"(no file)\" rather than a blank identity"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c36e9bc004ac",
+   "function": "resetCommentSuppression",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > says nothing when nothing was suppressed — no blank line, no empty header"
+    },
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > names the rule and the file, not just a total"
+    },
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > collapses repeats of one identity into a count, not repeated lines"
+    },
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > states the cap instead of truncating silently"
+    },
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally"
+    }
+   ],
+   "calls": 11,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

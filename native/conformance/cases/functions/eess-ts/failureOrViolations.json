@@ -1,0 +1,90 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "failureOrViolations",
+ "modules": [
+  "cli/rule-file-findings"
+ ],
+ "cases": [
+  {
+   "key": "34e515a9d8f4",
+   "function": "failureOrViolations",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "a misconfigured rule file is distinguishable from a crashed one > CONTROL — a plain Error still takes the generic path, which does not guess"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "rules/arch.rules.ts",
+    {
+     "$error": "RangeError",
+     "message": "boom"
+    },
+    1
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: rule file",
+     "element": "arch.rules.ts",
+     "file": "rules/arch.rules.ts",
+     "line": 1,
+     "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: boom.",
+     "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7bf9f78f3220",
+   "function": "failureOrViolations",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "a misconfigured rule file is distinguishable from a crashed one > names what was misconfigured, not just the file"
+    },
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "a misconfigured rule file is distinguishable from a crashed one > says the fault is the configuration, so editing the code cannot clear it"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "rules/arch.rules.ts",
+    {
+     "$error": "ArchConfigError",
+     "message": "havePropertyNamed() requires at least one property name",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "havePropertyNamed"
+     }
+    },
+    1
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: rule file",
+     "element": "havePropertyNamed",
+     "file": "rules/arch.rules.ts",
+     "line": 1,
+     "message": "havePropertyNamed is misconfigured in this rule file, so its rules enforced nothing in this run: havePropertyNamed() requires at least one property name",
+     "suggestion": "Fix the call to havePropertyNamed in this rule file. This is a fault in how the rule was configured, not a finding about the code under test — editing the code cannot clear it.",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "or",
+ "module": "combinators",
+ "cases": [
+  {
+   "key": "981b9e9b2913",
+   "function": "or",
+   "module": "combinators",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the truth table (ADR-021 clause 2) > or(): a decided true input decides true; otherwise unknown wins"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a subject another input decides is not reported"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "always",
+     "test": {
+      "$notData": "function",
+      "source": "() => true"
+     }
+    },
+    {
+     "description": "have status done",
+     "undecided": {
+      "$notData": "function",
+      "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+     },
+     "test": {
+      "$notData": "function",
+      "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+     }
+    }
+   ],
+   "output": {
+    "description": "always or have status done",
+    "test": {
+     "$notData": "function",
+     "source": "(element) => {\n            const m = of(element);\n            if (m === true || m === false)\n                return m;\n            refuseUndecided(m, 'test()');\n            return false;\n        }"
+    },
+    "undecided": {
+     "$notData": "function",
+     "source": "(element) => {\n            const m = of(element);\n            return m === true || m === false ? [] : m;\n        }"
+    },
+    "globs": {
+     "op": "any",
+     "children": [
+      {
+       "opaque": true
+      },
+      {
+       "opaque": true
+      }
+     ]
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d21946680a78",
+   "function": "or",
+   "module": "combinators",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the truth table (ADR-021 clause 2) > or(): a decided true input decides true; otherwise unknown wins"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "never",
+     "test": {
+      "$notData": "function",
+      "source": "() => false"
+     }
+    },
+    {
+     "description": "have status done",
+     "undecided": {
+      "$notData": "function",
+      "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+     },
+     "test": {
+      "$notData": "function",
+      "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+     }
+    }
+   ],
+   "output": {
+    "description": "never or have status done",
+    "test": {
+     "$notData": "function",
+     "source": "(element) => {\n            const m = of(element);\n            if (m === true || m === false)\n                return m;\n            refuseUndecided(m, 'test()');\n            return false;\n        }"
+    },
+    "undecided": {
+     "$notData": "function",
+     "source": "(element) => {\n            const m = of(element);\n            return m === true || m === false ? [] : m;\n        }"
+    },
+    "globs": {
+     "op": "any",
+     "children": [
+      {
+       "opaque": true
+      },
+      {
+       "opaque": true
+      }
+     ]
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dbbfb4a1c343",
+   "function": "or",
+   "module": "combinators",
+   "tests": [
+    {
+     "file": "packages/core/tests/combinators-carry-globs.test.ts",
+     "test": "a composed predicate keeps the globs its inputs declared > or() combines them as \"any\", retaining an input that declares none"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "reside in src/**",
+     "test": {
+      "$notData": "function",
+      "source": "(value) => value.startsWith(glob)"
+     },
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "glob": "src/**",
+        "kind": "file-path",
+        "base": "absolute"
+       }
+      ]
+     }
+    },
+    {
+     "description": "are named x",
+     "test": {
+      "$notData": "function",
+      "source": "(value) => value === \"x\""
+     }
+    }
+   ],
+   "output": {
+    "description": "reside in src/** or are named x",
+    "test": {
+     "$notData": "function",
+     "source": "(element) => holds(predicates, (p) => p.test(element))"
+    },
+    "globs": {
+     "op": "any",
+     "children": [
+      {
+       "op": "any",
+       "children": [
+        {
+         "glob": "src/**",
+         "kind": "file-path",
+         "base": "absolute"
+        }
+       ]
+      },
+      {
+       "opaque": true
+      }
+     ]
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

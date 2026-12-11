@@ -1,0 +1,184 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "citedScenarioSites",
+ "projects": {},
+ "cases": [
+  {
+   "key": "3dfbd6e1bda3",
+   "function": "citedScenarioSites",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "citedScenarioSites() — plan 0145 > omits a scenario no test cites"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "opaque": "function",
+     "source": "function defaultExtract(itTitle) {\n\tconst m = IT_CITE_RE.exec(itTitle);\n\tconst path = m?.groups?.path;\n\tconst title = m?.groups?.title;\n\tif (path === undefined || title === undefined) return undefined;\n\treturn {\n\t\tpath,\n\t\ttitle\n\t};\n}"
+    }
+   ],
+   "output": {
+    "map": [
+     [
+      "features/checkout.feature Apply a valid code",
+      {
+       "title": "checkout.feature › Apply a valid code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/all-resolve.cases.ts",
+       "line": 7
+      }
+     ],
+     [
+      "features/checkout.feature Reject an already-used code",
+      {
+       "title": "checkout.feature › Reject an already-used code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/all-resolve.cases.ts",
+       "line": 10
+      }
+     ]
+    ]
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "c24cc5741ea6",
+   "function": "citedScenarioSites",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "citedScenarioSites() — plan 0145 > maps a cited scenario to the site of the test that cites it"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "opaque": "function",
+     "source": "function defaultExtract(itTitle) {\n\tconst m = IT_CITE_RE.exec(itTitle);\n\tconst path = m?.groups?.path;\n\tconst title = m?.groups?.title;\n\tif (path === undefined || title === undefined) return undefined;\n\treturn {\n\t\tpath,\n\t\ttitle\n\t};\n}"
+    }
+   ],
+   "output": {
+    "map": [
+     [
+      "features/checkout.feature Apply a valid code",
+      {
+       "title": "checkout.feature › Apply a valid code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/all.cases.ts",
+       "line": 5
+      }
+     ],
+     [
+      "features/checkout.feature Reject an already-used code",
+      {
+       "title": "checkout.feature › Reject an already-used code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/all.cases.ts",
+       "line": 6
+      }
+     ],
+     [
+      "features/dup.feature A dup scenario",
+      {
+       "title": "features/dup.feature › A dup scenario",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/all.cases.ts",
+       "line": 7
+      }
+     ],
+     [
+      "features/nested/dup.feature Another dup scenario",
+      {
+       "title": "features/nested/dup.feature › Another dup scenario",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/all.cases.ts",
+       "line": 8
+      }
+     ]
+    ]
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  }
+ ]
+}

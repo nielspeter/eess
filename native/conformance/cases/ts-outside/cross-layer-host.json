@@ -1,0 +1,46 @@
+{
+ "schema": "eess-ts-cross-layer-host/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "files": {
+  "tsconfig.json": "{ \"include\": [\"src\"] }\n",
+  "src/api/user.ts": "export const find = 1\nexport const save = 2\n",
+  "src/api/order.ts": "export const list = 1\n",
+  "src/api/lone.ts": "export const only = 1\n",
+  "src/impl/user.ts": "export const find = 1\n",
+  "src/impl/order.ts": "export const list = 1\nexport const extra = 2\n"
+ },
+ "cases": [
+  {
+   "case": "consistent",
+   "examined": 2,
+   "violations": [
+    {
+     "rule": "cross-layer [api, impl] should have consistent exports between paired layers",
+     "element": "user.ts",
+     "file": "<root>/src/api/user.ts",
+     "line": 1,
+     "message": "Symbol \"save\" in \"user.ts\" (api) has no counterpart in \"user.ts\" (impl)",
+     "ruleId": "layers/consistent",
+     "severity": "error"
+    }
+   ]
+  },
+  {
+   "case": "counterpart",
+   "examined": 2,
+   "violations": [
+    {
+     "rule": "cross-layer [api, impl] should have a matching counterpart in the paired layer",
+     "element": "lone.ts",
+     "file": "<root>/src/api/lone.ts",
+     "line": 1,
+     "message": "File \"lone.ts\" in layer \"api\" has no matching counterpart in layer \"impl\"",
+     "severity": "error"
+    }
+   ]
+  }
+ ]
+}

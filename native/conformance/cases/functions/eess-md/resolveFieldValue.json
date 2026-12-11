@@ -1,0 +1,6754 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "resolveFieldValue",
+ "modules": [
+  "model/field-verdict"
+ ],
+ "cases": [
+  {
+   "key": "03d54b208044",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/unread-form-twice.md",
+     "relPath": "docs/unread-form-twice.md",
+     "frozen": false,
+     "text": "# A\n\n## Status: open\n\n## Status: closed\n\n## Body\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      },
+      {
+       "name": "Status: open",
+       "depth": 2,
+       "line": 3
+      },
+      {
+       "name": "Status: closed",
+       "depth": 2,
+       "line": 5
+      },
+      {
+       "name": "Body",
+       "depth": 2,
+       "line": 7
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Status: open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 4,
+            "offset": 8
+           },
+           "end": {
+            "line": 3,
+            "column": 16,
+            "offset": 20
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 16,
+          "offset": 20
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Status: closed",
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 4,
+            "offset": 25
+           },
+           "end": {
+            "line": 5,
+            "column": 18,
+            "offset": 39
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 22
+         },
+         "end": {
+          "line": 5,
+          "column": 18,
+          "offset": 39
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Body",
+          "position": {
+           "start": {
+            "line": 7,
+            "column": 4,
+            "offset": 44
+           },
+           "end": {
+            "line": 7,
+            "column": 8,
+            "offset": 48
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 7,
+          "column": 1,
+          "offset": 41
+         },
+         "end": {
+          "line": 7,
+          "column": 8,
+          "offset": 48
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 8,
+        "column": 1,
+        "offset": 49
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/unread-form-twice.md",
+      "line": 3,
+      "element": "docs/unread-form-twice.md:3",
+      "message": "found `## Status: open` at line 3, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line"
+     },
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/unread-form-twice.md",
+      "line": 5,
+      "element": "docs/unread-form-twice.md:5",
+      "message": "found `## Status: closed` at line 5, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "10d34e0c382a",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue refuses a misconfiguration (plan 0624) > a whitespace label throws ArchConfigError"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "  ",
+     "forms": [
+      "bold"
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "resolveFieldValue: a label or alias is empty; name the field's label",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "resolveFieldValue"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1516911ab77c",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/unread-form.md",
+     "relPath": "docs/unread-form.md",
+     "frozen": false,
+     "text": "# A\n\n## Status: open\n\n## Body\n\ntext\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      },
+      {
+       "name": "Status: open",
+       "depth": 2,
+       "line": 3
+      },
+      {
+       "name": "Body",
+       "depth": 2,
+       "line": 5
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Status: open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 4,
+            "offset": 8
+           },
+           "end": {
+            "line": 3,
+            "column": 16,
+            "offset": 20
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 16,
+          "offset": 20
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Body",
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 4,
+            "offset": 25
+           },
+           "end": {
+            "line": 5,
+            "column": 8,
+            "offset": 29
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 22
+         },
+         "end": {
+          "line": 5,
+          "column": 8,
+          "offset": 29
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "value": "text",
+          "position": {
+           "start": {
+            "line": 7,
+            "column": 1,
+            "offset": 31
+           },
+           "end": {
+            "line": 7,
+            "column": 5,
+            "offset": 35
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 7,
+          "column": 1,
+          "offset": 31
+         },
+         "end": {
+          "line": 7,
+          "column": 5,
+          "offset": 35
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 8,
+        "column": 1,
+        "offset": 36
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/unread-form.md",
+      "line": 3,
+      "element": "docs/unread-form.md:3",
+      "message": "found `## Status: open` at line 3, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "170116a90989",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/section-present.md",
+     "relPath": "docs/section-present.md",
+     "frozen": false,
+     "text": "# A\n\n## Meta\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      },
+      {
+       "name": "Meta",
+       "depth": 2,
+       "line": 3
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Meta",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 4,
+            "offset": 8
+           },
+           "end": {
+            "line": 3,
+            "column": 8,
+            "offset": 12
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 8,
+          "offset": 12
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 5,
+              "column": 3,
+              "offset": 16
+             },
+             "end": {
+              "line": 5,
+              "column": 10,
+              "offset": 23
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 1,
+            "offset": 14
+           },
+           "end": {
+            "line": 5,
+            "column": 12,
+            "offset": 25
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 12,
+            "offset": 25
+           },
+           "end": {
+            "line": 5,
+            "column": 17,
+            "offset": 30
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 14
+         },
+         "end": {
+          "line": 5,
+          "column": 17,
+          "offset": 30
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 6,
+        "column": 1,
+        "offset": 31
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/section-present.md",
+      "line": 5,
+      "element": "docs/section-present.md:5",
+      "message": "Status at line 5 is outside the header (region: 'header'); move it into the header, or drop the region"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1b8b0799bf2a",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > the value arm carries the resolved occurrence and its notes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/split.md",
+     "relPath": "docs/split.md",
+     "frozen": false,
+     "text": "# A\n\n**Tags:** red, blue\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Tags:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 8,
+              "offset": 12
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 10,
+            "offset": 14
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " red, blue",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 10,
+            "offset": 14
+           },
+           "end": {
+            "line": 3,
+            "column": 20,
+            "offset": 24
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 20,
+          "offset": 24
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 25
+       }
+      }
+     }
+    },
+    {
+     "label": "Tags",
+     "forms": [
+      "bold"
+     ],
+     "split": {
+      "$notData": "function",
+      "source": "(v) => v.split(/,\\s*/)"
+     }
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "red",
+     "blue"
+    ],
+    "line": 3,
+    "label": "Tags",
+    "form": "bold",
+    "notes": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "32e6096eb4cf",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/outside-section.md",
+     "relPath": "docs/outside-section.md",
+     "frozen": false,
+     "text": "# A\n\n## Meta\n\ntext\n\n## Other\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      },
+      {
+       "name": "Meta",
+       "depth": 2,
+       "line": 3
+      },
+      {
+       "name": "Other",
+       "depth": 2,
+       "line": 7
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Meta",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 4,
+            "offset": 8
+           },
+           "end": {
+            "line": 3,
+            "column": 8,
+            "offset": 12
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 8,
+          "offset": 12
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "value": "text",
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 1,
+            "offset": 14
+           },
+           "end": {
+            "line": 5,
+            "column": 5,
+            "offset": 18
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 14
+         },
+         "end": {
+          "line": 5,
+          "column": 5,
+          "offset": 18
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Other",
+          "position": {
+           "start": {
+            "line": 7,
+            "column": 4,
+            "offset": 23
+           },
+           "end": {
+            "line": 7,
+            "column": 9,
+            "offset": 28
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 7,
+          "column": 1,
+          "offset": 20
+         },
+         "end": {
+          "line": 7,
+          "column": 9,
+          "offset": 28
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 9,
+              "column": 3,
+              "offset": 32
+             },
+             "end": {
+              "line": 9,
+              "column": 10,
+              "offset": 39
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 9,
+            "column": 1,
+            "offset": 30
+           },
+           "end": {
+            "line": 9,
+            "column": 12,
+            "offset": 41
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 9,
+            "column": 12,
+            "offset": 41
+           },
+           "end": {
+            "line": 9,
+            "column": 17,
+            "offset": 46
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 9,
+          "column": 1,
+          "offset": 30
+         },
+         "end": {
+          "line": 9,
+          "column": 17,
+          "offset": 46
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 10,
+        "column": 1,
+        "offset": 47
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": {
+      "section": "Meta"
+     }
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/outside-section.md",
+      "line": 9,
+      "element": "docs/outside-section.md:9",
+      "message": "Status at line 9 is outside the \"Meta\" section (region); move it into the section, or change the region"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3394d9a87bf0",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/outside-section.md",
+     "relPath": "docs/outside-section.md",
+     "frozen": false,
+     "text": "# A\n\n## Meta\n\ntext\n\n## Other\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      },
+      {
+       "name": "Meta",
+       "depth": 2,
+       "line": 3
+      },
+      {
+       "name": "Other",
+       "depth": 2,
+       "line": 7
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Meta",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 4,
+            "offset": 8
+           },
+           "end": {
+            "line": 3,
+            "column": 8,
+            "offset": 12
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 8,
+          "offset": 12
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "value": "text",
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 1,
+            "offset": 14
+           },
+           "end": {
+            "line": 5,
+            "column": 5,
+            "offset": 18
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 14
+         },
+         "end": {
+          "line": 5,
+          "column": 5,
+          "offset": 18
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Other",
+          "position": {
+           "start": {
+            "line": 7,
+            "column": 4,
+            "offset": 23
+           },
+           "end": {
+            "line": 7,
+            "column": 9,
+            "offset": 28
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 7,
+          "column": 1,
+          "offset": 20
+         },
+         "end": {
+          "line": 7,
+          "column": 9,
+          "offset": 28
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 9,
+              "column": 3,
+              "offset": 32
+             },
+             "end": {
+              "line": 9,
+              "column": 10,
+              "offset": 39
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 9,
+            "column": 1,
+            "offset": 30
+           },
+           "end": {
+            "line": 9,
+            "column": 12,
+            "offset": 41
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 9,
+            "column": 12,
+            "offset": 41
+           },
+           "end": {
+            "line": 9,
+            "column": 17,
+            "offset": 46
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 9,
+          "column": 1,
+          "offset": 30
+         },
+         "end": {
+          "line": 9,
+          "column": 17,
+          "offset": 46
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 10,
+        "column": 1,
+        "offset": 47
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/outside-section.md",
+      "line": 9,
+      "element": "docs/outside-section.md:9",
+      "message": "Status at line 9 is outside the header (region: 'header'); move it into the header, or drop the region"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "35f385eebcd0",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue refuses a misconfiguration (plan 0624) > an empty alias throws ArchConfigError"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold"
+     ],
+     "aliases": [
+      " "
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "resolveFieldValue: a label or alias is empty; name the field's label",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "resolveFieldValue"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "38228e854a75",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > a section the document lacks is absent, with haveField's message, not unreadable"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": {
+      "section": "Meta"
+     }
+    }
+   ],
+   "output": {
+    "kind": "absent",
+    "message": "no section \"Meta\" to read Status from (region)"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3edc82694917",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/conflict-disagree.md",
+     "relPath": "docs/conflict-disagree.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n**Status:** closed\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open\n",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 4,
+            "column": 1,
+            "offset": 22
+           }
+          }
+         },
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 4,
+              "column": 3,
+              "offset": 24
+             },
+             "end": {
+              "line": 4,
+              "column": 10,
+              "offset": 31
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 4,
+            "column": 1,
+            "offset": 22
+           },
+           "end": {
+            "line": 4,
+            "column": 12,
+            "offset": 33
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " closed",
+          "position": {
+           "start": {
+            "line": 4,
+            "column": 12,
+            "offset": 33
+           },
+           "end": {
+            "line": 4,
+            "column": 19,
+            "offset": 40
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 4,
+          "column": 19,
+          "offset": 40
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 5,
+        "column": 1,
+        "offset": 41
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/conflict-disagree.md",
+      "line": 3,
+      "element": "docs/conflict-disagree.md:3,4",
+      "message": "Status is given twice (line 3 'open', line 4 'closed'); keep one"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4fba6a80ee0b",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/conflict-agree.md",
+     "relPath": "docs/conflict-agree.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open\n",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 4,
+            "column": 1,
+            "offset": 22
+           }
+          }
+         },
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 4,
+              "column": 3,
+              "offset": 24
+             },
+             "end": {
+              "line": 4,
+              "column": 10,
+              "offset": 31
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 4,
+            "column": 1,
+            "offset": 22
+           },
+           "end": {
+            "line": 4,
+            "column": 12,
+            "offset": 33
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 4,
+            "column": 12,
+            "offset": 33
+           },
+           "end": {
+            "line": 4,
+            "column": 17,
+            "offset": 38
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 4,
+          "column": 17,
+          "offset": 38
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 5,
+        "column": 1,
+        "offset": 39
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/conflict-agree.md",
+      "line": 3,
+      "element": "docs/conflict-agree.md:3,4",
+      "message": "Status is given twice (line 3 'open', line 4 'open'); keep one"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4fd7f5f865a7",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > the value arm carries the resolved occurrence and its notes"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value-prose-note.md",
+     "relPath": "docs/value-prose-note.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\nStatus: closed\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open\nStatus: closed",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 4,
+            "column": 15,
+            "offset": 36
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 4,
+          "column": 15,
+          "offset": 36
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 5,
+        "column": 1,
+        "offset": 37
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "open"
+    ],
+    "line": 3,
+    "label": "Status",
+    "form": "bold",
+    "notes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value-prose-note.md",
+      "line": 4,
+      "element": "docs/value-prose-note.md:4",
+      "message": "prose says Status 'closed', but the field at line 3 says 'open'"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "51ece87a51fd",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/unclosed-fence.md",
+     "relPath": "docs/unclosed-fence.md",
+     "frozen": false,
+     "text": "# A\n\n```\nStatus: open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [
+      {
+       "lang": null,
+       "value": "Status: open",
+       "line": 3
+      }
+     ],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "code",
+        "lang": null,
+        "meta": null,
+        "value": "Status: open",
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 5,
+          "column": 1,
+          "offset": 22
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 5,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/unclosed-fence.md",
+      "line": 4,
+      "element": "docs/unclosed-fence.md:4",
+      "message": "Status at line 4 follows a code fence that never closes; close the fence"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "597feeaad4ff",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/measured-indented-heading.md",
+     "relPath": "docs/measured-indented-heading.md",
+     "frozen": false,
+     "text": "# B\n\n    ## Notes\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "B",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [
+      {
+       "lang": null,
+       "value": "## Notes",
+       "line": 3
+      }
+     ],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "B",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "code",
+        "lang": null,
+        "meta": null,
+        "value": "## Notes",
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 13,
+          "offset": 17
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 5,
+              "column": 3,
+              "offset": 21
+             },
+             "end": {
+              "line": 5,
+              "column": 10,
+              "offset": 28
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 1,
+            "offset": 19
+           },
+           "end": {
+            "line": 5,
+            "column": 12,
+            "offset": 30
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 12,
+            "offset": 30
+           },
+           "end": {
+            "line": 5,
+            "column": 17,
+            "offset": 35
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 19
+         },
+         "end": {
+          "line": 5,
+          "column": 17,
+          "offset": 35
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 6,
+        "column": 1,
+        "offset": 36
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "open"
+    ],
+    "line": 5,
+    "label": "Status",
+    "form": "bold",
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "618a992d9371",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > a haveField spec carrying oneOf does not type-check as the reader's options"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue refuses a misconfiguration (plan 0624) > a oneOf throws ArchConfigError"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold"
+     ],
+     "oneOf": {
+      "$regex": "^open$",
+      "flags": ""
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "resolveFieldValue: oneOf is not read here; this reader returns the value as haveField reads it, before any oneOf. Drop oneOf from the options (`const { oneOf: _, ...spec } = options`), and judge the value with haveField({ oneOf }) or yourself",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "resolveFieldValue"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "67714ef7dbdc",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/disallowed.md",
+     "relPath": "docs/disallowed.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** closed\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " closed",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 19,
+            "offset": 23
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 19,
+          "offset": 23
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 24
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "closed"
+    ],
+    "line": 3,
+    "label": "Status",
+    "form": "bold",
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6d81e1ddc7cf",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue refuses a misconfiguration (plan 0624) > an empty label throws ArchConfigError"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "",
+     "forms": [
+      "bold"
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "resolveFieldValue: a label or alias is empty; name the field's label",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "resolveFieldValue"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7411b4704c66",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value-two-notes.md",
+     "relPath": "docs/value-two-notes.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\nStatus: closed\n\n## Status: shut\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      },
+      {
+       "name": "Status: shut",
+       "depth": 2,
+       "line": 6
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open\nStatus: closed",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 4,
+            "column": 15,
+            "offset": 36
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 4,
+          "column": 15,
+          "offset": 36
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Status: shut",
+          "position": {
+           "start": {
+            "line": 6,
+            "column": 4,
+            "offset": 41
+           },
+           "end": {
+            "line": 6,
+            "column": 16,
+            "offset": 53
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 6,
+          "column": 1,
+          "offset": 38
+         },
+         "end": {
+          "line": 6,
+          "column": 16,
+          "offset": 53
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 7,
+        "column": 1,
+        "offset": 54
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "open"
+    ],
+    "line": 3,
+    "label": "Status",
+    "form": "bold",
+    "notes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value-two-notes.md",
+      "line": 4,
+      "element": "docs/value-two-notes.md:4",
+      "message": "prose says Status 'closed', but the field at line 3 says 'open'"
+     },
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value-two-notes.md",
+      "line": 6,
+      "element": "docs/value-two-notes.md:6",
+      "message": "found `## Status: shut` at line 6, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "77d414332031",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/split.md",
+     "relPath": "docs/split.md",
+     "frozen": false,
+     "text": "# A\n\n**Tags:** red, blue\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Tags:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 8,
+              "offset": 12
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 10,
+            "offset": 14
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " red, blue",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 10,
+            "offset": 14
+           },
+           "end": {
+            "line": 3,
+            "column": 20,
+            "offset": 24
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 20,
+          "offset": 24
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 25
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "absent",
+    "message": "no Status field (read as bold, plain); its labels: Tags"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "79023bd59e70",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/text-corpus-waivers.test.ts",
+     "test": "ask 2: one record read from text (proposal 028, plan 0632 Phase 3) > a record holding a waiver directive reads its field"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/befe5c11a60b4fcd/work/plans/0009-x.md",
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false,
+     "text": "# Plan 9\n\n**Status:** Ready\n\n<!-- eess-exclude demo/pointers: an example the record keeps -->\n",
+     "sections": [
+      {
+       "name": "Plan 9",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "Plan 9",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 9,
+            "offset": 8
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 9,
+          "offset": 8
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 12
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 19
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 10
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 21
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " Ready",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 21
+           },
+           "end": {
+            "line": 3,
+            "column": 18,
+            "offset": 27
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 10
+         },
+         "end": {
+          "line": 3,
+          "column": 18,
+          "offset": 27
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "<!-- eess-exclude demo/pointers: an example the record keeps -->",
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 29
+         },
+         "end": {
+          "line": 5,
+          "column": 65,
+          "offset": 93
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 6,
+        "column": 1,
+        "offset": 94
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "Ready"
+    ],
+    "line": 3,
+    "label": "Status",
+    "form": "bold",
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7989158cba0f",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "open"
+    ],
+    "line": 3,
+    "label": "Status",
+    "form": "bold",
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "80aea23258c9",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > the value arm carries the resolved occurrence and its notes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/alias.md",
+     "relPath": "docs/alias.md",
+     "frozen": false,
+     "text": "# A\n\n**State:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "State:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 9,
+              "offset": 13
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 11,
+            "offset": 15
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 11,
+            "offset": 15
+           },
+           "end": {
+            "line": 3,
+            "column": 16,
+            "offset": 20
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 16,
+          "offset": 20
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 21
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header",
+     "aliases": [
+      "State"
+     ]
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "open"
+    ],
+    "line": 3,
+    "label": "State",
+    "form": "bold",
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ad54761e9cc1",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/empty.md",
+     "relPath": "docs/empty.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:**\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 12,
+          "offset": 16
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 17
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/empty.md",
+      "line": 3,
+      "element": "docs/empty.md:3",
+      "message": "Status at line 3 has no value this rule can read"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ba6f80432b81",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/absent-no-labels.md",
+     "relPath": "docs/absent-no-labels.md",
+     "frozen": false,
+     "text": "# A\n\nPlain text.\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "value": "Plain text.",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 12,
+          "offset": 16
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 17
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "absent",
+    "message": "no Status field (read as bold, plain); it carries no wrapped label"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bb919944437f",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > the value arm names the form the value was read in"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/c7ec1a1c4c70a1bf/docs/plain.md",
+     "relPath": "docs/plain.md",
+     "frozen": false,
+     "text": "# A\n\nStatus: open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "value": "Status: open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 13,
+            "offset": 17
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 13,
+          "offset": 17
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 18
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "open"
+    ],
+    "line": 3,
+    "label": "Status",
+    "form": "plain",
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d1dfd78d8e93",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue refuses a misconfiguration (plan 0624) > a malformed region throws ArchConfigError"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold"
+     ],
+     "region": {
+      "section": "S",
+      "depth": {
+       "$number": "NaN"
+      }
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "resolveFieldValue: depth must be an integer from 1 to 6 (a heading's level), got NaN",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "resolveFieldValue"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d245bbdde96c",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/measured-indented-example.md",
+     "relPath": "docs/measured-indented-example.md",
+     "frozen": false,
+     "text": "Intro.\n\n    Status: fake\n\n**Status:** real\n",
+     "sections": [],
+     "tables": [],
+     "codeBlocks": [
+      {
+       "lang": null,
+       "value": "Status: fake",
+       "line": 3
+      }
+     ],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "value": "Intro.",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 1,
+            "offset": 0
+           },
+           "end": {
+            "line": 1,
+            "column": 7,
+            "offset": 6
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 7,
+          "offset": 6
+         }
+        }
+       },
+       {
+        "type": "code",
+        "lang": null,
+        "meta": null,
+        "value": "Status: fake",
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 8
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 24
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 5,
+              "column": 3,
+              "offset": 28
+             },
+             "end": {
+              "line": 5,
+              "column": 10,
+              "offset": 35
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 1,
+            "offset": 26
+           },
+           "end": {
+            "line": 5,
+            "column": 12,
+            "offset": 37
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " real",
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 12,
+            "offset": 37
+           },
+           "end": {
+            "line": 5,
+            "column": 17,
+            "offset": 42
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 26
+         },
+         "end": {
+          "line": 5,
+          "column": 17,
+          "offset": 42
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 6,
+        "column": 1,
+        "offset": 43
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "real"
+    ],
+    "line": 5,
+    "label": "Status",
+    "form": "bold",
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dff5b9fb3654",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue refuses a misconfiguration (plan 0624) > no forms throws ArchConfigError"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": []
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "resolveFieldValue: forms is empty; name the forms the label is written in",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "resolveFieldValue"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e4d0544f0120",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/indented.md",
+     "relPath": "docs/indented.md",
+     "frozen": false,
+     "text": "# A\n\nIntro.\n\n    Status: open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [
+      {
+       "lang": null,
+       "value": "Status: open",
+       "line": 5
+      }
+     ],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "text",
+          "value": "Intro.",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 7,
+            "offset": 11
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 7,
+          "offset": 11
+         }
+        }
+       },
+       {
+        "type": "code",
+        "lang": null,
+        "meta": null,
+        "value": "Status: open",
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 13
+         },
+         "end": {
+          "line": 5,
+          "column": 17,
+          "offset": 29
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 6,
+        "column": 1,
+        "offset": 30
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/indented.md",
+      "line": 5,
+      "element": "docs/indented.md:5",
+      "message": "Status at line 5 sits in an indented code block (four spaces or a tab); unindent it"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e79e720186a3",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/outside-header.md",
+     "relPath": "docs/outside-header.md",
+     "frozen": false,
+     "text": "# A\n\n## Body\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      },
+      {
+       "name": "Body",
+       "depth": 2,
+       "line": 3
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Body",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 4,
+            "offset": 8
+           },
+           "end": {
+            "line": 3,
+            "column": 8,
+            "offset": 12
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 8,
+          "offset": 12
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 5,
+              "column": 3,
+              "offset": 16
+             },
+             "end": {
+              "line": 5,
+              "column": 10,
+              "offset": 23
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 1,
+            "offset": 14
+           },
+           "end": {
+            "line": 5,
+            "column": 12,
+            "offset": 25
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 12,
+            "offset": 25
+           },
+           "end": {
+            "line": 5,
+            "column": 17,
+            "offset": 30
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 14
+         },
+         "end": {
+          "line": 5,
+          "column": 17,
+          "offset": 30
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 6,
+        "column": 1,
+        "offset": 31
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/outside-header.md",
+      "line": 5,
+      "element": "docs/outside-header.md:5",
+      "message": "Status at line 5 is outside the header (region: 'header'); move it into the header, or drop the region"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f49e729408ea",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > the value arm carries the values after the value option, as haveField reads them"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header",
+     "value": {
+      "$notData": "function",
+      "source": "(v) => v.toUpperCase()"
+     }
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     " OPEN"
+    ],
+    "line": 3,
+    "label": "Status",
+    "form": "bold",
+    "notes": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f5f87d09292d",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > the value arm carries the resolved occurrence and its notes"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value-unread-form-note.md",
+     "relPath": "docs/value-unread-form-note.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n\n## Status: closed\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      },
+      {
+       "name": "Status: closed",
+       "depth": 2,
+       "line": 5
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       },
+       {
+        "type": "heading",
+        "depth": 2,
+        "children": [
+         {
+          "type": "text",
+          "value": "Status: closed",
+          "position": {
+           "start": {
+            "line": 5,
+            "column": 4,
+            "offset": 26
+           },
+           "end": {
+            "line": 5,
+            "column": 18,
+            "offset": 40
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 5,
+          "column": 1,
+          "offset": 23
+         },
+         "end": {
+          "line": 5,
+          "column": 18,
+          "offset": 40
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 6,
+        "column": 1,
+        "offset": 41
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "open"
+    ],
+    "line": 3,
+    "label": "Status",
+    "form": "bold",
+    "notes": [
+     {
+      "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value-unread-form-note.md",
+      "line": 5,
+      "element": "docs/value-unread-form-note.md:5",
+      "message": "found `## Status: closed` at line 5, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fc521d4fdb18",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > a haveField spec carrying oneOf does not type-check as the reader's options"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/value.md",
+     "relPath": "docs/value.md",
+     "frozen": false,
+     "text": "# A\n\n**Status:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 3,
+            "column": 17,
+            "offset": 21
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 21
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 22
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold"
+     ]
+    }
+   ],
+   "output": {
+    "kind": "value",
+    "values": [
+     "open"
+    ],
+    "line": 3,
+    "label": "Status",
+    "form": "bold",
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fcaf7f4c53f2",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > each outcome class occurs, by its cause, with its count"
+    },
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/absent-with-labels.md",
+     "relPath": "docs/absent-with-labels.md",
+     "frozen": false,
+     "text": "# A\n\n**Owner:** Ann\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Owner:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 9,
+              "offset": 13
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 11,
+            "offset": 15
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " Ann",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 11,
+            "offset": 15
+           },
+           "end": {
+            "line": 3,
+            "column": 15,
+            "offset": 19
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 15,
+          "offset": 19
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 20
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "absent",
+    "message": "no Status field (read as bold, plain); its labels: Owner"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ff2f3c8e55e7",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > no arm but the value arm carries a value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/__eess_text_corpus__/d23455c58f29242f/docs/alias.md",
+     "relPath": "docs/alias.md",
+     "frozen": false,
+     "text": "# A\n\n**State:** open\n",
+     "sections": [
+      {
+       "name": "A",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "A",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "State:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 9,
+              "offset": 13
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 11,
+            "offset": 15
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 11,
+            "offset": 15
+           },
+           "end": {
+            "line": 3,
+            "column": 16,
+            "offset": 20
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 3,
+          "column": 16,
+          "offset": 20
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 4,
+        "column": 1,
+        "offset": 21
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "absent",
+    "message": "no Status field (read as bold, plain); its labels: State"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ffe11908c2a8",
+   "function": "resolveFieldValue",
+   "module": "model/field-verdict",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > a waiver comment does not apply: the reader is not a rule"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "file": "/tmp/eess-md-tree-E7LNSK/docs/w.md",
+     "relPath": "docs/w.md",
+     "frozen": false,
+     "text": "# W\n\n**Status:** open\n**Status:** closed\n\n<!-- eess-exclude md/x: why -->\n",
+     "sections": [
+      {
+       "name": "W",
+       "depth": 1,
+       "line": 1
+      }
+     ],
+     "tables": [],
+     "codeBlocks": [],
+     "root": {
+      "type": "root",
+      "children": [
+       {
+        "type": "heading",
+        "depth": 1,
+        "children": [
+         {
+          "type": "text",
+          "value": "W",
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 3,
+            "offset": 2
+           },
+           "end": {
+            "line": 1,
+            "column": 4,
+            "offset": 3
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 1,
+          "column": 1,
+          "offset": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 4,
+          "offset": 3
+         }
+        }
+       },
+       {
+        "type": "paragraph",
+        "children": [
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 3,
+              "offset": 7
+             },
+             "end": {
+              "line": 3,
+              "column": 10,
+              "offset": 14
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 1,
+            "offset": 5
+           },
+           "end": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " open\n",
+          "position": {
+           "start": {
+            "line": 3,
+            "column": 12,
+            "offset": 16
+           },
+           "end": {
+            "line": 4,
+            "column": 1,
+            "offset": 22
+           }
+          }
+         },
+         {
+          "type": "strong",
+          "children": [
+           {
+            "type": "text",
+            "value": "Status:",
+            "position": {
+             "start": {
+              "line": 4,
+              "column": 3,
+              "offset": 24
+             },
+             "end": {
+              "line": 4,
+              "column": 10,
+              "offset": 31
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 4,
+            "column": 1,
+            "offset": 22
+           },
+           "end": {
+            "line": 4,
+            "column": 12,
+            "offset": 33
+           }
+          }
+         },
+         {
+          "type": "text",
+          "value": " closed",
+          "position": {
+           "start": {
+            "line": 4,
+            "column": 12,
+            "offset": 33
+           },
+           "end": {
+            "line": 4,
+            "column": 19,
+            "offset": 40
+           }
+          }
+         }
+        ],
+        "position": {
+         "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 5
+         },
+         "end": {
+          "line": 4,
+          "column": 19,
+          "offset": 40
+         }
+        }
+       },
+       {
+        "type": "html",
+        "value": "<!-- eess-exclude md/x: why -->",
+        "position": {
+         "start": {
+          "line": 6,
+          "column": 1,
+          "offset": 42
+         },
+         "end": {
+          "line": 6,
+          "column": 32,
+          "offset": 73
+         }
+        }
+       }
+      ],
+      "position": {
+       "start": {
+        "line": 1,
+        "column": 1,
+        "offset": 0
+       },
+       "end": {
+        "line": 7,
+        "column": 1,
+        "offset": 74
+       }
+      }
+     }
+    },
+    {
+     "label": "Status",
+     "forms": [
+      "bold",
+      "plain"
+     ],
+     "region": "header"
+    }
+   ],
+   "output": {
+    "kind": "unreadable",
+    "causes": [
+     {
+      "file": "/tmp/eess-md-tree-E7LNSK/docs/w.md",
+      "line": 3,
+      "element": "docs/w.md:3,4",
+      "message": "Status is given twice (line 3 'open', line 4 'closed'); keep one"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

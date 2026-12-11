@@ -1,0 +1,643 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "createViolation",
+ "projects": {
+  "13afef37586c1696": {
+   "kind": "morph",
+   "files": {
+    "/src/test.ts": "export class Bar {}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "9149781cfa38671d": {
+   "kind": "morph",
+   "files": {
+    "/src/test.ts": "export class Foo {}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "a63ee662f3879697": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+  },
+  "5dd3067a4e0d566c": {
+   "kind": "morph",
+   "files": {
+    "/test.tsx": "\n        const x = <div><span>text</span></div>\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "jsx": "react",
+    "strict": true
+   },
+   "memory": true
+  },
+  "dc86909463b42180": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class Foo {}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "9901f3ed44aac51f": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class A {}\nclass B {}\nclass C {}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "103cd204de6f",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "ArchViolation structure > createViolation omits because when undefined"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/src/test.ts",
+     "start": 0,
+     "end": 19,
+     "line": 1,
+     "name": "Bar"
+    },
+    "bad",
+    {
+     "rule": "r"
+    }
+   ],
+   "output": {
+    "rule": "r",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "Bar",
+    "file": "/src/test.ts",
+    "line": 1,
+    "message": "bad",
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "  > 1 | export class Bar {}"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "13afef37586c1696"
+   ]
+  },
+  {
+   "key": "60c64641872b",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "ArchViolation structure > createViolation produces correct fields"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/src/test.ts",
+     "start": 0,
+     "end": 19,
+     "line": 1,
+     "name": "Foo"
+    },
+    "bad thing happened",
+    {
+     "rule": "test rule",
+     "because": "testing"
+    }
+   ],
+   "output": {
+    "rule": "test rule",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "Foo",
+    "file": "/src/test.ts",
+    "line": 1,
+    "message": "bad thing happened",
+    "because": "testing",
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "  > 1 | export class Foo {}"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9149781cfa38671d"
+   ]
+  },
+  {
+   "key": "6293fdcc77f9",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "against PoC fixtures > notExist with PoC routes"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "FunctionDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "start": 288,
+     "end": 518,
+     "line": 8,
+     "name": "parseBarOrder"
+    },
+    "parseBarOrder should not exist",
+    {
+     "rule": "no parse*Order functions",
+     "because": "use shared parseOrder() utility instead"
+    }
+   ],
+   "output": {
+    "rule": "no parse*Order functions",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "parseBarOrder",
+    "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+    "line": 8,
+    "message": "parseBarOrder should not exist",
+    "because": "use shared parseOrder() utility instead",
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "     5 |   return { field: field ?? 'created_at', direction: isDesc ? 'desc' : 'asc' }\n     6 | }\n     7 | \n  >  8 | export function parseBarOrder(order: string | undefined) {\n     9 |   const isDesc = order?.startsWith('-') ?? false\n    10 |   const field = isDesc ? order!.slice(1) : order\n    11 |   return { field: field ?? 'name', direction: isDesc ? 'desc' : 'asc' }"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  },
+  {
+   "key": "6c4f74f90ee2",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/jsx.test.ts",
+     "test": "JSX conditions > notExist > returns violations for each element in the set"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "JsxElement",
+     "file": "/test.tsx",
+     "start": 19,
+     "end": 47,
+     "line": 2
+    },
+    "<div> should not exist",
+    {
+     "rule": "test rule",
+     "because": "test reason",
+     "suggestion": {
+      "$undefined": true
+     },
+     "ruleId": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "output": {
+    "rule": "test rule",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "JsxElement",
+    "file": "/test.tsx",
+    "line": 2,
+    "message": "<div> should not exist",
+    "because": "test reason",
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "    1 | \n  > 2 |         const x = <div><span>text</span></div>\n    3 |       "
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5dd3067a4e0d566c"
+   ]
+  },
+  {
+   "key": "6fbec484eb24",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > includes because in violations when provided"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 12,
+     "line": 1,
+     "name": "Foo"
+    },
+    "Foo should not exist",
+    {
+     "rule": "test",
+     "because": "use shared utility"
+    }
+   ],
+   "output": {
+    "rule": "test",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "Foo",
+    "file": "/t.ts",
+    "line": 1,
+    "message": "Foo should not exist",
+    "because": "use shared utility",
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "  > 1 | class Foo {}"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dc86909463b42180"
+   ]
+  },
+  {
+   "key": "7ad20ea88b16",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > returns violation for each existing element"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 10,
+     "line": 1,
+     "name": "A"
+    },
+    "A should not exist",
+    {
+     "rule": "test"
+    }
+   ],
+   "output": {
+    "rule": "test",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "A",
+    "file": "/t.ts",
+    "line": 1,
+    "message": "A should not exist",
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "  > 1 | class A {}\n    2 | class B {}\n    3 | class C {}"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9901f3ed44aac51f"
+   ]
+  },
+  {
+   "key": "9f4504aea3eb",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > returns violation for each existing element"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 11,
+     "end": 21,
+     "line": 2,
+     "name": "B"
+    },
+    "B should not exist",
+    {
+     "rule": "test"
+    }
+   ],
+   "output": {
+    "rule": "test",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "B",
+    "file": "/t.ts",
+    "line": 2,
+    "message": "B should not exist",
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "    1 | class A {}\n  > 2 | class B {}\n    3 | class C {}"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9901f3ed44aac51f"
+   ]
+  },
+  {
+   "key": "b29f37042d84",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > violation message says \"should not exist\""
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 12,
+     "line": 1,
+     "name": "Foo"
+    },
+    "Foo should not exist",
+    {
+     "rule": "test"
+    }
+   ],
+   "output": {
+    "rule": "test",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "Foo",
+    "file": "/t.ts",
+    "line": 1,
+    "message": "Foo should not exist",
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "  > 1 | class Foo {}"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dc86909463b42180"
+   ]
+  },
+  {
+   "key": "cf7d9df9244c",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/jsx.test.ts",
+     "test": "JSX conditions > notExist > returns violations for each element in the set"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "JsxElement",
+     "file": "/test.tsx",
+     "start": 24,
+     "end": 41,
+     "line": 2
+    },
+    "<span> should not exist",
+    {
+     "rule": "test rule",
+     "because": "test reason",
+     "suggestion": {
+      "$undefined": true
+     },
+     "ruleId": {
+      "$undefined": true
+     },
+     "docs": {
+      "$undefined": true
+     }
+    }
+   ],
+   "output": {
+    "rule": "test rule",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "JsxElement",
+    "file": "/test.tsx",
+    "line": 2,
+    "message": "<span> should not exist",
+    "because": "test reason",
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "    1 | \n  > 2 |         const x = <div><span>text</span></div>\n    3 |       "
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5dd3067a4e0d566c"
+   ]
+  },
+  {
+   "key": "d5edd59e5af0",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > returns violation for each existing element"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 22,
+     "end": 32,
+     "line": 3,
+     "name": "C"
+    },
+    "C should not exist",
+    {
+     "rule": "test"
+    }
+   ],
+   "output": {
+    "rule": "test",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "C",
+    "file": "/t.ts",
+    "line": 3,
+    "message": "C should not exist",
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "    1 | class A {}\n    2 | class B {}\n  > 3 | class C {}"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9901f3ed44aac51f"
+   ]
+  },
+  {
+   "key": "e88fb8eb917d",
+   "function": "createViolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "against PoC fixtures > notExist with PoC routes"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "FunctionDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "start": 50,
+     "end": 286,
+     "line": 2,
+     "name": "parseFooOrder"
+    },
+    "parseFooOrder should not exist",
+    {
+     "rule": "no parse*Order functions",
+     "because": "use shared parseOrder() utility instead"
+    }
+   ],
+   "output": {
+    "rule": "no parse*Order functions",
+    "ruleId": {
+     "$undefined": true
+    },
+    "element": "parseFooOrder",
+    "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+    "line": 2,
+    "message": "parseFooOrder should not exist",
+    "because": "use shared parseOrder() utility instead",
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "codeFrame": "    1 | // BAD: per-resource parsers (copy-paste pattern)\n  > 2 | export function parseFooOrder(order: string | undefined) {\n    3 |   const isDesc = order?.startsWith('-') ?? false\n    4 |   const field = isDesc ? order!.slice(1) : order\n    5 |   return { field: field ?? 'created_at', direction: isDesc ? 'desc' : 'asc' }"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  }
+ ]
+}

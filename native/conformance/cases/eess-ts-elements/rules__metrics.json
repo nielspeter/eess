@@ -1,0 +1,1578 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/metrics.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "7a616e3361a0",
+   "tests": [
+    "(outside a test)",
+    "every metric finding carries the unit its ratchet is denominated in > names code-lines specifically, since that is the unit that changed"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxClassLines",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "ComplexService has 16 code lines (max: 1) — consider splitting into focused classes",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // Class with methods of varying complexity.\n    2 | // Expected complexity values documented inline.\n    3 | \n  > 4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n    6 |   simple(): string {\n    7 |     return 'hello'",
+      "measured": 16,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "fac8dcf8ff95",
+   "tests": [
+    "(outside a test)",
+    "class metrics report a qualified element (bug 0068) > maxMethodLines names the member as Class.member, not the bare member",
+    "class metrics report a qualified element (bug 0068) > the identity is unchanged, so no class-metric baseline entry moves",
+    "every metric finding carries the unit its ratchet is denominated in > and names it for the member and function line metrics too"
+   ],
+   "executions": 4,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxMethodLines",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.simple",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "ComplexService.simple has 3 code lines (max: 1)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | \n    4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n  > 6 |   simple(): string {\n    7 |     return 'hello'\n    8 |   }\n    9 | ",
+      "measured": 3,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.complex",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "ComplexService.complex has 11 code lines (max: 1)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+      "measured": 11,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "e949b813b621",
+   "tests": [
+    "(outside a test)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxMethods",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "ComplexService has 2 methods (max: 0) — consider splitting into focused classes",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // Class with methods of varying complexity.\n    2 | // Expected complexity values documented inline.\n    3 | \n  > 4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n    6 |   simple(): string {\n    7 |     return 'hello'",
+      "measured": 2,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "383d216de490",
+   "tests": [
+    "(outside a test)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxParameters",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.complex",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "ComplexService.complex has 2 parameters (max: 0) — use an options object",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+      "measured": 2,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "3e81bc61cf38",
+   "tests": [
+    "(outside a test)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.simple",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "ComplexService.simple has cyclomatic complexity 1 (max: 0) — split into smaller methods",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | \n    4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n  > 6 |   simple(): string {\n    7 |     return 'hello'\n    8 |   }\n    9 | ",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.complex",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "ComplexService.complex has cyclomatic complexity 6 (max: 0) — split into smaller methods",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+      "measured": 6,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "7cfea5c3f95d",
+   "tests": [
+    "maxCyclomaticComplexity > passes for simple class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       10
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 522,
+      "end": 714,
+      "line": 24,
+      "name": "SimpleService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "02b9ed75d5e9",
+   "tests": [
+    "maxCyclomaticComplexity > fails for complex method"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.complex",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "ComplexService.complex has cyclomatic complexity 6 (max: 3) — split into smaller methods",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+      "measured": 6,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "5ce09c33bde4",
+   "tests": [
+    "maxCyclomaticComplexity > checks constructors",
+    "maxCyclomaticComplexity > checks getters"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+      "start": 70,
+      "end": 884,
+      "line": 3,
+      "name": "ConfigService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ConfigService.constructor",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+      "line": 7,
+      "kind": "violation",
+      "message": "ConfigService.constructor has cyclomatic complexity 5 (max: 2) — split into smaller methods",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'",
+      "measured": 5,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ConfigService.value",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+      "line": 21,
+      "kind": "violation",
+      "message": "ConfigService.value has cyclomatic complexity 3 (max: 2) — split into smaller methods",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }",
+      "measured": 3,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "9ee1c3534f59",
+   "tests": [
+    "maxCyclomaticComplexity > threshold is configurable"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.complex",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "ComplexService.complex has cyclomatic complexity 6 (max: 1) — split into smaller methods",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+      "measured": 6,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "3559f4d99b9d",
+   "tests": [
+    "maxCyclomaticComplexity > threshold is configurable"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       100
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "9dff753d23ba",
+   "tests": [
+    "maxClassLines > passes for small class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxClassLines",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       500
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "start": 549,
+      "end": 640,
+      "line": 43,
+      "name": "SmallService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "51f0d3474d54",
+   "tests": [
+    "maxClassLines > fails for class exceeding threshold"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxClassLines",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "start": 95,
+      "end": 547,
+      "line": 4,
+      "name": "LargeService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "LargeService",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "LargeService has 38 code lines (max: 3) — consider splitting into focused classes",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }",
+      "measured": 38,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "d0f54a6a35cb",
+   "tests": [
+    "maxMethodLines > passes for short methods"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxMethodLines",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       100
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 522,
+      "end": 714,
+      "line": 24,
+      "name": "SimpleService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "8a7490b8cad7",
+   "tests": [
+    "maxMethodLines > fails for long method"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxMethodLines",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.simple",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "ComplexService.simple has 3 code lines (max: 2)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | \n    4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n  > 6 |   simple(): string {\n    7 |     return 'hello'\n    8 |   }\n    9 | ",
+      "measured": 3,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.complex",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "ComplexService.complex has 11 code lines (max: 2)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+      "measured": 11,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "021a12001940",
+   "tests": [
+    "maxMethodLines > checks constructors"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxMethodLines",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+      "start": 70,
+      "end": 884,
+      "line": 3,
+      "name": "ConfigService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ConfigService.constructor",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+      "line": 7,
+      "kind": "violation",
+      "message": "ConfigService.constructor has 12 code lines (max: 2)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'",
+      "measured": 12,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ConfigService.value",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+      "line": 21,
+      "kind": "violation",
+      "message": "ConfigService.value has 6 code lines (max: 2)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }",
+      "measured": 6,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "fb38e3f18800",
+   "tests": [
+    "maxMethods > passes for small class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxMethods",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       10
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "start": 549,
+      "end": 640,
+      "line": 43,
+      "name": "SmallService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "ba2416d64025",
+   "tests": [
+    "maxMethods > fails for class with many methods"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxMethods",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       5
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "start": 95,
+      "end": 547,
+      "line": 4,
+      "name": "LargeService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "LargeService",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "LargeService has 12 methods (max: 5) — consider splitting into focused classes",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }",
+      "measured": 12,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "acd6c766c0c9",
+   "tests": [
+    "maxParameters > passes for few-param methods"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxParameters",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       10
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 522,
+      "end": 714,
+      "line": 24,
+      "name": "SimpleService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "3314b8ab0757",
+   "tests": [
+    "maxParameters > fails for many-param method",
+    "maxParameters > checks constructor parameters"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxParameters",
+      "from": "@nielspeter/eess-ts/rules/metrics",
+      "args": [
+       4
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+      "start": 50,
+      "end": 802,
+      "line": 3,
+      "name": "ParamHeavy"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ParamHeavy.create",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+      "line": 5,
+      "kind": "violation",
+      "message": "ParamHeavy.create has 8 parameters (max: 4) — use an options object",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,",
+      "measured": 8,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ParamHeavy.constructor",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+      "line": 24,
+      "kind": "violation",
+      "message": "ParamHeavy.constructor has 6 parameters (max: 4) — use an options object",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,",
+      "measured": 6,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "d35c0f8bca1c",
+   "tests": [
+    "every metric finding carries the unit its ratchet is denominated in > and names it for the member and function line metrics too"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionLines",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "ComplexService.simple",
+     "line": 6,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 167,
+      "end": 208,
+      "line": 6,
+      "name": "simple"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "ComplexService.complex",
+     "line": 11,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 262,
+      "end": 518,
+      "line": 11,
+      "name": "complex"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "SimpleService.greet",
+     "line": 26,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 572,
+      "end": 633,
+      "line": 26,
+      "name": "greet"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "SimpleService.add",
+     "line": 31,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 656,
+      "end": 712,
+      "line": 31,
+      "name": "add"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.simple",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "ComplexService.simple has 3 code lines (max: 1)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    3 | \n    4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n  > 6 |   simple(): string {\n    7 |     return 'hello'\n    8 |   }\n    9 | ",
+      "measured": 3,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ComplexService.complex",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 11,
+      "kind": "violation",
+      "message": "ComplexService.complex has 11 code lines (max: 1)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+      "measured": 11,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "SimpleService.greet",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 26,
+      "kind": "violation",
+      "message": "SimpleService.greet has 3 code lines (max: 1)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    23 | \n    24 | export class SimpleService {\n    25 |   // Complexity: 1\n  > 26 |   greet(name: string): string {\n    27 |     return `Hello, ${name}`\n    28 |   }\n    29 | ",
+      "measured": 3,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "SimpleService.add",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "line": 31,
+      "kind": "violation",
+      "message": "SimpleService.add has 3 code lines (max: 1)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    28 |   }\n    29 | \n    30 |   // Complexity: 1\n  > 31 |   add(a: number, b: number): number {\n    32 |     return a + b\n    33 |   }\n    34 | }",
+      "measured": 3,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

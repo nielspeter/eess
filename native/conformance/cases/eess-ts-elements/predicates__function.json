@@ -1,0 +1,1676 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/function.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "4ae81a738a9f",
+   "tests": [
+    "function predicates > areAsync > matches async functions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areAsync",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "31073793b9bd",
+   "tests": [
+    "function predicates > areAsync > matches an async function — the mirror of the row above (bug 0187)"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areAsync",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "OrderService.getTotal",
+     "line": 4,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 112,
+      "end": 225,
+      "line": 4,
+      "name": "getTotal"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "0a5b6f8aed3d",
+   "tests": [
+    "function predicates > areNotAsync > matches non-async functions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areNotAsync",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "9e7a32923a5b",
+   "tests": [
+    "function predicates > areNotAsync > rejects an async function — the direction that was missing (bug 0187)"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areNotAsync",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "OrderService.getTotal",
+     "line": 4,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 112,
+      "end": 225,
+      "line": 4,
+      "name": "getTotal"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "ee75d3307b71",
+   "tests": [
+    "function predicates > haveParameterCount > matches functions with exact parameter count"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterCount",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "ce6e4032a283",
+   "tests": [
+    "function predicates > haveParameterCount > rejects functions with different count"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterCount",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "84097ecd77cd",
+   "tests": [
+    "function predicates > haveParameterCount > matches zero-parameter functions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterCount",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "listItems",
+     "line": 22,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 888,
+      "end": 931,
+      "line": 22,
+      "name": "listItems"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "c5c37a5d6414",
+   "tests": [
+    "function predicates > haveParameterCountGreaterThan > matches functions with more than n parameters"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterCountGreaterThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "86cd87122034",
+   "tests": [
+    "function predicates > haveParameterCountGreaterThan > rejects functions with n or fewer parameters"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterCountGreaterThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "abf34637d440",
+   "tests": [
+    "function predicates > haveParameterCountLessThan > matches functions with fewer than n parameters"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterCountLessThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a5fdaa2ff5ef",
+   "tests": [
+    "function predicates > haveParameterCountLessThan > rejects functions with n or more parameters"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterCountLessThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "0fd9f24a3032",
+   "tests": [
+    "function predicates > haveParameterNamed > matches functions with a parameter of the given name"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterNamed",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "order"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "037785fe3c2e",
+   "tests": [
+    "function predicates > haveParameterNamed > rejects functions without that parameter"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterNamed",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "nonexistent"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "4c5cc5204603",
+   "tests": [
+    "function predicates > haveParameterNamed > works on arrow functions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveParameterNamed",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "order"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseBazOrder",
+     "line": 15,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 603,
+      "end": 829,
+      "line": 15,
+      "name": "parseBazOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "92eaa4875403",
+   "tests": [
+    "function predicates > haveReturnType > matches return type with regex"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveReturnType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "field",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a28163b39d98",
+   "tests": [
+    "function predicates > haveReturnType > matches return type with string pattern"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveReturnType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "field"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "0ad66f937c8e",
+   "tests": [
+    "function predicates > haveReturnType > rejects non-matching return type"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveReturnType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^Promise",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "efe8c280152b",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > arePublic() matches the public members and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "arePublic",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.getPublicData",
+     "line": 180,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3134,
+      "end": 3184,
+      "line": 180,
+      "name": "getPublicData"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "65616e5810e9",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > arePublic() matches the public members and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "arePublic",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.noModifier",
+     "line": 187,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3275,
+      "end": 3315,
+      "line": 187,
+      "name": "noModifier"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "6affc355ad7a",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > arePublic() matches the public members and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "arePublic",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.loadInternal",
+     "line": 183,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3187,
+      "end": 3220,
+      "line": 183,
+      "name": "loadInternal"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "2fdd58acd75c",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > arePublic() matches the public members and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "arePublic",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.validate",
+     "line": 184,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3223,
+      "end": 3272,
+      "line": 184,
+      "name": "validate"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5d6815cd3df3",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > areProtected() matches the protected member and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areProtected",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.getPublicData",
+     "line": 180,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3134,
+      "end": 3184,
+      "line": 180,
+      "name": "getPublicData"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "3cb54cc170f5",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > areProtected() matches the protected member and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areProtected",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.noModifier",
+     "line": 187,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3275,
+      "end": 3315,
+      "line": 187,
+      "name": "noModifier"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "04fb715d4990",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > areProtected() matches the protected member and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areProtected",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.loadInternal",
+     "line": 183,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3187,
+      "end": 3220,
+      "line": 183,
+      "name": "loadInternal"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "2e48b34be9e2",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > areProtected() matches the protected member and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areProtected",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.validate",
+     "line": 184,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3223,
+      "end": 3272,
+      "line": 184,
+      "name": "validate"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "ac6301eb4c1f",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > arePrivate() matches the private member and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "arePrivate",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.getPublicData",
+     "line": 180,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3134,
+      "end": 3184,
+      "line": 180,
+      "name": "getPublicData"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "1769b990dccf",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > arePrivate() matches the private member and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "arePrivate",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.noModifier",
+     "line": 187,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3275,
+      "end": 3315,
+      "line": 187,
+      "name": "noModifier"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "63497c4c0fa1",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > arePrivate() matches the private member and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "arePrivate",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.loadInternal",
+     "line": 183,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3187,
+      "end": 3220,
+      "line": 183,
+      "name": "loadInternal"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "a60aef47793d",
+   "tests": [
+    "function predicates > visibility predicates discriminate (bug 0187) > arePrivate() matches the private member and REJECTS the others",
+    "function predicates > visibility predicates discriminate (bug 0187) > the three are mutually exclusive — exactly one matches each member"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "arePrivate",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "MixedVisibility.validate",
+     "line": 184,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3223,
+      "end": 3272,
+      "line": 184,
+      "name": "validate"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  }
+ ]
+}

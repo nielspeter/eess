@@ -1,0 +1,364 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/jsx-on-disk.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "1f2139a92051",
+   "tests": [
+    "jsxElements() reaches .tsx files on disk (bug 0051) > a rule from the docs fires on a file on disk"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areComponents",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are component elements should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<Button>",
+     "file": "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/src/pages/Home.tsx",
+     "line": 7,
+     "kind": "violation",
+     "message": "<Button> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 |   return (\n     5 |     <div className=\"page\">\n     6 |       <img src=\"/logo.png\" />\n  >  7 |       <Button label=\"Go\" />\n     8 |     </div>\n     9 |   )\n    10 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "jsxElements() reaches .tsx files on disk (bug 0051) > a rule from the docs fires on a file on disk"
+     ],
+     "executions": 1,
+     "byTest": {
+      "jsxElements() reaches .tsx files on disk (bug 0051) > a rule from the docs fires on a file on disk": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b68cfa2c964a",
+   "tests": [
+    "jsxElements() reaches .tsx files on disk (bug 0051) > an accessibility rule from the docs fires: an img with no alt"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "img"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAttribute",
+      "args": [
+       "alt"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <img> elements should have attribute \"alt\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<img>",
+     "file": "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/src/pages/Home.tsx",
+     "line": 6,
+     "kind": "violation",
+     "message": "<img> is missing required attribute \"alt\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | export function Home(): JSX.Element {\n    4 |   return (\n    5 |     <div className=\"page\">\n  > 6 |       <img src=\"/logo.png\" />\n    7 |       <Button label=\"Go\" />\n    8 |     </div>\n    9 |   )",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "jsxElements() reaches .tsx files on disk (bug 0051) > an accessibility rule from the docs fires: an img with no alt"
+     ],
+     "executions": 1,
+     "byTest": {
+      "jsxElements() reaches .tsx files on disk (bug 0051) > an accessibility rule from the docs fires: an img with no alt": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "16f9eb20fade",
+   "tests": [
+    "jsxElements() reaches .tsx files on disk (bug 0051) > CONTROL: a selector for a tag the fixture lacks is a dead selector, not a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "script"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAttribute",
+      "args": [
+       "nonce"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <script> elements should have attribute \"nonce\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that are <script> elements should have attribute \"nonce\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "jsxElements() reaches .tsx files on disk (bug 0051) > CONTROL: a selector for a tag the fixture lacks is a dead selector, not a pass"
+     ],
+     "executions": 1,
+     "byTest": {
+      "jsxElements() reaches .tsx files on disk (bug 0051) > CONTROL: a selector for a tag the fixture lacks is a dead selector, not a pass": 1
+     }
+    }
+   ]
+  }
+ ]
+}

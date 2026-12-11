@@ -1,0 +1,1991 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/layered.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "88acb7199383",
+   "tests": [
+    "layeredArchitecture preset > passes for correct layer ordering",
+    "layeredArchitecture preset > strict mode passes when repos only import shared",
+    "layeredArchitecture preset > non-strict mode does not apply innermost isolation",
+    "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others",
+    "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity",
+    "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error",
+    "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only when typeImportsAllowed is empty",
+    "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer",
+    "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package",
+    "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package",
+    "layeredArchitecture preset > restrictedPackages > restricted-packages can be overridden to off"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 13,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**",
+        "repositories": "**/repositories/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "services",
+        "repositories"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > passes for correct layer ordering",
+      "layeredArchitecture preset > strict mode passes when repos only import shared",
+      "layeredArchitecture preset > non-strict mode does not apply innermost isolation",
+      "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others",
+      "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity",
+      "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error",
+      "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only when typeImportsAllowed is empty",
+      "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer",
+      "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package",
+      "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package",
+      "layeredArchitecture preset > restrictedPackages > restricted-packages can be overridden to off"
+     ],
+     "executions": 13,
+     "byTest": {
+      "layeredArchitecture preset > passes for correct layer ordering": 1,
+      "layeredArchitecture preset > strict mode passes when repos only import shared": 1,
+      "layeredArchitecture preset > non-strict mode does not apply innermost isolation": 1,
+      "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others": 2,
+      "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity": 1,
+      "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error": 2,
+      "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only when typeImportsAllowed is empty": 1,
+      "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer": 1,
+      "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package": 1,
+      "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package": 1,
+      "layeredArchitecture preset > restrictedPackages > restricted-packages can be overridden to off": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fe87f20e0a0c",
+   "tests": [
+    "layeredArchitecture preset > passes for correct layer ordering",
+    "layeredArchitecture preset > strict mode passes when repos only import shared",
+    "layeredArchitecture preset > non-strict mode does not apply innermost isolation",
+    "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others",
+    "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity",
+    "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error",
+    "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only when typeImportsAllowed is empty",
+    "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer",
+    "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package",
+    "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package",
+    "layeredArchitecture preset > restrictedPackages > restricted-packages can be overridden to off"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 13,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**",
+        "repositories": "**/repositories/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > passes for correct layer ordering",
+      "layeredArchitecture preset > strict mode passes when repos only import shared",
+      "layeredArchitecture preset > non-strict mode does not apply innermost isolation",
+      "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others",
+      "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity",
+      "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error",
+      "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only when typeImportsAllowed is empty",
+      "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer",
+      "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package",
+      "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package",
+      "layeredArchitecture preset > restrictedPackages > restricted-packages can be overridden to off"
+     ],
+     "executions": 13,
+     "byTest": {
+      "layeredArchitecture preset > passes for correct layer ordering": 1,
+      "layeredArchitecture preset > strict mode passes when repos only import shared": 1,
+      "layeredArchitecture preset > non-strict mode does not apply innermost isolation": 1,
+      "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others": 2,
+      "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity": 1,
+      "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error": 2,
+      "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only when typeImportsAllowed is empty": 1,
+      "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer": 1,
+      "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package": 1,
+      "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package": 1,
+      "layeredArchitecture preset > restrictedPackages > restricted-packages can be overridden to off": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dfe660767fa3",
+   "tests": [
+    "layeredArchitecture preset > detects a layer-order violation",
+    "layeredArchitecture preset > aggregates rules — the returned array holds every rule",
+    "layeredArchitecture preset > stamps error severity on error-rule violations"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "repositories": "**/repositories/**",
+        "services": "**/services/**",
+        "routes": "**/routes/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "repositories",
+        "services",
+        "routes"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [repositories, services, routes] should respect layer order [repositories -> services -> routes]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "user-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"services\" imports higher layer \"repositories\" (allowed: routes)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [repositories, services, routes] should respect layer order [repositories -> services -> routes]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "type-only-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "Layer \"routes\" imports higher layer \"services\" (allowed: none)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [repositories, services, routes] should respect layer order [repositories -> services -> routes]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"routes\" imports higher layer \"services\" (allowed: none)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "services->repositories::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::import::../repositories/user-repo.js::findUser",
+    "routes->services::<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts::import::../services/user-service.js::getUser",
+    "routes->services::<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::../services/user-service.js::getUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > detects a layer-order violation",
+      "layeredArchitecture preset > aggregates rules — the returned array holds every rule",
+      "layeredArchitecture preset > stamps error severity on error-rule violations"
+     ],
+     "executions": 3,
+     "byTest": {
+      "layeredArchitecture preset > detects a layer-order violation": 1,
+      "layeredArchitecture preset > aggregates rules — the returned array holds every rule": 1,
+      "layeredArchitecture preset > stamps error severity on error-rule violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "04c7933eee49",
+   "tests": [
+    "layeredArchitecture preset > detects a layer-order violation",
+    "layeredArchitecture preset > aggregates rules — the returned array holds every rule",
+    "layeredArchitecture preset > stamps error severity on error-rule violations"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "repositories": "**/repositories/**",
+        "services": "**/services/**",
+        "routes": "**/routes/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > detects a layer-order violation",
+      "layeredArchitecture preset > aggregates rules — the returned array holds every rule",
+      "layeredArchitecture preset > stamps error severity on error-rule violations"
+     ],
+     "executions": 3,
+     "byTest": {
+      "layeredArchitecture preset > detects a layer-order violation": 1,
+      "layeredArchitecture preset > aggregates rules — the returned array holds every rule": 1,
+      "layeredArchitecture preset > stamps error severity on error-rule violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2a393f920632",
+   "tests": [
+    "layeredArchitecture preset > strict mode passes when repos only import shared"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/innermost-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/repositories/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "**/repositories/**",
+        "**/shared/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/innermost-isolation",
+        "because": "the innermost layer is the one everything else depends on, so any dependency it takes is inherited by the entire system",
+        "suggestion": "Keep it self-contained: move the dependency outwards, or express what it needs as an interface the innermost layer declares and an outer layer implements.",
+        "imperative": "Do NOT add dependencies to the innermost layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/innermost-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > strict mode passes when repos only import shared"
+     ],
+     "executions": 1,
+     "byTest": {
+      "layeredArchitecture preset > strict mode passes when repos only import shared": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "46828339e68f",
+   "tests": [
+    "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others",
+    "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/layered/type-imports-only",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/services/**",
+       "**/repositories/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/type-imports-only",
+        "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+        "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+        "imperative": "Use `import type` for cross-layer imports from this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/routes/**\" should only have type imports from \"**/services/**\", \"**/repositories/**\"",
+     "ruleId": "preset/layered/type-imports-only",
+     "severity": "warn",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "user-route.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which should be a type-only import",
+     "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+     "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others",
+      "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity"
+     ],
+     "executions": 3,
+     "byTest": {
+      "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others": 2,
+      "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6c39d2b3c634",
+   "tests": [
+    "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**",
+        "repositories": "**/repositories/**",
+        "shared": "**/shared/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "services",
+        "repositories",
+        "shared"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others"
+     ],
+     "executions": 1,
+     "byTest": {
+      "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "25c395f64669",
+   "tests": [
+    "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**",
+        "repositories": "**/repositories/**",
+        "shared": "**/shared/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others"
+     ],
+     "executions": 1,
+     "byTest": {
+      "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dadf3b78a867",
+   "tests": [
+    "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/type-imports-only",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/shared/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/routes/**",
+       "**/services/**",
+       "**/repositories/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/type-imports-only",
+        "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+        "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+        "imperative": "Use `import type` for cross-layer imports from this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others"
+     ],
+     "executions": 1,
+     "byTest": {
+      "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1b1aeb6c2e81",
+   "tests": [
+    "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/layered/type-imports-only",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/services/**",
+       "**/repositories/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/type-imports-only",
+        "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+        "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+        "imperative": "Use `import type` for cross-layer imports from this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/routes/**\" should only have type imports from \"**/services/**\", \"**/repositories/**\"",
+     "ruleId": "preset/layered/type-imports-only",
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "user-route.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which should be a type-only import",
+     "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+     "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error"
+     ],
+     "executions": 2,
+     "byTest": {
+      "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "55623e59b701",
+   "tests": [
+    "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only with a single layer (no others to compare)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only with a single layer (no others to compare)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only with a single layer (no others to compare)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "309ebc570889",
+   "tests": [
+    "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only with a single layer (no others to compare)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only with a single layer (no others to compare)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only with a single layer (no others to compare)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "87e30c5d64cc",
+   "tests": [
+    "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/repositories/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "**/shared/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer"
+     ],
+     "executions": 1,
+     "byTest": {
+      "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "92c1af60f8cd",
+   "tests": [
+    "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/routes/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "**/shared/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that not (reside in folder matching \"**/routes/**\") should not import from \"**/shared/**\"",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "user-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/repositories/user-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "user-repo.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/shared/utils.ts\" which matches forbidden [**/shared/**]",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/repositories/user-repo.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/shared/utils.ts::formatDate"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package"
+     ],
+     "executions": 1,
+     "byTest": {
+      "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "68d6808fbbde",
+   "tests": [
+    "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/routes/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/repositories/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "**/shared/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package"
+     ],
+     "executions": 1,
+     "byTest": {
+      "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "layeredArchitecture preset > passes for correct layer ordering": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > strict mode passes when repos only import shared": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > non-strict mode does not apply innermost isolation": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only when typeImportsAllowed is empty": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > restrictedPackages > restricted-packages can be overridden to off": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > detects a layer-order violation": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > aggregates rules — the returned array holds every rule": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > stamps error severity on error-rule violations": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only with a single layer (no others to compare)": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ]
+ }
+}

@@ -1,0 +1,400 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/reexport-dependency.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "a6392af211ae",
+   "tests": [
+    "re-export dependency edges (export … from) > notImportFrom catches a forbidden target reached via `export { x } from`"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:conditions/dependency.ts",
+      "args": [
+       "**/infra/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "start": 138,
+      "end": 185,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "reexport-infra.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "reexport-infra.ts re-exports \"<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts\" which matches forbidden [**/infra/**]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "45a2a122ca15",
+   "tests": [
+    "re-export dependency edges (export … from) > notImportFrom catches `export * from` re-exports too"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:conditions/dependency.ts",
+      "args": [
+       "**/infra/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+      "start": 0,
+      "end": 39,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "reexport-star-infra.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "reexport-star-infra.ts re-exports \"<EESS>/packages/ts/tests/fixtures/modules/src/infra/api-client.ts\" which matches forbidden [**/infra/**]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "2b52b7c2fa86",
+   "tests": [
+    "re-export dependency edges (export … from) > dependOn is satisfied by a re-export edge"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "dependOn",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/infra/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "start": 138,
+      "end": 185,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "bb0af41da78f",
+   "tests": [
+    "re-export dependency edges (export … from) > the notImportFrom predicate also sees re-export edges"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:predicates/module.ts",
+      "args": [
+       "**/infra/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "start": 138,
+      "end": 185,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "2cbf21cb0a50",
+   "tests": [
+    "re-export dependency edges (export … from) > a type re-export counts by default but is skipped with ignoreTypeImports"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:conditions/dependency.ts",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+      "start": 0,
+      "end": 50,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "reexport-type-domain.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "reexport-type-domain.ts re-exports \"<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts\" which matches forbidden [**/domain/**]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "2eb5879ec899",
+   "tests": [
+    "re-export dependency edges (export … from) > a type re-export counts by default but is skipped with ignoreTypeImports"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:conditions/dependency.ts",
+      "args": [
+       [
+        "**/domain/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+      "start": 0,
+      "end": 50,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

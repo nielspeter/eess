@@ -1,0 +1,69 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "adrCitationsResolve",
+ "projects": {},
+ "cases": [
+  {
+   "key": "971f6c493563",
+   "function": "adrCitationsResolve",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — the caller owns reporting (bug 0097) > refuses expectEmpty beside expectNonEmpty, which together can never pass"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:eess-crossvalidate/md-ts",
+   "module": "crossvalidate:md-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "corpus",
+       "from": "internal:eess-md/corpus",
+       "args": [
+        {
+         "roots": [
+          "docs/adr/0001-good.md"
+         ],
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "expectEmpty": true,
+     "expectNonEmpty": true
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "adrCitationsResolve was given both expectNonEmpty and expectEmpty. Declare that the ADRs cite tests (expectNonEmpty) or that they legitimately cite none (expectEmpty), not both."
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  }
+ ]
+}

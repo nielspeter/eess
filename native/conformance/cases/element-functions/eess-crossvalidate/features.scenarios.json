@@ -1,0 +1,40 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "{features}.scenarios",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5e6d1bf7cf8d",
+   "function": "{features}.scenarios",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > a feature file with no scenario yet is a loaded source: the declaration holds"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "features",
+      "from": "internal:eess-gherkin/load",
+      "args": [
+       {
+        "cwd": "/tmp/eess-0642-feature-u48wBp",
+        "roots": [
+         "**/*.feature"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": []
+  }
+ ]
+}

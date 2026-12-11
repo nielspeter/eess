@@ -1,0 +1,581 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/scoped-function-rule-builder.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "eab73e33e700",
+   "tests": [
+    "ScopedFunctionRuleBuilder > fork preserves call selection context",
+    "ScopedFunctionRuleBuilder > inherits all FunctionRuleBuilder predicates and conditions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "onObject",
+          "args": [
+           "app"
+          ]
+         },
+         {
+          "name": "and",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "get"
+          ]
+         },
+         {
+          "name": "and",
+          "args": []
+         },
+         {
+          "name": "withStringArg",
+          "args": [
+           0,
+           "/api/users"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ScopedFunctionRuleBuilder"
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "handleError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ScopedFunctionRuleBuilder > fork preserves call selection context",
+      "ScopedFunctionRuleBuilder > inherits all FunctionRuleBuilder predicates and conditions"
+     ],
+     "executions": 2,
+     "byTest": {
+      "ScopedFunctionRuleBuilder > fork preserves call selection context": 1,
+      "ScopedFunctionRuleBuilder > inherits all FunctionRuleBuilder predicates and conditions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e64f5345c22e",
+   "tests": [
+    "ScopedFunctionRuleBuilder > getElements returns empty when call selection matches no calls"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "onObject",
+          "args": [
+           "nonexistent"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ScopedFunctionRuleBuilder"
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "anything"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should contain call to 'anything'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "should contain call to 'anything'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should contain call to 'anything'\n\n  This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should contain call to 'anything'\n\n  This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n"
+     ],
+     "tests": [
+      "ScopedFunctionRuleBuilder > getElements returns empty when call selection matches no calls"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ScopedFunctionRuleBuilder > getElements returns empty when call selection matches no calls": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a7516feb6156",
+   "tests": [
+    "ScopedFunctionRuleBuilder > works with notContain condition"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "onObject",
+          "args": [
+           "app"
+          ]
+         },
+         {
+          "name": "and",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "get"
+          ]
+         },
+         {
+          "name": "and",
+          "args": []
+         },
+         {
+          "name": "withStringArg",
+          "args": [
+           0,
+           "/api/users"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ScopedFunctionRuleBuilder"
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "db.query"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ScopedFunctionRuleBuilder > works with notContain condition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ScopedFunctionRuleBuilder > works with notContain condition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "73a066446f62",
+   "tests": [
+    "ScopedFunctionRuleBuilder > reports violations correctly for scoped elements"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "onObject",
+          "args": [
+           "app"
+          ]
+         },
+         {
+          "name": "and",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "post"
+          ]
+         },
+         {
+          "name": "and",
+          "args": []
+         },
+         {
+          "name": "resideInFile",
+          "args": [
+           "**/express-routes.ts"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ScopedFunctionRuleBuilder"
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "normalizePagination"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should contain call to 'normalizePagination'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<anonymous>",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "line": 26,
+     "kind": "violation",
+     "message": "<anonymous> does not contain call to 'normalizePagination'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should contain call to 'normalizePagination'\n\n  <anonymous> does not contain call to 'normalizePagination'\n  tests/fixtures/calls/src/express-routes.ts:26 — <anonymous>\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should contain call to 'normalizePagination'\n\n  <anonymous> does not contain call to 'normalizePagination'\n  tests/fixtures/calls/src/express-routes.ts:26 — <anonymous>\n"
+     ],
+     "tests": [
+      "ScopedFunctionRuleBuilder > reports violations correctly for scoped elements"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ScopedFunctionRuleBuilder > reports violations correctly for scoped elements": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "ScopedFunctionRuleBuilder > getElements returns empty when call selection matches no calls": [
+   "method ArchRuleError.toString"
+  ]
+ }
+}

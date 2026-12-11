@@ -1,0 +1,1239 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "testFile": "packages/core/tests/assertion-less-rules.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "aff089d2dae7",
+   "tests": [],
+   "executions": 2,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "not exist",
+        "evaluate": {
+         "opaque": "function",
+         "source": "(elements, context) => elements.map((w) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: \"\",\n\t\t\t\tline: 0,\n\t\t\t\tmessage: `${w.name} should not exist`\n\t\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\" should not exist",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha should not exist"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\" should not exist",
+      "element": "alpha",
+      "file": "",
+      "line": 0,
+      "message": "alpha should not exist"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > VACUITY: the fixture really selects subjects"
+    },
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > CONTROL: a rule that asserts something is unaffected"
+    }
+   ]
+  },
+  {
+   "key": "df756c8c6e5b",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > .should() with no condition produces a finding, not silence"
+    },
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > the remedy is DISTINCT from the message, so it is not printed twice"
+    },
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > the remedy names the .expectNonEmpty() carve-out and what it costs"
+    }
+   ],
+   "executions": 3,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\"",
+      "element": "that named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'that named \"alpha\"' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\"",
+      "element": "that named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'that named \"alpha\"' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "d8ae64939e2c",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > a predicate-only method after .should() produces a finding"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\" and named \"alpha\"",
+      "element": "that named \"alpha\" and named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'that named \"alpha\" and named \"alpha\"' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule asserts nothing: \"named \"alpha\"\" is a predicate, which filters subjects rather than asserting anything about them. Move it before .should(), then add a condition. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\" and named \"alpha\"",
+      "element": "that named \"alpha\" and named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'that named \"alpha\" and named \"alpha\"' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule asserts nothing: \"named \"alpha\"\" is a predicate, which filters subjects rather than asserting anything about them. Move it before .should(), then add a condition. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "56ab2a5def5f",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > .check() throws rather than passing silently"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\"",
+      "element": "that named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'that named \"alpha\"' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that named \"alpha\"",
+        "element": "that named \"alpha\"",
+        "file": "",
+        "line": 0,
+        "message": "Rule 'that named \"alpha\"' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+        "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that named \"alpha\"\n\n  Rule 'that named \"alpha\"' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.\n  Fix: This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+  },
+  {
+   "key": "8d92bf07d86d",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > the finding is unsuppressable — .excluding() cannot remove it"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": [
+    {
+     "rule": "that named \"alpha\"",
+     "element": "that named \"alpha\"",
+     "file": "",
+     "line": 0,
+     "message": "Rule 'that named \"alpha\"' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+     "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\"",
+      "element": "that named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'that named \"alpha\"' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "[eess] Unused exclusion '/.*/' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n"
+  },
+  {
+   "key": "d74f2ac3c963",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > a declared .expectNonEmpty() IS an assertion — no finding"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "e292f1ad1200",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > …and it still reddens when the corpus it guards IS empty"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\"",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\"",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "be55449884f3",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > a declared .expectEmpty() reports ONE finding when it expires, not two"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\"",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectEmpty() but examined 1 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+      "suggestion": "this rule declared .expectEmpty() but examined 1 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named \"alpha\"",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named \"alpha\"",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectEmpty() but examined 1 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+      "suggestion": "this rule declared .expectEmpty() but examined 1 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "d7833041e333",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > a rule with NO predicates and no condition also produces a finding"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'unnamed' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'unnamed' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "aa840da85eef",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > an assertion-less rule with a DEAD selector still reports (not silence)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "nope"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named \"nope\"",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named \"nope\"",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named \"nope\"",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named \"nope\"",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "c8b092c65309",
+   "tests": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > the finding names the rule and carries a remedy — identity, not just a count"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "widgets/must-assert"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "widgets/must-assert",
+      "element": "widgets/must-assert",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'widgets/must-assert' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true,
+      "ruleId": "widgets/must-assert"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "widgets/must-assert",
+      "element": "widgets/must-assert",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'widgets/must-assert' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true,
+      "ruleId": "widgets/must-assert"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "3be0333d0761",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       "alpha"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "always passes",
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > CONTROL: a rule that asserts something is unaffected"
+    }
+   ]
+  }
+ ]
+}

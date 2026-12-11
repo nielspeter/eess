@@ -1,0 +1,606 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "createMermaidParser",
+ "modules": [
+  "mermaid-js/create-mermaid-parser"
+ ],
+ "cases": [
+  {
+   "key": "2f0b5a58a7b6",
+   "function": "createMermaidParser",
+   "module": "mermaid-js/create-mermaid-parser",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "the worker failing > names the block in flight when the worker exits without a result"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/mermaid",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-mermaid-worker-Qmkjgj/node_modules/mermaid/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-mermaid-worker-Qmkjgj/node_modules/mermaid/package.json",
+     "text": "{\"name\":\"mermaid\",\"version\":\"11.17.2\",\"type\":\"module\",\"exports\":{\".\":{\"import\":\"./index.mjs\"}}}"
+    }
+   ],
+   "input": [
+    {
+     "workerUrl": {
+      "$notData": "instance of URL"
+     }
+    }
+   ],
+   "output": {
+    "name": "mermaid",
+    "version": "11.17.2",
+    "canaries": [
+     {
+      "text": "sequenceDiagram\n  A->>B: hi\n  A->>",
+      "expect": "invalid"
+     },
+     {
+      "text": "packet-beta\n0-10: \"a\"\n1x-2: \"b\"",
+      "expect": "invalid"
+     },
+     {
+      "text": "flowchrt TD\n  A --> B",
+      "expect": "unrecognised"
+     }
+    ],
+    "parse": {
+     "$notData": "function",
+     "source": "(texts, run) => parseInWorker(workerUrl, declared, texts, run)"
+    }
+   },
+   "inputNotData": [
+    "instance of URL"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "49b238605083",
+   "function": "createMermaidParser",
+   "module": "mermaid-js/create-mermaid-parser",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "mermaidParser() against a stub mermaid > reads a failure with no line as invalid with line null, for each shape"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-mermaid-worker-unqsNy/node_modules/mermaid/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-mermaid-worker-unqsNy/node_modules/mermaid/package.json",
+     "text": "{\"name\":\"mermaid\",\"version\":\"11.17.2\",\"type\":\"module\",\"exports\":{\".\":{\"import\":\"./index.mjs\"}}}"
+    }
+   ],
+   "input": [
+    {
+     "workerUrl": {
+      "$notData": "instance of URL"
+     }
+    }
+   ],
+   "output": {
+    "name": "mermaid",
+    "version": "11.17.2",
+    "canaries": [
+     {
+      "text": "sequenceDiagram\n  A->>B: hi\n  A->>",
+      "expect": "invalid"
+     },
+     {
+      "text": "packet-beta\n0-10: \"a\"\n1x-2: \"b\"",
+      "expect": "invalid"
+     },
+     {
+      "text": "flowchrt TD\n  A --> B",
+      "expect": "unrecognised"
+     }
+    ],
+    "parse": {
+     "$notData": "function",
+     "source": "(texts, run) => parseInWorker(workerUrl, declared, texts, run)"
+    }
+   },
+   "inputNotData": [
+    "instance of URL"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4b1fb5b51197",
+   "function": "createMermaidParser",
+   "module": "mermaid-js/create-mermaid-parser",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "mermaidParser() against a stub mermaid > reports a throw it does not recognise for a declared block as the instrument"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-mermaid-worker-Dob889/node_modules/mermaid/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-mermaid-worker-Dob889/node_modules/mermaid/package.json",
+     "text": "{\"name\":\"mermaid\",\"version\":\"11.17.2\",\"type\":\"module\",\"exports\":{\".\":{\"import\":\"./index.mjs\"}}}"
+    }
+   ],
+   "input": [
+    {
+     "workerUrl": {
+      "$notData": "instance of URL"
+     }
+    }
+   ],
+   "output": {
+    "name": "mermaid",
+    "version": "11.17.2",
+    "canaries": [
+     {
+      "text": "sequenceDiagram\n  A->>B: hi\n  A->>",
+      "expect": "invalid"
+     },
+     {
+      "text": "packet-beta\n0-10: \"a\"\n1x-2: \"b\"",
+      "expect": "invalid"
+     },
+     {
+      "text": "flowchrt TD\n  A --> B",
+      "expect": "unrecognised"
+     }
+    ],
+    "parse": {
+     "$notData": "function",
+     "source": "(texts, run) => parseInWorker(workerUrl, declared, texts, run)"
+    }
+   },
+   "inputNotData": [
+    "instance of URL"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "513bc697fe2e",
+   "function": "createMermaidParser",
+   "module": "mermaid-js/create-mermaid-parser",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "mermaidParser() against a stub mermaid > prefers the parse error location over the lexer line when they disagree"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-mermaid-worker-bKZ6iD/node_modules/mermaid/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-mermaid-worker-bKZ6iD/node_modules/mermaid/package.json",
+     "text": "{\"name\":\"mermaid\",\"version\":\"11.17.2\",\"type\":\"module\",\"exports\":{\".\":{\"import\":\"./index.mjs\"}}}"
+    }
+   ],
+   "input": [
+    {
+     "workerUrl": {
+      "$notData": "instance of URL"
+     }
+    }
+   ],
+   "output": {
+    "name": "mermaid",
+    "version": "11.17.2",
+    "canaries": [
+     {
+      "text": "sequenceDiagram\n  A->>B: hi\n  A->>",
+      "expect": "invalid"
+     },
+     {
+      "text": "packet-beta\n0-10: \"a\"\n1x-2: \"b\"",
+      "expect": "invalid"
+     },
+     {
+      "text": "flowchrt TD\n  A --> B",
+      "expect": "unrecognised"
+     }
+    ],
+    "parse": {
+     "$notData": "function",
+     "source": "(texts, run) => parseInWorker(workerUrl, declared, texts, run)"
+    }
+   },
+   "inputNotData": [
+    "instance of URL"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "527f36e19855",
+   "function": "createMermaidParser",
+   "module": "mermaid-js/create-mermaid-parser",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "the worker failing > reports a missing mermaid before it starts, and a missing jsdom from the worker"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-mermaid-worker-QBGWCE/node_modules/mermaid/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/node_modules/mermaid/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/node_modules/mermaid/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/home/user/.node_modules/mermaid/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/home/user/.node_libraries/mermaid/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/home/user/.nvm/versions/node/v24.22.0/lib/node/mermaid/package.json",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "workerUrl": {
+      "$notData": "instance of URL"
+     }
+    }
+   ],
+   "output": {
+    "name": "mermaid",
+    "version": "not installed",
+    "canaries": [
+     {
+      "text": "sequenceDiagram\n  A->>B: hi\n  A->>",
+      "expect": "invalid"
+     },
+     {
+      "text": "packet-beta\n0-10: \"a\"\n1x-2: \"b\"",
+      "expect": "invalid"
+     },
+     {
+      "text": "flowchrt TD\n  A --> B",
+      "expect": "unrecognised"
+     }
+    ],
+    "parse": {
+     "$notData": "function",
+     "source": "(texts, run) => parseInWorker(workerUrl, declared, texts, run)"
+    }
+   },
+   "inputNotData": [
+    "instance of URL"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b5b382e8a548",
+   "function": "createMermaidParser",
+   "module": "mermaid-js/create-mermaid-parser",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "mermaidParser() against a stub mermaid > reports a line-canary block Mermaid accepts as the instrument"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-mermaid-worker-Vpqw0s/node_modules/mermaid/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-mermaid-worker-Vpqw0s/node_modules/mermaid/package.json",
+     "text": "{\"name\":\"mermaid\",\"version\":\"11.17.2\",\"type\":\"module\",\"exports\":{\".\":{\"import\":\"./index.mjs\"}}}"
+    }
+   ],
+   "input": [
+    {
+     "workerUrl": {
+      "$notData": "instance of URL"
+     }
+    }
+   ],
+   "output": {
+    "name": "mermaid",
+    "version": "11.17.2",
+    "canaries": [
+     {
+      "text": "sequenceDiagram\n  A->>B: hi\n  A->>",
+      "expect": "invalid"
+     },
+     {
+      "text": "packet-beta\n0-10: \"a\"\n1x-2: \"b\"",
+      "expect": "invalid"
+     },
+     {
+      "text": "flowchrt TD\n  A --> B",
+      "expect": "unrecognised"
+     }
+    ],
+    "parse": {
+     "$notData": "function",
+     "source": "(texts, run) => parseInWorker(workerUrl, declared, texts, run)"
+    }
+   },
+   "inputNotData": [
+    "instance of URL"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cc34e9909523",
+   "function": "createMermaidParser",
+   "module": "mermaid-js/create-mermaid-parser",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "the worker failing > reports a missing mermaid before it starts, and a missing jsdom from the worker"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/mermaid",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-mermaid-worker-zNvajk/node_modules/mermaid/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-mermaid-worker-zNvajk/node_modules/mermaid/package.json",
+     "text": "{\n  \"name\": \"mermaid\",\n  \"version\": \"11.17.2\",\n  \"description\": \"Markdown-ish syntax for generating flowcharts, mindmaps, sequence diagrams, class diagrams, gantt charts, git graphs and more.\",\n  \"type\": \"module\",\n  \"module\": \"./dist/mermaid.core.mjs\",\n  \"types\": \"./dist/mermaid.d.ts\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./dist/mermaid.d.ts\",\n      \"import\": \"./dist/mermaid.core.mjs\",\n      \"default\": \"./dist/mermaid.core.mjs\"\n    },\n    \"./*\": \"./*\"\n  },\n  \"keywords\": [\n    \"diagram\",\n    \"markdown\",\n    \"flowchart\",\n    \"sequence diagram\",\n    \"gantt\",\n    \"class diagram\",\n    \"git graph\",\n    \"mindmap\",\n    \"packet diagram\",\n    \"c4 diagram\",\n    \"er diagram\",\n    \"pie chart\",\n    \"pie diagram\",\n    \"quadrant chart\",\n    \"requirement diagram\",\n    \"graph\",\n    \"eventmodeling diagram\"\n  ],\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/mermaid-js/mermaid\"\n  },\n  \"author\": \"Knut Sveidqvist\",\n  \"license\": \"MIT\",\n  \"standard\": {\n    \"ignore\": [\n      \"**/parser/*.js\",\n      \"dist/**/*.js\",\n      \"e2e/**/*.js\"\n    ],\n    \"globals\": [\n      \"page\"\n    ]\n  },\n  \"dependencies\": {\n    \"@braintree/sanitize-url\": \"^7.1.2\",\n    \"@iconify/utils\": \"^3.0.2\",\n    \"@types/d3\": \"^7.4.3\",\n    \"@upsetjs/venn.js\": \"^2.0.0\",\n    \"cytoscape\": \"^3.34.0\",\n    \"cytoscape-cose-bilkent\": \"^4.1.0\",\n    \"cytoscape-fcose\": \"^2.2.0\",\n    \"d3\": \"^7.9.0\",\n    \"d3-sankey\": \"^0.12.3\",\n    \"dagre-d3-es\": \"7.0.14\",\n    \"dayjs\": \"^1.11.21\",\n    \"dompurify\": \"^3.3.3\",\n    \"es-toolkit\": \"^1.45.1\",\n    \"fastdom\": \"1.0.12\",\n    \"katex\": \"^0.16.47\",\n    \"khroma\": \"^2.1.0\",\n    \"marked\": \"^16.3.0\",\n    \"roughjs\": \"^4.6.6\",\n    \"stylis\": \"^4.3.6\",\n    \"ts-dedent\": \"^2.2.0\",\n    \"uuid\": \"^11.1.0 || ^12 || ^13 || ^14.0.0\",\n    \"@mermaid-js/parser\": \"^1.2.1\"\n  },\n  \"devDependencies\": {\n    \"@adobe/jsonschema2md\": \"^8.0.11\",\n    \"@iconify/types\": \"^2.0.0\",\n    \"@types/cytoscape\": \"^3.21.9\",\n    \"@types/cytoscape-fcose\": \"^2.2.5\",\n    \"@types/d3-sankey\": \"^0.12.5\",\n    \"@types/d3-scale\": \"^4.0.9\",\n    \"@types/d3-scale-chromatic\": \"^3.1.0\",\n    \"@types/d3-selection\": \"^3.0.11\",\n    \"@types/d3-shape\": \"^3.1.8\",\n    \"@types/jsdom\": \"^21.1.7\",\n    \"@types/katex\": \"^0.16.8\",\n    \"@types/micromatch\": \"^4.0.10\",\n    \"@types/stylis\": \"^4.2.7\",\n    \"ajv\": \"^8.17.1\",\n    \"canvas\": \"^3.2.3\",\n    \"chokidar\": \"3.6.0\",\n    \"concurrently\": \"^9.2.4\",\n    \"csstree-validator\": \"^4.0.1\",\n    \"globby\": \"^14.1.0\",\n    \"jison\": \"^0.4.18\",\n    \"js-base64\": \"^3.7.8\",\n    \"jsdom\": \"^26.1.0\",\n    \"json-schema-to-typescript\": \"^15.0.4\",\n    \"micromatch\": \"^4.0.8\",\n    \"path-browserify\": \"^1.0.1\",\n    \"prettier\": \"^3.6.2\",\n    \"remark\": \"^15.0.1\",\n    \"remark-frontmatter\": \"^5.0.0\",\n    \"remark-gfm\": \"^4.0.1\",\n    \"rimraf\": \"^6.0.1\",\n    \"start-server-and-test\": \"^2.1.5\",\n    \"type-fest\": \"^4.41.0\",\n    \"typedoc\": \"^0.28.20\",\n    \"typedoc-plugin-markdown\": \"^4.8.1\",\n    \"typescript\": \"~5.7.3\",\n    \"unist-util-flatmap\": \"^1.0.0\",\n    \"unist-util-visit\": \"^5.0.0\",\n    \"vitepress\": \"^1.6.4\",\n    \"vitepress-plugin-search\": \"1.0.4-alpha.22\"\n  },\n  \"files\": [\n    \"dist/\",\n    \"README.md\"\n  ],\n  \"publishConfig\": {\n    \"access\": \"public\"\n  },\n  \"scripts\": {\n    \"clean\": \"rimraf dist\",\n    \"dev\": \"pnpm -w dev\",\n    \"docs:code\": \"typedoc src/defaultConfig.ts src/config.ts src/mermaid.ts && prettier --write ./src/docs/config/setup\",\n    \"docs:build\": \"rimraf ../../docs && pnpm docs:code && pnpm docs:spellcheck && tsx scripts/docs.cli.mts\",\n    \"docs:verify\": \"pnpm docs:code && pnpm docs:spellcheck && tsx scripts/docs.cli.mts --verify\",\n    \"docs:pre:vitepress\": \"pnpm --filter ./src/docs prefetch && rimraf src/vitepress && pnpm docs:code && tsx scripts/docs.cli.mts --vitepress && pnpm --filter ./src/vitepress install --no-frozen-lockfile --ignore-scripts\",\n    \"docs:build:vitepress\": \"pnpm docs:pre:vitepress && (cd src/vitepress && pnpm run build) && cpy --flat src/docs/landing/ ./src/vitepress/.vitepress/dist/landing\",\n    \"docs:dev\": \"pnpm docs:pre:vitepress && concurrently \\\"pnpm --filter ./src/vitepress dev\\\" \\\"tsx scripts/docs.cli.mts --watch --vitepress\\\"\",\n    \"docs:dev:docker\": \"pnpm docs:pre:vitepress && concurrently \\\"pnpm --filter ./src/vitepress dev:docker\\\" \\\"tsx scripts/docs.cli.mts --watch --vitepress\\\"\",\n    \"docs:serve\": \"pnpm docs:build:vitepress && vitepress serve src/vitepress\",\n    \"docs:spellcheck\": \"cspell \\\"src/docs/**/*.md\\\"\",\n    \"docs:release-version\": \"tsx scripts/update-release-version.mts\",\n    \"docs:verify-version\": \"tsx scripts/update-release-version.mts --verify\",\n    \"types:build-config\": \"tsx scripts/create-types-from-json-schema.mts\",\n    \"types:verify-config\": \"tsx scripts/create-types-from-json-schema.mts --verify\",\n    \"checkCircle\": \"npx madge --circular ./src\"\n  }\n}"
+    }
+   ],
+   "input": [
+    {
+     "workerUrl": {
+      "$notData": "instance of URL"
+     }
+    }
+   ],
+   "output": {
+    "name": "mermaid",
+    "version": "11.17.2",
+    "canaries": [
+     {
+      "text": "sequenceDiagram\n  A->>B: hi\n  A->>",
+      "expect": "invalid"
+     },
+     {
+      "text": "packet-beta\n0-10: \"a\"\n1x-2: \"b\"",
+      "expect": "invalid"
+     },
+     {
+      "text": "flowchrt TD\n  A --> B",
+      "expect": "unrecognised"
+     }
+    ],
+    "parse": {
+     "$notData": "function",
+     "source": "(texts, run) => parseInWorker(workerUrl, declared, texts, run)"
+    }
+   },
+   "inputNotData": [
+    "instance of URL"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ded07db31cd6",
+   "function": "createMermaidParser",
+   "module": "mermaid-js/create-mermaid-parser",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "the worker failing > names the block in flight and the budget when a parse runs past it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-mermaid-worker-5H91KI/node_modules/mermaid/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-mermaid-worker-5H91KI/node_modules/mermaid/package.json",
+     "text": "{\"name\":\"mermaid\",\"version\":\"11.17.2\",\"type\":\"module\",\"exports\":{\".\":{\"import\":\"./index.mjs\"}}}"
+    }
+   ],
+   "input": [
+    {
+     "workerUrl": {
+      "$notData": "instance of URL"
+     }
+    }
+   ],
+   "output": {
+    "name": "mermaid",
+    "version": "11.17.2",
+    "canaries": [
+     {
+      "text": "sequenceDiagram\n  A->>B: hi\n  A->>",
+      "expect": "invalid"
+     },
+     {
+      "text": "packet-beta\n0-10: \"a\"\n1x-2: \"b\"",
+      "expect": "invalid"
+     },
+     {
+      "text": "flowchrt TD\n  A --> B",
+      "expect": "unrecognised"
+     }
+    ],
+    "parse": {
+     "$notData": "function",
+     "source": "(texts, run) => parseInWorker(workerUrl, declared, texts, run)"
+    }
+   },
+   "inputNotData": [
+    "instance of URL"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e01fa15d8434",
+   "function": "createMermaidParser",
+   "module": "mermaid-js/create-mermaid-parser",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "mermaidParser() against a stub mermaid > reds the line canary when the map disagrees with mermaid, naming both versions"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-mermaid-worker-aeWZF2/node_modules/mermaid/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-mermaid-worker-aeWZF2/node_modules/mermaid/package.json",
+     "text": "{\"name\":\"mermaid\",\"version\":\"11.20.0\",\"type\":\"module\",\"exports\":{\".\":{\"import\":\"./index.mjs\"}}}"
+    }
+   ],
+   "input": [
+    {
+     "workerUrl": {
+      "$notData": "instance of URL"
+     }
+    }
+   ],
+   "output": {
+    "name": "mermaid",
+    "version": "11.20.0",
+    "canaries": [
+     {
+      "text": "sequenceDiagram\n  A->>B: hi\n  A->>",
+      "expect": "invalid"
+     },
+     {
+      "text": "packet-beta\n0-10: \"a\"\n1x-2: \"b\"",
+      "expect": "invalid"
+     },
+     {
+      "text": "flowchrt TD\n  A --> B",
+      "expect": "unrecognised"
+     }
+    ],
+    "parse": {
+     "$notData": "function",
+     "source": "(texts, run) => parseInWorker(workerUrl, declared, texts, run)"
+    }
+   },
+   "inputNotData": [
+    "instance of URL"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

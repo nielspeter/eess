@@ -1,0 +1,622 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "cases": {
+  "in-sections#07ef777a77b8": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): `taskItems(c).that().areOpen().should().notExist().excluding('a.md:3')` finds the one open item, `a.md:3`, and its `.excluding()` suppresses it, so the native release reports the unsuppressable configuration finding (`this rule found 1 violation(s) and its .excluding() suppressed every one of them`, declared away by `.expectAllExcluded()`), where stock 8595143 reported nothing; examined the same",
+   "answer": {
+    "threw": null,
+    "findings": [
+     {
+      "rule": "that are open should not exist",
+      "ruleId": null,
+      "severity": null,
+      "element": "that are open should not exist",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "because": null,
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "measuredUnit": null,
+      "relatedFiles": null,
+      "identity": null,
+      "fix": null
+     }
+    ],
+    "examined": 1,
+    "declaredEmpty": false,
+    "sourceEmpty": false,
+    "deadGlob": null
+   }
+  },
+  "in-sections#0f27b7aca911": {
+   "record": "finding 6092",
+   "cause": "intended (finding 6092, eess bug 0233): the same rule scoped by `.and().satisfy(inSections(sectionsNamed('A')))` finds the one open item, `a.md:3`, and its `.excluding('a.md:3')` suppresses it, so the native release reports the unsuppressable configuration finding (`this rule found 1 violation(s) and its .excluding() suppressed every one of them`, declared away by `.expectAllExcluded()`), where stock 8595143 reported nothing; examined the same",
+   "answer": {
+    "threw": null,
+    "findings": [
+     {
+      "rule": "that are open and are in sections that are named \"A\" should not exist",
+      "ruleId": null,
+      "severity": null,
+      "element": "that are open and are in sections that are named \"A\" should not exist",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "because": null,
+      "suggestion": "this rule found 1 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "measuredUnit": null,
+      "relatedFiles": null,
+      "identity": null,
+      "fix": null
+     }
+    ],
+    "examined": 1,
+    "declaredEmpty": false,
+    "sourceEmpty": false,
+    "deadGlob": null
+   }
+  },
+  "rules__ledger-reads-the-callers-label#009ecd0a7726": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0120): `plans/0002-option-state.md` has no State line in its header and `- **State:** Done` at line 9, under its second section; the native release reports `ledger/state-outside-header` there, where stock 8595143 read no state and reported nothing",
+   "answer": {
+    "threw": null,
+    "findings": [
+     {
+      "rule": "ledger/state-outside-header",
+      "ruleId": null,
+      "severity": null,
+      "element": "plans/0002-option-state.md",
+      "file": "<EESS>/packages/md/tests/fixtures/ledger-heading-body/plans/0002-option-state.md",
+      "line": 9,
+      "kind": "violation",
+      "message": "this document's header (the preamble and the first section, where the state is read) has no `State:` line, and line 9 has one — so no state is read and its folder is not checked",
+      "because": "a record whose state is never read passes the state/folder check with nothing checked",
+      "suggestion": "If line 9 is this record's state, move it into the header, above the second `##` heading; if it is not (an option's or an example's), add the record's own `State:` line to the header. If this document is not a record, list it in boardFiles.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "measuredUnit": null,
+      "relatedFiles": null,
+      "identity": null,
+      "fix": null
+     }
+    ],
+    "examined": 3
+   }
+  }
+ },
+ "corpora": {
+  "adr-citations-check-paths-not-titles@087e0ac541ad328d": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0478): a root of the recorded call matches files but no Markdown, which stock 8595143 let pass and the native release refuses; the runner stages the call a user writes to keep it, the root named in `expectEmptyRoots`, and compares every case over it",
+   "answer": {
+    "meets": [
+     "0478"
+    ]
+   }
+  },
+  "adr-citations-check-paths-not-titles@45f374ffca18ce44": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0478): a root of the recorded call matches files but no Markdown, which stock 8595143 let pass and the native release refuses; the runner stages the call a user writes to keep it, the root named in `expectEmptyRoots`, and compares every case over it",
+   "answer": {
+    "meets": [
+     "0478"
+    ]
+   }
+  },
+  "adr-citations-check-paths-not-titles@991d14ba9c1cd0e5": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0478): a root of the recorded call matches files but no Markdown, which stock 8595143 let pass and the native release refuses; the runner stages the call a user writes to keep it, the root named in `expectEmptyRoots`, and compares every case over it",
+   "answer": {
+    "meets": [
+     "0478"
+    ]
+   }
+  },
+  "builders__external-root-pointers@e3d18db4cca9f186": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0478): a root of the recorded call matches files but no Markdown, which stock 8595143 let pass and the native release refuses; the runner stages the call a user writes to keep it, the root named in `expectEmptyRoots`, and compares every case over it",
+   "answer": {
+    "meets": [
+     "0478"
+    ]
+   }
+  },
+  "builders__linked-back@04cfe1c7ffdc842f": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__linked-back@1a6cc78407d52720": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__linked-back@c64b48f7c55b4900": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__linked-back@e4f847442fd6deca": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@0b4cd6fd9322f50c": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@17208bc2f2edffe7": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@374a81e09238673b": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@3f928356744bc3f4": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@5f5b3879159895b2": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@622135c63227a081": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@6afceca4ec02f1bd": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@8c3eb536c0ac76c2": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@aa3885a332f6f0be": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@b79d81bcb1d926ef": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@d384d9e4f411bbe6": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__task-items-marks@e773636db8a60ec2": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__unjudged-box-mark@10a789e3e76814e3": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__unjudged-box-mark@34a73d864df0e05c": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__unjudged-box-mark@8b0482e02ae10865": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "builders__unjudged-box-mark@f36c80f1f63de52b": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "corpus-from-text@0ef1f951a5783f84": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "corpus-from-text@3739158db285e060": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "corpus-from-text@c90a65c44c0075aa": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "corpus-from-text@e1dc1db65b8d3e72": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "in-documents@1882e7524c6d8cc2": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "links-html-evidence@a79349686e25a920": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "pointers@98de7c56e8147195": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "query-string-links@fbb3d7f29fc7d9dc": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-box-reads-all-its-own-text@175eb78357d1ad72": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-box-reads-all-its-own-text@4cc06d3710dde8de": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-box-reads-all-its-own-text@cc801356ede6e45d": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-box-reads-all-its-own-text@df0f5e12015dbf5b": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-case-variant-across-the-pair-keeps-the-placement-check@3a81452a66590b38": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-case-variant-across-the-pair-keeps-the-placement-check@47d43abe153bf96b": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-case-variant-across-the-pair-keeps-the-placement-check@d124e684dffa991d": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-partial-vocabulary-is-a-configuration-error@32a5762886d37a13": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-partial-vocabulary-is-a-configuration-error@48a5521082b2bf4c": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-partial-vocabulary-is-a-configuration-error@9f25576a3e3fde23": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-partial-vocabulary-is-a-configuration-error@d333a6550f0232fa": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-partial-vocabulary-is-a-configuration-error@e6ef813e29fc554e": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-partial-vocabulary-is-a-configuration-error@ebfd0e2dcdcf83d4": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__a-partial-vocabulary-is-a-configuration-error@f472f69a9b40427a": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__box-marks-in-a-closed-record@7ac13cfc0d8b836b": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger-reads-the-callers-label@14308553d851dc62": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger-reads-the-callers-label@4e1cc366fddb7af7": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger-reads-the-callers-label@71ad5846e9e6dc55": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger-state-beside-another-label@3ad09db99ecc4495": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger-state-beside-another-label@754d4d42626d4547": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger-state-beside-another-label@8185740747e0f60e": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger-state-beside-another-label@d48c6cfa1ad0f3f9": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger-state-beside-another-label@f44db96537919143": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger-two-states@f262d2c1d3b7929b": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger@011806d9236c75c6": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  },
+  "rules__ledger@d5561ae015438786": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): the recorded call names no `frozen`, which stock 8595143 read as `**/completed/**` and `**/archived/**`; the native release freezes nothing by default (ADR-022 clause 1), so the runner stages the call a user writes to keep stock's reading, those globs named (one that marks nothing in `expectEmptyFrozen`), and compares every case over it",
+   "answer": {
+    "meets": [
+     "0497"
+    ]
+   }
+  }
+ }
+}

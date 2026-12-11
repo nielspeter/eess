@@ -1,0 +1,3391 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/selector-fault.test.ts",
+ "corpora": {
+  "671ff757f23c1958": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-xuO7yj",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-xuO7yj",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md"
+   ]
+  },
+  "2723fd692e6f1063": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-BCMT3M",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-BCMT3M",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "6c5e84a19929dd34": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-xemgP1",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-xemgP1",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "7da06861587177ee": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zwjvF5",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zwjvF5",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "b044a52bd2f62630": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-oPWtpK",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-oPWtpK",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "c9d77564aecf5bb6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-6Wj8gB",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-6Wj8gB",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "6eb561732418ae89": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-HeZdaR",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-HeZdaR",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "fd93e2ede8be4d43": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-pQsehP",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-pQsehP",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "32bdfb7f2647b595": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-wk8nqE",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-wk8nqE",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "3a5355643195ce23": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Kl43i7",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Kl43i7",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "41c8b4b2545a1664": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ncC58g",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ncC58g",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "d0f95bd3ff685213": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-uRGC3s",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-uRGC3s",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "f74d6a9da9fafbb4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-jiIvs9",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-jiIvs9",
+   "documents": [
+    {
+     "relPath": "guides/(x)/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/[draft]/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/(x)/a.md": "# guides/(x)/a.md\n",
+    "guides/[draft]/b.md": "# guides/[draft]/b.md\n"
+   },
+   "fileIndex": [
+    "guides/(x)/a.md",
+    "guides/[draft]/b.md"
+   ]
+  },
+  "db46eaa2c7b735ab": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-E5jKeJ",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-E5jKeJ",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md"
+   ]
+  },
+  "49eaf6a7f8e8dddd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-CJBpgL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-CJBpgL",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n",
+    "guides/x/b.md": "# guides/x/b.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md",
+    "guides/x/b.md"
+   ]
+  },
+  "3d346290aa25ee7a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-CrhJPg",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-CrhJPg",
+   "documents": [
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/b.md": "# docs/b.md\n",
+    "guides/a.md": "# guides/a.md\n"
+   },
+   "fileIndex": [
+    "docs/b.md",
+    "guides/a.md"
+   ]
+  },
+  "5d9ee8d10e7367ed": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-CrhJPg",
+      "roots": [
+       "docs/**",
+       "guides/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-CrhJPg",
+   "documents": [
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/b.md": "# docs/b.md\n",
+    "guides/a.md": "# guides/a.md\n"
+   },
+   "fileIndex": [
+    "docs/b.md",
+    "guides/a.md"
+   ]
+  },
+  "f81788d4989c3bb8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Klih9e",
+      "roots": [
+       "**/*.md"
+      ],
+      "ignore": [
+       "guides/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Klih9e",
+   "documents": [
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/b.md": "# docs/b.md\n",
+    "guides/a.md": "# guides/a.md\n"
+   },
+   "fileIndex": [
+    "docs/b.md",
+    "guides/a.md"
+   ]
+  },
+  "444f045de2c65ccd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Klih9e",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Klih9e",
+   "documents": [
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/b.md": "# docs/b.md\n",
+    "guides/a.md": "# guides/a.md\n"
+   },
+   "fileIndex": [
+    "docs/b.md",
+    "guides/a.md"
+   ]
+  },
+  "22a8e2e285652455": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-YnfOgn",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-YnfOgn",
+   "documents": [
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/b.md": "# docs/b.md\n",
+    "guides/.draft.md": "# guides/.draft.md\n"
+   },
+   "fileIndex": [
+    "docs/b.md",
+    "guides/.draft.md"
+   ]
+  },
+  "22e2821f33f06e46": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-53QthR",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-53QthR",
+   "documents": [
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/b.md": "# docs/b.md\n"
+   },
+   "fileIndex": [
+    "docs/b.md"
+   ]
+  },
+  "03c8679b564f7d70": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-OKUJRk",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-OKUJRk",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md"
+   ]
+  },
+  "dae4cda84f2a60ea": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-T9LbxB",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-T9LbxB",
+   "documents": [
+    {
+     "relPath": "guides/x/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/x/a.md": "# guides/x/a.md\n"
+   },
+   "fileIndex": [
+    "guides/x/a.md"
+   ]
+  },
+  "0dedeec082fe93ac": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-oDTOPO",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-oDTOPO",
+   "documents": [
+    {
+     "relPath": "docs/guides/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/guides/a.md": "# docs/guides/a.md\n"
+   },
+   "fileIndex": [
+    "docs/guides/a.md"
+   ]
+  },
+  "50f3d75f5beadabf": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-akhIfE",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-akhIfE",
+   "documents": [
+    {
+     "relPath": "guides/x/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/x/a.md": "# guides/x/a.md\n"
+   },
+   "fileIndex": [
+    "guides/x/a.md"
+   ]
+  },
+  "7eded30def98dd2e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-297nPS",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-297nPS",
+   "documents": [
+    {
+     "relPath": "guides/x/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guidesx/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/x/a.md": "# guides/x/a.md\n",
+    "guidesx/a.md": "# guidesx/a.md\n"
+   },
+   "fileIndex": [
+    "guides/x/a.md",
+    "guidesx/a.md"
+   ]
+  },
+  "77cd5568ed40cbc2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-wAJaZB",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-wAJaZB",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# docs/a.md\n"
+   },
+   "fileIndex": [
+    "docs/a.md"
+   ]
+  },
+  "72987ec990f89d34": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-33KmAR",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-33KmAR",
+   "documents": [
+    {
+     "relPath": "docs/b/x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/b/x.md": "# docs/b/x.md\n"
+   },
+   "fileIndex": [
+    "docs/b/x.md"
+   ]
+  },
+  "494d77ef81060ca7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Uly9jS",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Uly9jS",
+   "documents": [
+    {
+     "relPath": "guides/x/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/x/a.md": "# guides/x/a.md\n"
+   },
+   "fileIndex": [
+    "guides/x/a.md"
+   ]
+  },
+  "1a80e128c39b820a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-JDRZ1k",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-JDRZ1k",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# docs/a.md\n"
+   },
+   "fileIndex": [
+    "docs/a.md"
+   ]
+  },
+  "45356a267fd85871": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-GQQ0UG",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-GQQ0UG",
+   "documents": [
+    {
+     "relPath": "guides/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/a.md": "# guides/a.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md"
+   ]
+  },
+  "bd91848037dea4b1": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-phfuYD",
+      "roots": [
+       "a-typo/**",
+       "b-typo/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-phfuYD",
+   "documents": [],
+   "files": {
+    "guides/a.md": "# guides/a.md\n"
+   },
+   "fileIndex": [
+    "guides/a.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "29f68a192015",
+   "tests": [
+    "a cardinality rule with a broken selector is red (bug 0460) > a marked condition behind an anchored folder glob reds instead of passing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "671ff757f23c1958"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "cardinality probe"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "671ff757f23c1958"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder /guides/** should cardinality probe",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder /guides/** should cardinality probe",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"/guides/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `guides/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "798e8b48999a",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFolder(\"/guides/**\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2723fd692e6f1063"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2723fd692e6f1063"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder /guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder /guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"/guides/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `guides/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "8147029b2f36",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFolder(\"/guides/**\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6c5e84a19929dd34"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6c5e84a19929dd34"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/a.md",
+     "file": "/tmp/eess-md-tree-xemgP1/guides/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/a.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/x/b.md",
+     "file": "/tmp/eess-md-tree-xemgP1/guides/x/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/x/b.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "6d8170d7e024",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFolder(\"../guides/**\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7da06861587177ee"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "../guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7da06861587177ee"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder ../guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder ../guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"../guides/**\") is broken: a `../` segment can never match a path under the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "md globs are matched against paths under the corpus's `cwd`; name the folder relative to it, or change `cwd`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "f8618d6cd0a5",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFolder(\"guides/./x/**\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b044a52bd2f62630"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/./x/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b044a52bd2f62630"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/./x/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides/./x/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"guides/./x/**\") is broken: a `./` segment after the first can never match a path. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `guides/x/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "064adbfa08b1",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFolder(\"guides/./x/**\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c9d77564aecf5bb6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/x/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c9d77564aecf5bb6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/x/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/x/b.md",
+     "file": "/tmp/eess-md-tree-6Wj8gB/guides/x/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/x/b.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9d7c5a753ca8",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFile(\"/guides/a.md\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6eb561732418ae89"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "/guides/a.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6eb561732418ae89"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file /guides/a.md should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in file /guides/a.md should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFile(\"/guides/a.md\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `guides/a.md`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "c71779c9d9f3",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFile(\"/guides/a.md\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fd93e2ede8be4d43"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "guides/a.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fd93e2ede8be4d43"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file guides/a.md should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/a.md",
+     "file": "/tmp/eess-md-tree-pQsehP/guides/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/a.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c511a9d2aca1",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFile(\"../guides/a.md\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "32bdfb7f2647b595"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "../guides/a.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "32bdfb7f2647b595"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file ../guides/a.md should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in file ../guides/a.md should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFile(\"../guides/a.md\") is broken: a `../` segment can never match a path under the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "md globs are matched against paths under the corpus's `cwd`; name the folder relative to it, or change `cwd`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "fb0f773c1906",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFile(\"guides/./x/b.md\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3a5355643195ce23"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "guides/./x/b.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3a5355643195ce23"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file guides/./x/b.md should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in file guides/./x/b.md should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFile(\"guides/./x/b.md\") is broken: a `./` segment after the first can never match a path. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `guides/x/b.md`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "8e6057283d5b",
+   "tests": [
+    "text faults in an md glob (plan 0456) > resideInFile(\"guides/./x/b.md\") reds with its cause, and its correction remediates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "41c8b4b2545a1664"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "guides/x/b.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "41c8b4b2545a1664"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file guides/x/b.md should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/x/b.md",
+     "file": "/tmp/eess-md-tree-ncC58g/guides/x/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/x/b.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1afc3d2064b1",
+   "tests": [
+    "text faults in an md glob (plan 0456) > a leading ./ is a working md glob: the rule examines its documents"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d0f95bd3ff685213"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "./guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d0f95bd3ff685213"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder ./guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/a.md",
+     "file": "/tmp/eess-md-tree-uRGC3s/guides/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/a.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder ./guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/x/b.md",
+     "file": "/tmp/eess-md-tree-uRGC3s/guides/x/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/x/b.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "0a209b5ac3bc",
+   "tests": [
+    "text faults in an md glob (plan 0456) > escaped metacharacters name real folders, and are never a fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f74d6a9da9fafbb4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/\\(x\\)/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f74d6a9da9fafbb4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/\\(x\\)/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/(x)/a.md",
+     "file": "/tmp/eess-md-tree-jiIvs9/guides/(x)/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/(x)/a.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3fc6c720177a",
+   "tests": [
+    "text faults in an md glob (plan 0456) > escaped metacharacters name real folders, and are never a fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f74d6a9da9fafbb4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/\\[draft\\]/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f74d6a9da9fafbb4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/\\[draft\\]/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/[draft]/b.md",
+     "file": "/tmp/eess-md-tree-jiIvs9/guides/[draft]/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/[draft]/b.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "da9ee8e482b8",
+   "tests": [
+    "text faults in an md glob (plan 0456) > escaped metacharacters name real folders, and are never a fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "db46eaa2c7b735ab"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/\\(x\\)/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "db46eaa2c7b735ab"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "a88dc9528d30",
+   "tests": [
+    "text faults in an md glob (plan 0456) > escaped metacharacters name real folders, and are never a fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "db46eaa2c7b735ab"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/\\[draft\\]/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "db46eaa2c7b735ab"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "fb3b8589223a",
+   "tests": [
+    "text faults in an md glob (plan 0456) > a negative site is never a fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "49eaf6a7f8e8dddd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "/x/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           "guides/none/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "49eaf6a7f8e8dddd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "4bba55e4e659",
+   "tests": [
+    "Markdown the corpus did not load (plan 0456, bug 0355 class) > a glob naming files outside the roots reds, and adding the root turns it green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3d346290aa25ee7a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3d346290aa25ee7a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"guides/**\") is broken: the repository holds 1 Markdown files under it that the corpus did not load (first: `guides/a.md`). It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "The corpus's `roots` do not include 1 Markdown files this glob names (first: `guides/a.md`). Add the folder to `roots`, or narrow the glob to folders under them.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "6c98ec19a1bd",
+   "tests": [
+    "Markdown the corpus did not load (plan 0456, bug 0355 class) > a glob naming files outside the roots reds, and adding the root turns it green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5d9ee8d10e7367ed"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5d9ee8d10e7367ed"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/a.md",
+     "file": "/tmp/eess-md-tree-CrhJPg/guides/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/a.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "93be8e67427b",
+   "tests": [
+    "Markdown the corpus did not load (plan 0456, bug 0355 class) > a glob naming ignored files names the ignore, and removing it turns it green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f81788d4989c3bb8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f81788d4989c3bb8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"guides/**\") is broken: 1 Markdown files it names are excluded by the corpus's `ignore` (first: `guides/a.md`). It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "1 files this glob names are excluded by the corpus's `ignore`; remove that pattern, or narrow the glob.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "6ecb086e4f8a",
+   "tests": [
+    "Markdown the corpus did not load (plan 0456, bug 0355 class) > a glob naming ignored files names the ignore, and removing it turns it green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "444f045de2c65ccd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "444f045de2c65ccd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/a.md",
+     "file": "/tmp/eess-md-tree-Klih9e/guides/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/a.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8d90e9f97d05",
+   "tests": [
+    "Markdown the corpus did not load (plan 0456, bug 0355 class) > a dotfile the predicate can never match is not unloaded Markdown"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "22a8e2e285652455"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "22a8e2e285652455"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "87735ab2591d",
+   "tests": [
+    "Markdown the corpus did not load (plan 0456, bug 0355 class) > a ratchet that holds is green: no folder of that name anywhere"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "22e2821f33f06e46"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "22e2821f33f06e46"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "af48c3e549c0",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > guides\\** reds with the separator fault, and its correction examines the folder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "03c8679b564f7d70"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides\\**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "03c8679b564f7d70"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides\\** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides\\** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"guides\\**\") is broken: a `\\` is an escape in a glob, not a path separator, so it selects no file, while `guides/**` selects 1. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `guides/**`. If you meant a literal `*` or `?`, write it as `[*]` or `[?]`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "5eb75a9a413c",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > guides\\** reds with the separator fault, and its correction examines the folder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "03c8679b564f7d70"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "03c8679b564f7d70"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/a.md",
+     "file": "/tmp/eess-md-tree-OKUJRk/guides/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/a.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "818f5e195487",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > guides\\x/** reds with the correction guides/x/**, and no word of [*]"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dae4cda84f2a60ea"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides\\x/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "dae4cda84f2a60ea"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides\\x/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides\\x/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"guides\\x/**\") is broken: a `\\` is an escape in a glob, not a path separator, so it selects no file, while `guides/x/**` selects 1. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `guides/x/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "3582c71249fc",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > several separators are replaced at once: docs\\guides\\** and guides\\x\\**"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0dedeec082fe93ac"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "docs\\guides\\**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0dedeec082fe93ac"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder docs\\guides\\** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder docs\\guides\\** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"docs\\guides\\**\") is broken: a `\\` is an escape in a glob, not a path separator, so it selects no file, while `docs/guides/**` selects 1. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `docs/guides/**`. If you meant a literal `*` or `?`, write it as `[*]` or `[?]`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "9ad3baa6201f",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > several separators are replaced at once: docs\\guides\\** and guides\\x\\**"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "50f3d75f5beadabf"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides\\x\\**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "50f3d75f5beadabf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides\\x\\** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides\\x\\** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"guides\\x\\**\") is broken: a `\\` is an escape in a glob, not a path separator, so it selects no file, while `guides/x/**` selects 1. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `guides/x/**`. If you meant a literal `*` or `?`, write it as `[*]` or `[?]`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "df16fe63cc74",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > a glob that selects a path as written is no separator fault, though narrowed away"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7eded30def98dd2e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides\\x/**"
+      ]
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^zzz",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7eded30def98dd2e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "ea865343dd96",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > with no such folder anywhere, guides\\** stays green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "77cd5568ed40cbc2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides\\**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "77cd5568ed40cbc2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "38cfcbfda769",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > an escaped dash in a character class is never a separator"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "72987ec990f89d34"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "docs/[a\\-c]/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "72987ec990f89d34"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "ede3aa654e9c",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > an escaped paren is never a separator, though its slash reading selects a file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "494d77ef81060ca7"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides\\(x)/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "494d77ef81060ca7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "ca514a7f2a62",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > the pinned cost: an escaped literal star beside a real folder reds, and [*] is the remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1a80e128c39b820a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "docs\\*.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1a80e128c39b820a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file docs\\*.md should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in file docs\\*.md should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFile(\"docs\\*.md\") is broken: a `\\` is an escape in a glob, not a path separator, so it selects no file, while `docs/*.md` selects 1. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `docs/*.md`. If you meant a literal `*` or `?`, write it as `[*]` or `[?]`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "a2f44eb8bc27",
+   "tests": [
+    "a backslash written as a path separator (plan 0456) > the pinned cost: an escaped literal star beside a real folder reds, and [*] is the remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1a80e128c39b820a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "docs[*].md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1a80e128c39b820a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "a511f2678119",
+   "tests": [
+    "pinned limits of the absence rule (plan 0456) > limit: a folder in .that() naming nothing over a wide corpus is green (bug 0355)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "45356a267fd85871"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "gudies/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "45356a267fd85871"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "5a0cef9d9db8",
+   "tests": [
+    "pinned limits of the absence rule (plan 0456) > limit: a corpus whose every root is dead is the empty-source finding, not a refusal"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bd91848037dea4b1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "bd91848037dea4b1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  }
+ ]
+}

@@ -1,0 +1,324 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "identifyMatches",
+ "projects": {
+  "e0e8162c837b238e": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "function f() {\n  eval('a')\n}\nfunction g() {\n  eval('a')\n}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "d96509db75cca746": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "function f() {\n  eval('a')\n}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "0181b4541df9488a": {
+   "kind": "morph",
+   "files": {
+    "/f.ts": "export function f(): number {\n  return 1\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "ac5368dd7505fd01": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "function f() {\n  eval('a')\n  eval('b')\n}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "b0369c296b5e4fd9": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n\nfunction f() {\n  eval('a')\n}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "65c646c50d59",
+   "function": "identifyMatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/match-identity.test.ts",
+     "test": "identifyMatches > keeps two different declarations with an identical match distinct"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/match-identity.ts",
+   "module": "ts:conditions/match-identity",
+   "args": [
+    "function-body",
+    "/f.ts",
+    [
+     {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 17,
+      "end": 26,
+      "line": 2
+     },
+     {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 46,
+      "end": 55,
+      "line": 5
+     }
+    ],
+    "eval"
+   ],
+   "output": [
+    "function-body::/f.ts::f::eval#1",
+    "function-body::/f.ts::g::eval#1"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "e0e8162c837b238e"
+   ]
+  },
+  {
+   "key": "85aad0d44518",
+   "function": "identifyMatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/match-identity.test.ts",
+     "test": "identifyMatches > keeps two condition families from colliding on the same node"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/match-identity.ts",
+   "module": "ts:conditions/match-identity",
+   "args": [
+    "class-body",
+    "/f.ts",
+    [
+     {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 17,
+      "end": 26,
+      "line": 2
+     }
+    ],
+    "eval"
+   ],
+   "output": [
+    "class-body::/f.ts::f::eval#1"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "d96509db75cca746"
+   ]
+  },
+  {
+   "key": "a52bf7c15629",
+   "function": "identifyMatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "a shipped default pattern has not moved unnoticed (bug 0060) > the pattern really is inside the identity — the reason this file exists"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/match-identity.ts",
+   "module": "ts:conditions/match-identity",
+   "args": [
+    "function-body",
+    "/f.ts",
+    [
+     {
+      "$node": "FunctionDeclaration",
+      "file": "/f.ts",
+      "start": 0,
+      "end": 42,
+      "line": 1,
+      "name": "f"
+     }
+    ],
+    "comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/"
+   ],
+   "output": [
+    "function-body::/f.ts::f::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "0181b4541df9488a"
+   ]
+  },
+  {
+   "key": "bab086351b3e",
+   "function": "identifyMatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/match-identity.test.ts",
+     "test": "identifyMatches > keeps two matchers co-located in the same scope distinct"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/match-identity.ts",
+   "module": "ts:conditions/match-identity",
+   "args": [
+    "function-body",
+    "/f.ts",
+    [
+     {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 17,
+      "end": 26,
+      "line": 2
+     }
+    ],
+    "someOtherMatcher"
+   ],
+   "output": [
+    "function-body::/f.ts::f::someOtherMatcher#1"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "d96509db75cca746"
+   ]
+  },
+  {
+   "key": "d996b2c9fc70",
+   "function": "identifyMatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/match-identity.test.ts",
+     "test": "identifyMatches > numbers repeated matches within the same declaration by ordinal"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/match-identity.ts",
+   "module": "ts:conditions/match-identity",
+   "args": [
+    "function-body",
+    "/f.ts",
+    [
+     {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 17,
+      "end": 26,
+      "line": 2
+     },
+     {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 29,
+      "end": 38,
+      "line": 3
+     }
+    ],
+    "eval"
+   ],
+   "output": [
+    "function-body::/f.ts::f::eval#1",
+    "function-body::/f.ts::f::eval#2"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "ac5368dd7505fd01"
+   ]
+  },
+  {
+   "key": "e35e49b636c4",
+   "function": "identifyMatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/match-identity.test.ts",
+     "test": "identifyMatches > buckets by the enclosing declaration, not by line number"
+    },
+    {
+     "file": "packages/ts/tests/conditions/match-identity.test.ts",
+     "test": "identifyMatches > keeps two condition families from colliding on the same node"
+    },
+    {
+     "file": "packages/ts/tests/conditions/match-identity.test.ts",
+     "test": "identifyMatches > keeps two matchers co-located in the same scope distinct"
+    }
+   ],
+   "calls": 3,
+   "from": "internal:conditions/match-identity.ts",
+   "module": "ts:conditions/match-identity",
+   "args": [
+    "function-body",
+    "/f.ts",
+    [
+     {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 17,
+      "end": 26,
+      "line": 2
+     }
+    ],
+    "eval"
+   ],
+   "output": [
+    "function-body::/f.ts::f::eval#1"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "d96509db75cca746"
+   ]
+  },
+  {
+   "key": "f6a5482e4a7a",
+   "function": "identifyMatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/match-identity.test.ts",
+     "test": "identifyMatches > buckets by the enclosing declaration, not by line number"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/match-identity.ts",
+   "module": "ts:conditions/match-identity",
+   "args": [
+    "function-body",
+    "/f.ts",
+    [
+     {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 19,
+      "end": 28,
+      "line": 4
+     }
+    ],
+    "eval"
+   ],
+   "output": [
+    "function-body::/f.ts::f::eval#1"
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "b0369c296b5e4fd9"
+   ]
+  }
+ ]
+}

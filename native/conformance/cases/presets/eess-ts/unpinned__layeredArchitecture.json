@@ -1,0 +1,1861 @@
+{
+ "schema": "eess-preset-expansions/1",
+ "dialect": "eess-ts",
+ "preset": "layeredArchitecture",
+ "projects": {},
+ "cases": [
+  {
+   "key": "68f1242b6f59",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "1. unknown override keys > layeredArchitecture: one unknown key"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "overrides": {
+      "preset/layered/layer-ordr": "warn"
+     },
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'preset/layered/layer-ordr'",
+        "ruleId": "preset/override/preset/layered/layer-ordr",
+        "element": "preset/layered/layer-ordr",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/layered/layer-ordr' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "[eess] Override key 'preset/layered/layer-ordr' does not match any rule in this preset. Available rules: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages\n",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset override 'preset/layered/layer-ordr'",
+       "ruleId": "preset/override/preset/layered/layer-ordr",
+       "element": "preset/layered/layer-ordr",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'preset/layered/layer-ordr' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 6
+    }
+   }
+  },
+  {
+   "key": "0f3a998d8385",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "1. unknown override keys > layeredArchitecture: two unknown keys beside a known one, in key order"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "overrides": {
+      "zeta/unknown": "error",
+      "preset/layered/no-cycles": "warn",
+      "alpha/unknown": "off"
+     },
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'zeta/unknown'",
+        "ruleId": "preset/override/zeta/unknown",
+        "element": "zeta/unknown",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'zeta/unknown' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       },
+       {
+        "rule": "preset override 'alpha/unknown'",
+        "ruleId": "preset/override/alpha/unknown",
+        "element": "alpha/unknown",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'alpha/unknown' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "warn"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "[eess] Override key 'zeta/unknown' does not match any rule in this preset. Available rules: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages\n[eess] Override key 'alpha/unknown' does not match any rule in this preset. Available rules: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages\n",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset override 'zeta/unknown'",
+       "ruleId": "preset/override/zeta/unknown",
+       "element": "zeta/unknown",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'zeta/unknown' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset override 'alpha/unknown'",
+       "ruleId": "preset/override/alpha/unknown",
+       "element": "alpha/unknown",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'alpha/unknown' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 6
+    }
+   }
+  },
+  {
+   "key": "5424eb6e5afa",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "2. unbound expectEmpty > layeredArchitecture: an id built several times stands once in \"constructed\""
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "typeImportsAllowed": [
+      "**/routes/**",
+      "**/services/**"
+     ],
+     "restrictedPackages": {
+      "**/routes/**": [
+       "lodash",
+       "axios"
+      ],
+      "**/services/**": [
+       "fs"
+      ]
+     },
+     "expectEmpty": [
+      "preset/layered/innermost-isolation"
+     ],
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/layered/innermost-isolation'",
+        "ruleId": "preset/expect-empty/preset/layered/innermost-isolation",
+        "element": "preset/layered/innermost-isolation",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/layered/innermost-isolation', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "Correct the id, or remove it. This preset constructed: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/type-imports-only, preset/layered/restricted-packages. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/routes/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyHaveTypeImportsFrom",
+       "args": [
+        "**/services/**",
+        "**/repositories/**"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/type-imports-only",
+         "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+         "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+         "imperative": "Use `import type` for cross-layer imports from this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "warn"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/services/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyHaveTypeImportsFrom",
+       "args": [
+        "**/routes/**",
+        "**/repositories/**"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/type-imports-only",
+         "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+         "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+         "imperative": "Use `import type` for cross-layer imports from this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "warn"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/routes/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "lodash"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/routes/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "axios"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/services/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "fs"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset expectEmpty 'preset/layered/innermost-isolation'",
+       "ruleId": "preset/expect-empty/preset/layered/innermost-isolation",
+       "element": "preset/layered/innermost-isolation",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/layered/innermost-isolation', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "Correct the id, or remove it. This preset constructed: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/type-imports-only, preset/layered/restricted-packages. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "that reside in folder matching \"**/routes/**\" should only have type imports from \"**/services/**\", \"**/repositories/**\"",
+       "element": "user-route.ts",
+       "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+       "line": 1,
+       "message": "user-route.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which should be a type-only import",
+       "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+       "identity": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser",
+       "ruleId": "preset/layered/type-imports-only",
+       "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+       "severity": "warn"
+      },
+      {
+       "rule": "that reside in folder matching \"**/services/**\" should only have type imports from \"**/routes/**\", \"**/repositories/**\"",
+       "element": "user-service.ts",
+       "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts",
+       "line": 1,
+       "message": "user-service.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/repositories/user-repo.ts\" which should be a type-only import",
+       "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+       "identity": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/repositories/user-repo.ts::findUser",
+       "ruleId": "preset/layered/type-imports-only",
+       "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+       "severity": "warn"
+      }
+     ],
+     "examined": 19
+    }
+   }
+  },
+  {
+   "key": "52a43836a461",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "2. unbound expectEmpty > layeredArchitecture: a duplicated id is one finding"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "restrictedPackages": {
+      "**/routes/**": [
+       "lodash"
+      ],
+      "**/services/**": [
+       "lodash"
+      ]
+     },
+     "expectEmpty": [
+      "preset/layered/innermost-isolation",
+      "preset/layered/type-imports-only",
+      "preset/layered/innermost-isolation"
+     ],
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/layered/innermost-isolation'",
+        "ruleId": "preset/expect-empty/preset/layered/innermost-isolation",
+        "element": "preset/layered/innermost-isolation",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/layered/innermost-isolation', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "Correct the id, or remove it. This preset constructed: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/restricted-packages. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       },
+       {
+        "rule": "preset expectEmpty 'preset/layered/type-imports-only'",
+        "ruleId": "preset/expect-empty/preset/layered/type-imports-only",
+        "element": "preset/layered/type-imports-only",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/layered/type-imports-only', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "Correct the id, or remove it. This preset constructed: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/restricted-packages. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/routes/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/services/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "lodash"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset expectEmpty 'preset/layered/innermost-isolation'",
+       "ruleId": "preset/expect-empty/preset/layered/innermost-isolation",
+       "element": "preset/layered/innermost-isolation",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/layered/innermost-isolation', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "Correct the id, or remove it. This preset constructed: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/restricted-packages. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset expectEmpty 'preset/layered/type-imports-only'",
+       "ruleId": "preset/expect-empty/preset/layered/type-imports-only",
+       "element": "preset/layered/type-imports-only",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/layered/type-imports-only', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "Correct the id, or remove it. This preset constructed: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/restricted-packages. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 8
+    }
+   }
+  },
+  {
+   "key": "b559db022b2d",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "3. an override finding and an expectEmpty finding in one call > layeredArchitecture: both"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "overrides": {
+      "preset/layered/typo": "error"
+     },
+     "expectEmpty": [
+      "preset/layered/restricted-packages"
+     ],
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'preset/layered/typo'",
+        "ruleId": "preset/override/preset/layered/typo",
+        "element": "preset/layered/typo",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/layered/typo' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/layered/restricted-packages'",
+        "ruleId": "preset/expect-empty/preset/layered/restricted-packages",
+        "element": "preset/layered/restricted-packages",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/layered/restricted-packages', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "Correct the id, or remove it. This preset constructed: preset/layered/layer-order, preset/layered/no-cycles. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "[eess] Override key 'preset/layered/typo' does not match any rule in this preset. Available rules: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages\n",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset override 'preset/layered/typo'",
+       "ruleId": "preset/override/preset/layered/typo",
+       "element": "preset/layered/typo",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'preset/layered/typo' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset expectEmpty 'preset/layered/restricted-packages'",
+       "ruleId": "preset/expect-empty/preset/layered/restricted-packages",
+       "element": "preset/layered/restricted-packages",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/layered/restricted-packages', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "Correct the id, or remove it. This preset constructed: preset/layered/layer-order, preset/layered/no-cycles. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 6
+    }
+   }
+  },
+  {
+   "key": "5af8476e0239",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "5. configuration findings in the throw and warn modes > layeredArchitecture: an unknown key, the default throw"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "overrides": {
+      "preset/layered/typo": "warn"
+     }
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'preset/layered/typo'",
+        "ruleId": "preset/override/preset/layered/typo",
+        "element": "preset/layered/typo",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/layered/typo' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "[eess] Override key 'preset/layered/typo' does not match any rule in this preset. Available rules: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages\nArchitecture Violation [1 of 1]\n\n  Rule: preset/override/preset/layered/typo — preset override 'preset/layered/typo'\n\n  Override key 'preset/layered/typo' matches no rule in this preset, so it does nothing — the severity you set was never applied.\n  Why: an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen\n  Fix: Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "aggregating": false,
+   "delivered": {
+    "threw": {
+     "name": "ArchRuleError",
+     "message": "Architecture violation (1 found)",
+     "violations": [
+      {
+       "rule": "preset override 'preset/layered/typo'",
+       "ruleId": "preset/override/preset/layered/typo",
+       "element": "preset/layered/typo",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'preset/layered/typo' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/layered/layer-order, preset/layered/no-cycles, preset/layered/innermost-isolation, preset/layered/type-imports-only, preset/layered/restricted-packages. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

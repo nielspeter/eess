@@ -1,0 +1,15 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "cases": {
+  "30530b134f78": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0478): `corpus({ roots: ['docs/**', 'src/**'] })` beside a live root, `src/**` matching only code; stock 8595143 loads it (its test \"a root that matches files but no Markdown, beside a live root, is not refused\"), the native release refuses it by name unless the root is in `expectEmptyRoots`",
+   "answer": {
+    "threw": {
+     "message": "corpus root 'src/**' matches files but no Markdown document — so every rule over this corpus would judge less than you named. Correct the glob, remove the root, or name it in expectEmptyRoots if it is empty on purpose.",
+     "name": "ArchConfigError"
+    }
+   }
+  }
+ }
+}

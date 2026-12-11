@@ -1,0 +1,597 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "viewsFor",
+ "module": "path-universe",
+ "cases": [
+  {
+   "key": "1e006c99b82c",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/path-universe.test.ts",
+     "test": "viewsFor > gives import-target, specifier and literal NO views"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "filePaths": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "parentDirs": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/features/auth/login.ts",
+      "src/features/billing/invoice.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/features/auth",
+      "src/features/billing"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ]
+    },
+    "import-target",
+    true
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3c88266c8b59",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-universe.test.ts",
+     "test": "viewsFor > non-path kinds (import-target, specifier, literal) have no views"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "filePaths": [
+      "/root/src/a.ts"
+     ],
+     "parentDirs": [
+      "/root/src"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/a.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src"
+     ],
+     "repoRelativeFilePaths": [
+      "pkg/src/a.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "pkg/src"
+     ]
+    },
+    "literal",
+    true
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "66d7434dce5b",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-universe.test.ts",
+     "test": "viewsFor > withholds the identity view from a glob whose matcher does not read it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "filePaths": [
+      "/root/src/a.ts"
+     ],
+     "parentDirs": [
+      "/root/src"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/a.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src"
+     ],
+     "repoRelativeFilePaths": [
+      "pkg/src/a.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "pkg/src"
+     ]
+    },
+    "file-path",
+    false
+   ],
+   "output": [
+    [
+     "/root/src/a.ts"
+    ],
+    [
+     "src/a.ts"
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6ca4101a35e2",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/path-universe.test.ts",
+     "test": "viewsFor > gives path kinds the absolute, tsconfig-relative and identity-relative views"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "filePaths": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "parentDirs": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/features/auth/login.ts",
+      "src/features/billing/invoice.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/features/auth",
+      "src/features/billing"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ]
+    },
+    "parent-dir",
+    true
+   ],
+   "output": [
+    [
+     "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth",
+     "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing"
+    ],
+    [
+     "src/features/auth",
+     "src/features/billing"
+    ],
+    [
+     "packages/ts/tests/fixtures/nested-slices/src/features/auth",
+     "packages/ts/tests/fixtures/nested-slices/src/features/billing"
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "786969105903",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-universe.test.ts",
+     "test": "viewsFor > withholds the identity view from a glob whose matcher does not read it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "filePaths": [
+      "/root/src/a.ts"
+     ],
+     "parentDirs": [
+      "/root/src"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/a.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src"
+     ],
+     "repoRelativeFilePaths": [
+      "pkg/src/a.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "pkg/src"
+     ]
+    },
+    "parent-dir",
+    false
+   ],
+   "output": [
+    [
+     "/root/src"
+    ],
+    [
+     "src"
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "847d9c6babaa",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-universe.test.ts",
+     "test": "viewsFor > parent-dir returns the absolute, tsconfig-relative and identity-relative dir views"
+    },
+    {
+     "file": "packages/core/tests/path-universe.test.ts",
+     "test": "viewsFor > every declared view of a kind is returned, so a new one cannot be forgotten"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "filePaths": [
+      "/root/src/a.ts"
+     ],
+     "parentDirs": [
+      "/root/src"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/a.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src"
+     ],
+     "repoRelativeFilePaths": [
+      "pkg/src/a.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "pkg/src"
+     ]
+    },
+    "parent-dir",
+    true
+   ],
+   "output": [
+    [
+     "/root/src"
+    ],
+    [
+     "src"
+    ],
+    [
+     "pkg/src"
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8515564dffd9",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/path-universe.test.ts",
+     "test": "viewsFor > gives path kinds the absolute, tsconfig-relative and identity-relative views"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "filePaths": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "parentDirs": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/features/auth/login.ts",
+      "src/features/billing/invoice.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/features/auth",
+      "src/features/billing"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ]
+    },
+    "file-path",
+    true
+   ],
+   "output": [
+    [
+     "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+     "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+    ],
+    [
+     "src/features/auth/login.ts",
+     "src/features/billing/invoice.ts"
+    ],
+    [
+     "packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+     "packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a85ea9cc8ab9",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-universe.test.ts",
+     "test": "viewsFor > non-path kinds (import-target, specifier, literal) have no views"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "filePaths": [
+      "/root/src/a.ts"
+     ],
+     "parentDirs": [
+      "/root/src"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/a.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src"
+     ],
+     "repoRelativeFilePaths": [
+      "pkg/src/a.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "pkg/src"
+     ]
+    },
+    "import-target",
+    true
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bb04d3ae05d1",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/path-universe.test.ts",
+     "test": "viewsFor > gives import-target, specifier and literal NO views"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "filePaths": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "parentDirs": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/features/auth/login.ts",
+      "src/features/billing/invoice.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/features/auth",
+      "src/features/billing"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ]
+    },
+    "literal",
+    true
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d01fe911b5b5",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/path-universe.test.ts",
+     "test": "viewsFor > gives import-target, specifier and literal NO views"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "filePaths": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "parentDirs": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/features/auth/login.ts",
+      "src/features/billing/invoice.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/features/auth",
+      "src/features/billing"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/ts/tests/fixtures/nested-slices/src/features/auth",
+      "packages/ts/tests/fixtures/nested-slices/src/features/billing"
+     ]
+    },
+    "specifier",
+    true
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e0dd200ca016",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-universe.test.ts",
+     "test": "viewsFor > non-path kinds (import-target, specifier, literal) have no views"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "filePaths": [
+      "/root/src/a.ts"
+     ],
+     "parentDirs": [
+      "/root/src"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/a.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src"
+     ],
+     "repoRelativeFilePaths": [
+      "pkg/src/a.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "pkg/src"
+     ]
+    },
+    "specifier",
+    true
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e5fb486e1208",
+   "function": "viewsFor",
+   "module": "path-universe",
+   "tests": [
+    {
+     "file": "packages/core/tests/path-universe.test.ts",
+     "test": "viewsFor > file-path returns the absolute, tsconfig-relative and identity-relative file views"
+    },
+    {
+     "file": "packages/core/tests/path-universe.test.ts",
+     "test": "viewsFor > every declared view of a kind is returned, so a new one cannot be forgotten"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "filePaths": [
+      "/root/src/a.ts"
+     ],
+     "parentDirs": [
+      "/root/src"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/a.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src"
+     ],
+     "repoRelativeFilePaths": [
+      "pkg/src/a.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "pkg/src"
+     ]
+    },
+    "file-path",
+    true
+   ],
+   "output": [
+    [
+     "/root/src/a.ts"
+    ],
+    [
+     "src/a.ts"
+    ],
+    [
+     "pkg/src/a.ts"
+    ]
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

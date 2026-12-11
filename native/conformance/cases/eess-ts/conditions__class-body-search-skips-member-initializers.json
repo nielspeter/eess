@@ -1,0 +1,1545 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/class-body-search-skips-member-initializers.test.ts",
+ "projects": {
+  "47c26f8826d7615e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/service.ts"
+    ]
+   },
+   "files": {
+    "/src/service.ts": "export class Service {\n  field = process.env.FIELD\n  static stat = process.env.STATIC\n  constructor(private host = process.env.PARAM) {}\n  static {\n    void process.env.BLOCK\n  }\n  arrow = () => process.env.ARROW\n  get getter() { return process.env.GETTER }\n  method() { return process.env.METHOD }\n  withDefault(x = process.env.METHOD_PARAM) { return x }\n  @Inject(process.env.DECORATOR) injected = 1\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "43721419dc18d0cd": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/evaluator.ts"
+    ]
+   },
+   "files": {
+    "/src/evaluator.ts": "export class Evaluator {\n  field = eval('1')\n  method() { return eval('2') }\n  withDefault(x = eval('3')) { return x }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "4237d2ab1c266d00": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/registry.ts"
+    ]
+   },
+   "files": {
+    "/src/registry.ts": "export class Tracked { tracker = register('tracked') }\nexport class Untracked { value = 1 }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ad1c65d5d012eb67": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/ordered.ts"
+    ]
+   },
+   "files": {
+    "/src/ordered.ts": "export class Ordered {\n  m(x = eval('a')) {\n    return eval('b')\n  }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "033b3d387b06a507": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/broad.ts"
+    ]
+   },
+   "files": {
+    "/src/broad.ts": "export class Broad {\n  field = eval('1')\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "84f6fd60f1e63c50": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/trivia.ts"
+    ]
+   },
+   "files": {
+    "/src/trivia.ts": "export class Trivia {\n  field =\n    // TODO: a real value\n    1\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ae56ba46413aaeef": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/plain.ts"
+    ]
+   },
+   "files": {
+    "/src/plain.ts": "export class Plain {\n  field = 1\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c8d5c2345bfc8841": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/documented.ts"
+    ]
+   },
+   "files": {
+    "/src/documented.ts": "export class Documented {\n  /** TODO: document the edge case */\n  method() {\n    // TODO: inside the body\n    return 1\n  }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "4ad278f36e54",
+   "tests": [
+    "bug 0300: class-body search walks the code every member runs > noProcessEnv on a class reads field initializers, static fields, parameter defaults, static blocks and arrow properties"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0300-positions",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0300-positions"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "47c26f8826d7615e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0300-positions",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   field = process.env.FIELD\n    3 |   static stat = process.env.STATIC\n    4 |   constructor(private host = process.env.PARAM) {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0300-positions",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   field = process.env.FIELD\n    3 |   static stat = process.env.STATIC\n    4 |   constructor(private host = process.env.PARAM) {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0300-positions",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   field = process.env.FIELD\n    3 |   static stat = process.env.STATIC\n    4 |   constructor(private host = process.env.PARAM) {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0300-positions",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   field = process.env.FIELD\n    3 |   static stat = process.env.STATIC\n    4 |   constructor(private host = process.env.PARAM) {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0300-positions",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   field = process.env.FIELD\n    3 |   static stat = process.env.STATIC\n    4 |   constructor(private host = process.env.PARAM) {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0300-positions",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   field = process.env.FIELD\n    3 |   static stat = process.env.STATIC\n    4 |   constructor(private host = process.env.PARAM) {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0300-positions",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   field = process.env.FIELD\n    3 |   static stat = process.env.STATIC\n    4 |   constructor(private host = process.env.PARAM) {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0300-positions",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   field = process.env.FIELD\n    3 |   static stat = process.env.STATIC\n    4 |   constructor(private host = process.env.PARAM) {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0300-positions",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   field = process.env.FIELD\n    3 |   static stat = process.env.STATIC\n    4 |   constructor(private host = process.env.PARAM) {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/service.ts::Service.method::access to 'process.env'#1",
+    "class-body::/src/service.ts::Service.getter::access to 'process.env'#1",
+    "class-body::/src/service.ts::Service.withDefault::access to 'process.env'#1",
+    "class-body::/src/service.ts::Service.constructor::access to 'process.env'#1",
+    "class-body::/src/service.ts::Service.field::access to 'process.env'#1",
+    "class-body::/src/service.ts::Service.stat::access to 'process.env'#1",
+    "class-body::/src/service.ts::Service.arrow::access to 'process.env'#1",
+    "class-body::/src/service.ts::Service::access to 'process.env'#1",
+    "class-body::/src/service.ts::Service.injected::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0300: class-body search walks the code every member runs > noProcessEnv on a class reads field initializers, static fields, parameter defaults, static blocks and arrow properties"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0300: class-body search walks the code every member runs > noProcessEnv on a class reads field initializers, static fields, parameter defaults, static blocks and arrow properties": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a57f8c13568e",
+   "tests": [
+    "bug 0300: class-body search walks the code every member runs > noEval on a class reads eval in a field initializer"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0300-eval-field",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0300-eval-field"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "43721419dc18d0cd",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0300-eval-field",
+     "severity": "error",
+     "element": "Evaluator",
+     "file": "/src/evaluator.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Evaluator contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Evaluator {\n    2 |   field = eval('1')\n    3 |   method() { return eval('2') }\n    4 |   withDefault(x = eval('3')) { return x }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0300-eval-field",
+     "severity": "error",
+     "element": "Evaluator",
+     "file": "/src/evaluator.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Evaluator contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Evaluator {\n    2 |   field = eval('1')\n    3 |   method() { return eval('2') }\n    4 |   withDefault(x = eval('3')) { return x }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0300-eval-field",
+     "severity": "error",
+     "element": "Evaluator",
+     "file": "/src/evaluator.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Evaluator contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Evaluator {\n    2 |   field = eval('1')\n    3 |   method() { return eval('2') }\n    4 |   withDefault(x = eval('3')) { return x }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/evaluator.ts::Evaluator.method::call to 'eval'#1",
+    "class-body::/src/evaluator.ts::Evaluator.withDefault::call to 'eval'#1",
+    "class-body::/src/evaluator.ts::Evaluator.field::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0300: class-body search walks the code every member runs > noEval on a class reads eval in a field initializer"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0300: class-body search walks the code every member runs > noEval on a class reads eval in a field initializer": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5db5855bcb63",
+   "tests": [
+    "bug 0300: class-body search walks the code every member runs > classContain counts a call in a field initializer as the class containing it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0300-contain",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "register"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0300-contain"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4237d2ab1c266d00",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should contain call to 'register'",
+     "ruleId": "test/0300-contain",
+     "severity": "error",
+     "element": "Untracked",
+     "file": "/src/registry.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Untracked does not contain call to 'register'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Tracked { tracker = register('tracked') }\n  > 2 | export class Untracked { value = 1 }\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0300: class-body search walks the code every member runs > classContain counts a call in a field initializer as the class containing it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0300: class-body search walks the code every member runs > classContain counts a call in a field initializer as the class containing it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f7d65613aca7",
+   "tests": [
+    "bug 0300: class-body search walks the code every member runs > a match in a parameter default is numbered after the body match of the same member"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0300-ordinals",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0300-ordinals"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ad1c65d5d012eb67",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0300-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Ordered {\n    2 |   m(x = eval('a')) {\n    3 |     return eval('b')\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0300-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Ordered {\n    2 |   m(x = eval('a')) {\n    3 |     return eval('b')\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/ordered.ts::Ordered.m::call to 'eval'#1",
+    "class-body::/src/ordered.ts::Ordered.m::call to 'eval'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0300: class-body search walks the code every member runs > a match in a parameter default is numbered after the body match of the same member"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0300: class-body search walks the code every member runs > a match in a parameter default is numbered after the body match of the same member": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "05d6cdf94763",
+   "tests": [
+    "bug 0300: class-body search walks the code every member runs > a broad matcher reports an initializer once, at its deepest match"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0300-broad",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "expression",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "eval",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0300-broad"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "033b3d387b06a507",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /eval/",
+     "ruleId": "test/0300-broad",
+     "severity": "error",
+     "element": "Broad",
+     "file": "/src/broad.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Broad contains expression matching /eval/ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Broad {\n    2 |   field = eval('1')\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/broad.ts::Broad.field::expression matching /eval/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/eval/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/eval/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0300: class-body search walks the code every member runs > a broad matcher reports an initializer once, at its deepest match"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0300: class-body search walks the code every member runs > a broad matcher reports an initializer once, at its deepest match": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7b2e5c28d10a",
+   "tests": [
+    "bug 0300: class-body search walks the code every member runs > a trivia matcher that narrows by kind reports a comment on an initializer once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0300-trivia",
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "matches",
+             "matchedTriviaPositions"
+            ],
+            "description": "TODO on a numeric literal",
+            "sources": {
+             "matches": "(node) => node.getLeadingCommentRanges().some((r) => r.getText().includes(\"TODO\"))",
+             "matchedTriviaPositions": "(node) => node.getLeadingCommentRanges().filter((r) => r.getText().includes(\"TODO\")).map((r) => r.getPos())"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0300-trivia"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "84f6fd60f1e63c50",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain TODO on a numeric literal",
+     "ruleId": "test/0300-trivia",
+     "severity": "error",
+     "element": "Trivia",
+     "file": "/src/trivia.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Trivia contains TODO on a numeric literal at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Trivia {\n    2 |   field =\n    3 |     // TODO: a real value\n    4 |     1",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/trivia.ts::Trivia.field::TODO on a numeric literal#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0300: class-body search walks the code every member runs > a trivia matcher that narrows by kind reports a comment on an initializer once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0300: class-body search walks the code every member runs > a trivia matcher that narrows by kind reports a comment on an initializer once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2802909a3c2a",
+   "tests": [
+    "bug 0300: class-body search walks the code every member runs > a matcher that narrows by kind is asked only about an initializer of that kind"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0300-kind",
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "matches"
+            ],
+            "description": "any call, trusting its kind",
+            "sources": {
+             "matches": "() => true"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0300-kind"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ae56ba46413aaeef",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0300: class-body search walks the code every member runs > a matcher that narrows by kind is asked only about an initializer of that kind"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0300: class-body search walks the code every member runs > a matcher that narrows by kind is asked only about an initializer of that kind": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "539649dad4af",
+   "tests": [
+    "bug 0300: class-body search walks the code every member runs > CONTROL — a docstring is not member code, so a comment rule still reads only the body"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0300-docstring",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "comment",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "TODO",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0300-docstring"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c8d5c2345bfc8841",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0300-docstring",
+     "severity": "error",
+     "element": "Documented",
+     "file": "/src/documented.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Documented contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Documented {\n    2 |   /** TODO: document the edge case */\n    3 |   method() {\n    4 |     // TODO: inside the body",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/documented.ts::Documented.method::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0300: class-body search walks the code every member runs > CONTROL — a docstring is not member code, so a comment rule still reads only the body"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0300: class-body search walks the code every member runs > CONTROL — a docstring is not member code, so a comment rule still reads only the body": 1
+     }
+    }
+   ]
+  }
+ ]
+}

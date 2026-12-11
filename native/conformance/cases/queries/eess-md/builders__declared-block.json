@@ -1,0 +1,1502 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/declared-block.test.ts",
+ "corpora": {
+  "06b737d0ac870318": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/wrapped.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/wrapped.md",
+     "frozen": false,
+     "sha1": "b6e0875d8a17ef735baad3ee894b094de30f9343"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "0d0001b18f5b34f3": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/label-in-item.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/label-in-item.md",
+     "frozen": false,
+     "sha1": "e4fca0ed349d463a8eed2c1cfbf2714051bf8b0c"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "19d6755ed784988a": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/label-then-list.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/label-then-list.md",
+     "frozen": false,
+     "sha1": "77e55006d91e13f4da04287c0c38b946d2cccee4"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "229d68203262d6c3": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/bullets.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/bullets.md",
+     "frozen": false,
+     "sha1": "db088fe64220097369d997d143e05dbcc7e75216"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "2901a256479f9845": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/sections.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/sections.md",
+     "frozen": false,
+     "sha1": "714b1b0a1bbcf18c465e2c441c1b7dae93dd7040"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "3ac38293ba60c2ee": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/loose-item.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/loose-item.md",
+     "frozen": false,
+     "sha1": "7b5d30bf17bf5fb8aed255207f1cb33c0464e28d"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "471b0fbe3a06b0ce": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/inline-then-list.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/inline-then-list.md",
+     "frozen": false,
+     "sha1": "9b48c8d18c87f314f13fa4e906bfb48473df7d32"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "63ac9a7c4f0c392f": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/forms.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/forms.md",
+     "frozen": false,
+     "sha1": "20e0f97144b903443501843a8d6bc1c235b647d6"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "7c090c0968858500": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/intervening.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/intervening.md",
+     "frozen": false,
+     "sha1": "676abcd757c237552f0c9ffb3eb0b431370a575b"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "8af8c2fbb9d8d955": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/sections-shallow.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/sections-shallow.md",
+     "frozen": false,
+     "sha1": "6398b3488fb778513f4f6a03848ab45cef08b88c"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "8b8316815d2042cc": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/item-sublist.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/item-sublist.md",
+     "frozen": false,
+     "sha1": "2032e5f99150da69389448db83cf43e17222cab1"
+    }
+   ],
+   "fileIndexSize": 27
+  }
+ },
+ "cases": [
+  {
+   "key": "47ed12960233",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areLabelled() — label forms (plan 0405) > selects each of the four forms, exactly and case-sensitively"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "63ac9a7c4f0c392f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "a1.md",
+      "text": "a1",
+      "line": 3,
+      "external": false,
+      "urlStart": 30,
+      "urlEnd": 35,
+      "block": {
+       "line": 3,
+       "text": "**Related to:** [a1](a1.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:** [a1](a1.md)"
+       }
+      ],
+      "sectionPath": [
+       "Forms"
+      ],
+      "doc": {
+       "$document": "docs/forms.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "a2.md",
+      "text": "a2",
+      "line": 5,
+      "external": false,
+      "urlStart": 59,
+      "urlEnd": 64,
+      "block": {
+       "line": 5,
+       "text": "**Related to**: [a2](a2.md)"
+      },
+      "blockPath": [
+       {
+        "line": 5,
+        "text": "**Related to**: [a2](a2.md)"
+       }
+      ],
+      "sectionPath": [
+       "Forms"
+      ],
+      "doc": {
+       "$document": "docs/forms.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "a3.md",
+      "text": "a3",
+      "line": 7,
+      "external": false,
+      "urlStart": 88,
+      "urlEnd": 93,
+      "block": {
+       "line": 7,
+       "text": "__Related to__: [a3](a3.md)"
+      },
+      "blockPath": [
+       {
+        "line": 7,
+        "text": "__Related to__: [a3](a3.md)"
+       }
+      ],
+      "sectionPath": [
+       "Forms"
+      ],
+      "doc": {
+       "$document": "docs/forms.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "a4.md",
+      "text": "a4",
+      "line": 9,
+      "external": false,
+      "urlStart": 113,
+      "urlEnd": 118,
+      "block": {
+       "line": 9,
+       "text": "Related to: [a4](a4.md)"
+      },
+      "blockPath": [
+       {
+        "line": 9,
+        "text": "Related to: [a4](a4.md)"
+       }
+      ],
+      "sectionPath": [
+       "Forms"
+      ],
+      "doc": {
+       "$document": "docs/forms.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "63ac9a7c4f0c392f"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "41e4d172be8b",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areLabelled() — block ownership (plan 0405) > a wrapped label owns its second line"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "06b737d0ac870318"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "w1.md",
+      "text": "w1",
+      "line": 3,
+      "external": false,
+      "urlStart": 32,
+      "urlEnd": 37,
+      "block": {
+       "line": 3,
+       "text": "**Related to:** [w1](w1.md) ·"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:** [w1](w1.md) ·"
+       }
+      ],
+      "sectionPath": [
+       "Wrapped"
+      ],
+      "doc": {
+       "$document": "docs/wrapped.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/wrapped.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "w2.md",
+      "text": "w2",
+      "line": 4,
+      "external": false,
+      "urlStart": 46,
+      "urlEnd": 51,
+      "block": {
+       "line": 3,
+       "text": "**Related to:** [w1](w1.md) ·"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:** [w1](w1.md) ·"
+       }
+      ],
+      "sectionPath": [
+       "Wrapped"
+      ],
+      "doc": {
+       "$document": "docs/wrapped.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/wrapped.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "06b737d0ac870318"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ae89067ba55e",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areLabelled() — block ownership (plan 0405) > a label alone owns the list that follows, nested items included"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "19d6755ed784988a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "l1.md",
+      "text": "l1",
+      "line": 5,
+      "external": false,
+      "urlStart": 43,
+      "urlEnd": 48,
+      "block": {
+       "line": 5,
+       "text": "[l1](l1.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:**"
+       },
+       {
+        "line": 5,
+        "text": "[l1](l1.md)"
+       }
+      ],
+      "sectionPath": [
+       "Label then list"
+      ],
+      "doc": {
+       "$document": "docs/label-then-list.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/label-then-list.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "l2.md",
+      "text": "l2",
+      "line": 6,
+      "external": false,
+      "urlStart": 59,
+      "urlEnd": 64,
+      "block": {
+       "line": 6,
+       "text": "[l2](l2.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:**"
+       },
+       {
+        "line": 5,
+        "text": "[l1](l1.md)"
+       },
+       {
+        "line": 6,
+        "text": "[l2](l2.md)"
+       }
+      ],
+      "sectionPath": [
+       "Label then list"
+      ],
+      "doc": {
+       "$document": "docs/label-then-list.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/label-then-list.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "19d6755ed784988a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "29f4bd4340fa",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areLabelled() — block ownership (plan 0405) > a label alone inside a list item owns the list after it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0d0001b18f5b34f3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "li1.md",
+      "text": "li1",
+      "line": 7,
+      "external": false,
+      "urlStart": 94,
+      "urlEnd": 100,
+      "block": {
+       "line": 7,
+       "text": "[li1](li1.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "An item that introduces its relations"
+       },
+       {
+        "line": 5,
+        "text": "**Related to:**"
+       },
+       {
+        "line": 7,
+        "text": "[li1](li1.md)"
+       }
+      ],
+      "sectionPath": [
+       "Label inside an item"
+      ],
+      "doc": {
+       "$document": "docs/label-in-item.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/label-in-item.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "0d0001b18f5b34f3"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f93a920754bb",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areLabelled() — block ownership (plan 0405) > a labelled list item owns its nested sub-list"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8b8316815d2042cc"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "i1.md",
+      "text": "i1",
+      "line": 3,
+      "external": false,
+      "urlStart": 47,
+      "urlEnd": 52,
+      "block": {
+       "line": 3,
+       "text": "**Related to:** [i1](i1.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:** [i1](i1.md)"
+       }
+      ],
+      "sectionPath": [
+       "Item with a sub-list"
+      ],
+      "doc": {
+       "$document": "docs/item-sublist.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/item-sublist.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "i2.md",
+      "text": "i2",
+      "line": 4,
+      "external": false,
+      "urlStart": 63,
+      "urlEnd": 68,
+      "block": {
+       "line": 4,
+       "text": "[i2](i2.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:** [i1](i1.md)"
+       },
+       {
+        "line": 4,
+        "text": "[i2](i2.md)"
+       }
+      ],
+      "sectionPath": [
+       "Item with a sub-list"
+      ],
+      "doc": {
+       "$document": "docs/item-sublist.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/item-sublist.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "8b8316815d2042cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f363c8d9c7a5",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areLabelled() — block ownership (plan 0405) > a list after an intervening paragraph is not owned"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7c090c0968858500"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "7c090c0968858500"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a5e0c2a1cd64",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areLabelled() — block ownership (plan 0405) > a label with its own link does not own the list after it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "471b0fbe3a06b0ce"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "b1.md",
+      "text": "b1",
+      "line": 3,
+      "external": false,
+      "urlStart": 49,
+      "urlEnd": 54,
+      "block": {
+       "line": 3,
+       "text": "**Related to:** [b1](b1.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:** [b1](b1.md)"
+       }
+      ],
+      "sectionPath": [
+       "Inline label then a list"
+      ],
+      "doc": {
+       "$document": "docs/inline-then-list.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/inline-then-list.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "471b0fbe3a06b0ce"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "c8eec150eb11",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areLabelled() — block ownership (plan 0405) > a loose list item with two paragraphs is one block"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ac38293ba60c2ee"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "lo1.md",
+      "text": "lo1",
+      "line": 3,
+      "external": false,
+      "urlStart": 38,
+      "urlEnd": 44,
+      "block": {
+       "line": 3,
+       "text": "**Related to:** [lo1](lo1.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:** [lo1](lo1.md)"
+       }
+      ],
+      "sectionPath": [
+       "Loose item"
+      ],
+      "doc": {
+       "$document": "docs/loose-item.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/loose-item.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "lo2.md",
+      "text": "lo2",
+      "line": 5,
+      "external": false,
+      "urlStart": 79,
+      "urlEnd": 85,
+      "block": {
+       "line": 5,
+       "text": "A second paragraph with [lo2](lo2.md)."
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:** [lo1](lo1.md)"
+       },
+       {
+        "line": 5,
+        "text": "A second paragraph with [lo2](lo2.md)."
+       }
+      ],
+      "sectionPath": [
+       "Loose item"
+      ],
+      "doc": {
+       "$document": "docs/loose-item.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/loose-item.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "3ac38293ba60c2ee"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3461645c4ffc",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areInSection() (plan 0405) > selects under the heading and its sub-headings, until a heading of the same depth"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2901a256479f9845"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "See also"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "s1.md",
+      "text": "s1",
+      "line": 5,
+      "external": false,
+      "urlStart": 30,
+      "urlEnd": 35,
+      "block": {
+       "line": 5,
+       "text": "[s1](s1.md)"
+      },
+      "blockPath": [
+       {
+        "line": 5,
+        "text": "[s1](s1.md)"
+       }
+      ],
+      "sectionPath": [
+       "Sections",
+       "See also"
+      ],
+      "doc": {
+       "$document": "docs/sections.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/sections.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "s2.md",
+      "text": "s2",
+      "line": 9,
+      "external": false,
+      "urlStart": 52,
+      "urlEnd": 57,
+      "block": {
+       "line": 9,
+       "text": "[s2](s2.md)"
+      },
+      "blockPath": [
+       {
+        "line": 9,
+        "text": "[s2](s2.md)"
+       }
+      ],
+      "sectionPath": [
+       "Sections",
+       "See also",
+       "Sub"
+      ],
+      "doc": {
+       "$document": "docs/sections.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/sections.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "2901a256479f9845"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "413028f8fa1f",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "areInSection() (plan 0405) > a shallower heading ends the section"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8af8c2fbb9d8d955"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "See also"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "t1.md",
+      "text": "t1",
+      "line": 3,
+      "external": false,
+      "urlStart": 18,
+      "urlEnd": 23,
+      "block": {
+       "line": 3,
+       "text": "[t1](t1.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "[t1](t1.md)"
+       }
+      ],
+      "sectionPath": [
+       "See also"
+      ],
+      "doc": {
+       "$document": "docs/sections-shallow.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/sections-shallow.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "8af8c2fbb9d8d955"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "fbdab4c2061d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/declared-block.test.ts",
+     "test": "a declaration keeps what is under it (plan 0405, second review) > a label alone encloses every list directly after it, whatever its bullet"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "229d68203262d6c3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: id(l) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "bu1.md",
+      "text": "bu1",
+      "line": 5,
+      "external": false,
+      "urlStart": 63,
+      "urlEnd": 69,
+      "block": {
+       "line": 5,
+       "text": "[bu1](bu1.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:**"
+       },
+       {
+        "line": 5,
+        "text": "[bu1](bu1.md)"
+       }
+      ],
+      "sectionPath": [
+       "A changed bullet starts a new list"
+      ],
+      "doc": {
+       "$document": "docs/bullets.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/bullets.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "bu2.md",
+      "text": "bu2",
+      "line": 7,
+      "external": false,
+      "urlStart": 80,
+      "urlEnd": 86,
+      "block": {
+       "line": 7,
+       "text": "[bu2](bu2.md)"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "**Related to:**"
+       },
+       {
+        "line": 7,
+        "text": "[bu2](bu2.md)"
+       }
+      ],
+      "sectionPath": [
+       "A changed bullet starts a new list"
+      ],
+      "doc": {
+       "$document": "docs/bullets.md",
+       "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/bullets.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "229d68203262d6c3"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

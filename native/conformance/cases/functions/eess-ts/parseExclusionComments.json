@@ -1,0 +1,965 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "parseExclusionComments",
+ "modules": [
+  "core/exclusion-comments"
+ ],
+ "cases": [
+  {
+   "key": "030ca326b372",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > after a string on the same line → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const s = \"x\" // eess-exclude probe/x: real\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/x",
+      "reason": "real",
+      "file": "/probe/file.tsx",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "10bf250064ca",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > parseExclusionComments > warns on unclosed block"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-start no-any: reason\nconst x = 1;",
+    "/test/file.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": [
+     {
+      "message": "eess-exclude-start without matching end for rule 'no-any'",
+      "file": "/test/file.ts",
+      "line": 1,
+      "kind": "malformed"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "137a629307ab",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > newlines survive blanking, so reported lines stay right"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const s = \"// eess-exclude probe/x: fake\"\n/* a block\n   comment */\n// eess-exclude probe/x: real\nconst a = 1",
+    "/probe/file.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/x",
+      "reason": "real",
+      "file": "/probe/file.ts",
+      "line": 4,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1e41564783db",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "parseExclusionComments > warns about missing reason"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude sdk/no-manual-urlsearchparams\nconst params = new URLSearchParams()",
+    "src/foo.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "sdk/no-manual-urlsearchparams",
+      "reason": "",
+      "file": "src/foo.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": [
+     {
+      "message": "Undocumented exclusion at src/foo.ts:1 — // eess-exclude sdk/no-manual-urlsearchparams\n  Fix: Add a reason — // eess-exclude sdk/no-manual-urlsearchparams: <why>",
+      "file": "src/foo.ts",
+      "line": 1,
+      "kind": "undocumented"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "27cd05331111",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "parseExclusionComments > nests two different rules, innermost closed first"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-start rule-a: outer block\nconst x = 1\n// eess-exclude-start rule-b: inner block\nconst y = 2\n// eess-exclude-end\nconst z = 3\n// eess-exclude-end",
+    "src/nested.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "rule-b",
+      "reason": "inner block",
+      "file": "src/nested.ts",
+      "line": 3,
+      "isBlock": true,
+      "endLine": 5
+     },
+     {
+      "ruleId": "rule-a",
+      "reason": "outer block",
+      "file": "src/nested.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 7
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "40aeda83e7fe",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > the block form → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-start probe/x: real\nconst a = 1\n// eess-exclude-end\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/x",
+      "reason": "real",
+      "file": "/probe/file.tsx",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 3
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4829feaec418",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > inside a template literal → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const s = `// eess-exclude probe/x: fake`\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "61285bc5c7ed",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > inside a block comment → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/* eess-exclude probe/x: fake */\nconst a = 1\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "67a320bf6651",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > parseExclusionComments > warns on block end without matching start"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-end\nconst x = 1;",
+    "/test/file.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": [
+     {
+      "message": "eess-exclude-end without matching start",
+      "file": "/test/file.ts",
+      "line": 1,
+      "kind": "malformed"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "72876a6aac5b",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > indented → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "  // eess-exclude probe/x: real\nconst a = 1\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/x",
+      "reason": "real",
+      "file": "/probe/file.tsx",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7ad0e83a0cce",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > inside JSX text → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const el = <div>// eess-exclude probe/x: fake</div>\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7ce56a062968",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > parseExclusionComments > parses single-line exclusion with reason"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude no-any: legacy code\nconst x = 1;",
+    "/test/file.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "no-any",
+      "reason": "legacy code",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7d963e3184ab",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "parseExclusionComments > parses single-line exclusion comment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const x = 1\n// eess-exclude sdk/no-manual-urlsearchparams: builds image transform URL\nconst params = new URLSearchParams()",
+    "src/foo.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "sdk/no-manual-urlsearchparams",
+      "reason": "builds image transform URL",
+      "file": "src/foo.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "84ddf804ee96",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > parseExclusionComments > parses multiple rule IDs in one comment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude rule-a, rule-b: both needed\nconst x = 1;",
+    "/test/file.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "rule-a",
+      "reason": "both needed",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": false
+     },
+     {
+      "ruleId": "rule-b",
+      "reason": "both needed",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a6ff89ccd6a1",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "parseExclusionComments > parses multiple rule IDs on one line (comma-separated)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude rule-a, rule-b: shared reason\ndoSomething()",
+    "src/bar.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "rule-a",
+      "reason": "shared reason",
+      "file": "src/bar.ts",
+      "line": 1,
+      "isBlock": false
+     },
+     {
+      "ruleId": "rule-b",
+      "reason": "shared reason",
+      "file": "src/bar.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a8db8ecde0d0",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > mid-comment prose → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// see the docs for // eess-exclude probe/x: fake\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ab3b9be284ea",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > parseExclusionComments > parses block exclusion (start + end)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-start no-any: legacy section\nconst x: any = 1;\nconst y: any = 2;\n// eess-exclude-end",
+    "/test/file.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "no-any",
+      "reason": "legacy section",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 4
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aede1f90c06a",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > inside a JSDoc block → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/**\n * Explains `// eess-exclude probe/x: fake` for the reader.\n */\nconst a = 1\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b2b74a301769",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > parseExclusionComments > an unterminated outer block fails closed, while the inner one applies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-start rule-a: first block\n// eess-exclude-start rule-b: nested block\n// eess-exclude-end",
+    "/test/file.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "rule-b",
+      "reason": "nested block",
+      "file": "/test/file.ts",
+      "line": 2,
+      "isBlock": true,
+      "endLine": 3
+     }
+    ],
+    "warnings": [
+     {
+      "message": "eess-exclude-start without matching end for rule 'rule-a'",
+      "file": "/test/file.ts",
+      "line": 1,
+      "kind": "malformed"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b5d95236bceb",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > inside a regex literal → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const r = /\\/\\/ eess-exclude probe\\/x: fake/\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bfc71f23dc69",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > parseExclusionComments > parses single-line exclusion without reason — produces warning"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude no-any\nconst x = 1;",
+    "/test/file.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "no-any",
+      "reason": "",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": [
+     {
+      "message": "Undocumented exclusion at /test/file.ts:1 — // eess-exclude no-any\n  Fix: Add a reason — // eess-exclude no-any: <why>",
+      "file": "/test/file.ts",
+      "line": 1,
+      "kind": "undocumented"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c1df68583682",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > a trailing comment → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const a = 1 // eess-exclude probe/x: real\nconst b = 2\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/x",
+      "reason": "real",
+      "file": "/probe/file.tsx",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d013bb930a56",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > inside a single-quoted string → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const s = '// eess-exclude probe/x: fake'\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d0626aaeea02",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "parseExclusionComments > re-opening a rule that is already open is warned, and still applies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-start rule-a: outer\n// eess-exclude-start rule-a: redundant\n// eess-exclude-end\n// eess-exclude-end",
+    "src/dup.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "rule-a",
+      "reason": "redundant",
+      "file": "src/dup.ts",
+      "line": 2,
+      "isBlock": true,
+      "endLine": 3
+     },
+     {
+      "ruleId": "rule-a",
+      "reason": "outer",
+      "file": "src/dup.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 4
+     }
+    ],
+    "warnings": [
+     {
+      "message": "eess-exclude-start for 'rule-a' is already open — the enclosing block covers this region. Fix: remove this directive, or close the enclosing block first if the nesting was unintended.",
+      "file": "src/dup.ts",
+      "line": 2,
+      "kind": "malformed"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "de57cd83da52",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > inside a double-quoted string → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const s = \"// eess-exclude probe/x: fake\"\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "df50646f6f27",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/exclusion-comments.test.ts",
+     "test": "parseExclusionComments > parses block exclusion (start/end) with line range"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-start sdk/no-manual-urlsearchparams: image URL builder\nasync function getImageUrl() {\n  const params = new URLSearchParams()\n  return params.toString()\n}\n// eess-exclude-end",
+    "src/asset.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "sdk/no-manual-urlsearchparams",
+      "reason": "image URL builder",
+      "file": "src/asset.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 6
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e83315cbd9a8",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > inside a template with a substitution → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const x = 1\nconst s = `${x} // eess-exclude probe/x: fake`\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fae78a16a675",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "exclusion comments — parseExclusionComments and isExcludedByComment > parseExclusionComments > block start without reason produces undocumented warning"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude-start no-any\nconst x = 1;\n// eess-exclude-end",
+    "/test/file.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "no-any",
+      "reason": "",
+      "file": "/test/file.ts",
+      "line": 1,
+      "isBlock": true,
+      "endLine": 3
+     }
+    ],
+    "warnings": [
+     {
+      "message": "Undocumented exclusion at /test/file.ts:1 — // eess-exclude-start no-any\n  Fix: Add a reason — // eess-exclude-start no-any: <why>",
+      "file": "/test/file.ts",
+      "line": 1,
+      "kind": "undocumented"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fd2c4c960c51",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-directive-must-be-a-comment.test.ts",
+     "test": "a directive must actually be a comment, and must begin it (bug 0043) > a line comment → NaN exclusion(s)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude probe/x: real\nconst a = 1\n",
+    "/probe/file.tsx"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/x",
+      "reason": "real",
+      "file": "/probe/file.tsx",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

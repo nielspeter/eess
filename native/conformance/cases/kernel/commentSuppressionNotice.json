@@ -1,0 +1,209 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "commentSuppressionNotice",
+ "module": "comment-suppression",
+ "cases": [
+  {
+   "key": "009142c02721",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > deduplicates identical (ruleId, file) pairs into one line with a count"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "[eess] 3 findings suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - arch/no-cycles in a.ts (3×)",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0177e849a23b",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > records and reports a single suppression"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "[eess] 1 finding suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - arch/no-cycles in src/legacy/gateway.ts",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1173de26d8cf",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > reset() clears state for the next run"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "[eess] 1 finding suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - r in f.ts",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "351374a9641a",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > names the rule and the file, not just a total"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": "[eess] 1 finding suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - arch/no-cycles in src/legacy/gateway.ts",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a1abb19d90d0",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "[eess] 8 findings suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - rule-0 in file-0.ts\n  - rule-1 in file-1.ts\n  - rule-2 in file-2.ts\n  - rule-3 in file-3.ts\n  - rule-4 in file-4.ts\n  - …and 3 more",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a1cf7f9d4171",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > states the cap instead of truncating silently"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": "[eess] 9 findings suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - arch/r0 in src/f0.ts\n  - arch/r1 in src/f1.ts\n  - arch/r2 in src/f2.ts\n  - arch/r3 in src/f3.ts\n  - arch/r4 in src/f4.ts\n  - …and 4 more",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ca3cac0a2e13",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > says nothing when nothing was suppressed — no blank line, no empty header"
+    },
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d70b0d5ac0db",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > a file-less suppression prints \"(no file)\" rather than a blank identity"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "[eess] 1 finding suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - r in (no file)",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e1812fafcc23",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts",
+     "test": "inline comment suppression is disclosed > collapses repeats of one identity into a count, not repeated lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": "[eess] 3 findings suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - arch/x in src/a.ts (3×)",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e20d1963236a",
+   "function": "commentSuppressionNotice",
+   "module": "comment-suppression",
+   "tests": [
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > returns undefined when nothing was suppressed"
+    },
+    {
+     "file": "packages/core/tests/comment-suppression.test.ts",
+     "test": "commentSuppression > reset() clears state for the next run"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "typeAssertion",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "38eba2bd20fd",
+   "function": "typeAssertion",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-typescript.test.ts",
+     "test": "typeAssertion() matcher > description is \"type assertion\""
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers-typescript.test.ts",
+     "test": "typeAssertion() matcher > has syntaxKinds: [AsExpression, TypeAssertionExpression]"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "type assertion",
+     "syntaxKinds": [
+      235,
+      217
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,241 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/smells/inconsistent-siblings.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "b4b8eea27ad8",
+   "function": "inertAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/inconsistent-siblings.test.ts",
+     "test": "smells.inconsistentSiblings() > parseInt boundary fixture is canFireSoon, not inert (strong-vs-weak resolution)"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ]
+  },
+  {
+   "key": "dc280a51d65e",
+   "function": "inertAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/inconsistent-siblings.test.ts",
+     "test": "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > a genuinely inert rule reports non-empty advice with the real numbers"
+    },
+    {
+     "file": "packages/ts/tests/smells/inconsistent-siblings.test.ts",
+     "test": "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > diagnose does not require the flip — truthful on a FRESH builder"
+    },
+    {
+     "file": "packages/ts/tests/smells/inconsistent-siblings.test.ts",
+     "test": "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > repeated invocation cannot double-count"
+    }
+   ],
+   "calls": 4,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-beta/**"
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.normalize"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "This detector examined 5 sibling files, but only 1 of them hold the pattern 'call to 'this.normalize'', and no folder is within an edit of a majority — so as written it cannot produce a finding today. It reports a file that diverges from what its siblings do; with no majority reachable by adopting files, there is no divergence to report. If this rule asserts a convention the codebase is still adopting, replace it with crossProject().side(...).beComplete(), which fails the day a file falls short — until adoption is complete, so expect that red. If the intent is to police divergence rather than the convention itself, widen the folder so a majority forms, or choose a pattern the sibling files already share.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ]
+  },
+  {
+   "key": "243164e64a17",
+   "function": "inertAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/inconsistent-siblings.test.ts",
+     "test": "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > matching === 0 is never reported as inert (dead pattern, not majority arithmetic)"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-beta/**"
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.doesNotExistAnywhere"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ]
+  }
+ ]
+}

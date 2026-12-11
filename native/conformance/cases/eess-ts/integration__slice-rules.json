@@ -1,0 +1,886 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/slice-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5547b54a9345",
+   "tests": [
+    "slices() — full fluent chain > beFreeOfCycles with matching() > feature slices with a cycle fail"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/feature-"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-a -> feature-b",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-b -> feature-a",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::feature-a->feature-b",
+    "cycle-edge::feature-b->feature-a"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n"
+     ],
+     "tests": [
+      "slices() — full fluent chain > beFreeOfCycles with matching() > feature slices with a cycle fail"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slices() — full fluent chain > beFreeOfCycles with matching() > feature slices with a cycle fail": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "709feffb13c8",
+   "tests": [
+    "slices() — full fluent chain > beFreeOfCycles with matching() > standalone slice is cycle-free"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/feature-c"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "slices() — full fluent chain > beFreeOfCycles with matching() > standalone slice is cycle-free"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slices() — full fluent chain > beFreeOfCycles with matching() > standalone slice is cycle-free": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "780a52c697b7",
+   "tests": [
+    "slices() — full fluent chain > respectLayerOrder with assignedFrom() > correct layer order passes"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "controllers": "**/controllers/**",
+        "services": "**/services/**",
+        "domain": "**/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "controllers",
+       "services",
+       "domain"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "slices() — full fluent chain > respectLayerOrder with assignedFrom() > correct layer order passes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slices() — full fluent chain > respectLayerOrder with assignedFrom() > correct layer order passes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7f067b0402bc",
+   "tests": [
+    "slices() — full fluent chain > respectLayerOrder with assignedFrom() > reversed layer order fails"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "controllers": "**/controllers/**",
+        "services": "**/services/**",
+        "domain": "**/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "domain",
+       "services",
+       "controllers"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [controllers, services, domain] should respect layer order [domain -> services -> controllers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "order-controller.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"controllers\" imports higher layer \"services\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [controllers, services, domain] should respect layer order [domain -> services -> controllers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "order-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"services\" imports higher layer \"domain\" (allowed: controllers)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "controllers->services::<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts::import::../services/order-service.js::createOrder",
+    "services->domain::<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts::import::../domain/entity.js::Entity"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: slices [controllers, services, domain] should respect layer order [domain -> services -> controllers]\n\n  Layer \"controllers\" imports higher layer \"services\" (allowed: none)\n  tests/fixtures/slices/src/controllers/order-controller.ts:1 — order-controller.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [controllers, services, domain] should respect layer order [domain -> services -> controllers]\n\n  Layer \"services\" imports higher layer \"domain\" (allowed: controllers)\n  tests/fixtures/slices/src/services/order-service.ts:1 — order-service.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: slices [controllers, services, domain] should respect layer order [domain -> services -> controllers]\n\n  Layer \"controllers\" imports higher layer \"services\" (allowed: none)\n  tests/fixtures/slices/src/controllers/order-controller.ts:1 — order-controller.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [controllers, services, domain] should respect layer order [domain -> services -> controllers]\n\n  Layer \"services\" imports higher layer \"domain\" (allowed: controllers)\n  tests/fixtures/slices/src/services/order-service.ts:1 — order-service.ts\n"
+     ],
+     "tests": [
+      "slices() — full fluent chain > respectLayerOrder with assignedFrom() > reversed layer order fails"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slices() — full fluent chain > respectLayerOrder with assignedFrom() > reversed layer order fails": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bb488c9361b5",
+   "tests": [
+    "slices() — full fluent chain > notDependOn with assignedFrom() > domain does not depend on controllers"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "controllers": "**/controllers/**",
+        "services": "**/services/**",
+        "domain": "**/domain/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "controllers"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "slices() — full fluent chain > notDependOn with assignedFrom() > domain does not depend on controllers"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slices() — full fluent chain > notDependOn with assignedFrom() > domain does not depend on controllers": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fe1058d2eb28",
+   "tests": [
+    "slices() — full fluent chain > .because(), .warn(), .rule(), .excluding(), .severity() > .warn() does not throw on cycle violations"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/feature-"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "circular dependencies prevent independent deployment"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-a -> feature-b",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": "circular dependencies prevent independent deployment",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "feature-b -> feature-a",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": "circular dependencies prevent independent deployment",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::feature-a->feature-b",
+    "cycle-edge::feature-b->feature-a"
+   ],
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n  Why: circular dependencies prevent independent deployment\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n  Why: circular dependencies prevent independent deployment\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n  Why: circular dependencies prevent independent deployment\n\nArchitecture Violation [2 of 2]\n\n  Rule: slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n  Why: circular dependencies prevent independent deployment\n"
+     ],
+     "tests": [
+      "slices() — full fluent chain > .because(), .warn(), .rule(), .excluding(), .severity() > .warn() does not throw on cycle violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slices() — full fluent chain > .because(), .warn(), .rule(), .excluding(), .severity() > .warn() does not throw on cycle violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "170fade1e0c8",
+   "tests": [
+    "slices() — full fluent chain > .because(), .warn(), .rule(), .excluding(), .severity() > .rule() attaches metadata"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "id": "arch/no-feature-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/feature-"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/no-feature-cycles",
+        "because": "circular deps prevent independent deployment",
+        "suggestion": "extract shared code into src/shared/",
+        "docs": "https://example.com/adr/cycles"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": "arch/no-feature-cycles",
+     "severity": "error",
+     "element": "feature-a -> feature-b",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": "circular deps prevent independent deployment",
+     "suggestion": "extract shared code into src/shared/",
+     "docs": "https://example.com/adr/cycles",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [feature-a, feature-b, feature-c] should be free of cycles",
+     "ruleId": "arch/no-feature-cycles",
+     "severity": "error",
+     "element": "feature-b -> feature-a",
+     "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b",
+     "because": "circular deps prevent independent deployment",
+     "suggestion": "extract shared code into src/shared/",
+     "docs": "https://example.com/adr/cycles",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::feature-a->feature-b",
+    "cycle-edge::feature-b->feature-a"
+   ],
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: arch/no-feature-cycles — slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n  Why: circular deps prevent independent deployment\n  Fix: extract shared code into src/shared/\n  Docs: https://example.com/adr/cycles\n\nArchitecture Violation [2 of 2]\n\n  Rule: arch/no-feature-cycles — slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n  Why: circular deps prevent independent deployment\n  Fix: extract shared code into src/shared/\n  Docs: https://example.com/adr/cycles\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: arch/no-feature-cycles — slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-a/index.ts:1 — feature-a -> feature-b\n  Why: circular deps prevent independent deployment\n  Fix: extract shared code into src/shared/\n  Docs: https://example.com/adr/cycles\n\nArchitecture Violation [2 of 2]\n\n  Rule: arch/no-feature-cycles — slices [feature-a, feature-b, feature-c] should be free of cycles\n\n  Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b\n  tests/fixtures/slices/src/feature-b/helper.ts:1 — feature-b -> feature-a\n  Why: circular deps prevent independent deployment\n  Fix: extract shared code into src/shared/\n  Docs: https://example.com/adr/cycles\n"
+     ],
+     "tests": [
+      "slices() — full fluent chain > .because(), .warn(), .rule(), .excluding(), .severity() > .rule() attaches metadata"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slices() — full fluent chain > .because(), .warn(), .rule(), .excluding(), .severity() > .rule() attaches metadata": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "eee64cd05def",
+   "tests": [
+    "slices() — full fluent chain > .because(), .warn(), .rule(), .excluding(), .severity() > .excluding() suppresses named violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/feature-"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": "feature-b.*feature-a",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Exclusion '/feature-b.*feature-a/' in rule 'unnamed' matched 2 distinct cycle edges (feature-a -> feature-b, feature-b -> feature-a). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding('feature-a -> feature-b', 'feature-b -> feature-a').\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Exclusion '/feature-b.*feature-a/' in rule 'unnamed' matched 2 distinct cycle edges (feature-a -> feature-b, feature-b -> feature-a). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding('feature-a -> feature-b', 'feature-b -> feature-a').\n"
+     ],
+     "tests": [
+      "slices() — full fluent chain > .because(), .warn(), .rule(), .excluding(), .severity() > .excluding() suppresses named violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "slices() — full fluent chain > .because(), .warn(), .rule(), .excluding(), .severity() > .excluding() suppresses named violations": 1
+     }
+    }
+   ]
+  }
+ ]
+}

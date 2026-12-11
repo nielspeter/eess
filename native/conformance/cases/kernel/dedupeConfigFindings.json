@@ -1,0 +1,1176 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "dedupeConfigFindings",
+ "module": "dedupe-config-findings",
+ "cases": [
+  {
+   "key": "07fcfe466bad",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > does not collapse across different rule files (bug 0099 class)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "a.rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "b.rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x",
+     "ruleId": "preset/x",
+     "element": "**/src/not-built-yet/**",
+     "file": "a.rules.ts",
+     "line": 0,
+     "message": "construct nothing",
+     "suggestion": "construct nothing",
+     "bypassFilters": true
+    },
+    {
+     "rule": "preset/x",
+     "ruleId": "preset/x",
+     "element": "**/src/not-built-yet/**",
+     "file": "b.rules.ts",
+     "line": 0,
+     "message": "construct nothing",
+     "suggestion": "construct nothing",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1827773d936b",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > never collapses an emitter finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "emitter/no-receipt",
+      "ruleId": "emitter/no-receipt",
+      "element": "emitter/no-receipt",
+      "file": "",
+      "line": 0,
+      "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+      "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     },
+     {
+      "rule": "emitter/no-receipt",
+      "ruleId": "emitter/no-receipt",
+      "element": "emitter/no-receipt",
+      "file": "",
+      "line": 0,
+      "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+      "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     },
+     {
+      "rule": "emitter/no-receipt",
+      "ruleId": "emitter/no-receipt",
+      "element": "emitter/no-receipt",
+      "file": "",
+      "line": 0,
+      "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+      "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "emitter/no-receipt",
+     "ruleId": "emitter/no-receipt",
+     "element": "emitter/no-receipt",
+     "file": "",
+     "line": 0,
+     "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+     "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "emitter/no-receipt",
+     "ruleId": "emitter/no-receipt",
+     "element": "emitter/no-receipt",
+     "file": "",
+     "line": 0,
+     "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+     "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "emitter/no-receipt",
+     "ruleId": "emitter/no-receipt",
+     "element": "emitter/no-receipt",
+     "file": "",
+     "line": 0,
+     "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+     "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5825eb7ae9b4",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/preset-fanout-is-one-finding.test.ts",
+     "test": "a preset fan-out collapses to the option (plan 0074) > preserves declaration order, and keeps the first of each group"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/first/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/second/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/first/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "**/first/**",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything Reported 2 times in this run under this rule id and subject; listed once.",
+     "bypassFilters": true,
+     "suggestion": {
+      "$undefined": true
+     }
+    },
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "**/second/**",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "680f636733df",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > passes ordinary (non-bypassFilters) violations through untouched, never collapsed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "A",
+      "file": "src/thing.ts",
+      "line": 3,
+      "message": "a real problem"
+     },
+     {
+      "rule": "r",
+      "element": "A",
+      "file": "src/thing.ts",
+      "line": 3,
+      "message": "a real problem"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "A",
+     "file": "src/thing.ts",
+     "line": 3,
+     "message": "a real problem"
+    },
+    {
+     "rule": "r",
+     "element": "A",
+     "file": "src/thing.ts",
+     "line": 3,
+     "message": "a real problem"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6f7ccbdbed8b",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > keeps a single config finding unchanged — no note when there is nothing to affect"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x",
+     "ruleId": "preset/x",
+     "element": "**/src/not-built-yet/**",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "construct nothing",
+     "suggestion": "construct nothing",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "790f7389fc46",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/preset-fanout-is-one-finding.test.ts",
+     "test": "a preset fan-out collapses to the option (plan 0074) > keeps two rule FILES apart, because they are two places to edit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope/**",
+      "file": "arch/a.rules.ts",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope/**",
+      "file": "arch/b.rules.ts",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "**/nope/**",
+     "file": "arch/a.rules.ts",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    },
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "**/nope/**",
+     "file": "arch/b.rules.ts",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "79bf4e4b8b8a",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/preset-fanout-is-one-finding.test.ts",
+     "test": "a preset fan-out collapses to the option (plan 0074) > puts the count on the suggestion too, not only the message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true,
+      "suggestion": "fix it"
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true,
+      "suggestion": "fix it"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "**/nope/**",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything Reported 2 times in this run under this rule id and subject; listed once.",
+     "bypassFilters": true,
+     "suggestion": "fix it Reported 2 times in this run under this rule id and subject; listed once."
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "81dbc7d50fe8",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > CONTROL: a non-emitter finding whose element repeats its id still collapses"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "x/no-dup",
+      "ruleId": "x/no-dup",
+      "element": "x/no-dup",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     },
+     {
+      "rule": "x/no-dup",
+      "ruleId": "x/no-dup",
+      "element": "x/no-dup",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "x/no-dup",
+     "ruleId": "x/no-dup",
+     "element": "x/no-dup",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "construct nothing Reported 2 times in this run under this rule id and subject; listed once.",
+     "suggestion": "construct nothing Reported 2 times in this run under this rule id and subject; listed once.",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8ee6a4103484",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > the note says how many times the key was reported, never that they were generated, dead or one edit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x",
+     "ruleId": "preset/x",
+     "element": "**/src/not-built-yet/**",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "construct nothing Reported 2 times in this run under this rule id and subject; listed once.",
+     "suggestion": "construct nothing Reported 2 times in this run under this rule id and subject; listed once.",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b6c5623f1643",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > collapses N identical-shaped config findings to 1, with a count note appended"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x",
+     "ruleId": "preset/x",
+     "element": "**/src/not-built-yet/**",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "construct nothing Reported 3 times in this run under this rule id and subject; listed once.",
+     "suggestion": "construct nothing Reported 3 times in this run under this rule id and subject; listed once.",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b6d8200c6ba9",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/preset-fanout-is-one-finding.test.ts",
+     "test": "a preset fan-out collapses to the option (plan 0074) > keeps two DIFFERENT globs apart, because they are two edits"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope-a/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope-b/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "**/nope-a/**",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    },
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "**/nope-b/**",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bded3f3d1b41",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > does not collapse across different rule ids"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/y",
+      "ruleId": "preset/y",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x",
+     "ruleId": "preset/x",
+     "element": "**/src/not-built-yet/**",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "construct nothing",
+     "suggestion": "construct nothing",
+     "bypassFilters": true
+    },
+    {
+     "rule": "preset/y",
+     "ruleId": "preset/y",
+     "element": "**/src/not-built-yet/**",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "construct nothing",
+     "suggestion": "construct nothing",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bf7fc53450f4",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > leaves an undefined suggestion undefined rather than appending to nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x",
+     "ruleId": "preset/x",
+     "element": "**/src/not-built-yet/**",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "construct nothing Reported 2 times in this run under this rule id and subject; listed once.",
+     "suggestion": {
+      "$undefined": true
+     },
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ca909b3f5ff2",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/preset-fanout-is-one-finding.test.ts",
+     "test": "a preset fan-out collapses to the option (plan 0074) > keeps a finding that has no element to key on"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    },
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cc1d9e5a0998",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > never collapses when the identity is the \"unnamed\" sentinel — a missing key means keep it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     },
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "construct nothing",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "unnamed",
+     "ruleId": {
+      "$undefined": true
+     },
+     "element": "unnamed",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "construct nothing",
+     "suggestion": "construct nothing",
+     "bypassFilters": true
+    },
+    {
+     "rule": "unnamed",
+     "ruleId": {
+      "$undefined": true
+     },
+     "element": "unnamed",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "construct nothing",
+     "suggestion": "construct nothing",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e29173e3aa17",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/preset-fanout-is-one-finding.test.ts",
+     "test": "a preset fan-out collapses to the option (plan 0074) > never collapses ordinary violations, however alike"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "UserRepo",
+      "file": "src/user.ts",
+      "line": 12,
+      "message": "UserRepo should extend BaseRepository"
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "UserRepo",
+      "file": "src/user.ts",
+      "line": 12,
+      "message": "UserRepo should extend BaseRepository"
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "UserRepo",
+      "file": "src/user.ts",
+      "line": 12,
+      "message": "UserRepo should extend BaseRepository"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "UserRepo",
+     "file": "src/user.ts",
+     "line": 12,
+     "message": "UserRepo should extend BaseRepository"
+    },
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "UserRepo",
+     "file": "src/user.ts",
+     "line": 12,
+     "message": "UserRepo should extend BaseRepository"
+    },
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "UserRepo",
+     "file": "src/user.ts",
+     "line": 12,
+     "message": "UserRepo should extend BaseRepository"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e424572d2250",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/preset-fanout-is-one-finding.test.ts",
+     "test": "a preset fan-out collapses to the option (plan 0074) > keeps two rule ids apart, because they are different faults"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/boundaries/shared-discovery",
+      "element": "**/nope/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/boundaries/shared-isolation",
+      "element": "**/nope/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/boundaries/shared-discovery",
+     "element": "**/nope/**",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    },
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/boundaries/shared-isolation",
+     "element": "**/nope/**",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e6a6340c373e",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/preset-fanout-is-one-finding.test.ts",
+     "test": "a preset fan-out collapses to the option (plan 0074) > adds no note when there was no fan-out"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "**/nope/**",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e924f0cc9b1b",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > preserves declaration order, keeping the first occurrence"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "first seen",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x",
+      "ruleId": "preset/x",
+      "element": "**/src/not-built-yet/**",
+      "file": "rules.ts",
+      "line": 0,
+      "message": "second seen",
+      "suggestion": "construct nothing",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x",
+     "ruleId": "preset/x",
+     "element": "**/src/not-built-yet/**",
+     "file": "rules.ts",
+     "line": 0,
+     "message": "first seen Reported 2 times in this run under this rule id and subject; listed once.",
+     "suggestion": "construct nothing Reported 2 times in this run under this rule id and subject; listed once.",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fa3d2bdfcf56",
+   "function": "dedupeConfigFindings",
+   "module": "dedupe-config-findings",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/preset-fanout-is-one-finding.test.ts",
+     "test": "a preset fan-out collapses to the option (plan 0074) > collapses identical findings and says how many rules they stood for"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     },
+     {
+      "rule": "preset/x/y",
+      "ruleId": "preset/x/y",
+      "element": "**/nope/**",
+      "file": "",
+      "line": 0,
+      "message": "cannot enforce anything",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "preset/x/y",
+     "ruleId": "preset/x/y",
+     "element": "**/nope/**",
+     "file": "",
+     "line": 0,
+     "message": "cannot enforce anything Reported 3 times in this run under this rule id and subject; listed once.",
+     "bypassFilters": true,
+     "suggestion": {
+      "$undefined": true
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

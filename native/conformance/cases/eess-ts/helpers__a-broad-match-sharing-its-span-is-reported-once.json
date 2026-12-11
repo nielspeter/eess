@@ -1,0 +1,5436 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/helpers/a-broad-match-sharing-its-span-is-reported-once.test.ts",
+ "projects": {
+  "18f4a83ff8b4e958": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nexport function statementNoSemicolon() {\n  legacy(1)\n}\nexport function statementSemicolon() {\n  legacy(2);\n}\nexport function chained() {\n  legacy(3).done()\n}\nexport function returned() {\n  return legacy(4)\n}\nexport function assignmentNoSemicolon() {\n  state = 5\n}\nexport function shorthand() {\n  return { alpha }\n}\nexport function longhand() {\n  return { key: beta }\n}\nexport function destructured() {\n  const { gamma } = source\n}\nexport function declaredOnly() {\n  let delta\n}\nexport function typeAnnotation() {\n  let x: Epsilon | undefined\n}\nexport function propertyRead() {\n  use(Zeta.one)\n}\nexport function onlyArgument() {\n  use(eta);\n}\nexport function onlyArgumentAccess() {\n  use(Theta.two);\n}\nexport function onlyArrayElement() {\n  return [iota];\n}\nexport function callAsOnlyArgument() {\n  use(legacy(12));\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6bf866be769f8018": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nexport class NoSemicolon { m() {\n  legacy(7)\n} }\nexport class Semicolon { m() {\n  legacy(8);\n} }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "653ce3c18d23bba8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nlegacy(9)\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "a9d294be45293ef6": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nlegacy(9);\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "aa38f2ac65f2f1ac": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nexport function meets() {\n  legacy(10)\n}\nexport function meetsWithSemicolon() {\n  legacy(10);\n}\nexport function misses() {\n  legacy(11)\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6d71dbbd8af5e455": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nexport function f() {\n  legacy(1)\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "32a2b7cb2a2a999d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nuse({ alpha });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "5ae19562ad1aea40": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nuse(() => { legacy(alpha) });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "594139dd9d22d73a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nuse(() => { legacy(alpha); });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "232bac2599632256": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nuse({ key: alpha });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "e25e4bfc2e21efd2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nuse(() => { return { alpha } });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "0fa963298a4eb395": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nuse({ key: beta });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c18195069180d561": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nuse(() => { legacy(beta) });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "069011e89b8942a7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nexport function g() {\n  modern(1)\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "117737a595b6672e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nexport const arrow = () => use(legacy(12))\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b64e75901ba7cf4c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nexport const arrow = () => ({ alpha })\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "1c8324a3142a8fb5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "declare function legacy(n: number): { done(): void }\ndeclare function modern(n: number): void\ndeclare function use(...v: unknown[]): void\ndeclare const source: { gamma: number }\ndeclare const alpha: number, beta: number, eta: number, iota: number\ndeclare const Zeta: { one: number }\ndeclare const Theta: { two: number }\ndeclare let state: number\ninterface Epsilon { e: number }\nexport const arrow = () => legacy(1)\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "aa2e2d38790246b9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "export class C { delta }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "1a5517738c84",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(1\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy\\(1\\)/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "statementNoSemicolon",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "statementNoSemicolon contains expression matching /legacy\\(1\\)/ at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::statementNoSemicolon::expression matching /legacy\\(1\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b646bb8145be",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(2\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy\\(2\\)/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "statementSemicolon",
+     "file": "/src/shapes.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "statementSemicolon contains expression matching /legacy\\(2\\)/ at line 14",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::statementSemicolon::expression matching /legacy\\(2\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(2\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(2\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3a7baec394f7",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(3\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy\\(3\\)/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "chained",
+     "file": "/src/shapes.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "chained contains expression matching /legacy\\(3\\)/ at line 17",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::chained::expression matching /legacy\\(3\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(3\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(3\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fb2a731a833c",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(4\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy\\(4\\)/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "returned",
+     "file": "/src/shapes.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "returned contains expression matching /legacy\\(4\\)/ at line 20",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::returned::expression matching /legacy\\(4\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(4\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(4\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "163e72f6f763",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "state = 5",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /state = 5/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "assignmentNoSemicolon",
+     "file": "/src/shapes.ts",
+     "line": 22,
+     "kind": "violation",
+     "message": "assignmentNoSemicolon contains expression matching /state = 5/ at line 23",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::assignmentNoSemicolon::expression matching /state = 5/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/state = 5/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/state = 5/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ecd647935803",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "shorthand",
+     "file": "/src/shapes.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "shorthand contains expression matching /\\balpha\\b/ at line 26",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::shorthand::expression matching /\\balpha\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ed73023ccd01",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\bbeta\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /\\bbeta\\b/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "longhand",
+     "file": "/src/shapes.ts",
+     "line": 28,
+     "kind": "violation",
+     "message": "longhand contains expression matching /\\bbeta\\b/ at line 29",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::longhand::expression matching /\\bbeta\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\bbeta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\bbeta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2a4c688785a2",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\bgamma\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /\\bgamma\\b/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "destructured",
+     "file": "/src/shapes.ts",
+     "line": 31,
+     "kind": "violation",
+     "message": "destructured contains expression matching /\\bgamma\\b/ at line 32",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::destructured::expression matching /\\bgamma\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\bgamma\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\bgamma\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a21d91c60cdd",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\bdelta\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /\\bdelta\\b/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "declaredOnly",
+     "file": "/src/shapes.ts",
+     "line": 34,
+     "kind": "violation",
+     "message": "declaredOnly contains expression matching /\\bdelta\\b/ at line 35",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::declaredOnly::expression matching /\\bdelta\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\bdelta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\bdelta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9afe286ff891",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\bEpsilon\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /\\bEpsilon\\b/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "typeAnnotation",
+     "file": "/src/shapes.ts",
+     "line": 37,
+     "kind": "violation",
+     "message": "typeAnnotation contains expression matching /\\bEpsilon\\b/ at line 38",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::typeAnnotation::expression matching /\\bEpsilon\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\bEpsilon\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\bEpsilon\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0ac92ac84132",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\bZeta\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /\\bZeta\\b/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "propertyRead",
+     "file": "/src/shapes.ts",
+     "line": 40,
+     "kind": "violation",
+     "message": "propertyRead contains expression matching /\\bZeta\\b/ at line 41",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::propertyRead::expression matching /\\bZeta\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\bZeta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\bZeta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f90435c0a91d",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\beta\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /\\beta\\b/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "onlyArgument",
+     "file": "/src/shapes.ts",
+     "line": 43,
+     "kind": "violation",
+     "message": "onlyArgument contains expression matching /\\beta\\b/ at line 44",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::onlyArgument::expression matching /\\beta\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\beta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\beta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b362f61aa2bb",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "Theta\\.two",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /Theta\\.two/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "onlyArgumentAccess",
+     "file": "/src/shapes.ts",
+     "line": 46,
+     "kind": "violation",
+     "message": "onlyArgumentAccess contains expression matching /Theta\\.two/ at line 47",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::onlyArgumentAccess::expression matching /Theta\\.two/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/Theta\\.two/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/Theta\\.two/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a3d17bfce311",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\biota\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /\\biota\\b/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "onlyArrayElement",
+     "file": "/src/shapes.ts",
+     "line": 49,
+     "kind": "violation",
+     "message": "onlyArrayElement contains expression matching /\\biota\\b/ at line 50",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::onlyArrayElement::expression matching /\\biota\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\biota\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\biota\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7f173451cf60",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(12\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18f4a83ff8b4e958",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy\\(12\\)/",
+     "ruleId": "test/0322-shapes",
+     "severity": "error",
+     "element": "callAsOnlyArgument",
+     "file": "/src/shapes.ts",
+     "line": 52,
+     "kind": "violation",
+     "message": "callAsOnlyArgument contains expression matching /legacy\\(12\\)/ at line 53",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 18,
+   "identities": [
+    "function-body::/src/shapes.ts::callAsOnlyArgument::expression matching /legacy\\(12\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(12\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(12\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notContain(expression()) reports each shape once, whether or not its match shares a span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d901cdee6416",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-classes",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(7\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-classes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6bf866be769f8018",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy\\(7\\)/",
+     "ruleId": "test/0322-classes",
+     "severity": "error",
+     "element": "NoSemicolon",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "NoSemicolon contains expression matching /legacy\\(7\\)/ at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 | declare const Theta: { two: number }\n     8 | declare let state: number\n     9 | interface Epsilon { e: number }\n  > 10 | export class NoSemicolon { m() {\n    11 |   legacy(7)\n    12 | } }\n    13 | export class Semicolon { m() {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "class-body::/src/shapes.ts::NoSemicolon.m::expression matching /legacy\\(7\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(7\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(7\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "48a6c6bbf5d5",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-classes",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(8\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-classes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6bf866be769f8018",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy\\(8\\)/",
+     "ruleId": "test/0322-classes",
+     "severity": "error",
+     "element": "Semicolon",
+     "file": "/src/shapes.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "Semicolon contains expression matching /legacy\\(8\\)/ at line 14",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    10 | export class NoSemicolon { m() {\n    11 |   legacy(7)\n    12 | } }\n  > 13 | export class Semicolon { m() {\n    14 |   legacy(8);\n    15 | } }\n    16 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "class-body::/src/shapes.ts::Semicolon.m::expression matching /legacy\\(8\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(8\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(8\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "051d44611f63",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-modules",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(9\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-modules"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "653ce3c18d23bba8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy\\(9\\)/",
+     "ruleId": "test/0322-modules",
+     "severity": "error",
+     "element": "shapes.ts",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "shapes.ts contains expression matching /legacy\\(9\\)/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/src/shapes.ts::CallExpression::expression matching /legacy\\(9\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(9\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(9\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3004a5f20f8d",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-modules",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(9\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-modules"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a9d294be45293ef6",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy\\(9\\)/",
+     "ruleId": "test/0322-modules",
+     "severity": "error",
+     "element": "shapes.ts",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "shapes.ts contains expression matching /legacy\\(9\\)/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/src/shapes.ts::CallExpression::expression matching /legacy\\(9\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(9\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(9\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > the class and module rules report a statement without a semicolon once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8a44812b9582",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > contain(expression()) passes a function whose only match has no semicolon"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-requirement",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(meets|misses)",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(10\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-requirement"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "aa38f2ac65f2f1ac",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^(meets|misses)/ should contain expression matching /legacy\\(10\\)/",
+     "ruleId": "test/0322-requirement",
+     "severity": "error",
+     "element": "misses",
+     "file": "/src/shapes.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "misses does not contain expression matching /legacy\\(10\\)/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(10\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(10\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > contain(expression()) passes a function whose only match has no semicolon"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > contain(expression()) passes a function whose only match has no semicolon": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "16b265cf60c5",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > useInsteadOf reports a bad match that shares its span, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-instead",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^f$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "useInsteadOf",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(1\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "modern\\(1\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-instead"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6d71dbbd8af5e455",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^f$/ should use expression matching /modern\\(1\\)/ instead of expression matching /legacy\\(1\\)/",
+     "ruleId": "test/0322-instead",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "f contains expression matching /legacy\\(1\\)/ at line 11 — use expression matching /modern\\(1\\)/ instead",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^f$/ should use expression matching /modern\\(1\\)/ instead of expression matching /legacy\\(1\\)/",
+     "ruleId": "test/0322-instead",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "f does not contain expression matching /modern\\(1\\)/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/shapes.ts::f::expression matching /legacy\\(1\\)/#1",
+    null
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n[eess] expression(/modern\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+      "[eess] expression(/modern\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false,
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > useInsteadOf reports a bad match that shares its span, once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > useInsteadOf reports a bad match that shares its span, once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "324e51351f2e",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-arguments",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-arguments"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "32a2b7cb2a2a999d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have argument containing expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-arguments",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "use argument contains expression matching /\\balpha\\b/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-argument::/src/shapes.ts::Identifier::use :: expression matching /\\balpha\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5205ff9fcd0d",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-arguments",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-arguments"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5ae19562ad1aea40",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have argument containing expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-arguments",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "use argument contains expression matching /\\balpha\\b/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-argument::/src/shapes.ts::Identifier::use :: expression matching /\\balpha\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1052614f154c",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-arguments",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-arguments"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "594139dd9d22d73a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have argument containing expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-arguments",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "use argument contains expression matching /\\balpha\\b/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-argument::/src/shapes.ts::Identifier::use :: expression matching /\\balpha\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "29027f2d3b40",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-arguments",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-arguments"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "232bac2599632256",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have argument containing expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-arguments",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "use argument contains expression matching /\\balpha\\b/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-argument::/src/shapes.ts::Identifier::use :: expression matching /\\balpha\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notHaveArgumentContaining reports a match that shares its span inside an argument, once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9f477b522899",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notHaveCallbackContaining reports a match that shares its span inside a callback, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-callbacks",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-callbacks"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5ae19562ad1aea40",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-callbacks",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "use has callback containing expression matching /\\balpha\\b/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/shapes.ts::Identifier::use :: expression matching /\\balpha\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notHaveCallbackContaining reports a match that shares its span inside a callback, once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notHaveCallbackContaining reports a match that shares its span inside a callback, once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "67435ce3846c",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notHaveCallbackContaining reports a match that shares its span inside a callback, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-callbacks",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-callbacks"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "594139dd9d22d73a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-callbacks",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "use has callback containing expression matching /\\balpha\\b/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/shapes.ts::Identifier::use :: expression matching /\\balpha\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notHaveCallbackContaining reports a match that shares its span inside a callback, once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notHaveCallbackContaining reports a match that shares its span inside a callback, once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "373e1404a3dd",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > notHaveCallbackContaining reports a match that shares its span inside a callback, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-callbacks",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-callbacks"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e25e4bfc2e21efd2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-callbacks",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "use has callback containing expression matching /\\balpha\\b/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/shapes.ts::Identifier::use :: expression matching /\\balpha\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > notHaveCallbackContaining reports a match that shares its span inside a callback, once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > notHaveCallbackContaining reports a match that shares its span inside a callback, once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fb488c7e1c28",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "32a2b7cb2a2a999d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b03df1f22e1f",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5ae19562ad1aea40",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "607b97fa8ec5",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveArgumentContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0fa963298a4eb395",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should have argument containing expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-requires",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "use has no argument containing expression matching /\\balpha\\b/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bf2c44a57a67",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c18195069180d561",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should have callback containing expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-requires",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "use does not have a callback containing expression matching /\\balpha\\b/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "164bf6c0b6f8",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-instead-good",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^g$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "useInsteadOf",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(1\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "modern\\(1\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-instead-good"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "069011e89b8942a7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n[eess] expression(/modern\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+      "[eess] expression(/modern\\(1\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false,
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > the requirement conditions pass a body whose only match shares its span": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1f095134910f",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > a concise arrow whose body holds a broad match reports it once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-concise",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^arrow$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy\\(12\\)",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-concise"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "117737a595b6672e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^arrow$/ should not contain expression matching /legacy\\(12\\)/",
+     "ruleId": "test/0322-concise",
+     "severity": "error",
+     "element": "arrow",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "arrow contains expression matching /legacy\\(12\\)/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/shapes.ts::arrow::expression matching /legacy\\(12\\)/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy\\(12\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy\\(12\\)/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > a concise arrow whose body holds a broad match reports it once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > a concise arrow whose body holds a broad match reports it once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "71d8e674a98a",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > a concise arrow whose body holds a broad match reports it once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-concise",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^arrow$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\balpha\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-concise"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b64e75901ba7cf4c",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^arrow$/ should not contain expression matching /\\balpha\\b/",
+     "ruleId": "test/0322-concise",
+     "severity": "error",
+     "element": "arrow",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "arrow contains expression matching /\\balpha\\b/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/shapes.ts::arrow::expression matching /\\balpha\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\balpha\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > a concise arrow whose body holds a broad match reports it once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > a concise arrow whose body holds a broad match reports it once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d6e9b19b9d9b",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > a concise arrow whose body holds a broad match reports it once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-concise",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^arrow$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-concise"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1c8324a3142a8fb5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^arrow$/ should not contain expression matching /legacy/",
+     "ruleId": "test/0322-concise",
+     "severity": "error",
+     "element": "arrow",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "arrow contains expression matching /legacy/ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/shapes.ts::arrow::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > a concise arrow whose body holds a broad match reports it once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > a concise arrow whose body holds a broad match reports it once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "626212985859",
+   "tests": [
+    "bug 0322: a broad match that shares its span is reported once > of a tie, the deepest node is kept, which a finding names in its identity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0322-identity",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "\\bdelta\\b",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0322-identity"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "aa2e2d38790246b9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /\\bdelta\\b/",
+     "ruleId": "test/0322-identity",
+     "severity": "error",
+     "element": "C.delta",
+     "file": "/src/shapes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "C.delta contains expression matching /\\bdelta\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/src/shapes.ts::C.delta::expression matching /\\bdelta\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/\\bdelta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/\\bdelta\\b/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0322: a broad match that shares its span is reported once > of a tie, the deepest node is kept, which a finding names in its identity"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0322: a broad match that shares its span is reported once > of a tie, the deepest node is kept, which a finding names in its identity": 1
+     }
+    }
+   ]
+  }
+ ]
+}

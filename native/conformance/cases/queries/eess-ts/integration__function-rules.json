@@ -1,0 +1,967 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/integration/function-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "f6ef26376e09",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/function-rules.test.ts",
+     "test": "functions() entry point integration > areNotExported predicate > areNotExported selects nothing here, because every function is reachable from an export"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNotExported",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "e557b16f6bbc",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/function-rules.test.ts",
+     "test": "functions() entry point integration > areNotExported predicate > areNotExported selects nothing here, because every function is reachable from an export"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "ProductService.getTotal",
+      "line": 4,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ProductService.findById",
+      "line": 10,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ProductService.buildUrl",
+      "line": 19,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "BaseService.normalizeCount",
+      "line": 4,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "BaseService.toError",
+      "line": 8,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "DomainError.constructor",
+      "line": 14,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "Controller",
+      "line": 10,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "Injectable",
+      "line": 11,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "UserController.serialize",
+      "line": 15,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "UserRepository.serialize",
+      "line": 22,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "UserRepository.log",
+      "line": 25,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "PlainClass.doSomething",
+      "line": 29,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withOptionalChain",
+      "line": 5,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withDestructuring",
+      "line": 11,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withNesting",
+      "line": 18,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withChaining",
+      "line": 23,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withMultiple",
+      "line": 28,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "OrderService.getTotal",
+      "line": 4,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "OrderService.findById",
+      "line": 9,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "OrderService.search",
+      "line": 17,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "createServiceWithDb",
+      "line": 194,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "createCleanService",
+      "line": 198,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceAcceptingDb.constructor",
+      "line": 122,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "CleanService.constructor",
+      "line": 128,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithDbMethod.connect",
+      "line": 134,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "RepoAcceptingDb.constructor",
+      "line": 140,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithDbEverywhere.reconnect",
+      "line": 154,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithDbEverywhere.constructor",
+      "line": 151,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithDbSetter.set db",
+      "line": 162,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithLoggerSetter.set logger",
+      "line": 171,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "MixedVisibility.getPublicData",
+      "line": 180,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "MixedVisibility.loadInternal",
+      "line": 183,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "MixedVisibility.validate",
+      "line": 184,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "MixedVisibility.noModifier",
+      "line": 187,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseFooOrder",
+      "line": 2,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseBarOrder",
+      "line": 8,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "listItems",
+      "line": 22,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseConfig",
+      "line": 27,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseBazOrder",
+      "line": 15,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "withRest",
+      "line": 3,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "withOptional",
+      "line": 7,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "withDefault",
+      "line": 11,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "allRequired",
+      "line": 15,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "withBoth",
+      "line": 19,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "returnsString",
+      "line": 25,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "returnsPromiseNumber",
+      "line": 29,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "returnsVoid",
+      "line": 33,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "listUsers",
+      "line": 42,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "listOrders",
+      "line": 46,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "createUser",
+      "line": 50,
+      "async": false,
+      "exported": true
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "72e8559a02ca",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/function-rules.test.ts",
+     "test": "functions() entry point integration > areNotExported predicate > areNotExported selects nothing here, because every function is reachable from an export"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "ProductService.getTotal",
+      "line": 4,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ProductService.findById",
+      "line": 10,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ProductService.buildUrl",
+      "line": 19,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "BaseService.normalizeCount",
+      "line": 4,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "BaseService.toError",
+      "line": 8,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "DomainError.constructor",
+      "line": 14,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "Controller",
+      "line": 10,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "Injectable",
+      "line": 11,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "UserController.serialize",
+      "line": 15,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "UserRepository.serialize",
+      "line": 22,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "UserRepository.log",
+      "line": 25,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "PlainClass.doSomething",
+      "line": 29,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withOptionalChain",
+      "line": 5,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withDestructuring",
+      "line": 11,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withNesting",
+      "line": 18,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withChaining",
+      "line": 23,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "EdgeCaseService.withMultiple",
+      "line": 28,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "OrderService.getTotal",
+      "line": 4,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "OrderService.findById",
+      "line": 9,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "OrderService.search",
+      "line": 17,
+      "async": true,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "createServiceWithDb",
+      "line": 194,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "createCleanService",
+      "line": 198,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceAcceptingDb.constructor",
+      "line": 122,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "CleanService.constructor",
+      "line": 128,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithDbMethod.connect",
+      "line": 134,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "RepoAcceptingDb.constructor",
+      "line": 140,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithDbEverywhere.reconnect",
+      "line": 154,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithDbEverywhere.constructor",
+      "line": 151,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithDbSetter.set db",
+      "line": 162,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "ServiceWithLoggerSetter.set logger",
+      "line": 171,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "MixedVisibility.getPublicData",
+      "line": 180,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "MixedVisibility.loadInternal",
+      "line": 183,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "MixedVisibility.validate",
+      "line": 184,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "MixedVisibility.noModifier",
+      "line": 187,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseFooOrder",
+      "line": 2,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseBarOrder",
+      "line": 8,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "listItems",
+      "line": 22,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseConfig",
+      "line": 27,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseBazOrder",
+      "line": 15,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "withRest",
+      "line": 3,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "withOptional",
+      "line": 7,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "withDefault",
+      "line": 11,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "allRequired",
+      "line": 15,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "withBoth",
+      "line": 19,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "returnsString",
+      "line": 25,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "returnsPromiseNumber",
+      "line": 29,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "returnsVoid",
+      "line": 33,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "listUsers",
+      "line": 42,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "listOrders",
+      "line": 46,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "createUser",
+      "line": 50,
+      "async": false,
+      "exported": true
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  }
+ ]
+}

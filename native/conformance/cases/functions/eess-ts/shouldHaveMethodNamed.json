@@ -1,0 +1,41 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "shouldHaveMethodNamed",
+ "modules": [
+  "conditions/class"
+ ],
+ "cases": [
+  {
+   "key": "84e273df2172",
+   "function": "shouldHaveMethodNamed",
+   "module": "conditions/class",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > leaves conditions that take a name rather than a path undeclared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "save"
+   ],
+   "output": {
+    "$members": {
+     "globs": {
+      "$undefined": true
+     },
+     "description": "have method named \"save\"",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

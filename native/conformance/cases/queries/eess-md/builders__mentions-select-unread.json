@@ -1,0 +1,309 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/mentions-select-unread.test.ts",
+ "corpora": {
+  "531851f67b5ae8ef": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nbug 0002.\n",
+      "docs/b.md": "# B\n\n<div>\nbug 0001\n</div>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/32aa50312f17a636",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "72eecfb8cf674237": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<div>\nbug 0001\n</div>\n\nbug 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a2dfc66024d0263a",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7e6099b553a3d328": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nbug 0001 and bug 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d805d1a3b28b9c76",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "a857dc08bc79",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-select-unread.test.ts",
+     "test": "mentions().select() refuses when it reaches an unread mention (bug 0600) > refuses, naming the unread mention’s line and cause"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "72eecfb8cf674237"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "select",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "identify"
+        ],
+        "data": {
+         "label": "mentions"
+        },
+        "sources": {
+         "identify": "(m) => ({ name: `${String(m.line)} ${m.text}` })"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "MentionRuleBuilder",
+   "threw": "ArchConfigError: select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. docs/a.md:4: \"bug 0001\" sits in a raw HTML block, which this rule does not read. Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "72eecfb8cf674237"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "1399b434c420",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-select-unread.test.ts",
+     "test": "mentions().select() refuses when it reaches an unread mention (bug 0600) > a document with no unread mention selects as before"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7e6099b553a3d328"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "mentions"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: `${String(m.line)} ${m.text}` })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "id": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 5,
+       "end": 13
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/__eess_text_corpus__/d805d1a3b28b9c76/docs/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "bug 0002",
+      "groups": {
+       "id": "0002"
+      },
+      "inCode": false,
+      "span": {
+       "start": 18,
+       "end": 26
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/__eess_text_corpus__/d805d1a3b28b9c76/docs/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "mentions",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "7e6099b553a3d328"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ca10f7b312de",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-select-unread.test.ts",
+     "test": "mentions().select() refuses when it reaches an unread mention (bug 0600) > an unread mention a predicate leaves out does not refuse"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "531851f67b5ae8ef"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "docs/a.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "mentions"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: `${String(m.line)} ${m.text}` })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0002",
+      "groups": {
+       "id": "0002"
+      },
+      "inCode": false,
+      "span": {
+       "start": 5,
+       "end": 13
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/__eess_text_corpus__/32aa50312f17a636/docs/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "mentions",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "531851f67b5ae8ef"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

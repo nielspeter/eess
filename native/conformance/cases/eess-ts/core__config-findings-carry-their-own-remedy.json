@@ -1,0 +1,1179 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/config-findings-carry-their-own-remedy.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "74a628293c76",
+   "tests": [
+    "a config finding carries its own remedy, not the author’s (bug 0021) > empty selector: own suggestion, no author suggestion or docs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "arch/example",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^definitelyNotAFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/example",
+        "because": "layering keeps the domain testable",
+        "suggestion": "Split the cycle by extracting a shared module.",
+        "docs": "https://example.test/authors-page"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^definitelyNotAFunction$/ should be exported",
+     "ruleId": "arch/example",
+     "severity": "error",
+     "element": "arch/example",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "layering keeps the domain testable",
+     "suggestion": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a config finding carries its own remedy, not the author’s (bug 0021) > empty selector: own suggestion, no author suggestion or docs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a config finding carries its own remedy, not the author’s (bug 0021) > empty selector: own suggestion, no author suggestion or docs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bed97ad4abec",
+   "tests": [
+    "a config finding carries its own remedy, not the author’s (bug 0021) > empty selector: the message names no API the rule never called (bug 0069)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^definitelyNotAFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^definitelyNotAFunction$/ should be exported",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^definitelyNotAFunction$/ should be exported",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a config finding carries its own remedy, not the author’s (bug 0021) > empty selector: the message names no API the rule never called (bug 0069)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a config finding carries its own remedy, not the author’s (bug 0021) > empty selector: the message names no API the rule never called (bug 0069)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "65fa15c2a242",
+   "tests": [
+    "a config finding carries its own remedy, not the author’s (bug 0021) > empty slice discovery: own suggestion, own docs, never the author’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "arch/example",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/nowhere/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/example",
+        "because": "layering keeps the domain testable",
+        "suggestion": "Split the cycle by extracting a shared module.",
+        "docs": "https://example.test/authors-page"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "arch/example",
+     "ruleId": "arch/example",
+     "severity": "error",
+     "element": "arch/example",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "matching(\"src/nowhere/\") resolved no slices: the prefix \"src/nowhere/\" was not found in any of this project's 8 file paths. Compare it against a real path — the segment after the prefix names each slice (a directory when files are nested under it, otherwise each matching file name). A slice rule that discovers nothing enforces nothing.",
+     "because": "layering keeps the domain testable",
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a config finding carries its own remedy, not the author’s (bug 0021) > empty slice discovery: own suggestion, own docs, never the author’s"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a config finding carries its own remedy, not the author’s (bug 0021) > empty slice discovery: own suggestion, own docs, never the author’s": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "57e6ea8d5487",
+   "tests": [
+    "a config finding carries its own remedy, not the author’s (bug 0021) > empty correspondence side: own suggestion, no author docs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "arch/example",
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "functions",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "haveNameMatching",
+          "args": [
+           {
+            "regex": "^definitelyNotAFunction$",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "byName",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       [
+        "k"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/example",
+        "because": "layering keeps the domain testable",
+        "suggestion": "Split the cycle by extracting a shared module.",
+        "docs": "https://example.test/authors-page"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    },
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [a <-> b]",
+     "ruleId": "arch/example",
+     "severity": "error",
+     "element": "a",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "crossProject side 'a' matched 0 subjects — a pairing over an empty side certifies nothing. Fix the selector, or call .expectEmpty('a') if an empty side is valid here.",
+     "because": "layering keeps the domain testable",
+     "suggestion": "Fix the 'a' selector so it matches at least one subject, or call .expectEmpty('a') if an empty side is the point — that asserts it, and fails the day the side fills up.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a config finding carries its own remedy, not the author’s (bug 0021) > empty correspondence side: own suggestion, no author docs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a config finding carries its own remedy, not the author’s (bug 0021) > empty correspondence side: own suggestion, no author docs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "28364b6cb804",
+   "tests": [
+    "a config finding carries its own remedy, not the author’s (bug 0021) > a REAL violation of the same rule still inherits all four"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "arch/example",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/example",
+        "because": "layering keeps the domain testable",
+        "suggestion": "Split the cycle by extracting a shared module.",
+        "docs": "https://example.test/authors-page"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": "arch/example",
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": "layering keeps the domain testable",
+     "suggestion": "Split the cycle by extracting a shared module.",
+     "docs": "https://example.test/authors-page",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": "arch/example",
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": "layering keeps the domain testable",
+     "suggestion": "Split the cycle by extracting a shared module.",
+     "docs": "https://example.test/authors-page",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": "arch/example",
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": "layering keeps the domain testable",
+     "suggestion": "Split the cycle by extracting a shared module.",
+     "docs": "https://example.test/authors-page",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": "arch/example",
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": "layering keeps the domain testable",
+     "suggestion": "Split the cycle by extracting a shared module.",
+     "docs": "https://example.test/authors-page",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a config finding carries its own remedy, not the author’s (bug 0021) > a REAL violation of the same rule still inherits all four"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a config finding carries its own remedy, not the author’s (bug 0021) > a REAL violation of the same rule still inherits all four": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "01f4bf010ab2",
+   "tests": [
+    "a config finding carries its own remedy, not the author’s (bug 0021) > every config finding carries SOME remedy — no bare Fix: line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^definitelyNotAFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^definitelyNotAFunction$/ should be exported",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^definitelyNotAFunction$/ should be exported",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a config finding carries its own remedy, not the author’s (bug 0021) > every config finding carries SOME remedy — no bare Fix: line"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a config finding carries its own remedy, not the author’s (bug 0021) > every config finding carries SOME remedy — no bare Fix: line": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "db6147c29444",
+   "tests": [
+    "a config finding carries its own remedy, not the author’s (bug 0021) > every config finding carries SOME remedy — no bare Fix: line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/nowhere/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slices",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "matching(\"src/nowhere/\") resolved no slices: the prefix \"src/nowhere/\" was not found in any of this project's 8 file paths. Compare it against a real path — the segment after the prefix names each slice (a directory when files are nested under it, otherwise each matching file name). A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a config finding carries its own remedy, not the author’s (bug 0021) > every config finding carries SOME remedy — no bare Fix: line"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a config finding carries its own remedy, not the author’s (bug 0021) > every config finding carries SOME remedy — no bare Fix: line": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6aff7d85cdb5",
+   "tests": [
+    "a config finding carries its own remedy, not the author’s (bug 0021) > every config finding carries SOME remedy — no bare Fix: line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "functions",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "haveNameMatching",
+          "args": [
+           {
+            "regex": "^definitelyNotAFunction$",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "byName",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       [
+        "k"
+       ]
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    },
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "crossProject [a <-> b]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "crossProject side 'a' matched 0 subjects — a pairing over an empty side certifies nothing. Fix the selector, or call .expectEmpty('a') if an empty side is valid here.",
+     "because": null,
+     "suggestion": "Fix the 'a' selector so it matches at least one subject, or call .expectEmpty('a') if an empty side is the point — that asserts it, and fails the day the side fills up.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a config finding carries its own remedy, not the author’s (bug 0021) > every config finding carries SOME remedy — no bare Fix: line"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a config finding carries its own remedy, not the author’s (bug 0021) > every config finding carries SOME remedy — no bare Fix: line": 1
+     }
+    }
+   ]
+  }
+ ]
+}

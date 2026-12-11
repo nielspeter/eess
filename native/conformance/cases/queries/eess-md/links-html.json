@@ -1,0 +1,651 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/links-html.test.ts",
+ "corpora": {
+  "89109d7e2214b774": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=\"./a.md\">Read\nthis</a> here\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c66f164e6eae0854",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9a19fa3573564ede": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./a.md\">Read <b>this</b></a>\n<a href=\"./a.md\"><img src=\"x.png\"></a>\n</div>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f59a183fa172bca4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cc719fdf47cb5ac0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<a href=\"./completed/r.md\">old</a>\n\n<a href=\"./a.md\">live</a>\n",
+      "docs/completed/r.md": "# R\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/68276726a5751774",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/completed/r.md",
+     "frozen": true
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d80902f441a0f161": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=\"./a.md\">x</a>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2ea764362db7fdaf",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "dd67b95fb2918860": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=\"./a.md\">Read <b>this</b></a> and <a href=\"./a.md\"><img src=\"x.png\"></a>, <a href=\"./a.md\">two</a>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d87dfc19235d2d8d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e9efb4894ddc9ced": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=./a.md title=a/b>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/0e7462087a2c81db",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "79b1b2b8dbcd",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html.test.ts",
+     "test": "select() refuses when it reaches an unread link (R7) > refuses, naming the site; a page with no unread link selects as before"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e9efb4894ddc9ced"
+       }
+      ]
+     },
+     {
+      "name": "select",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "identify"
+        ],
+        "data": {
+         "label": "l"
+        },
+        "sources": {
+         "identify": "(l) => ({ name: String(l.line) })"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "LinkRuleBuilder",
+   "threw": "ArchConfigError: select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. docs/p.md:3: an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\". Fix the cause, or use the rule's check(),",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "e9efb4894ddc9ced"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "998b227509b5",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html.test.ts",
+     "test": "select() refuses when it reaches an unread link (R7) > refuses, naming the site; a page with no unread link selects as before"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d80902f441a0f161"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: String(l.line) })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "./a.md",
+      "text": "x",
+      "line": 3,
+      "external": false,
+      "block": {
+       "line": 3,
+       "text": "see <a href=\"./a.md\">x</a>"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "see <a href=\"./a.md\">x</a>"
+       }
+      ],
+      "sectionPath": [
+       "R"
+      ],
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/2ea764362db7fdaf/docs/p.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "d80902f441a0f161"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "91176244b5d2",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html.test.ts",
+     "test": "what changes for the other readers of links() > haveLiveTargets() reads an href into a frozen record as that record, and drops it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cc719fdf47cb5ac0"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLiveTargets",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "./a.md",
+      "text": "live",
+      "line": 5,
+      "external": false,
+      "block": {
+       "line": 5,
+       "text": "<a href=\"./a.md\">live</a>"
+      },
+      "blockPath": [
+       {
+        "line": 5,
+        "text": "<a href=\"./a.md\">live</a>"
+       }
+      ],
+      "sectionPath": [
+       "R"
+      ],
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/68276726a5751774/docs/p.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "cc719fdf47cb5ac0"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "2cced019d260",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html.test.ts",
+     "test": "what changes for the other readers of links() > .text is the element’s text, and empty for <a><img></a>"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9a19fa3573564ede"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "./a.md",
+      "text": "Read this",
+      "line": 4,
+      "external": false,
+      "sectionPath": [
+       "R"
+      ],
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/f59a183fa172bca4/docs/p.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "./a.md",
+      "text": "",
+      "line": 5,
+      "external": false,
+      "sectionPath": [
+       "R"
+      ],
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/f59a183fa172bca4/docs/p.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9a19fa3573564ede"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d97ec5901a8e",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html.test.ts",
+     "test": "what changes for the other readers of links() > an inline <a>’s .text is what a reader sees: tags cut, and empty around an image"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dd67b95fb2918860"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "./a.md",
+      "text": "Read this",
+      "line": 3,
+      "external": false,
+      "block": {
+       "line": 3,
+       "text": "see <a href=\"./a.md\">Read <b>this</b></a> and <a href=\"./a.md\"><img src=\"x.png\"></a>, <a href=\"./a.md\">two</a>"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "see <a href=\"./a.md\">Read <b>this</b></a> and <a href=\"./a.md\"><img src=\"x.png\"></a>, <a href=\"./a.md\">two</a>"
+       }
+      ],
+      "sectionPath": [
+       "R"
+      ],
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/d87dfc19235d2d8d/docs/p.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "./a.md",
+      "text": "",
+      "line": 3,
+      "external": false,
+      "block": {
+       "line": 3,
+       "text": "see <a href=\"./a.md\">Read <b>this</b></a> and <a href=\"./a.md\"><img src=\"x.png\"></a>, <a href=\"./a.md\">two</a>"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "see <a href=\"./a.md\">Read <b>this</b></a> and <a href=\"./a.md\"><img src=\"x.png\"></a>, <a href=\"./a.md\">two</a>"
+       }
+      ],
+      "sectionPath": [
+       "R"
+      ],
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/d87dfc19235d2d8d/docs/p.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "./a.md",
+      "text": "two",
+      "line": 3,
+      "external": false,
+      "block": {
+       "line": 3,
+       "text": "see <a href=\"./a.md\">Read <b>this</b></a> and <a href=\"./a.md\"><img src=\"x.png\"></a>, <a href=\"./a.md\">two</a>"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "see <a href=\"./a.md\">Read <b>this</b></a> and <a href=\"./a.md\"><img src=\"x.png\"></a>, <a href=\"./a.md\">two</a>"
+       }
+      ],
+      "sectionPath": [
+       "R"
+      ],
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/d87dfc19235d2d8d/docs/p.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "dd67b95fb2918860"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "90ebab7c6408",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html.test.ts",
+     "test": "what changes for the other readers of links() > an inline <a> across a line break has its whitespace collapsed, as in a block"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "89109d7e2214b774"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "./a.md",
+      "text": "Read this",
+      "line": 3,
+      "external": false,
+      "block": {
+       "line": 3,
+       "text": "see <a href=\"./a.md\">Read"
+      },
+      "blockPath": [
+       {
+        "line": 3,
+        "text": "see <a href=\"./a.md\">Read"
+       }
+      ],
+      "sectionPath": [
+       "R"
+      ],
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/c66f164e6eae0854/docs/p.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "89109d7e2214b774"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

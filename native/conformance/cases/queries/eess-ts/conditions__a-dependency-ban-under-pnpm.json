@@ -1,0 +1,1137 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/a-dependency-ban-under-pnpm.test.ts",
+ "projects": {
+  "ad76ced8d2d5d501": {
+   "tsconfigPath": "/tmp/eess-0349-8IbfuY/p-761hFA/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "moduleResolution": "Node10",
+     "preserveSymlinks": false
+    },
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0349-8IbfuY/p-761hFA/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}"
+   },
+   "links": {
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "2d8d2473e9c6d415": {
+   "tsconfigPath": "/tmp/eess-0349-8IbfuY/p-c9h8i8/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "moduleResolution": "Node10",
+     "preserveSymlinks": false
+    },
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}"
+   },
+   "links": {
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "58f62b1b795579f1": {
+   "tsconfigPath": "/tmp/eess-0349-8IbfuY/p-PSYiDF/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "moduleResolution": "Node10",
+     "preserveSymlinks": false
+    },
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}"
+   },
+   "links": {
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "3adb869effe46260": {
+   "tsconfigPath": "/tmp/eess-0349-8IbfuY/p-2l4XwE/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "moduleResolution": "Node10",
+     "preserveSymlinks": false
+    },
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}"
+   },
+   "links": {
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "b28d5ab67553c0fb": {
+   "tsconfigPath": "/tmp/eess-0349-8IbfuY/p-WoOMDH/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "moduleResolution": "Node10",
+     "preserveSymlinks": false
+    },
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0349-8IbfuY/p-WoOMDH/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-WoOMDH/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-WoOMDH/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}"
+   },
+   "links": {
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-WoOMDH/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-WoOMDH/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "11af31ea3ee6420e": {
+   "tsconfigPath": "/tmp/eess-0349-8IbfuY/p-mWjlhN/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "moduleResolution": "Node10",
+     "preserveSymlinks": false
+    },
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0349-8IbfuY/p-mWjlhN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-2l4XwE/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-761hFA/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-PdG0dS/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-UU0SJJ/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-VCDvjK/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-WoOMDH/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-WoOMDH/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-WoOMDH/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-WoOMDH/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XQXkQ1/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-YQ9QOD/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-iP7IjN/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-mWjlhN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-mWjlhN/.yarn/cache/knex-npm-3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/index.d.ts": "export declare function knex(): void\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex/package.json": "{\"name\":\"knex\",\"types\":\"index.d.ts\"}",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/src/a.ts": "import { knex } from 'knex'\nexport function use(): void {\n  knex()\n}\n",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}"
+   },
+   "links": {
+    "/tmp/eess-0349-8IbfuY/p-4V8Kf7/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-4V8Kf7/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-8U0eIP/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-8U0eIP/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-ARsjDb/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-ARsjDb/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-BlnTRx/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-PSYiDF/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-PSYiDF/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-Q5yumy/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-Q5yumy/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-WoOMDH/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-WoOMDH/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-XwTThN/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-XwTThN/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-a3JTvz/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-a3JTvz/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-c9h8i8/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-dicNrB/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-gBVAA2/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-huokgp/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-mWjlhN/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-mWjlhN/.yarn/cache/knex-npm-3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-o6j6QL/node_modules/.pnpm/knex@3.1.0/node_modules/knex",
+    "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/knex": "/tmp/eess-0349-8IbfuY/p-vxA0If/node_modules/.pnpm/knex@3.1.0/node_modules/knex"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"moduleResolution\":\"node\",\"preserveSymlinks\":false},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "01061925b3c1",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/a-dependency-ban-under-pnpm.test.ts",
+     "test": "bug 0349: a path-shaped dependency ban sees every package-manager layout > notImportFrom (PREDICATE, not the condition) agrees across every layout"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0349-8IbfuY/p-761hFA/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notImportFrom",
+          "from": "internal:predicates/module.ts",
+          "args": [
+           "**/node_modules/knex/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ad76ced8d2d5d501",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "9e5663b9361c",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/a-dependency-ban-under-pnpm.test.ts",
+     "test": "bug 0349: a path-shaped dependency ban sees every package-manager layout > notImportFrom (PREDICATE, not the condition) agrees across every layout"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0349-8IbfuY/p-c9h8i8/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notImportFrom",
+          "from": "internal:predicates/module.ts",
+          "args": [
+           "**/node_modules/knex/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2d8d2473e9c6d415",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "3696c638fa51",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/a-dependency-ban-under-pnpm.test.ts",
+     "test": "bug 0349: a path-shaped dependency ban sees every package-manager layout > notImportFrom (PREDICATE, not the condition) agrees across every layout"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0349-8IbfuY/p-PSYiDF/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notImportFrom",
+          "from": "internal:predicates/module.ts",
+          "args": [
+           "**/node_modules/knex/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "58f62b1b795579f1",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "af23a0e78079",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/a-dependency-ban-under-pnpm.test.ts",
+     "test": "bug 0349: a path-shaped dependency ban sees every package-manager layout > importFrom (predicate) agrees across every layout"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0349-8IbfuY/p-2l4XwE/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "importFrom",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/node_modules/knex/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "/tmp/eess-0349-8IbfuY/p-2l4XwE/src/a.ts",
+     "start": 0,
+     "end": 69,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3adb869effe46260",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "e06a28a789b7",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/a-dependency-ban-under-pnpm.test.ts",
+     "test": "bug 0349: a path-shaped dependency ban sees every package-manager layout > importFrom (predicate) agrees across every layout"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0349-8IbfuY/p-WoOMDH/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "importFrom",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/node_modules/knex/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "/tmp/eess-0349-8IbfuY/p-WoOMDH/src/a.ts",
+     "start": 0,
+     "end": 69,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b28d5ab67553c0fb",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "a2e41191a7a4",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/a-dependency-ban-under-pnpm.test.ts",
+     "test": "bug 0349: a path-shaped dependency ban sees every package-manager layout > importFrom (predicate) agrees across every layout"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0349-8IbfuY/p-mWjlhN/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "importFrom",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/node_modules/knex/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "/tmp/eess-0349-8IbfuY/p-mWjlhN/src/a.ts",
+     "start": 0,
+     "end": 69,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "11af31ea3ee6420e",
+     "sourceFiles": 1
+    }
+   ]
+  }
+ ]
+}

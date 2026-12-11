@@ -1,0 +1,1331 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/cross-layer-builder.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "ad533a777720",
+   "tests": [
+    "mapping produces pairs > mapping function filters Cartesian product correctly"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(a, b) => a.getBaseName().replace(\"-route.ts\", \"\") === b.getBaseName().replace(\"-schema.ts\", \"\")"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "collect pairs",
+           {
+            "opaque": "function",
+            "source": "(pair) => {\n\t\t\treceivedPairs.push({\n\t\t\t\tleft: pair.left.getBaseName(),\n\t\t\t\tright: pair.right.getBaseName()\n\t\t\t});\n\t\t\treturn null;\n\t\t}"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "mapping produces pairs > mapping function filters Cartesian product correctly"
+     ],
+     "executions": 1,
+     "byTest": {
+      "mapping produces pairs > mapping function filters Cartesian product correctly": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a2dfcc241cc9",
+   "tests": [
+    "happy path — all matched > no violations when every left element has a right counterpart"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/user-route.ts"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/schemas/user-schema.ts"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(a, b) => a.getBaseName().replace(\"-route.ts\", \"\") === b.getBaseName().replace(\"-schema.ts\", \"\")"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "match correctly",
+           {
+            "opaque": "function",
+            "source": "() => null"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "happy path — all matched > no violations when every left element has a right counterpart"
+     ],
+     "executions": 1,
+     "byTest": {
+      "happy path — all matched > no violations when every left element has a right counterpart": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "134cb1e7f96c",
+   "tests": [
+    "missing counterpart > produces violation when a route has no matching schema"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function",
+    "instance of SourceFile"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(a, b) => a.getBaseName().replace(\"-route.ts\", \"\") === b.getBaseName().replace(\"-schema.ts\", \"\")"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            {
+             "name": "routes",
+             "pattern": "**/routes/**",
+             "files": [
+              {
+               "opaque": "instance of SourceFile"
+              },
+              {
+               "opaque": "instance of SourceFile"
+              }
+             ]
+            },
+            {
+             "name": "schemas",
+             "pattern": "**/schemas/**",
+             "files": [
+              {
+               "opaque": "instance of SourceFile"
+              },
+              {
+               "opaque": "instance of SourceFile"
+              }
+             ]
+            }
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [routes, schemas] should have a matching counterpart in the paired layer",
+     "ruleId": null,
+     "severity": "error",
+     "element": "order-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/order-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "File \"order-route.ts\" in layer \"routes\" has no matching counterpart in layer \"schemas\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: cross-layer [routes, schemas] should have a matching counterpart in the paired layer\n\n  File \"order-route.ts\" in layer \"routes\" has no matching counterpart in layer \"schemas\"\n  tests/fixtures/cross-layer/src/routes/order-route.ts:1 — order-route.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: cross-layer [routes, schemas] should have a matching counterpart in the paired layer\n\n  File \"order-route.ts\" in layer \"routes\" has no matching counterpart in layer \"schemas\"\n  tests/fixtures/cross-layer/src/routes/order-route.ts:1 — order-route.ts\n"
+     ],
+     "tests": [
+      "missing counterpart > produces violation when a route has no matching schema"
+     ],
+     "executions": 2,
+     "byTest": {
+      "missing counterpart > produces violation when a route has no matching schema": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "1464875c0c62",
+   "tests": [
+    "3-layer chain > routes -> schemas -> sdk consecutive pairing works"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/schemas/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "sdk",
+       "**/sdk/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(a, b) => {\n\t\t\t// Match by the base name prefix: user-route <-> user-schema <-> user-sdk\n\t\t\tconst aBase = a.getBaseName().replace(\"-route.ts\", \"\").replace(\"-schema.ts\", \"\").replace(\"-sdk.ts\", \"\");\n\t\t\tconst bBase = b.getBaseName().replace(\"-route.ts\", \"\").replace(\"-schema.ts\", \"\").replace(\"-sdk.ts\", \"\");\n\t\t\treturn aBase === bBase;\n\t\t}"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "collect 3-layer pairs",
+           {
+            "opaque": "function",
+            "source": "(pair) => {\n\t\t\treceivedPairs.push({\n\t\t\t\tleftLayer: pair.leftLayer,\n\t\t\t\trightLayer: pair.rightLayer,\n\t\t\t\tleft: pair.left.getBaseName(),\n\t\t\t\tright: pair.right.getBaseName()\n\t\t\t});\n\t\t\treturn null;\n\t\t}"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "3-layer chain > routes -> schemas -> sdk consecutive pairing works"
+     ],
+     "executions": 1,
+     "byTest": {
+      "3-layer chain > routes -> schemas -> sdk consecutive pairing works": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4ad4fd4df647",
+   "tests": [
+    "custom pair condition > satisfyPairCondition receives correct pairs and can produce violations",
+    ".warn() vs .check() > warn does not throw on violations",
+    ".warn() vs .check() > check throws ArchRuleError on violations"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(a, b) => a.getBaseName().replace(\"-route.ts\", \"\") === b.getBaseName().replace(\"-schema.ts\", \"\")"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "always fail",
+           {
+            "opaque": "function",
+            "source": "(pair) => ({\n\t\t\t\trule: \"test rule\",\n\t\t\t\telement: pair.left.getBaseName(),\n\t\t\t\tfile: pair.left.getFilePath(),\n\t\t\t\tline: 1,\n\t\t\t\tmessage: \"custom failure\"\n\t\t\t})"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "custom failure",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: test rule\n\n  custom failure\n  tests/fixtures/cross-layer/src/routes/user-route.ts:1 — user-route.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: test rule\n\n  custom failure\n  tests/fixtures/cross-layer/src/routes/user-route.ts:1 — user-route.ts\n"
+     ],
+     "tests": [
+      "custom pair condition > satisfyPairCondition receives correct pairs and can produce violations",
+      ".warn() vs .check() > check throws ArchRuleError on violations"
+     ],
+     "executions": 2,
+     "byTest": {
+      "custom pair condition > satisfyPairCondition receives correct pairs and can produce violations": 1,
+      ".warn() vs .check() > check throws ArchRuleError on violations": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: test rule\n\n  custom failure\n  tests/fixtures/cross-layer/src/routes/user-route.ts:1 — user-route.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: test rule\n\n  custom failure\n  tests/fixtures/cross-layer/src/routes/user-route.ts:1 — user-route.ts\n"
+     ],
+     "tests": [
+      ".warn() vs .check() > warn does not throw on violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".warn() vs .check() > warn does not throw on violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bec7f7c95a33",
+   "tests": [
+    ".because() > reason appears in violation message"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(a, b) => a.getBaseName().replace(\"-route.ts\", \"\") === b.getBaseName().replace(\"-schema.ts\", \"\")"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "always fail",
+           {
+            "opaque": "function",
+            "source": "(pair) => ({\n\t\t\t\trule: \"test rule\",\n\t\t\t\telement: pair.left.getBaseName(),\n\t\t\t\tfile: pair.left.getFilePath(),\n\t\t\t\tline: 1,\n\t\t\t\tmessage: \"custom failure\"\n\t\t\t})"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "routes must have matching schemas"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "custom failure",
+     "because": "routes must have matching schemas",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "ruleId",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: test rule\n\n  custom failure\n  tests/fixtures/cross-layer/src/routes/user-route.ts:1 — user-route.ts\n  Why: routes must have matching schemas\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: test rule\n\n  custom failure\n  tests/fixtures/cross-layer/src/routes/user-route.ts:1 — user-route.ts\n  Why: routes must have matching schemas\n"
+     ],
+     "tests": [
+      ".because() > reason appears in violation message"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".because() > reason appears in violation message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bbe5946226a7",
+   "tests": [
+    "empty layer > a layer matching no files FAILS — it used to pass in silence"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "nonexistent",
+       "**/does-not-exist/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "never reached, because there are no pairs",
+           {
+            "opaque": "function",
+            "source": "() => null"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [routes, nonexistent] should never reached, because there are no pairs",
+     "ruleId": null,
+     "severity": "error",
+     "element": "nonexistent",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"nonexistent\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"nonexistent\", \"**/does-not-exist/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "empty layer > a layer matching no files FAILS — it used to pass in silence"
+     ],
+     "executions": 1,
+     "byTest": {
+      "empty layer > a layer matching no files FAILS — it used to pass in silence": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "612285414664",
+   "tests": [
+    "empty layer > CONTROL: both layers live, and the callback governs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "satisfyPairCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "always satisfied",
+           {
+            "opaque": "function",
+            "source": "() => null"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "empty layer > CONTROL: both layers live, and the callback governs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "empty layer > CONTROL: both layers live, and the callback governs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "028e489d1ebc",
+   "tests": [
+    "haveConsistentExports > produces violation when exported symbols do not match"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/user-route.ts"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/schemas/user-schema.ts"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveConsistentExports",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "function",
+            "source": "(file) => {\n\t\t\tconst names = [];\n\t\t\tfor (const name of file.getExportedDeclarations().keys()) {\n\t\t\t\tnames.push(name);\n\t\t\t};\n\t\t\treturn names;\n\t\t}"
+           },
+           {
+            "opaque": "function",
+            "source": "(file) => {\n\t\t\tconst names = [];\n\t\t\tfor (const name of file.getExportedDeclarations().keys()) {\n\t\t\t\tnames.push(name);\n\t\t\t};\n\t\t\treturn names;\n\t\t}"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [routes, schemas] should have consistent exports between paired layers",
+     "ruleId": null,
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Symbol \"UserRoute\" in \"user-route.ts\" (routes) has no counterpart in \"user-schema.ts\" (schemas)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: cross-layer [routes, schemas] should have consistent exports between paired layers\n\n  Symbol \"UserRoute\" in \"user-route.ts\" (routes) has no counterpart in \"user-schema.ts\" (schemas)\n  tests/fixtures/cross-layer/src/routes/user-route.ts:1 — user-route.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: cross-layer [routes, schemas] should have consistent exports between paired layers\n\n  Symbol \"UserRoute\" in \"user-route.ts\" (routes) has no counterpart in \"user-schema.ts\" (schemas)\n  tests/fixtures/cross-layer/src/routes/user-route.ts:1 — user-route.ts\n"
+     ],
+     "tests": [
+      "haveConsistentExports > produces violation when exported symbols do not match"
+     ],
+     "executions": 1,
+     "byTest": {
+      "haveConsistentExports > produces violation when exported symbols do not match": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "mapping produces pairs > mapping function filters Cartesian product correctly": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "happy path — all matched > no violations when every left element has a right counterpart": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "missing counterpart > produces violation when a route has no matching schema": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "3-layer chain > routes -> schemas -> sdk consecutive pairing works": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "custom pair condition > satisfyPairCondition receives correct pairs and can produce violations": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  ".warn() vs .check() > warn does not throw on violations": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  ".warn() vs .check() > check throws ArchRuleError on violations": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  ".because() > reason appears in violation message": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "empty layer > a layer matching no files FAILS — it used to pass in silence": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "empty layer > CONTROL: both layers live, and the callback governs": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "haveConsistentExports > produces violation when exported symbols do not match": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ]
+ }
+}

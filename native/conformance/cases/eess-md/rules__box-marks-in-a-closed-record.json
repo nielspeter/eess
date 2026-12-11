@@ -1,0 +1,130 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rules/box-marks-in-a-closed-record.test.ts",
+ "corpora": {
+  "7ac13cfc0d8b836b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3oeC7n",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3oeC7n",
+   "documents": [
+    {
+     "relPath": "completed/bug-1.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/bug-1.md": "# Bug 1\n\n- **State:** Done\n\n- [~] a\n- [?] b\n- [ ] c\n"
+   },
+   "fileIndex": [
+    "completed/bug-1.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "0098f7c5a6e3",
+   "tests": [
+    "a closed record with boxes GFM does not read (bug 0445) > each undeclared mark is reported beside the silent open box"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "7ac13cfc0d8b836b"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7ac13cfc0d8b836b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/bug-1.md",
+     "file": "/tmp/eess-md-tree-3oeC7n/completed/bug-1.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/bug-1.md [~]",
+     "file": "/tmp/eess-md-tree-3oeC7n/completed/bug-1.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[~]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '~': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/bug-1.md [?]",
+     "file": "/tmp/eess-md-tree-3oeC7n/completed/bug-1.md",
+     "line": 6,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 6), so it is neither open nor done and no rule can judge it.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  }
+ ]
+}

@@ -1,0 +1,192 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/deferred-warning.test.ts",
+ "projects": {
+  "c1cb7d5dc1653d81": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/alpha.ts",
+     "./src/beta.ts",
+     "./src/delta.ts",
+     "./src/gamma.ts"
+    ]
+   },
+   "files": {
+    "/src/alpha.ts": "export class AlphaBad {}",
+    "/src/beta.ts": "export class BetaBad {}",
+    "/src/delta.ts": "export class DeltaService {}",
+    "/src/gamma.ts": "export class GammaBad {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "631912087b5d",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/deferred-warning.test.ts",
+     "test": "an advisory warning (no accepted list) — unchanged behaviour > diagnose() stays silent — an advisory warning is doing its job, not a problem"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "classes",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/src/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "haveNameMatching",
+        "args": [
+         {
+          "regex": "Service$",
+          "flags": ""
+         }
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/service-suffix"
+         }
+        ]
+       },
+       {
+        "name": "asSeverity",
+        "args": [
+         "warn"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c1cb7d5dc1653d81",
+     "sourceFiles": 4
+    }
+   ]
+  },
+  {
+   "key": "e9cd1a190d7d",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/deferred-warning.test.ts",
+     "test": "diagnose() previews a breach before check() discovers it — plan 0090 > stays silent for a rule at default (error) severity"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "classes",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/src/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "haveNameMatching",
+        "args": [
+         {
+          "regex": "Service$",
+          "flags": ""
+         }
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/service-suffix"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c1cb7d5dc1653d81",
+     "sourceFiles": 4
+    }
+   ]
+  }
+ ]
+}

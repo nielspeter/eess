@@ -1,0 +1,336 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/function-params.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "cf32862d4973",
+   "tests": [
+    "acceptParameterOfType() > passes when function has matching param"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "acceptParameterOfType",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "createServiceWithDb",
+     "line": 194,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3359,
+      "end": 3434,
+      "line": 194,
+      "name": "createServiceWithDb"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "c3163354e910",
+   "tests": [
+    "acceptParameterOfType() > fails when no param matches"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "acceptParameterOfType",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "createCleanService",
+     "line": 198,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3436,
+      "end": 3510,
+      "line": 198,
+      "name": "createCleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "createCleanService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 198,
+      "kind": "violation",
+      "message": "createCleanService has no parameter with matching type",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "97bef4bd97ea",
+   "tests": [
+    "notAcceptParameterOfType() > passes when no param matches"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notAcceptParameterOfType",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "createCleanService",
+     "line": 198,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3436,
+      "end": 3510,
+      "line": 198,
+      "name": "createCleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "3677093193fb",
+   "tests": [
+    "notAcceptParameterOfType() > reports violation for matching param"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notAcceptParameterOfType",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "createServiceWithDb",
+     "line": 194,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3359,
+      "end": 3434,
+      "line": 194,
+      "name": "createServiceWithDb"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "createServiceWithDb",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 194,
+      "kind": "violation",
+      "message": "createServiceWithDb parameter \"db\" has type \"DatabaseClient\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

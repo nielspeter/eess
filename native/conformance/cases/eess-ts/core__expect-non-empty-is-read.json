@@ -1,0 +1,510 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/expect-non-empty-is-read.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "2211666ef39a",
+   "tests": [
+    "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > a notExist() rule over zero subjects still passes without the declaration"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^NoSuchFunctionXyz0467$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > a notExist() rule over zero subjects still passes without the declaration"
+     ],
+     "executions": 1,
+     "byTest": {
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > a notExist() rule over zero subjects still passes without the declaration": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4abe2390e09c",
+   "tests": [
+    "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > with the declaration, an empty selection reports that the rule can never pass"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^NoSuchFunctionXyz0467$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^NoSuchFunctionXyz0467$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^NoSuchFunctionXyz0467$/ should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declares .expectNonEmpty() and asserts .notExist(), so it can never pass: a selected subject fails .notExist(), and an empty selection fails the declaration.",
+     "because": null,
+     "suggestion": "Remove .expectNonEmpty(). To catch a glob typo that empties this rule, add a positive rule over the same population beside it — a positive rule over zero subjects is already a finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > with the declaration, an empty selection reports that the rule can never pass"
+     ],
+     "executions": 1,
+     "byTest": {
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > with the declaration, an empty selection reports that the rule can never pass": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^NoSuchFunctionXyz0467$/ should not exist\n\n  this rule declares .expectNonEmpty() and asserts .notExist(), so it can never pass: a selected subject fails .notExist(), and an empty selection fails the declaration.\n  Fix: Remove .expectNonEmpty(). To catch a glob typo that empties this rule, add a positive rule over the same population beside it — a positive rule over zero subjects is already a finding.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^NoSuchFunctionXyz0467$/ should not exist\n\n  this rule declares .expectNonEmpty() and asserts .notExist(), so it can never pass: a selected subject fails .notExist(), and an empty selection fails the declaration.\n  Fix: Remove .expectNonEmpty(). To catch a glob typo that empties this rule, add a positive rule over the same population beside it — a positive rule over zero subjects is already a finding.\n"
+     ],
+     "tests": [
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > with the declaration, an empty selection reports that the rule can never pass"
+     ],
+     "executions": 1,
+     "byTest": {
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > with the declaration, an empty selection reports that the rule can never pass": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "98a8181e553a",
+   "tests": [
+    "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > with the declaration, a non-empty selection reports it first, beside the condition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^fetchOrders$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^fetchOrders$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "that have name matching /^fetchOrders$/ should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declares .expectNonEmpty() and asserts .notExist(), so it can never pass: a selected subject fails .notExist(), and an empty selection fails the declaration.",
+     "because": null,
+     "suggestion": "Remove .expectNonEmpty(). To catch a glob typo that empties this rule, add a positive rule over the same population beside it — a positive rule over zero subjects is already a finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^fetchOrders$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "fetchOrders",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/infra/api-client.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "fetchOrders should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > with the declaration, a non-empty selection reports it first, beside the condition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > with the declaration, a non-empty selection reports it first, beside the condition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4a40b675de5b",
+   "tests": [
+    "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > a dead glob outranks it: the selector finding is reported, not the declaration"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "./nowhere-0467/**"
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"./nowhere-0467/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "./nowhere-0467/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"./nowhere-0467/**\" can never match anything in any project, so the absence it asserts was never actually checked — a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"). Correct the selector — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"). Correct the selector — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > a dead glob outranks it: the selector finding is reported, not the declaration"
+     ],
+     "executions": 1,
+     "byTest": {
+      "eess-ts reads .expectNonEmpty() on a notExist() rule (bugs 0467, 0466) > a dead glob outranks it: the selector finding is reported, not the declaration": 1
+     }
+    }
+   ]
+  }
+ ]
+}

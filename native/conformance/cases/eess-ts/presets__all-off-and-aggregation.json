@@ -1,0 +1,613 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/all-off-and-aggregation.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5e7868386557",
+   "tests": [
+    "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "runEval",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "runEval contains call to 'eval' at line 2",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::runEval::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b90aad649dd9",
+   "tests": [
+    "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green",
+    "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain Function constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "makeFn",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "makeFn contains Function constructor at line 6",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "define the function directly instead of building it from a string",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::makeFn::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green",
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green": 1,
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "db1e70bf3cfd",
+   "tests": [
+    "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green",
+    "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "preset/recommended/no-silent-catch",
+     "severity": "warn",
+     "element": "swallow",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": "a silent catch hides failures",
+     "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+     "docs": null,
+     "codeFrame": "     9 | export function swallow(): void {\n    10 |   try {\n    11 |     risky()\n  > 12 |   } catch {\n    13 |     // silently swallowed\n    14 |   }\n    15 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::swallow::silent catch#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green",
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green": 1,
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "56b420a1060d",
+   "tests": [
+    "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green",
+    "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "noop",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "noop has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green",
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green": 1,
+      "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — a preset that constructed rules and found nothing stays green": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "a preset that constructed nothing (bugs 0190, 0261) > CONTROL — ONE rule off among others does not report; the preset still ran": [
+   "fn ts:presets/recommended.ts#recommended"
+  ]
+ }
+}

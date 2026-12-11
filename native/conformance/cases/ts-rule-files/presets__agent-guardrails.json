@@ -1,0 +1,169 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/presets__agent-guardrails.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "721faa48c42c",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#721faa48c42c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, call, moduleNotContain } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/mistakes.ts\")\n    .should()\n    .satisfy(moduleNotContain(call(\"parseInt\")))\n    .rule({ \"id\": \"preset/agent/no-inline-logic/parseInt\", \"because\": \"an inline parseInt call is logic that belongs behind a named helper\", \"suggestion\": \"extract the parseInt call into a named helper function\", \"imperative\": \"Do NOT call parseInt inline — extract it behind a named helper\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-inline-logic/parseInt'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/mistakes.ts\\\" should not contain call to 'parseInt'\",\n      \"ruleId\": \"preset/agent/no-inline-logic/parseInt\",\n      \"severity\": \"error\",\n      \"element\": \"parseCount\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"parseCount contains call to 'parseInt' at line 2\",\n      \"because\": \"an inline parseInt call is logic that belongs behind a named helper\",\n      \"suggestion\": \"extract the parseInt call into a named helper function\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "78ed5088c6f8",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#78ed5088c6f8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoGenericErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/mistakes.ts\")\n    .should()\n    .satisfy(moduleNoGenericErrors())\n    .rule({ \"id\": \"preset/agent/no-generic-errors\", \"because\": \"a generic Error loses the type/context callers need to handle it\", \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\", \"imperative\": \"Do NOT throw new Error() — throw a domain-specific error class\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/mistakes.ts\\\" should not contain new 'Error'\",\n      \"ruleId\": \"preset/agent/no-generic-errors\",\n      \"severity\": \"error\",\n      \"element\": \"boom\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"boom contains new 'Error' at line 6\",\n      \"because\": \"a generic Error loses the type/context callers need to handle it\",\n      \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c22594cea387",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#c22594cea387, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noStubComments } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"), { \"includeObjectLiteralFunctions\": true })\n    .that()\n    .resideInFile(\"**/mistakes.ts\")\n    .should()\n    .satisfy(noStubComments())\n    .rule({ \"id\": \"preset/agent/no-stubs\", \"because\": \"stub comments (TODO/FIXME/\\\"not implemented\\\") ship unfinished work\", \"suggestion\": \"implement the body or remove the stub before committing\", \"imperative\": \"Do NOT leave stub comments (TODO/FIXME/\\\"not implemented\\\") in a function body\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-stubs'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/mistakes.ts\\\" should not contain comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/\",\n      \"ruleId\": \"preset/agent/no-stubs\",\n      \"severity\": \"error\",\n      \"element\": \"todo\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 9,\n      \"kind\": \"violation\",\n      \"message\": \"todo contains comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/ at line 10\",\n      \"because\": \"stub comments (TODO/FIXME/\\\"not implemented\\\") ship unfinished work\",\n      \"suggestion\": \"implement the body or remove the stub before committing\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e31f494288ab",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#e31f494288ab, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noEmptyBodies } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"), { \"includeObjectLiteralFunctions\": true })\n    .that()\n    .resideInFile(\"**/mistakes.ts\")\n    .should()\n    .satisfy(noEmptyBodies())\n    .rule({ \"id\": \"preset/agent/no-empty-bodies\", \"because\": \"an empty function body is almost always an unfinished stub\", \"suggestion\": \"implement the body — every function must have at least one statement\", \"imperative\": \"Do NOT leave a function body empty\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-empty-bodies'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/mistakes.ts\\\" should not have an empty body\",\n      \"ruleId\": \"preset/agent/no-empty-bodies\",\n      \"severity\": \"error\",\n      \"element\": \"todo\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 9,\n      \"kind\": \"violation\",\n      \"message\": \"todo has an empty body\",\n      \"because\": \"an empty function body is almost always an unfinished stub\",\n      \"suggestion\": \"implement the body — every function must have at least one statement\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in file matching \\\"**/mistakes.ts\\\" should not have an empty body\",\n      \"ruleId\": \"preset/agent/no-empty-bodies\",\n      \"severity\": \"error\",\n      \"element\": \"emptyBody\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 13,\n      \"kind\": \"violation\",\n      \"message\": \"emptyBody has an empty body\",\n      \"because\": \"an empty function body is almost always an unfinished stub\",\n      \"suggestion\": \"implement the body — every function must have at least one statement\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7dd376ec592f",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#7dd376ec592f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .withMinSimilarity(0.9)\n    .rule({ \"id\": \"preset/agent/no-copy-paste\", \"because\": \"near-identical bodies are copy-paste instead of reuse\", \"suggestion\": \"extract the shared logic into one function\", \"imperative\": \"Do NOT duplicate a function body — extract the shared logic\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-copy-paste'] in this preset's options\" })\n    .asSeverity(\"warn\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 0,\n    \"warnings\": 1,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.9, minLines >= 5, minDistinctVocabulary >= 8)\",\n      \"ruleId\": \"preset/agent/no-copy-paste\",\n      \"severity\": \"warn\",\n      \"element\": \"dupOne\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 17,\n      \"kind\": \"violation\",\n      \"message\": \"dupOne (<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts:17) is 100% similar to dupTwo (<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts:26) — 1 varying axis: x -> y\",\n      \"because\": \"near-identical bodies are copy-paste instead of reuse\",\n      \"suggestion\": \"extract the shared logic into one function\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1eb519a08988",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#1eb519a08988, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoGenericErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/mistakes.ts\")\n    .should()\n    .satisfy(moduleNoGenericErrors())\n    .rule({ \"id\": \"preset/agent/no-generic-errors\", \"because\": \"a generic Error loses the type/context callers need to handle it\", \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\", \"imperative\": \"Do NOT throw new Error() — throw a domain-specific error class\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options\" })\n    .asSeverity(\"warn\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 0,\n    \"warnings\": 1,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/mistakes.ts\\\" should not contain new 'Error'\",\n      \"ruleId\": \"preset/agent/no-generic-errors\",\n      \"severity\": \"warn\",\n      \"element\": \"boom\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"boom contains new 'Error' at line 6\",\n      \"because\": \"a generic Error loses the type/context callers need to handle it\",\n      \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "db2f79a979e9",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#db2f79a979e9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, call, moduleNotContain } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/clean.ts\")\n    .should()\n    .satisfy(moduleNotContain(call(\"parseInt\")))\n    .rule({ \"id\": \"preset/agent/no-inline-logic/parseInt\", \"because\": \"an inline parseInt call is logic that belongs behind a named helper\", \"suggestion\": \"extract the parseInt call into a named helper function\", \"imperative\": \"Do NOT call parseInt inline — extract it behind a named helper\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-inline-logic/parseInt'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "07ce0a5e1313",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#07ce0a5e1313, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, call, moduleNotContain } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/clean.ts\")\n    .should()\n    .satisfy(moduleNotContain(call(\"eval\")))\n    .rule({ \"id\": \"preset/agent/no-inline-logic/eval\", \"because\": \"an inline eval call is logic that belongs behind a named helper\", \"suggestion\": \"extract the eval call into a named helper function\", \"imperative\": \"Do NOT call eval inline — extract it behind a named helper\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-inline-logic/eval'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8965d300679f",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#8965d300679f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, call, moduleNotContain } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/clean.ts\")\n    .should()\n    .satisfy(moduleNotContain(call(\"JSON.parse\")))\n    .rule({ \"id\": \"preset/agent/no-inline-logic/JSON.parse\", \"because\": \"an inline JSON.parse call is logic that belongs behind a named helper\", \"suggestion\": \"extract the JSON.parse call into a named helper function\", \"imperative\": \"Do NOT call JSON.parse inline — extract it behind a named helper\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-inline-logic/JSON.parse'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "110f5a2ffb7f",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#110f5a2ffb7f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoGenericErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/clean.ts\")\n    .should()\n    .satisfy(moduleNoGenericErrors())\n    .rule({ \"id\": \"preset/agent/no-generic-errors\", \"because\": \"a generic Error loses the type/context callers need to handle it\", \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\", \"imperative\": \"Do NOT throw new Error() — throw a domain-specific error class\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "23f4953794c7",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#23f4953794c7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noStubComments } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"), { \"includeObjectLiteralFunctions\": true })\n    .that()\n    .resideInFile(\"**/clean.ts\")\n    .should()\n    .satisfy(noStubComments())\n    .rule({ \"id\": \"preset/agent/no-stubs\", \"because\": \"stub comments (TODO/FIXME/\\\"not implemented\\\") ship unfinished work\", \"suggestion\": \"implement the body or remove the stub before committing\", \"imperative\": \"Do NOT leave stub comments (TODO/FIXME/\\\"not implemented\\\") in a function body\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-stubs'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7aef286b2537",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#7aef286b2537, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noEmptyBodies } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json\"), { \"includeObjectLiteralFunctions\": true })\n    .that()\n    .resideInFile(\"**/clean.ts\")\n    .should()\n    .satisfy(noEmptyBodies())\n    .rule({ \"id\": \"preset/agent/no-empty-bodies\", \"because\": \"an empty function body is almost always an unfinished stub\", \"suggestion\": \"implement the body — every function must have at least one statement\", \"imperative\": \"Do NOT leave a function body empty\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-empty-bodies'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "889f0ca398a0",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#889f0ca398a0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoGenericErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/handler-map/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/src/**\")\n    .should()\n    .satisfy(moduleNoGenericErrors())\n    .rule({ \"id\": \"preset/agent/no-generic-errors\", \"because\": \"a generic Error loses the type/context callers need to handle it\", \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\", \"imperative\": \"Do NOT throw new Error() — throw a domain-specific error class\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/src/**\\\" should not contain new 'Error'\",\n      \"ruleId\": \"preset/agent/no-generic-errors\",\n      \"severity\": \"error\",\n      \"element\": \"namedHandler\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"namedHandler contains new 'Error' at line 6\",\n      \"because\": \"a generic Error loses the type/context callers need to handle it\",\n      \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in file matching \\\"**/src/**\\\" should not contain new 'Error'\",\n      \"ruleId\": \"preset/agent/no-generic-errors\",\n      \"severity\": \"error\",\n      \"element\": \"handlers.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts\",\n      \"line\": 12,\n      \"kind\": \"violation\",\n      \"message\": \"handlers.ts contains new 'Error' at line 12\",\n      \"because\": \"a generic Error loses the type/context callers need to handle it\",\n      \"suggestion\": \"throw a domain-specific error (NotFoundError, ValidationError, …)\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3fbf782a598d",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#3fbf782a598d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noStubComments } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/presets/handler-map/tsconfig.json\"), { \"includeObjectLiteralFunctions\": true })\n    .that()\n    .resideInFile(\"**/src/**\")\n    .should()\n    .satisfy(noStubComments())\n    .rule({ \"id\": \"preset/agent/no-stubs\", \"because\": \"stub comments (TODO/FIXME/\\\"not implemented\\\") ship unfinished work\", \"suggestion\": \"implement the body or remove the stub before committing\", \"imperative\": \"Do NOT leave stub comments (TODO/FIXME/\\\"not implemented\\\") in a function body\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-stubs'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/src/**\\\" should not contain comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/\",\n      \"ruleId\": \"preset/agent/no-stubs\",\n      \"severity\": \"error\",\n      \"element\": \"namedHandler\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"namedHandler contains comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/ at line 5\",\n      \"because\": \"stub comments (TODO/FIXME/\\\"not implemented\\\") ship unfinished work\",\n      \"suggestion\": \"implement the body or remove the stub before committing\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in file matching \\\"**/src/**\\\" should not contain comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/\",\n      \"ruleId\": \"preset/agent/no-stubs\",\n      \"severity\": \"error\",\n      \"element\": \"routes.objectHandler\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts\",\n      \"line\": 10,\n      \"kind\": \"violation\",\n      \"message\": \"routes.objectHandler contains comment matching /(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\\\b|(?:^|\\\\n)[ \\\\t]*(?:\\\\/\\\\/+|\\\\/\\\\*+|\\\\*+)?[ \\\\t]*(?:[Nn][Oo][Tt]\\\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\\\s+[Ss][Oo][Oo][Nn])\\\\b/ at line 11\",\n      \"because\": \"stub comments (TODO/FIXME/\\\"not implemented\\\") ship unfinished work\",\n      \"suggestion\": \"implement the body or remove the stub before committing\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6b4152afab8f",
+      "rulesFile": "// eess-ts rule case presets__agent-guardrails#6b4152afab8f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noEmptyBodies } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/presets/handler-map/tsconfig.json\"), { \"includeObjectLiteralFunctions\": true })\n    .that()\n    .resideInFile(\"**/src/**\")\n    .should()\n    .satisfy(noEmptyBodies())\n    .rule({ \"id\": \"preset/agent/no-empty-bodies\", \"because\": \"an empty function body is almost always an unfinished stub\", \"suggestion\": \"implement the body — every function must have at least one statement\", \"imperative\": \"Do NOT leave a function body empty\", \"declarationSpelling\": \"expectEmpty: ['preset/agent/no-empty-bodies'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/src/**\\\" should not have an empty body\",\n      \"ruleId\": \"preset/agent/no-empty-bodies\",\n      \"severity\": \"error\",\n      \"element\": \"routes.emptyHandler\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts\",\n      \"line\": 14,\n      \"kind\": \"violation\",\n      \"message\": \"routes.emptyHandler has an empty body\",\n      \"because\": \"an empty function body is almost always an unfinished stub\",\n      \"suggestion\": \"implement the body — every function must have at least one statement\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

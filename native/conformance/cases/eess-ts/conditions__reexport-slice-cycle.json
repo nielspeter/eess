@@ -1,0 +1,147 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/reexport-slice-cycle.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "d8f36e0e7840",
+   "tests": [
+    "re-export edges form slice cycles > beFreeOfCycles reports a cycle built only from `export * from`"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slice-reexport-cycle/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slice-reexport-cycle/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [reexport-x, reexport-y] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "reexport-x -> reexport-y",
+     "file": "<EESS>/packages/ts/tests/fixtures/slice-reexport-cycle/src/reexport-x/index.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Cycle detected: \"reexport-x\" re-exports \"reexport-y\" at index.ts:3, part of a cycle with: reexport-x, reexport-y",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [reexport-x, reexport-y] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "reexport-y -> reexport-x",
+     "file": "<EESS>/packages/ts/tests/fixtures/slice-reexport-cycle/src/reexport-y/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"reexport-y\" re-exports \"reexport-x\" at index.ts:1, part of a cycle with: reexport-x, reexport-y",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::reexport-x->reexport-y",
+    "cycle-edge::reexport-y->reexport-x"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "re-export edges form slice cycles > beFreeOfCycles reports a cycle built only from `export * from`"
+     ],
+     "executions": 1,
+     "byTest": {
+      "re-export edges form slice cycles > beFreeOfCycles reports a cycle built only from `export * from`": 1
+     }
+    }
+   ]
+  }
+ ]
+}

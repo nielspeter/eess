@@ -1,0 +1,2854 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/class-rule-builder.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "b3ae23e794d5",
+   "tests": [
+    "ClassRuleBuilder > getElements() > returns all classes from all source files"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "DomainError",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "DomainError should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    10 |   }\n    11 | }\n    12 | \n  > 13 | export class DomainError extends Error {\n    14 |   constructor(message: string) {\n    15 |     super(message)\n    16 |     this.name = 'DomainError'",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserController",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "UserController should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    10 | export function Controller(_target: Function) {}\n    11 | export function Injectable(_target: Function) {}\n    12 | \n  > 13 | @Controller\n    14 | export class UserController implements Serializable {\n    15 |   serialize(): string {\n    16 |     return 'user'",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "UserRepository should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    17 |   }\n    18 | }\n    19 | \n  > 20 | @Injectable\n    21 | export class UserRepository implements Serializable, Loggable {\n    22 |   serialize(): string {\n    23 |     return 'repo'",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "PlainClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 28,
+     "kind": "violation",
+     "message": "PlainClass should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    25 |   log(): void {}\n    26 | }\n    27 | \n  > 28 | export class PlainClass {\n    29 |   doSomething(): void {}\n    30 | }\n    31 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "OrderService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ReadonlyClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 96,
+     "kind": "violation",
+     "message": "ReadonlyClass should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    93 | \n    94 | // --- Class fixtures (plan 0030) ---\n    95 | \n  > 96 | export class ReadonlyClass {\n    97 |   readonly id: string = ''\n    98 |   readonly name: string = ''\n    99 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MutableClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 101,
+     "kind": "violation",
+     "message": "MutableClass should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ClassWithForbiddenProp",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 106,
+     "kind": "violation",
+     "message": "ClassWithForbiddenProp should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    103 |   name: string = ''\n    104 | }\n    105 | \n  > 106 | export class ClassWithForbiddenProp {\n    107 |   offset: number = 0\n    108 |   filter: string = ''\n    109 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceAcceptingDb",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 121,
+     "kind": "violation",
+     "message": "ServiceAcceptingDb should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    118 | \n    119 | // --- Classes with typed constructor/method params ---\n    120 | \n  > 121 | export class ServiceAcceptingDb {\n    122 |   constructor(private db: DatabaseClient) {\n    123 |     void db\n    124 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "CleanService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 127,
+     "kind": "violation",
+     "message": "CleanService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    124 |   }\n    125 | }\n    126 | \n  > 127 | export class CleanService {\n    128 |   constructor(private logger: Logger) {\n    129 |     void logger\n    130 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbMethod",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 133,
+     "kind": "violation",
+     "message": "ServiceWithDbMethod should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    130 |   }\n    131 | }\n    132 | \n  > 133 | export class ServiceWithDbMethod {\n    134 |   connect(db: DatabaseClient): void {\n    135 |     void db\n    136 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "RepoAcceptingDb",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 139,
+     "kind": "violation",
+     "message": "RepoAcceptingDb should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    136 |   }\n    137 | }\n    138 | \n  > 139 | export class RepoAcceptingDb {\n    140 |   constructor(\n    141 |     private db: DatabaseClient,\n    142 |     private logger: Logger,",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbEverywhere",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 150,
+     "kind": "violation",
+     "message": "ServiceWithDbEverywhere should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbSetter",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 160,
+     "kind": "violation",
+     "message": "ServiceWithDbSetter should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithLoggerSetter",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 169,
+     "kind": "violation",
+     "message": "ServiceWithLoggerSetter should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    166 | }\n    167 | \n    168 | /** Class with setter accepting Logger (no DatabaseClient) — tests setter negative path */\n  > 169 | export class ServiceWithLoggerSetter {\n    170 |   private _logger: Logger | undefined\n    171 |   set logger(value: Logger) {\n    172 |     this._logger = value",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MixedVisibility",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 179,
+     "kind": "violation",
+     "message": "MixedVisibility should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    176 | \n    177 | // --- Visibility fixtures (plan 0032) ---\n    178 | \n  > 179 | export class MixedVisibility {\n    180 |   public getPublicData(): string {\n    181 |     return ''\n    182 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 19,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 19]\n\n  Rule: should not exist\n\n  ProductService should not exist\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [2 of 19]\n\n  Rule: should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n\nArchitecture Violation [3 of 19]\n\n  Rule: should not exist\n\n  DomainError should not exist\n  tests/fixtures/poc/src/base-service.ts:13 — DomainError\n\n    10 |   }\n    11 | }\n    12 | \n  > 13 | export class DomainError extends Error {\n    14 |   constructor(message: string) {\n    15 |     super(message)\n    16 |     this.name = 'DomainError'\n\nArchitecture Violation [4 of 19]\n\n  Rule: should not exist\n\n  UserController should not exist\n  tests/fixtures/poc/src/decorated.ts:13 — UserController\n\n    10 | export function Controller(_target: Function) {}\n    11 | export function Injectable(_target: Function) {}\n    12 | \n  > 13 | @Controller\n    14 | export class UserController implements Serializable {\n    15 |   serialize(): string {\n    16 |     return 'user'\n\nArchitecture Violation [5 of 19]\n\n  Rule: should not exist\n\n  UserRepository should not exist\n  tests/fixtures/poc/src/decorated.ts:20 — UserRepository\n\n    17 |   }\n    18 | }\n    19 | \n  > 20 | @Injectable\n    21 | export class UserRepository implements Serializable, Loggable {\n    22 |   serialize(): string {\n    23 |     return 'repo'\n\nArchitecture Violation [6 of 19]\n\n  Rule: should not exist\n\n  PlainClass should not exist\n  tests/fixtures/poc/src/decorated.ts:28 — PlainClass\n\n    25 |   log(): void {}\n    26 | }\n    27 | \n  > 28 | export class PlainClass {\n    29 |   doSomething(): void {}\n    30 | }\n    31 | \n\nArchitecture Violation [7 of 19]\n\n  Rule: should not exist\n\n  EdgeCaseService should not exist\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [8 of 19]\n\n  Rule: should not exist\n\n  OrderService should not exist\n  tests/fixtures/poc/src/good-service.ts:3 — OrderService\n\n    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)\n\nArchitecture Violation [9 of 19]\n\n  Rule: should not exist\n\n  ReadonlyClass should not exist\n  tests/fixtures/poc/src/members.ts:96 — ReadonlyClass\n\n    93 | \n    94 | // --- Class fixtures (plan 0030) ---\n    95 | \n  > 96 | export class ReadonlyClass {\n    97 |   readonly id: string = ''\n    98 |   readonly name: string = ''\n    99 | }\n\nArchitecture Violation [10 of 19]\n\n  Rule: should not exist\n\n  MutableClass should not exist\n  tests/fixtures/poc/src/members.ts:101 — MutableClass\n\n     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }\n\nArchitecture Violation [11 of 19]\n\n  Rule: should not exist\n\n  ClassWithForbiddenProp should not exist\n  tests/fixtures/poc/src/members.ts:106 — ClassWithForbiddenProp\n\n    103 |   name: string = ''\n    104 | }\n    105 | \n  > 106 | export class ClassWithForbiddenProp {\n    107 |   offset: number = 0\n    108 |   filter: string = ''\n    109 | }\n\nArchitecture Violation [12 of 19]\n\n  Rule: should not exist\n\n  ServiceAcceptingDb should not exist\n  tests/fixtures/poc/src/members.ts:121 — ServiceAcceptingDb\n\n    118 | \n    119 | // --- Classes with typed constructor/method params ---\n    120 | \n  > 121 | export class ServiceAcceptingDb {\n    122 |   constructor(private db: DatabaseClient) {\n    123 |     void db\n    124 |   }\n\nArchitecture Violation [13 of 19]\n\n  Rule: should not exist\n\n  CleanService should not exist\n  tests/fixtures/poc/src/members.ts:127 — CleanService\n\n    124 |   }\n    125 | }\n    126 | \n  > 127 | export class CleanService {\n    128 |   constructor(private logger: Logger) {\n    129 |     void logger\n    130 |   }\n\nArchitecture Violation [14 of 19]\n\n  Rule: should not exist\n\n  ServiceWithDbMethod should not exist\n  tests/fixtures/poc/src/members.ts:133 — ServiceWithDbMethod\n\n    130 |   }\n    131 | }\n    132 | \n  > 133 | export class ServiceWithDbMethod {\n    134 |   connect(db: DatabaseClient): void {\n    135 |     void db\n    136 |   }\n\nArchitecture Violation [15 of 19]\n\n  Rule: should not exist\n\n  RepoAcceptingDb should not exist\n  tests/fixtures/poc/src/members.ts:139 — RepoAcceptingDb\n\n    136 |   }\n    137 | }\n    138 | \n  > 139 | export class RepoAcceptingDb {\n    140 |   constructor(\n    141 |     private db: DatabaseClient,\n    142 |     private logger: Logger,\n\nArchitecture Violation [16 of 19]\n\n  Rule: should not exist\n\n  ServiceWithDbEverywhere should not exist\n  tests/fixtures/poc/src/members.ts:150 — ServiceWithDbEverywhere\n\n    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }\n\nArchitecture Violation [17 of 19]\n\n  Rule: should not exist\n\n  ServiceWithDbSetter should not exist\n  tests/fixtures/poc/src/members.ts:160 — ServiceWithDbSetter\n\n    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value\n\nArchitecture Violation [18 of 19]\n\n  Rule: should not exist\n\n  ServiceWithLoggerSetter should not exist\n  tests/fixtures/poc/src/members.ts:169 — ServiceWithLoggerSetter\n\n    166 | }\n    167 | \n    168 | /** Class with setter accepting Logger (no DatabaseClient) — tests setter negative path */\n  > 169 | export class ServiceWithLoggerSetter {\n    170 |   private _logger: Logger | undefined\n    171 |   set logger(value: Logger) {\n    172 |     this._logger = value\n\nArchitecture Violation [19 of 19]\n\n  Rule: should not exist\n\n  MixedVisibility should not exist\n  tests/fixtures/poc/src/members.ts:179 — MixedVisibility\n\n    176 | \n    177 | // --- Visibility fixtures (plan 0032) ---\n    178 | \n  > 179 | export class MixedVisibility {\n    180 |   public getPublicData(): string {\n    181 |     return ''\n    182 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 19]\n\n  Rule: should not exist\n\n  ProductService should not exist\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n\nArchitecture Violation [2 of 19]\n\n  Rule: should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n\nArchitecture Violation [3 of 19]\n\n  Rule: should not exist\n\n  DomainError should not exist\n  tests/fixtures/poc/src/base-service.ts:13 — DomainError\n\n    10 |   }\n    11 | }\n    12 | \n  > 13 | export class DomainError extends Error {\n    14 |   constructor(message: string) {\n    15 |     super(message)\n    16 |     this.name = 'DomainError'\n\nArchitecture Violation [4 of 19]\n\n  Rule: should not exist\n\n  UserController should not exist\n  tests/fixtures/poc/src/decorated.ts:13 — UserController\n\n    10 | export function Controller(_target: Function) {}\n    11 | export function Injectable(_target: Function) {}\n    12 | \n  > 13 | @Controller\n    14 | export class UserController implements Serializable {\n    15 |   serialize(): string {\n    16 |     return 'user'\n\nArchitecture Violation [5 of 19]\n\n  Rule: should not exist\n\n  UserRepository should not exist\n  tests/fixtures/poc/src/decorated.ts:20 — UserRepository\n\n    17 |   }\n    18 | }\n    19 | \n  > 20 | @Injectable\n    21 | export class UserRepository implements Serializable, Loggable {\n    22 |   serialize(): string {\n    23 |     return 'repo'\n\nArchitecture Violation [6 of 19]\n\n  Rule: should not exist\n\n  PlainClass should not exist\n  tests/fixtures/poc/src/decorated.ts:28 — PlainClass\n\n    25 |   log(): void {}\n    26 | }\n    27 | \n  > 28 | export class PlainClass {\n    29 |   doSomething(): void {}\n    30 | }\n    31 | \n\nArchitecture Violation [7 of 19]\n\n  Rule: should not exist\n\n  EdgeCaseService should not exist\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n\nArchitecture Violation [8 of 19]\n\n  Rule: should not exist\n\n  OrderService should not exist\n  tests/fixtures/poc/src/good-service.ts:3 — OrderService\n\n    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)\n\nArchitecture Violation [9 of 19]\n\n  Rule: should not exist\n\n  ReadonlyClass should not exist\n  tests/fixtures/poc/src/members.ts:96 — ReadonlyClass\n\n    93 | \n    94 | // --- Class fixtures (plan 0030) ---\n    95 | \n  > 96 | export class ReadonlyClass {\n    97 |   readonly id: string = ''\n    98 |   readonly name: string = ''\n    99 | }\n\nArchitecture Violation [10 of 19]\n\n  Rule: should not exist\n\n  MutableClass should not exist\n  tests/fixtures/poc/src/members.ts:101 — MutableClass\n\n     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }\n\nArchitecture Violation [11 of 19]\n\n  Rule: should not exist\n\n  ClassWithForbiddenProp should not exist\n  tests/fixtures/poc/src/members.ts:106 — ClassWithForbiddenProp\n\n    103 |   name: string = ''\n    104 | }\n    105 | \n  > 106 | export class ClassWithForbiddenProp {\n    107 |   offset: number = 0\n    108 |   filter: string = ''\n    109 | }\n\nArchitecture Violation [12 of 19]\n\n  Rule: should not exist\n\n  ServiceAcceptingDb should not exist\n  tests/fixtures/poc/src/members.ts:121 — ServiceAcceptingDb\n\n    118 | \n    119 | // --- Classes with typed constructor/method params ---\n    120 | \n  > 121 | export class ServiceAcceptingDb {\n    122 |   constructor(private db: DatabaseClient) {\n    123 |     void db\n    124 |   }\n\nArchitecture Violation [13 of 19]\n\n  Rule: should not exist\n\n  CleanService should not exist\n  tests/fixtures/poc/src/members.ts:127 — CleanService\n\n    124 |   }\n    125 | }\n    126 | \n  > 127 | export class CleanService {\n    128 |   constructor(private logger: Logger) {\n    129 |     void logger\n    130 |   }\n\nArchitecture Violation [14 of 19]\n\n  Rule: should not exist\n\n  ServiceWithDbMethod should not exist\n  tests/fixtures/poc/src/members.ts:133 — ServiceWithDbMethod\n\n    130 |   }\n    131 | }\n    132 | \n  > 133 | export class ServiceWithDbMethod {\n    134 |   connect(db: DatabaseClient): void {\n    135 |     void db\n    136 |   }\n\nArchitecture Violation [15 of 19]\n\n  Rule: should not exist\n\n  RepoAcceptingDb should not exist\n  tests/fixtures/poc/src/members.ts:139 — RepoAcceptingDb\n\n    136 |   }\n    137 | }\n    138 | \n  > 139 | export class RepoAcceptingDb {\n    140 |   constructor(\n    141 |     private db: DatabaseClient,\n    142 |     private logger: Logger,\n\nArchitecture Violation [16 of 19]\n\n  Rule: should not exist\n\n  ServiceWithDbEverywhere should not exist\n  tests/fixtures/poc/src/members.ts:150 — ServiceWithDbEverywhere\n\n    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }\n\nArchitecture Violation [17 of 19]\n\n  Rule: should not exist\n\n  ServiceWithDbSetter should not exist\n  tests/fixtures/poc/src/members.ts:160 — ServiceWithDbSetter\n\n    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value\n\nArchitecture Violation [18 of 19]\n\n  Rule: should not exist\n\n  ServiceWithLoggerSetter should not exist\n  tests/fixtures/poc/src/members.ts:169 — ServiceWithLoggerSetter\n\n    166 | }\n    167 | \n    168 | /** Class with setter accepting Logger (no DatabaseClient) — tests setter negative path */\n  > 169 | export class ServiceWithLoggerSetter {\n    170 |   private _logger: Logger | undefined\n    171 |   set logger(value: Logger) {\n    172 |     this._logger = value\n\nArchitecture Violation [19 of 19]\n\n  Rule: should not exist\n\n  MixedVisibility should not exist\n  tests/fixtures/poc/src/members.ts:179 — MixedVisibility\n\n    176 | \n    177 | // --- Visibility fixtures (plan 0032) ---\n    178 | \n  > 179 | export class MixedVisibility {\n    180 |   public getPublicData(): string {\n    181 |     return ''\n    182 |   }\n"
+     ],
+     "tests": [
+      "ClassRuleBuilder > getElements() > returns all classes from all source files"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > getElements() > returns all classes from all source files": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3e48a4ede2e5",
+   "tests": [
+    "ClassRuleBuilder > identity predicate wiring > haveNameMatching() filters by class name"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 5,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > identity predicate wiring > haveNameMatching() filters by class name"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > identity predicate wiring > haveNameMatching() filters by class name": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "686d86ba39f8",
+   "tests": [
+    "ClassRuleBuilder > identity predicate wiring > haveNameEndingWith() filters by suffix"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       "Service"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 5,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > identity predicate wiring > haveNameEndingWith() filters by suffix"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > identity predicate wiring > haveNameEndingWith() filters by suffix": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0eadb8609a3a",
+   "tests": [
+    "ClassRuleBuilder > identity predicate wiring > areExported() filters to exported classes"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldExtend",
+      "args": [
+       "BaseService"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > identity predicate wiring > areExported() filters to exported classes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > identity predicate wiring > areExported() filters to exported classes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9f241211a2b9",
+   "tests": [
+    "ClassRuleBuilder > class-specific predicate wiring > extend() filters to subclasses",
+    "ClassRuleBuilder > named selections > supports named selection pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > class-specific predicate wiring > extend() filters to subclasses",
+      "ClassRuleBuilder > named selections > supports named selection pattern"
+     ],
+     "executions": 2,
+     "byTest": {
+      "ClassRuleBuilder > class-specific predicate wiring > extend() filters to subclasses": 1,
+      "ClassRuleBuilder > named selections > supports named selection pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e4334b4d96b8",
+   "tests": [
+    "ClassRuleBuilder > class-specific predicate wiring > areAbstract() filters to abstract classes"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldExtend",
+      "args": [
+       "SomethingElse"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should extend \"SomethingElse\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService does not extend \"SomethingElse\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are abstract should extend \"SomethingElse\"\n\n  BaseService does not extend \"SomethingElse\"\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are abstract should extend \"SomethingElse\"\n\n  BaseService does not extend \"SomethingElse\"\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n"
+     ],
+     "tests": [
+      "ClassRuleBuilder > class-specific predicate wiring > areAbstract() filters to abstract classes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class-specific predicate wiring > areAbstract() filters to abstract classes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6e013b0dd6fb",
+   "tests": [
+    "ClassRuleBuilder > class-specific predicate wiring > haveMethodNamed() filters by method presence"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveMethodNamed",
+      "args": [
+       "getTotal"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldExtend",
+      "args": [
+       "BaseService"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > class-specific predicate wiring > haveMethodNamed() filters by method presence"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class-specific predicate wiring > haveMethodNamed() filters by method presence": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4c0a38085229",
+   "tests": [
+    "ClassRuleBuilder > additional identity predicate wiring > haveNameStartingWith() filters by prefix"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameStartingWith",
+      "args": [
+       "Order"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > additional identity predicate wiring > haveNameStartingWith() filters by prefix"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > additional identity predicate wiring > haveNameStartingWith() filters by prefix": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0b7a4cd9b692",
+   "tests": [
+    "ClassRuleBuilder > additional identity predicate wiring > resideInFolder() filters by folder glob"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 19,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > additional identity predicate wiring > resideInFolder() filters by folder glob"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > additional identity predicate wiring > resideInFolder() filters by folder glob": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b98c229bb618",
+   "tests": [
+    "ClassRuleBuilder > additional identity predicate wiring > haveMethodMatching() filters by method regex"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveMethodMatching",
+      "args": [
+       {
+        "regex": "^getTotal$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > additional identity predicate wiring > haveMethodMatching() filters by method regex"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > additional identity predicate wiring > haveMethodMatching() filters by method regex": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0fe5064440dd",
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > contain() checks for matcher in class body"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^ProductService$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > class body analysis condition wiring > contain() checks for matcher in class body"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class body analysis condition wiring > contain() checks for matcher in class body": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "59afd1b164e9",
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > notContain() checks absence of matcher in class body"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > class body analysis condition wiring > notContain() checks absence of matcher in class body"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class body analysis condition wiring > notContain() checks absence of matcher in class body": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "388d3746128d",
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > useInsteadOf() checks for good pattern in place of bad"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "useInsteadOf",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "DomainError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > class body analysis condition wiring > useInsteadOf() checks for good pattern in place of bad"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class body analysis condition wiring > useInsteadOf() checks for good pattern in place of bad": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8ce0ea1bf723",
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > notExist() condition produces violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^OrderService$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "OrderService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^OrderService$/ should not exist\n\n  OrderService should not exist\n  tests/fixtures/poc/src/good-service.ts:3 — OrderService\n\n    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^OrderService$/ should not exist\n\n  OrderService should not exist\n  tests/fixtures/poc/src/good-service.ts:3 — OrderService\n\n    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)\n"
+     ],
+     "tests": [
+      "ClassRuleBuilder > class body analysis condition wiring > notExist() condition produces violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class body analysis condition wiring > notExist() condition produces violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c554790dc771",
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > shouldResideInFile() validates file location"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldResideInFile",
+      "args": [
+       "**/good-service.ts"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > class body analysis condition wiring > shouldResideInFile() validates file location"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class body analysis condition wiring > shouldResideInFile() validates file location": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f92b5e9ecd8d",
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > shouldResideInFolder() validates folder location"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldResideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > class body analysis condition wiring > shouldResideInFolder() validates folder location"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class body analysis condition wiring > shouldResideInFolder() validates folder location": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "626d68d351b4",
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > shouldImplement() validates interface implementation"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldImplement",
+      "args": [
+       "NonExistentInterface"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^OrderService$/ should implement \"NonExistentInterface\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "OrderService does not implement \"NonExistentInterface\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^OrderService$/ should implement \"NonExistentInterface\"\n\n  OrderService does not implement \"NonExistentInterface\"\n  tests/fixtures/poc/src/good-service.ts:3 — OrderService\n\n    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^OrderService$/ should implement \"NonExistentInterface\"\n\n  OrderService does not implement \"NonExistentInterface\"\n  tests/fixtures/poc/src/good-service.ts:3 — OrderService\n\n    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)\n"
+     ],
+     "tests": [
+      "ClassRuleBuilder > class body analysis condition wiring > shouldImplement() validates interface implementation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class body analysis condition wiring > shouldImplement() validates interface implementation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6ebb24057f6a",
+   "tests": [
+    "ClassRuleBuilder > class-specific condition wiring > shouldExtend() asserts class hierarchy"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldExtend",
+      "args": [
+       "BaseService"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /Service$/ should extend \"BaseService\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService does not extend \"BaseService\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /Service$/ should extend \"BaseService\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "CleanService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 127,
+     "kind": "violation",
+     "message": "CleanService does not extend \"BaseService\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    124 |   }\n    125 | }\n    126 | \n  > 127 | export class CleanService {\n    128 |   constructor(private logger: Logger) {\n    129 |     void logger\n    130 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that have name matching /Service$/ should extend \"BaseService\"\n\n  BaseService does not extend \"BaseService\"\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have name matching /Service$/ should extend \"BaseService\"\n\n  CleanService does not extend \"BaseService\"\n  tests/fixtures/poc/src/members.ts:127 — CleanService\n\n    124 |   }\n    125 | }\n    126 | \n  > 127 | export class CleanService {\n    128 |   constructor(private logger: Logger) {\n    129 |     void logger\n    130 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that have name matching /Service$/ should extend \"BaseService\"\n\n  BaseService does not extend \"BaseService\"\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have name matching /Service$/ should extend \"BaseService\"\n\n  CleanService does not extend \"BaseService\"\n  tests/fixtures/poc/src/members.ts:127 — CleanService\n\n    124 |   }\n    125 | }\n    126 | \n  > 127 | export class CleanService {\n    128 |   constructor(private logger: Logger) {\n    129 |     void logger\n    130 |   }\n"
+     ],
+     "tests": [
+      "ClassRuleBuilder > class-specific condition wiring > shouldExtend() asserts class hierarchy"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class-specific condition wiring > shouldExtend() asserts class hierarchy": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "099c0f37a620",
+   "tests": [
+    "ClassRuleBuilder > class-specific condition wiring > shouldHaveMethodNamed() asserts method presence"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Order|Product)Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldHaveMethodNamed",
+      "args": [
+       "getTotal"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ClassRuleBuilder > class-specific condition wiring > shouldHaveMethodNamed() asserts method presence"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class-specific condition wiring > shouldHaveMethodNamed() asserts method presence": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "78dc944ac035",
+   "tests": [
+    "ClassRuleBuilder > class-specific condition wiring > shouldNotHaveMethodMatching() asserts no forbidden methods"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldNotHaveMethodMatching",
+      "args": [
+       {
+        "regex": "^buildUrl$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should not have methods matching /^buildUrl$/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService has methods matching /^buildUrl$/: buildUrl",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that extend \"BaseService\" should not have methods matching /^buildUrl$/\n\n  ProductService has methods matching /^buildUrl$/: buildUrl\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that extend \"BaseService\" should not have methods matching /^buildUrl$/\n\n  ProductService has methods matching /^buildUrl$/: buildUrl\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n"
+     ],
+     "tests": [
+      "ClassRuleBuilder > class-specific condition wiring > shouldNotHaveMethodMatching() asserts no forbidden methods"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > class-specific condition wiring > shouldNotHaveMethodMatching() asserts no forbidden methods": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a377db545d2b",
+   "tests": [
+    "ClassRuleBuilder > named selections > supports named selection pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldHaveMethodNamed",
+      "args": [
+       "getTotal"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should have method named \"getTotal\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService does not have method \"getTotal\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that extend \"BaseService\" should have method named \"getTotal\"\n\n  EdgeCaseService does not have method \"getTotal\"\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that extend \"BaseService\" should have method named \"getTotal\"\n\n  EdgeCaseService does not have method \"getTotal\"\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n"
+     ],
+     "tests": [
+      "ClassRuleBuilder > named selections > supports named selection pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > named selections > supports named selection pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7ae1cc541f0a",
+   "tests": [
+    "ClassRuleBuilder > because() reason propagation > includes reason in violation message"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldHaveMethodNamed",
+      "args": [
+       "init"
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "all services must implement init for lifecycle management"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should have method named \"init\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService does not have method \"init\"",
+     "because": "all services must implement init for lifecycle management",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should have method named \"init\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService does not have method \"init\"",
+     "because": "all services must implement init for lifecycle management",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should have method named \"init\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "OrderService does not have method \"init\"",
+     "because": "all services must implement init for lifecycle management",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that extend \"BaseService\" should have method named \"init\"\n\n  ProductService does not have method \"init\"\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n  Why: all services must implement init for lifecycle management\n\nArchitecture Violation [2 of 3]\n\n  Rule: that extend \"BaseService\" should have method named \"init\"\n\n  EdgeCaseService does not have method \"init\"\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n  Why: all services must implement init for lifecycle management\n\nArchitecture Violation [3 of 3]\n\n  Rule: that extend \"BaseService\" should have method named \"init\"\n\n  OrderService does not have method \"init\"\n  tests/fixtures/poc/src/good-service.ts:3 — OrderService\n\n    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)\n  Why: all services must implement init for lifecycle management\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that extend \"BaseService\" should have method named \"init\"\n\n  ProductService does not have method \"init\"\n  tests/fixtures/poc/src/bad-service.ts:3 — ProductService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()\n  Why: all services must implement init for lifecycle management\n\nArchitecture Violation [2 of 3]\n\n  Rule: that extend \"BaseService\" should have method named \"init\"\n\n  EdgeCaseService does not have method \"init\"\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n\n    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }\n  Why: all services must implement init for lifecycle management\n\nArchitecture Violation [3 of 3]\n\n  Rule: that extend \"BaseService\" should have method named \"init\"\n\n  OrderService does not have method \"init\"\n  tests/fixtures/poc/src/good-service.ts:3 — OrderService\n\n    1 | import { BaseService, DomainError } from './base-service.js'\n    2 | \n  > 3 | export class OrderService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     return this.normalizeCount(result)\n  Why: all services must implement init for lifecycle management\n"
+     ],
+     "tests": [
+      "ClassRuleBuilder > because() reason propagation > includes reason in violation message"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ClassRuleBuilder > because() reason propagation > includes reason in violation message": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1011 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/edge-coverage.test.ts",
+ "projects": {
+  "22cc9372eb1bc806": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/domain/entity.ts",
+     "./src/app/service.ts"
+    ]
+   },
+   "files": {
+    "/src/domain/entity.ts": "export class Entity { id = 1 }",
+    "/src/app/service.ts": "import { Entity } from '../domain/entity.js'\nexport const s = Entity"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "cc82e2409323c596": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/domain/pure.ts",
+     "./src/infra/db.ts",
+     "./src/app/runtime.ts",
+     "./src/app/typed.ts"
+    ]
+   },
+   "files": {
+    "/src/domain/pure.ts": "export class E {}",
+    "/src/infra/db.ts": "export const db = 1",
+    "/src/app/runtime.ts": "import { db } from '../infra/db.js'\nexport const r = db",
+    "/src/app/typed.ts": "import type { E } from '../domain/pure.js'\nexport const s: E | null = null"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "f9fe31730115",
+   "tests": [
+    "the vacuous pass is reported > still passes, because zero edges is compliance and not a fault",
+    "the vacuous pass is reported > names the rule that tested no edges",
+    "the notice a reader actually sees > names the rules rather than counting them",
+    "the notice a reader actually sees > reaches the JSON document structurally, not as prose",
+    "the notice a reader actually sees > does not describe a rule it was not given"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFrom",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "22cc9372eb1bc806",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the vacuous pass is reported > still passes, because zero edges is compliance and not a fault",
+      "the vacuous pass is reported > names the rule that tested no edges",
+      "the notice a reader actually sees > names the rules rather than counting them",
+      "the notice a reader actually sees > reaches the JSON document structurally, not as prose",
+      "the notice a reader actually sees > does not describe a rule it was not given"
+     ],
+     "executions": 5,
+     "byTest": {
+      "the vacuous pass is reported > still passes, because zero edges is compliance and not a fault": 1,
+      "the vacuous pass is reported > names the rule that tested no edges": 1,
+      "the notice a reader actually sees > names the rules rather than counting them": 1,
+      "the notice a reader actually sees > reaches the JSON document structurally, not as prose": 1,
+      "the notice a reader actually sees > does not describe a rule it was not given": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5b09a4be24ec",
+   "tests": [
+    "the vacuous pass is reported > stays silent about a rule that did test edges"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFrom",
+      "args": [
+       "**/src/domain/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "22cc9372eb1bc806",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the vacuous pass is reported > stays silent about a rule that did test edges"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the vacuous pass is reported > stays silent about a rule that did test edges": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "db15b7723adc",
+   "tests": [
+    "the vacuous pass is reported > never even runs the condition when the selector is empty"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/nonexistent/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFrom",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "22cc9372eb1bc806",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/nonexistent/**\" should only import from \"**/nowhere/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/src/nonexistent/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/src/nonexistent/**\" can never match anything in this project, so it has no subjects and cannot fail — these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/src/nonexistent/**\" can never match anything in this project, so it has no subjects and cannot fail — these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the vacuous pass is reported > never even runs the condition when the selector is empty"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the vacuous pass is reported > never even runs the condition when the selector is empty": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9bd3da177062",
+   "tests": [
+    "the vacuous pass is reported > stays silent about onlyBeImportedVia when the subject HAS importers"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyBeImportedVia",
+      "args": [
+       "**/src/app/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "22cc9372eb1bc806",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the vacuous pass is reported > stays silent about onlyBeImportedVia when the subject HAS importers"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the vacuous pass is reported > stays silent about onlyBeImportedVia when the subject HAS importers": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7cdd07c4527c",
+   "tests": [
+    "the vacuous pass is reported > stays silent about onlyHaveTypeImportsFrom when an import is in scope"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/src/domain/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "22cc9372eb1bc806",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/app/**\" should only have type imports from \"**/src/domain/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "service.ts",
+     "file": "/src/app/service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "service.ts has a value import from \"/src/domain/entity.ts\" which should be a type-only import",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/app/service.ts::import::/src/domain/entity.ts::Entity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the vacuous pass is reported > stays silent about onlyHaveTypeImportsFrom when an import is in scope"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the vacuous pass is reported > stays silent about onlyHaveTypeImportsFrom when an import is in scope": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "10012c3bfd91",
+   "tests": [
+    "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyBeImportedVia",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "22cc9372eb1bc806",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3c0e47233c3f",
+   "tests": [
+    "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "22cc9372eb1bc806",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "834d7a9942ec",
+   "tests": [
+    "the notice states the right cause, which is three different sentences > says \"no imports at all\" only when that is true"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFrom",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cc82e2409323c596",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the notice states the right cause, which is three different sentences > says \"no imports at all\" only when that is true"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the notice states the right cause, which is three different sentences > says \"no imports at all\" only when that is true": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "39929acd39fc",
+   "tests": [
+    "the notice states the right cause, which is three different sentences > says the imports were filtered when ignoreTypeImports excluded them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/app/typed.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "onlyImportFrom",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "**/nowhere/**"
+           ],
+           {
+            "ignoreTypeImports": true
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cc82e2409323c596",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the notice states the right cause, which is three different sentences > says the imports were filtered when ignoreTypeImports excluded them"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the notice states the right cause, which is three different sentences > says the imports were filtered when ignoreTypeImports excluded them": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "408c161cda86",
+   "tests": [
+    "the notice states the right cause, which is three different sentences > says the glob matched nothing when that is the reason"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/nowhere/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cc82e2409323c596",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the notice states the right cause, which is three different sentences > says the glob matched nothing when that is the reason"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the notice states the right cause, which is three different sentences > says the glob matched nothing when that is the reason": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "the vacuous pass is reported > still passes, because zero edges is compliance and not a fault": [
+   "fn core:edge-coverage.js#resetEdgeCoverage"
+  ],
+  "the vacuous pass is reported > names the rule that tested no edges": [
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules"
+  ],
+  "the notice a reader actually sees > names the rules rather than counting them": [
+   "fn core:edge-coverage.js#edgeCoverageNotice",
+   "fn core:edge-coverage.js#resetEdgeCoverage"
+  ],
+  "the notice a reader actually sees > reaches the JSON document structurally, not as prose": [
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules",
+   "fn core:format-json.js#formatViolationsJson"
+  ],
+  "the notice a reader actually sees > does not describe a rule it was not given": [
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules",
+   "fn core:format-json.js#formatViolationsJson"
+  ],
+  "the vacuous pass is reported > stays silent about a rule that did test edges": [
+   "fn core:edge-coverage.js#edgeCoverageNotice",
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules"
+  ],
+  "the vacuous pass is reported > never even runs the condition when the selector is empty": [
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules"
+  ],
+  "the vacuous pass is reported > stays silent about onlyBeImportedVia when the subject HAS importers": [
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules"
+  ],
+  "the vacuous pass is reported > stays silent about onlyHaveTypeImportsFrom when an import is in scope": [
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules"
+  ],
+  "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too": [
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules"
+  ],
+  "the notice states the right cause, which is three different sentences > says \"no imports at all\" only when that is true": [
+   "fn core:edge-coverage.js#edgeCoverageNotice",
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules"
+  ],
+  "the notice states the right cause, which is three different sentences > says the imports were filtered when ignoreTypeImports excluded them": [
+   "fn core:edge-coverage.js#edgeCoverageNotice",
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules"
+  ],
+  "the notice states the right cause, which is three different sentences > says the glob matched nothing when that is the reason": [
+   "fn core:edge-coverage.js#edgeCoverageNotice",
+   "fn core:edge-coverage.js#resetEdgeCoverage",
+   "fn core:edge-coverage.js#untestedRules"
+  ]
+ }
+}

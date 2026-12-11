@@ -1,0 +1,199 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "isOnlyComment",
+ "modules": [
+  "model/html-attributes"
+ ],
+ "cases": [
+  {
+   "key": "0d21881526d1",
+   "function": "isOnlyComment",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a node that is only comments holds nothing a reader sees (D2) > a comment ends at <!--> and --!>, so what follows is seen"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<!--> <b>visible</b>"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1b303e3a7309",
+   "function": "isOnlyComment",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a node that is only comments holds nothing a reader sees (D2) > a comment beside text, a tag, or nothing at all"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<!-- a --><div>"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "31abb26349a5",
+   "function": "isOnlyComment",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a node that is only comments holds nothing a reader sees (D2) > a comment ends at <!--> and --!>, so what follows is seen"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<!-- a --!> visible"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6ceb3a799d88",
+   "function": "isOnlyComment",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a node that is only comments holds nothing a reader sees (D2) > a comment beside text, a tag, or nothing at all"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    ""
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "862a9e5aeb3f",
+   "function": "isOnlyComment",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a node that is only comments holds nothing a reader sees (D2) > a comment beside text, a tag, or nothing at all"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<!-- a --> text <!-- b -->"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "89c708851e30",
+   "function": "isOnlyComment",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a node that is only comments holds nothing a reader sees (D2) > one comment, two comments, a doctype and a processing instruction"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<!-- a -->\n<!-- b -->"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9668afb6c59c",
+   "function": "isOnlyComment",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a node that is only comments holds nothing a reader sees (D2) > one comment, two comments, a doctype and a processing instruction"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<!DOCTYPE html>"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e75ca1a5ed2e",
+   "function": "isOnlyComment",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a node that is only comments holds nothing a reader sees (D2) > one comment, two comments, a doctype and a processing instruction"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<?x?>"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f2a1481f3826",
+   "function": "isOnlyComment",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a node that is only comments holds nothing a reader sees (D2) > one comment, two comments, a doctype and a processing instruction"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<!-- a -->"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

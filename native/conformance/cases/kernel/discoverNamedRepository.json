@@ -1,0 +1,575 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "discoverNamedRepository",
+ "module": "identity-root",
+ "cases": [
+  {
+   "key": "284dc7d56947",
+   "function": "discoverNamedRepository",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "discoverNamedRepository > a workspace root without git is a repository"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/package.json",
+     "text": "{\"name\":\"mono\",\"workspaces\":[\"packages/*\"]}"
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-workspace-IiACUX/package.json",
+     "text": "{\"name\":\"mono\",\"workspaces\":[\"packages/*\"]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-workspace-IiACUX/packages"
+   ],
+   "output": {
+    "root": "/tmp/eess-5209-workspace-IiACUX",
+    "name": "mono"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2be9007f26da",
+   "function": "discoverNamedRepository",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "discoverNamedRepository > a repository whose package.json names nothing has no name"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-unnamed-J7ddSl/.git",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-unnamed-J7ddSl/package.json",
+     "text": "{\"private\":true}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-unnamed-J7ddSl"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8bd51dd4cab8",
+   "function": "discoverNamedRepository",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "discoverNamedRepository > a repository whose package.json names nothing has no name"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-no-manifest-XS0DG8/.git",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-no-manifest-XS0DG8/package.json",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-no-manifest-XS0DG8"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f6e1bdd8a9c3",
+   "function": "discoverNamedRepository",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "discoverNamedRepository > names the repository a path sits in by its package.json"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-named-Jlvif3/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-named-Jlvif3/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-named-Jlvif3/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-named-Jlvif3/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-named-Jlvif3/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-named-Jlvif3/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-named-Jlvif3/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-named-Jlvif3/.git",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-named-Jlvif3/package.json",
+     "text": "{\"name\":\"@acme/shop\"}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-named-Jlvif3/src"
+   ],
+   "output": {
+    "root": "/tmp/eess-5209-named-Jlvif3",
+    "name": "@acme/shop"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2a6626c89670",
+   "function": "discoverNamedRepository",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "mutation gaps (finding 6130) > discoverNamedRepository: a package inside a workspace is named after the workspace"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/package.json",
+     "text": "{\"name\":\"@mono/app\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/package.json",
+     "text": "{\"name\":\"mono\",\"workspaces\":[\"packages/*\"]}"
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/package.json",
+     "text": "{\"name\":\"mono\",\"workspaces\":[\"packages/*\"]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/src"
+   ],
+   "output": {
+    "root": "/tmp/eess-5209-workspace-package-iqdWeg",
+    "name": "mono"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "54e1ec9edf58",
+   "function": "discoverNamedRepository",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "mutation gaps (finding 6130) > discoverNamedRepository: a package inside a workspace is named after the workspace"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/app/package.json",
+     "text": "{\"name\":\"@mono/app\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/package.json",
+     "text": "{\"name\":\"mono\",\"workspaces\":[\"packages/*\"]}"
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-workspace-package-iqdWeg/package.json",
+     "text": "{\"name\":\"mono\",\"workspaces\":[\"packages/*\"]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-5209-workspace-package-iqdWeg/packages/app"
+   ],
+   "output": {
+    "root": "/tmp/eess-5209-workspace-package-iqdWeg",
+    "name": "mono"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

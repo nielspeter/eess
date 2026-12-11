@@ -1,0 +1,131 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "suites": {
+  "ts-identity": {
+   "comment-after-a-class-initializer · check · identity/class-initializer-comment": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding is anchored at the offending match's line, the line its message names, where stock 8595143 anchors it at the class's or function's line; the same count. Measured 2026-12-09: the same binary with stock's anchor restored answers it identically",
+    "answer": {
+     "count": 1,
+     "sha256": "60b9c011e49b82ae2e506e10c3b4ccfb5f2595c32587bb88cba4ec9e85dab82d"
+    }
+   },
+   "comment-over-a-json-module-of-several-values · check against eess-ts baseline": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5859): a .json module of several values is searched value by value, as TypeScript reads it (one array of them), and its matches are reported; stock 8595143's walk of that array throws (Debug Failure. False expression.) and fails the rule file",
+    "answer": {
+     "exit": 1,
+     "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should not contain comment containing 'TODO'\",\n      \"ruleId\": \"json/comment-scoped\",\n      \"severity\": \"error\",\n      \"element\": \"two.json\",\n      \"file\": \"<ROOT>/src/two.json\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"two.json contains comment containing 'TODO' at line 1\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should not contain comment containing 'TODO'\",\n      \"ruleId\": \"json/comment-scoped\",\n      \"severity\": \"error\",\n      \"element\": \"two.json\",\n      \"file\": \"<ROOT>/src/two.json\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"two.json contains comment containing 'TODO' at line 3\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+     "stderr": ""
+    }
+   },
+   "comment-over-a-json-module-of-several-values · check · json/comment-scoped": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5859): a .json module of several values is searched value by value, as TypeScript reads it (one array of them), and its matches are reported; stock 8595143's walk of that array throws (Debug Failure. False expression.) and fails the rule file",
+    "answer": {
+     "count": 2,
+     "sha256": "956ad590c53ab647292cc898368d0f492bc075c13c3db246af6d62bef06373cd"
+    }
+   },
+   "comments-of-class-member-bodies · check · identity/class-comments": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding is anchored at the offending match's line, the line its message names, where stock 8595143 anchors it at the class's or function's line; the same count. Measured 2026-12-09: the same binary with stock's anchor restored answers it identically",
+    "answer": {
+     "count": 3,
+     "sha256": "b5b778b61ec076228b1b81cba165d32204b15e93d4228df3491d70b4d4adff64"
+    }
+   },
+   "comments-of-function-roots · check · identity/function-comments": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding is anchored at the offending match's line, the line its message names, where stock 8595143 anchors it at the class's or function's line; the same count. Measured 2026-12-09: the same binary with stock's anchor restored answers it identically",
+    "answer": {
+     "count": 4,
+     "sha256": "8f83c00bd06a91892ac7394f07f28c4f12e59185373807a2bfc483b9aff8d3f5"
+    }
+   },
+   "expression-over-a-json-module-of-several-values · check against eess-ts baseline": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5859): a .json module of several values is searched value by value, as TypeScript reads it (one array of them), and its matches are reported; stock 8595143's walk of that array throws (Debug Failure. False expression.) and fails the rule file",
+    "answer": {
+     "exit": 1,
+     "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should not contain expression matching /second/\",\n      \"ruleId\": \"json/expression\",\n      \"severity\": \"error\",\n      \"element\": \"two.json\",\n      \"file\": \"<ROOT>/src/two.json\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"two.json contains expression matching /second/ at line 2\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+     "stderr": "[eess] expression(/second/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+    }
+   },
+   "expression-over-a-json-module-of-several-values · check · json/expression": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (finding 5859): a .json module of several values is searched value by value, as TypeScript reads it (one array of them), and its matches are reported; stock 8595143's walk of that array throws (Debug Failure. False expression.) and fails the rule file",
+    "answer": {
+     "count": 1,
+     "sha256": "1df3cf7848e033d73006be0cee4fb9bb8e9ee4e4721b429a54cb4cab7edded04"
+    }
+   },
+   "no-generic-errors-in-classes · check · identity/no-generic-errors": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding is anchored at the offending match's line, the line its message names, where stock 8595143 anchors it at the class's or function's line; the same count. Measured 2026-12-09: the same binary with stock's anchor restored answers it identically",
+    "answer": {
+     "count": 10,
+     "sha256": "19245d1e70c31386c40f11a0b01d247ac95e00265afb660afb24ed9a6e4985d4"
+    }
+   },
+   "no-generic-errors-in-classes · check · identity/no-generic-errors-excluding": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding is anchored at the offending match's line, the line its message names, where stock 8595143 anchors it at the class's or function's line; the same count. Measured 2026-12-09: the same binary with stock's anchor restored answers it identically",
+    "answer": {
+     "count": 1,
+     "sha256": "18fd2ff537186aa56bfafd03a6e8fab8be4803e8cf429cb7ca0359455fc8997f"
+    }
+   },
+   "no-generic-errors-in-classes · check · identity/no-generic-errors-repositories": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding is anchored at the offending match's line, the line its message names, where stock 8595143 anchors it at the class's or function's line; the same count. Measured 2026-12-09: the same binary with stock's anchor restored answers it identically",
+    "answer": {
+     "count": 8,
+     "sha256": "ad507462b08ba99925391b44fe6cf5f3740912b495213216c984e8593e7a33aa"
+    }
+   },
+   "own-comments-of-class-roots · check · identity/class-root-comments": {
+    "record": "finding 6086",
+    "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding is anchored at the offending match's line, the line its message names, where stock 8595143 anchors it at the class's or function's line; the same count. Measured 2026-12-09: the same binary with stock's anchor restored answers it identically",
+    "answer": {
+     "count": 9,
+     "sha256": "99bb1e41ae4f32b207b5081ec2c5effb5078bb635e96703e47a97dc7fa5d6423"
+    }
+   },
+   "waivers-after-a-generic-arrow-in-a-ts-file · check against eess-ts baseline": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0668, finding 0002): `src/arrow.ts` opens with a generic arrow `<T>(x: T) => x`, which stock 8595143's mask reads as JSX, so the `// eess-exclude ts/secret` after it is masked and its finding kept; parsed as TypeScript, the waiver is read and suppresses it (stock 2 findings, native 1; the baseline run lists the suppression)",
+    "answer": {
+     "exit": 0,
+     "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [\n    {\n      \"ruleId\": \"ts/secret\",\n      \"file\": \"<ROOT>/src/arrow.ts\"\n    }\n  ],\n  \"violations\": []\n}\n",
+     "stderr": "[eess] expression(/secret/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+    }
+   },
+   "waivers-after-a-generic-arrow-in-a-ts-file · check · ts/secret": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0668, finding 0002): `src/arrow.ts` opens with a generic arrow `<T>(x: T) => x`, which stock 8595143's mask reads as JSX, so the `// eess-exclude ts/secret` after it is masked and its finding kept; parsed as TypeScript, the waiver is read and suppresses it (stock 2 findings, native 1; the baseline run lists the suppression)",
+    "answer": {
+     "count": 1,
+     "sha256": "ebd6a8b29200b145f034a0cfc578b3bf3e51cd04dc655f32cf8648314c5b49f3"
+    }
+   },
+   "waivers-behind-jsx-recovery-in-a-ts-file · check against eess-ts baseline": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0668, finding 0002): `src/arrow.ts`'s generic arrow and `src/assert.ts`'s type assertion `<number>` open JSX text in stock 8595143's TSX parse, which masks the waivers written after them as text; parsed as TypeScript they are comments and suppress their findings (stock 4 findings, native 2; the baseline run lists the suppressions)",
+    "answer": {
+     "exit": 0,
+     "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [\n    {\n      \"ruleId\": \"ts/secret\",\n      \"file\": \"<ROOT>/src/arrow.ts\"\n    },\n    {\n      \"ruleId\": \"ts/secret\",\n      \"file\": \"<ROOT>/src/arrow.ts\"\n    },\n    {\n      \"ruleId\": \"ts/secret\",\n      \"file\": \"<ROOT>/src/assert.ts\"\n    }\n  ],\n  \"violations\": []\n}\n",
+     "stderr": "[eess] expression(/secret/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+    }
+   },
+   "waivers-behind-jsx-recovery-in-a-ts-file · check · ts/secret": {
+    "record": "finding 6096",
+    "cause": "finding 6096: intended, fixed in the native release (eess bug 0668, finding 0002): `src/arrow.ts`'s generic arrow and `src/assert.ts`'s type assertion `<number>` open JSX text in stock 8595143's TSX parse, which masks the waivers written after them as text; parsed as TypeScript they are comments and suppress their findings (stock 4 findings, native 2; the baseline run lists the suppressions)",
+    "answer": {
+     "count": 2,
+     "sha256": "cafe9dabf7aa8722ee2236a6ed58afd944e15f011cef0f2b062a0e0d7250245f"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/links-read-the-section-index.test.ts",
+ "corpora": {
+  "a95a90453db6d5d0": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tTPI6n",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tTPI6n",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n> ## Quoted\n>\n> [x](b.md)\n\n- ## Listed\n\n  [y](b.md)\n\n[z](b.md)\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "dc91ee134b64",
+   "tests": [
+    "bug 0502: links read the section index > a link inside the container is not in the container’s heading either; the rule names it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a95a90453db6d5d0"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Listed"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a95a90453db6d5d0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in section \"Listed\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"Listed\" (in a list item)",
+     "file": "/tmp/eess-md-tree-tTPI6n/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "the heading \"Listed\" at line 7 is inside a list item, which does not start a section, so this rule does not read it",
+     "because": null,
+     "suggestion": "move the heading out of the list item, or write it as text",
+     "docs": null,
+     "codeFrame": "     4 | >\n     5 | > [x](b.md)\n     6 | \n  >  7 | - ## Listed\n     8 | \n     9 |   [y](b.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/presets__import-options-forwarding.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "48dcb7e178ec",
+      "rulesFile": "// eess-ts rule case presets__import-options-forwarding#48dcb7e178ec, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json\"))\n    .assignedFrom({ \"routes\": \"**/routes/**\", \"services\": \"**/services/**\" })\n    .should()\n    .respectLayerOrder([\"routes\", \"services\"], {  })\n    .rule({ \"id\": \"preset/layered/layer-order\", \"because\": \"an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one\", \"suggestion\": \"Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.\", \"imperative\": \"Do NOT import outwards across layers — depend inwards only\", \"declarationSpelling\": \"expectEmpty: ['preset/layered/layer-order'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [routes, services] should respect layer order [routes -> services]\",\n      \"ruleId\": \"preset/layered/layer-order\",\n      \"severity\": \"error\",\n      \"element\": \"order-service.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/src/services/order-service.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"Layer \\\"services\\\" imports higher layer \\\"routes\\\" (allowed: none)\",\n      \"because\": \"an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one\",\n      \"suggestion\": \"Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "80dcc95794dc",
+      "rulesFile": "// eess-ts rule case presets__import-options-forwarding#80dcc95794dc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json\"))\n    .assignedFrom({ \"routes\": \"**/routes/**\", \"services\": \"**/services/**\" })\n    .should()\n    .beFreeOfCycles(null)\n    .rule({ \"id\": \"preset/layered/no-cycles\", \"because\": \"layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.\", \"suggestion\": \"Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.\", \"imperative\": \"Do NOT create an import cycle between layers\", \"declarationSpelling\": \"expectEmpty: ['preset/layered/no-cycles'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "63b78eb6a1d2",
+      "rulesFile": "// eess-ts rule case presets__import-options-forwarding#63b78eb6a1d2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json\"))\n    .assignedFrom({ \"routes\": \"**/routes/**\", \"services\": \"**/services/**\" })\n    .should()\n    .respectLayerOrder([\"routes\", \"services\"], { \"ignoreTypeImports\": true })\n    .rule({ \"id\": \"preset/layered/layer-order\", \"because\": \"an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one\", \"suggestion\": \"Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.\", \"imperative\": \"Do NOT import outwards across layers — depend inwards only\", \"declarationSpelling\": \"expectEmpty: ['preset/layered/layer-order'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d963a7b79417",
+      "rulesFile": "// eess-ts rule case presets__import-options-forwarding#d963a7b79417, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json\"))\n    .assignedFrom({ \"routes\": \"**/routes/**\", \"services\": \"**/services/**\" })\n    .should()\n    .beFreeOfCycles({ \"ignoreTypeImports\": true })\n    .rule({ \"id\": \"preset/layered/no-cycles\", \"because\": \"layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.\", \"suggestion\": \"Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.\", \"imperative\": \"Do NOT create an import cycle between layers\", \"declarationSpelling\": \"expectEmpty: ['preset/layered/no-cycles'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f88ee3028f18",
+      "rulesFile": "// eess-ts rule case presets__import-options-forwarding#f88ee3028f18, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json\"))\n    .assignedFrom({ \"routes\": \"**/routes/**\", \"services\": \"**/services/**\" })\n    .should()\n    .respectLayerOrder([\"routes\", \"services\"], { \"ignoreTypeImports\": false })\n    .rule({ \"id\": \"preset/layered/layer-order\", \"because\": \"an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one\", \"suggestion\": \"Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.\", \"imperative\": \"Do NOT import outwards across layers — depend inwards only\", \"declarationSpelling\": \"expectEmpty: ['preset/layered/layer-order'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [routes, services] should respect layer order [routes -> services]\",\n      \"ruleId\": \"preset/layered/layer-order\",\n      \"severity\": \"error\",\n      \"element\": \"order-service.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/src/services/order-service.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"Layer \\\"services\\\" imports higher layer \\\"routes\\\" (allowed: none)\",\n      \"because\": \"an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one\",\n      \"suggestion\": \"Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f5449708a2ee",
+      "rulesFile": "// eess-ts rule case presets__import-options-forwarding#f5449708a2ee, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json\"))\n    .assignedFrom({ \"routes\": \"**/routes/**\", \"services\": \"**/services/**\" })\n    .should()\n    .beFreeOfCycles({ \"ignoreTypeImports\": false })\n    .rule({ \"id\": \"preset/layered/no-cycles\", \"because\": \"layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.\", \"suggestion\": \"Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.\", \"imperative\": \"Do NOT create an import cycle between layers\", \"declarationSpelling\": \"expectEmpty: ['preset/layered/no-cycles'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

@@ -1,0 +1,1501 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/security-rules-read-through-casts.test.ts",
+ "projects": {
+  "84b242fba13cc735": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/casts.ts"
+    ]
+   },
+   "files": {
+    "/src/casts.ts": "export function envDot() { return process.env.A }\nexport function envAs() { return (globalThis as any).process.env.B }\nexport function envAngle() { return (<any>globalThis).process.env.C }\nexport function envSatisfies() { return (process satisfies object).env }\nexport function envProcessCast() { return (process as { env: object }).env }\nexport function envNonNull() { return process!.env.D }\nexport function envDoubledGlobal() { return window.self.process.env.E }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "509ce1aca9ddac9f": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/casts.ts"
+    ]
+   },
+   "files": {
+    "/src/casts.ts": "export function evalDirect() { return eval('1') }\nexport function evalAsGlobal() { return (globalThis as any).eval('1') }\nexport function evalAsCallee() { return (eval as any)('1') }\nexport function evalNonNull() { return eval!('1') }\nexport function evalDoubledGlobal() { return window.self.eval('1') }\nexport function evalTripleGlobal() { return window.self.globalThis.eval('1') }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b343e597ec674181": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/casts.ts"
+    ]
+   },
+   "files": {
+    "/src/casts.ts": "export function fnNew() { return new Function('return 1') }\nexport function fnAsGlobal() { return new (globalThis as any).Function('return 1') }\nexport function fnNonNullCall() { return Function!('return 1') }\nexport function fnDoubledGlobal() { return self.window.Function('return 1') }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "e2869f2aacdd31c8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/casts.ts"
+    ]
+   },
+   "files": {
+    "/src/casts.ts": "export function logDirect() { console.log(1) }\nexport function logAsGlobal() { (globalThis as any).console.log(1) }\nexport function logNonNull() { console!.log(1) }\nexport function logDoubledGlobal() { window.self.console.log(1) }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "47244d19b221870a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/casts.ts"
+    ]
+   },
+   "files": {
+    "/src/casts.ts": "export function castOfLocal(settings: { process: { env: object } }) { return (settings as any).process.env }\nexport function castOfThis() { return (this as any).process.env }\nexport function globalAfterFirst(settings: { window: { process: { env: object } } }) { return settings.window.process.env }\nexport function methodOfCast(obj: { eval(s: string): void }) { return (obj as any).eval('1') }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "b912ce837936",
+   "tests": [
+    "bug 0308: the security rules read a global through a cast > functionNoProcessEnv reads process.env through a type assertion, a non-null assertion and a second global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0308-env",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0308-env"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "84b242fba13cc735",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0308-env",
+     "severity": "error",
+     "element": "envDot",
+     "file": "/src/casts.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "envDot contains access to 'process.env' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0308-env",
+     "severity": "error",
+     "element": "envAs",
+     "file": "/src/casts.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "envAs contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0308-env",
+     "severity": "error",
+     "element": "envAngle",
+     "file": "/src/casts.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "envAngle contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0308-env",
+     "severity": "error",
+     "element": "envSatisfies",
+     "file": "/src/casts.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "envSatisfies contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0308-env",
+     "severity": "error",
+     "element": "envProcessCast",
+     "file": "/src/casts.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "envProcessCast contains access to 'process.env' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0308-env",
+     "severity": "error",
+     "element": "envNonNull",
+     "file": "/src/casts.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "envNonNull contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0308-env",
+     "severity": "error",
+     "element": "envDoubledGlobal",
+     "file": "/src/casts.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "envDoubledGlobal contains access to 'process.env' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 7,
+   "identities": [
+    "function-body::/src/casts.ts::envDot::access to 'process.env'#1",
+    "function-body::/src/casts.ts::envAs::access to 'process.env'#1",
+    "function-body::/src/casts.ts::envAngle::access to 'process.env'#1",
+    "function-body::/src/casts.ts::envSatisfies::access to 'process.env'#1",
+    "function-body::/src/casts.ts::envProcessCast::access to 'process.env'#1",
+    "function-body::/src/casts.ts::envNonNull::access to 'process.env'#1",
+    "function-body::/src/casts.ts::envDoubledGlobal::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0308: the security rules read a global through a cast > functionNoProcessEnv reads process.env through a type assertion, a non-null assertion and a second global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0308: the security rules read a global through a cast > functionNoProcessEnv reads process.env through a type assertion, a non-null assertion and a second global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7846a13c1f39",
+   "tests": [
+    "bug 0308: the security rules read a global through a cast > functionNoEval reads eval through a type assertion, a non-null assertion and a second global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0308-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0308-eval"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "509ce1aca9ddac9f",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0308-eval",
+     "severity": "error",
+     "element": "evalDirect",
+     "file": "/src/casts.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "evalDirect contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0308-eval",
+     "severity": "error",
+     "element": "evalAsGlobal",
+     "file": "/src/casts.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "evalAsGlobal contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0308-eval",
+     "severity": "error",
+     "element": "evalAsCallee",
+     "file": "/src/casts.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "evalAsCallee contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0308-eval",
+     "severity": "error",
+     "element": "evalNonNull",
+     "file": "/src/casts.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "evalNonNull contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0308-eval",
+     "severity": "error",
+     "element": "evalDoubledGlobal",
+     "file": "/src/casts.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "evalDoubledGlobal contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0308-eval",
+     "severity": "error",
+     "element": "evalTripleGlobal",
+     "file": "/src/casts.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "evalTripleGlobal contains call to 'eval' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "function-body::/src/casts.ts::evalDirect::call to 'eval'#1",
+    "function-body::/src/casts.ts::evalAsGlobal::call to 'eval'#1",
+    "function-body::/src/casts.ts::evalAsCallee::call to 'eval'#1",
+    "function-body::/src/casts.ts::evalNonNull::call to 'eval'#1",
+    "function-body::/src/casts.ts::evalDoubledGlobal::call to 'eval'#1",
+    "function-body::/src/casts.ts::evalTripleGlobal::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0308: the security rules read a global through a cast > functionNoEval reads eval through a type assertion, a non-null assertion and a second global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0308: the security rules read a global through a cast > functionNoEval reads eval through a type assertion, a non-null assertion and a second global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "49d256fdfc22",
+   "tests": [
+    "bug 0308: the security rules read a global through a cast > functionNoFunctionConstructor reads Function through a type assertion, a non-null assertion and a second global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0308-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0308-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b343e597ec674181",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0308-function",
+     "severity": "error",
+     "element": "fnNew",
+     "file": "/src/casts.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "fnNew contains Function constructor at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0308-function",
+     "severity": "error",
+     "element": "fnAsGlobal",
+     "file": "/src/casts.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "fnAsGlobal contains Function constructor at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0308-function",
+     "severity": "error",
+     "element": "fnNonNullCall",
+     "file": "/src/casts.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "fnNonNullCall contains Function constructor at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0308-function",
+     "severity": "error",
+     "element": "fnDoubledGlobal",
+     "file": "/src/casts.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "fnDoubledGlobal contains Function constructor at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "function-body::/src/casts.ts::fnNew::Function constructor#1",
+    "function-body::/src/casts.ts::fnAsGlobal::Function constructor#1",
+    "function-body::/src/casts.ts::fnNonNullCall::Function constructor#1",
+    "function-body::/src/casts.ts::fnDoubledGlobal::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0308: the security rules read a global through a cast > functionNoFunctionConstructor reads Function through a type assertion, a non-null assertion and a second global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0308: the security rules read a global through a cast > functionNoFunctionConstructor reads Function through a type assertion, a non-null assertion and a second global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0cde9d9bd5fb",
+   "tests": [
+    "bug 0308: the security rules read a global through a cast > functionNoConsole and functionNoConsoleLog read console through a type assertion, a non-null assertion and a second global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0308-console",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0308-console"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e2869f2aacdd31c8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0308-console",
+     "severity": "error",
+     "element": "logDirect",
+     "file": "/src/casts.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "logDirect contains access matching /^console\\./ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0308-console",
+     "severity": "error",
+     "element": "logAsGlobal",
+     "file": "/src/casts.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "logAsGlobal contains access matching /^console\\./ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0308-console",
+     "severity": "error",
+     "element": "logNonNull",
+     "file": "/src/casts.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "logNonNull contains access matching /^console\\./ at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0308-console",
+     "severity": "error",
+     "element": "logDoubledGlobal",
+     "file": "/src/casts.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "logDoubledGlobal contains access matching /^console\\./ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "function-body::/src/casts.ts::logDirect::access matching /^console\\./#1",
+    "function-body::/src/casts.ts::logAsGlobal::access matching /^console\\./#1",
+    "function-body::/src/casts.ts::logNonNull::access matching /^console\\./#1",
+    "function-body::/src/casts.ts::logDoubledGlobal::access matching /^console\\./#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0308: the security rules read a global through a cast > functionNoConsole and functionNoConsoleLog read console through a type assertion, a non-null assertion and a second global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0308: the security rules read a global through a cast > functionNoConsole and functionNoConsoleLog read console through a type assertion, a non-null assertion and a second global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "79bcd6a15ed6",
+   "tests": [
+    "bug 0308: the security rules read a global through a cast > functionNoConsole and functionNoConsoleLog read console through a type assertion, a non-null assertion and a second global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0308-console-log",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsoleLog",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0308-console-log"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e2869f2aacdd31c8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0308-console-log",
+     "severity": "error",
+     "element": "logDirect",
+     "file": "/src/casts.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "logDirect contains call to 'console.log' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0308-console-log",
+     "severity": "error",
+     "element": "logAsGlobal",
+     "file": "/src/casts.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "logAsGlobal contains call to 'console.log' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0308-console-log",
+     "severity": "error",
+     "element": "logNonNull",
+     "file": "/src/casts.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "logNonNull contains call to 'console.log' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0308-console-log",
+     "severity": "error",
+     "element": "logDoubledGlobal",
+     "file": "/src/casts.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "logDoubledGlobal contains call to 'console.log' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "function-body::/src/casts.ts::logDirect::call to 'console.log'#1",
+    "function-body::/src/casts.ts::logAsGlobal::call to 'console.log'#1",
+    "function-body::/src/casts.ts::logNonNull::call to 'console.log'#1",
+    "function-body::/src/casts.ts::logDoubledGlobal::call to 'console.log'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0308: the security rules read a global through a cast > functionNoConsole and functionNoConsoleLog read console through a type assertion, a non-null assertion and a second global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0308: the security rules read a global through a cast > functionNoConsole and functionNoConsoleLog read console through a type assertion, a non-null assertion and a second global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d802a7cb6e91",
+   "tests": [
+    "bug 0308: the security rules read a global through a cast > CONTROL — a cast of a local or of this, a global name after the first segment, and a method of a cast object are not the global"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0308-control-env",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0308-control-env"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "47244d19b221870a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0308: the security rules read a global through a cast > CONTROL — a cast of a local or of this, a global name after the first segment, and a method of a cast object are not the global"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0308: the security rules read a global through a cast > CONTROL — a cast of a local or of this, a global name after the first segment, and a method of a cast object are not the global": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "976eb3b278f8",
+   "tests": [
+    "bug 0308: the security rules read a global through a cast > CONTROL — a cast of a local or of this, a global name after the first segment, and a method of a cast object are not the global"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0308-control-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0308-control-eval"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "47244d19b221870a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0308: the security rules read a global through a cast > CONTROL — a cast of a local or of this, a global name after the first segment, and a method of a cast object are not the global"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0308: the security rules read a global through a cast > CONTROL — a cast of a local or of this, a global name after the first segment, and a method of a cast object are not the global": 1
+     }
+    }
+   ]
+  }
+ ]
+}

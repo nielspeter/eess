@@ -1,0 +1,73 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "itOrTestTitleOf",
+ "modules": [
+  "it-title"
+ ],
+ "cases": [
+  {
+   "key": "457056b52951",
+   "function": "itOrTestTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itOrTestTitleOf() — the gherkin↔ts variant also accepts test() > reads the test alias and its modifier forms"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "test.concurrent('checkout.feature › Reject a code')"
+   ],
+   "output": "checkout.feature › Reject a code",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "932e17a019b3",
+   "function": "itOrTestTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itOrTestTitleOf() — the gherkin↔ts variant also accepts test() > captures a backticked scenario title whole"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it('discount.feature › Reject a `SAVE10` code')"
+   ],
+   "output": "discount.feature › Reject a `SAVE10` code",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e13a9aca0dec",
+   "function": "itOrTestTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itOrTestTitleOf() — the gherkin↔ts variant also accepts test() > reads the test alias and its modifier forms"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "test('checkout.feature › Apply a code')"
+   ],
+   "output": "checkout.feature › Apply a code",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

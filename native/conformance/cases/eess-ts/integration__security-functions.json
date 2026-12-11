@@ -1,0 +1,1236 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/security-functions.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "ed4e6e530487",
+   "tests": [
+    "security rules — function variants (integration) > functionNoEval() > catches eval() in functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/security-functions.ts\" should not contain call to 'eval'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "evaluateCode",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "evaluateCode contains call to 'eval' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts::evaluateCode::call to 'eval'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain call to 'eval'\n\n  evaluateCode contains call to 'eval' at line 7\n  tests/fixtures/rules/src/security-functions.ts:6 — evaluateCode\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain call to 'eval'\n\n  evaluateCode contains call to 'eval' at line 7\n  tests/fixtures/rules/src/security-functions.ts:6 — evaluateCode\n"
+     ],
+     "tests": [
+      "security rules — function variants (integration) > functionNoEval() > catches eval() in functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoEval() > catches eval() in functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1011a58c3103",
+   "tests": [
+    "security rules — function variants (integration) > functionNoEval() > passes for clean functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^cleanFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "security rules — function variants (integration) > functionNoEval() > passes for clean functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoEval() > passes for clean functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a3299d53c6da",
+   "tests": [
+    "security rules — function variants (integration) > functionNoFunctionConstructor() > catches new Function() in functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/security-functions.ts\" should not contain Function constructor",
+     "ruleId": null,
+     "severity": "error",
+     "element": "createDynamic",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "createDynamic contains Function constructor at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts::createDynamic::Function constructor#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain Function constructor\n\n  createDynamic contains Function constructor at line 11\n  tests/fixtures/rules/src/security-functions.ts:10 — createDynamic\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain Function constructor\n\n  createDynamic contains Function constructor at line 11\n  tests/fixtures/rules/src/security-functions.ts:10 — createDynamic\n"
+     ],
+     "tests": [
+      "security rules — function variants (integration) > functionNoFunctionConstructor() > catches new Function() in functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoFunctionConstructor() > catches new Function() in functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "63b9fee5c77b",
+   "tests": [
+    "security rules — function variants (integration) > functionNoProcessEnv() > catches process.env in functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/security-functions.ts\" should not contain access to 'process.env'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "readEnv",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "readEnv contains access to 'process.env' at line 15",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts::readEnv::access to 'process.env'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain access to 'process.env'\n\n  readEnv contains access to 'process.env' at line 15\n  tests/fixtures/rules/src/security-functions.ts:14 — readEnv\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain access to 'process.env'\n\n  readEnv contains access to 'process.env' at line 15\n  tests/fixtures/rules/src/security-functions.ts:14 — readEnv\n"
+     ],
+     "tests": [
+      "security rules — function variants (integration) > functionNoProcessEnv() > catches process.env in functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoProcessEnv() > catches process.env in functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1f81fa3b91a0",
+   "tests": [
+    "security rules — function variants (integration) > functionNoProcessEnv() > passes for clean functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^cleanFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "security rules — function variants (integration) > functionNoProcessEnv() > passes for clean functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoProcessEnv() > passes for clean functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e29d0bc13f8c",
+   "tests": [
+    "security rules — function variants (integration) > functionNoConsoleLog() > catches console.log in functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsoleLog",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/security-functions.ts\" should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "logMessage",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts",
+     "line": 18,
+     "kind": "violation",
+     "message": "logMessage contains call to 'console.log' at line 19",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts::logMessage::call to 'console.log'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain call to 'console.log'\n\n  logMessage contains call to 'console.log' at line 19\n  tests/fixtures/rules/src/security-functions.ts:18 — logMessage\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain call to 'console.log'\n\n  logMessage contains call to 'console.log' at line 19\n  tests/fixtures/rules/src/security-functions.ts:18 — logMessage\n"
+     ],
+     "tests": [
+      "security rules — function variants (integration) > functionNoConsoleLog() > catches console.log in functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoConsoleLog() > catches console.log in functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8894b8364e8f",
+   "tests": [
+    "security rules — function variants (integration) > functionNoConsole() > catches console.warn and console.debug too"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(warnUser|debugInfo)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/security-functions.ts\" and have name matching /^(warnUser|debugInfo)$/ should not contain access matching /^console\\./",
+     "ruleId": null,
+     "severity": "error",
+     "element": "warnUser",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts",
+     "line": 22,
+     "kind": "violation",
+     "message": "warnUser contains access matching /^console\\./ at line 23",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/security-functions.ts\" and have name matching /^(warnUser|debugInfo)$/ should not contain access matching /^console\\./",
+     "ruleId": null,
+     "severity": "error",
+     "element": "debugInfo",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts",
+     "line": 26,
+     "kind": "violation",
+     "message": "debugInfo contains access matching /^console\\./ at line 27",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts::warnUser::access matching /^console\\./#1",
+    "function-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts::debugInfo::access matching /^console\\./#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" and have name matching /^(warnUser|debugInfo)$/ should not contain access matching /^console\\./\n\n  warnUser contains access matching /^console\\./ at line 23\n  tests/fixtures/rules/src/security-functions.ts:22 — warnUser\n\nArchitecture Violation [2 of 2]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" and have name matching /^(warnUser|debugInfo)$/ should not contain access matching /^console\\./\n\n  debugInfo contains access matching /^console\\./ at line 27\n  tests/fixtures/rules/src/security-functions.ts:26 — debugInfo\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" and have name matching /^(warnUser|debugInfo)$/ should not contain access matching /^console\\./\n\n  warnUser contains access matching /^console\\./ at line 23\n  tests/fixtures/rules/src/security-functions.ts:22 — warnUser\n\nArchitecture Violation [2 of 2]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" and have name matching /^(warnUser|debugInfo)$/ should not contain access matching /^console\\./\n\n  debugInfo contains access matching /^console\\./ at line 27\n  tests/fixtures/rules/src/security-functions.ts:26 — debugInfo\n"
+     ],
+     "tests": [
+      "security rules — function variants (integration) > functionNoConsole() > catches console.warn and console.debug too"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoConsole() > catches console.warn and console.debug too": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "71faa860c93c",
+   "tests": [
+    "security rules — function variants (integration) > functionNoConsole() > passes for clean functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^cleanFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "security rules — function variants (integration) > functionNoConsole() > passes for clean functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoConsole() > passes for clean functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "af8c09ee0ff9",
+   "tests": [
+    "security rules — function variants (integration) > functionNoJsonParse() > catches JSON.parse in functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoJsonParse",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/security-functions.ts\" should not contain call to 'JSON.parse'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parsePayload",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts",
+     "line": 30,
+     "kind": "violation",
+     "message": "parsePayload contains call to 'JSON.parse' at line 31",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts::parsePayload::call to 'JSON.parse'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain call to 'JSON.parse'\n\n  parsePayload contains call to 'JSON.parse' at line 31\n  tests/fixtures/rules/src/security-functions.ts:30 — parsePayload\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-functions.ts\" should not contain call to 'JSON.parse'\n\n  parsePayload contains call to 'JSON.parse' at line 31\n  tests/fixtures/rules/src/security-functions.ts:30 — parsePayload\n"
+     ],
+     "tests": [
+      "security rules — function variants (integration) > functionNoJsonParse() > catches JSON.parse in functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoJsonParse() > catches JSON.parse in functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8c0568375735",
+   "tests": [
+    "security rules — function variants (integration) > functionNoJsonParse() > passes for clean functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-functions.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^cleanFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoJsonParse",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "security rules — function variants (integration) > functionNoJsonParse() > passes for clean functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — function variants (integration) > functionNoJsonParse() > passes for clean functions": 1
+     }
+    }
+   ]
+  }
+ ]
+}

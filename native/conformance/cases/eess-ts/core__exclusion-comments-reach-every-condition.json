@@ -1,0 +1,1572 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/exclusion-comments-reach-every-condition.test.ts",
+ "projects": {
+  "5393c2f5092835da": {
+   "tsconfigPath": "/tmp/ts-archunit-0041-86WHIB/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./src/consumer-excluded.ts",
+     "./src/consumer-plain.ts",
+     "./src/default-export-excluded.ts",
+     "./src/default-export-plain.ts",
+     "./src/forbidden.ts",
+     "./src/logger-excluded.ts",
+     "./src/logger-plain.ts",
+     "./src/module-body-excluded.ts",
+     "./src/module-body-plain.ts",
+     "./src/undocumented.ts"
+    ]
+   },
+   "files": {
+    "/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts": "// eess-exclude probe/no-forbidden: deliberate, guarded by 0041\nimport { secret } from './forbidden.js'\nexport const used = secret\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts": "import { secret } from './forbidden.js'\nexport const used = secret\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/default-export-excluded.ts": "// eess-exclude-start probe/no-default: deliberate, guarded by 0041\nexport default function thing(): number {\n  return 1\n}\n// eess-exclude-end probe/no-default\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/default-export-plain.ts": "export default function other(): number {\n  return 2\n}\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts": "export const secret = 1\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts": "// eess-exclude probe/no-console: deliberate, guarded by 0041\nexport class LoggerExcluded {\n  run(): void {\n    console.log('x')\n  }\n}\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts": "export class LoggerPlain {\n  run(): void {\n    console.log('x')\n  }\n}\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/module-body-excluded.ts": "// eess-exclude probe/no-eval-module: deliberate, guarded by 0041\nexport const run = (): unknown => eval(\"1\")\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/module-body-plain.ts": "export const go = (): unknown => eval(\"2\")\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts": "// eess-exclude probe/no-forbidden\nimport { secret } from './forbidden.js'\nexport const used = secret\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/ts-archunit-0041-86WHIB/tsconfig.json",
+    "options": {
+     "strict": true,
+     "configFilePath": "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "7f340712c6e40ad1": {
+   "tsconfigPath": "/tmp/ts-archunit-0041-86WHIB/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./src/consumer-excluded.ts",
+     "./src/consumer-plain.ts",
+     "./src/default-export-excluded.ts",
+     "./src/default-export-plain.ts",
+     "./src/forbidden.ts",
+     "./src/logger-excluded.ts",
+     "./src/logger-plain.ts",
+     "./src/module-body-excluded.ts",
+     "./src/module-body-plain.ts",
+     "./src/undocumented.ts"
+    ]
+   },
+   "files": {
+    "/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts": "// eess-exclude probe/no-forbidden: deliberate, guarded by 0041\nimport { secret } from './forbidden.js'\nexport const used = secret\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts": "import { secret } from './forbidden.js'\nexport const used = secret\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/default-export-excluded.ts": "// eess-exclude-start probe/no-default: deliberate, guarded by 0041\nexport default function thing(): number {\n  return 1\n}\n// eess-exclude-end probe/no-default\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/default-export-plain.ts": "export default function other(): number {\n  return 2\n}\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts": "export const secret = 1\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/logger-excluded.ts": "// eess-exclude probe/no-console: deliberate, guarded by 0041\nexport class LoggerExcluded {\n  run(): void {\n    console.log('x')\n  }\n}\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts": "export class LoggerPlain {\n  run(): void {\n    console.log('x')\n  }\n}\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/module-body-excluded.ts": "// eess-exclude probe/no-eval-module: deliberate, guarded by 0041\nexport const run = (): unknown => eval(\"1\")\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/module-body-plain.ts": "export const go = (): unknown => eval(\"2\")\n",
+    "/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts": "// eess-exclude probe/no-forbidden: deliberate, guarded by 0039\nimport { secret } from './forbidden.js'\nexport const used = secret\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/ts-archunit-0041-86WHIB/tsconfig.json",
+    "options": {
+     "strict": true,
+     "configFilePath": "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "f3e0a4f6a976",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > VACUITY: both rules fire on the un-excluded file, or every row below is meaningless",
+    "an exclusion comment reaches every condition family (bug 0041) > WIRING CONTROL: a run that suppresses nothing discloses nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "probe/no-forbidden",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/consumer-plain.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/forbidden*"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-forbidden"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/consumer-plain.ts\" should not import from \"**/forbidden*\"",
+     "ruleId": "probe/no-forbidden",
+     "severity": "error",
+     "element": "consumer-plain.ts",
+     "file": "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-plain.ts imports \"/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts\" which matches forbidden [**/forbidden*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts::import::/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > VACUITY: both rules fire on the un-excluded file, or every row below is meaningless",
+      "an exclusion comment reaches every condition family (bug 0041) > WIRING CONTROL: a run that suppresses nothing discloses nothing"
+     ],
+     "executions": 2,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > VACUITY: both rules fire on the un-excluded file, or every row below is meaningless": 1,
+      "an exclusion comment reaches every condition family (bug 0041) > WIRING CONTROL: a run that suppresses nothing discloses nothing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a30d727b64ac",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > VACUITY: both rules fire on the un-excluded file, or every row below is meaningless"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/no-console",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^LoggerPlain$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "^console\\.log$",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-console"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^LoggerPlain$/ should not contain call matching /^console\\.log$/",
+     "ruleId": "probe/no-console",
+     "severity": "error",
+     "element": "LoggerPlain",
+     "file": "/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "LoggerPlain contains call matching /^console\\.log$/ at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class LoggerPlain {\n    2 |   run(): void {\n    3 |     console.log('x')\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts::LoggerPlain.run::call matching /^console\\.log$/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > VACUITY: both rules fire on the un-excluded file, or every row below is meaningless"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > VACUITY: both rules fire on the un-excluded file, or every row below is meaningless": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ac54d67be3c9",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > a non-stamping condition honours the comment — this is the bug",
+    "an exclusion comment reaches every condition family (bug 0041) > WIRING: the suppression is disclosed, not silently dropped",
+    "an exclusion comment reaches every condition family (bug 0041) > CONTROL: a documented exclusion produces no configuration finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "probe/no-forbidden",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/consumer-excluded.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/forbidden*"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-forbidden"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > a non-stamping condition honours the comment — this is the bug",
+      "an exclusion comment reaches every condition family (bug 0041) > WIRING: the suppression is disclosed, not silently dropped",
+      "an exclusion comment reaches every condition family (bug 0041) > CONTROL: a documented exclusion produces no configuration finding"
+     ],
+     "executions": 3,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > a non-stamping condition honours the comment — this is the bug": 1,
+      "an exclusion comment reaches every condition family (bug 0041) > WIRING: the suppression is disclosed, not silently dropped": 1,
+      "an exclusion comment reaches every condition family (bug 0041) > CONTROL: a documented exclusion produces no configuration finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3c7c8acd7941",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > a stamping condition still honours it — the control that must not regress"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/no-console",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^LoggerExcluded$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "^console\\.log$",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-console"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > a stamping condition still honours it — the control that must not regress"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > a stamping condition still honours it — the control that must not regress": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0dd459367cb2",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > THE ASYMMETRY: both families agree, by identity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/no-forbidden",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/consumer-*.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/forbidden*"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-forbidden"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/consumer-*.ts\" should not import from \"**/forbidden*\"",
+     "ruleId": "probe/no-forbidden",
+     "severity": "error",
+     "element": "consumer-plain.ts",
+     "file": "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-plain.ts imports \"/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts\" which matches forbidden [**/forbidden*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/tmp/ts-archunit-0041-86WHIB/src/consumer-plain.ts::import::/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > THE ASYMMETRY: both families agree, by identity"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > THE ASYMMETRY: both families agree, by identity": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8446c13c1af1",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > THE ASYMMETRY: both families agree, by identity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/no-console",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Logger",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "^console\\.log$",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-console"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^Logger/ should not contain call matching /^console\\.log$/",
+     "ruleId": "probe/no-console",
+     "severity": "error",
+     "element": "LoggerPlain",
+     "file": "/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "LoggerPlain contains call matching /^console\\.log$/ at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class LoggerPlain {\n    2 |   run(): void {\n    3 |     console.log('x')\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "class-body::/tmp/ts-archunit-0041-86WHIB/src/logger-plain.ts::LoggerPlain.run::call matching /^console\\.log$/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > THE ASYMMETRY: both families agree, by identity"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > THE ASYMMETRY: both families agree, by identity": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d4a32b013fb7",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > the exports family honours it — block form, because it must"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/no-default",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/default-export-*.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notHaveDefaultExport",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-default"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/default-export-*.ts\" should not have a default export",
+     "ruleId": "probe/no-default",
+     "severity": "error",
+     "element": "default-export-plain.ts",
+     "file": "/tmp/ts-archunit-0041-86WHIB/src/default-export-plain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "default-export-plain.ts has a default export",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > the exports family honours it — block form, because it must"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > the exports family honours it — block form, because it must": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9e52fd13cff3",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > the module-body family honours it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/no-eval-module",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-body-*.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "^eval$",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-eval-module"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-body-*.ts\" should not contain call matching /^eval$/",
+     "ruleId": "probe/no-eval-module",
+     "severity": "error",
+     "element": "go",
+     "file": "/tmp/ts-archunit-0041-86WHIB/src/module-body-plain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "go contains call matching /^eval$/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "module-body::/tmp/ts-archunit-0041-86WHIB/src/module-body-plain.ts::go::call matching /^eval$/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > the module-body family honours it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > the module-body family honours it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e74ec6249e78",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > an undocumented exclusion fails the build"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/no-forbidden",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/undocumented.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/forbidden*"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-forbidden"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "probe/no-forbidden",
+     "ruleId": "probe/no-forbidden",
+     "severity": "error",
+     "element": "probe/no-forbidden@/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts:1",
+     "file": "/tmp/ts-archunit-0041-86WHIB/src/undocumented.ts",
+     "line": 1,
+     "kind": "configuration",
+     "message": "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.",
+     "because": null,
+     "suggestion": "Add a reason: // eess-exclude probe/no-forbidden: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > an undocumented exclusion fails the build"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > an undocumented exclusion fails the build": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "08f075b4558a",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > the remedy remediates: adding a reason clears the finding and keeps the exemption"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/no-forbidden",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/undocumented.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/forbidden*"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/no-forbidden"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7f340712c6e40ad1",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > the remedy remediates: adding a reason clears the finding and keeps the exemption"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > the remedy remediates: adding a reason clears the finding and keeps the exemption": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f04f3bb586bc",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > a comment naming a DIFFERENT rule id does not suppress"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "probe/some-other-rule",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/consumer-excluded.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/forbidden*"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "probe/some-other-rule"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/consumer-excluded.ts\" should not import from \"**/forbidden*\"",
+     "ruleId": "probe/some-other-rule",
+     "severity": "error",
+     "element": "consumer-excluded.ts",
+     "file": "/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-excluded.ts imports \"/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts\" which matches forbidden [**/forbidden*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts::import::/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > a comment naming a DIFFERENT rule id does not suppress"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > a comment naming a DIFFERENT rule id does not suppress": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ba47f9ca1510",
+   "tests": [
+    "an exclusion comment reaches every condition family (bug 0041) > a rule with no id ignores the comment, as before"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-0041-86WHIB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/consumer-excluded.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/forbidden*"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5393c2f5092835da",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/consumer-excluded.ts\" should not import from \"**/forbidden*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-excluded.ts",
+     "file": "/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-excluded.ts imports \"/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts\" which matches forbidden [**/forbidden*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts::import::/tmp/ts-archunit-0041-86WHIB/src/forbidden.ts::secret"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] This rule (\"that reside in file matching \\\"**/consumer-excluded.ts\\\" should not import from \\\"**/forbidden*\\\"\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] This rule (\"that reside in file matching \\\"**/consumer-excluded.ts\\\" should not import from \\\"**/forbidden*\\\"\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/ts-archunit-0041-86WHIB/src/consumer-excluded.ts has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+     ],
+     "tests": [
+      "an exclusion comment reaches every condition family (bug 0041) > a rule with no id ignores the comment, as before"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an exclusion comment reaches every condition family (bug 0041) > a rule with no id ignores the comment, as before": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "an exclusion comment reaches every condition family (bug 0041) > WIRING CONTROL: a run that suppresses nothing discloses nothing": [
+   "fn core:comment-suppression.js#commentSuppressionNotice",
+   "fn core:comment-suppression.js#commentSuppressions",
+   "fn core:comment-suppression.js#resetCommentSuppression"
+  ],
+  "an exclusion comment reaches every condition family (bug 0041) > WIRING: the suppression is disclosed, not silently dropped": [
+   "fn core:comment-suppression.js#commentSuppressionNotice",
+   "fn core:comment-suppression.js#commentSuppressions",
+   "fn core:comment-suppression.js#resetCommentSuppression"
+  ]
+ }
+}

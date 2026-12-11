@@ -1,0 +1,5697 @@
+{
+ "schema": "eess-kernel-sequences/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "files": {
+  "packages/core/tests/an-exclusion-matching-many-subjects-is-silent.test.ts": [
+   {
+    "test": "bug 0298: the kernel applyFilters > KNOWN GAP — the kernel applyFilters removes two subjects with one pattern and writes nothing",
+    "key": "6f09774dc5f9"
+   }
+  ],
+  "packages/core/tests/comment-suppression.test.ts": [
+   {
+    "test": "commentSuppression > returns undefined when nothing was suppressed",
+    "key": "901c63f7db64"
+   },
+   {
+    "test": "commentSuppression > returns undefined when nothing was suppressed",
+    "key": "e20d1963236a"
+   },
+   {
+    "test": "commentSuppression > returns undefined when nothing was suppressed",
+    "key": "23a55a08c522"
+   },
+   {
+    "test": "commentSuppression > records and reports a single suppression",
+    "key": "901c63f7db64"
+   },
+   {
+    "test": "commentSuppression > records and reports a single suppression",
+    "key": "f9c156ecd1fe"
+   },
+   {
+    "test": "commentSuppression > records and reports a single suppression",
+    "key": "7768bb067cdc"
+   },
+   {
+    "test": "commentSuppression > records and reports a single suppression",
+    "key": "0177e849a23b"
+   },
+   {
+    "test": "commentSuppression > deduplicates identical (ruleId, file) pairs into one line with a count",
+    "key": "901c63f7db64"
+   },
+   {
+    "test": "commentSuppression > deduplicates identical (ruleId, file) pairs into one line with a count",
+    "key": "ae9e24dff3c7"
+   },
+   {
+    "test": "commentSuppression > deduplicates identical (ruleId, file) pairs into one line with a count",
+    "key": "ae9e24dff3c7"
+   },
+   {
+    "test": "commentSuppression > deduplicates identical (ruleId, file) pairs into one line with a count",
+    "key": "ae9e24dff3c7"
+   },
+   {
+    "test": "commentSuppression > deduplicates identical (ruleId, file) pairs into one line with a count",
+    "key": "009142c02721"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "901c63f7db64"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "cd35fcdea5f7"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "d17ac9b70d00"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "23ec85fa51b1"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "855d7d533ac4"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "351b1ca11828"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "20b66eb8e5f9"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "c0ffdcbf2225"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "8476d8f281ff"
+   },
+   {
+    "test": "commentSuppression > caps the listed identities and discloses the cap rather than truncating silently",
+    "key": "a1abb19d90d0"
+   },
+   {
+    "test": "commentSuppression > reset() clears state for the next run",
+    "key": "901c63f7db64"
+   },
+   {
+    "test": "commentSuppression > reset() clears state for the next run",
+    "key": "ba54d06bc1fc"
+   },
+   {
+    "test": "commentSuppression > reset() clears state for the next run",
+    "key": "1173de26d8cf"
+   },
+   {
+    "test": "commentSuppression > reset() clears state for the next run",
+    "key": "901c63f7db64"
+   },
+   {
+    "test": "commentSuppression > reset() clears state for the next run",
+    "key": "e20d1963236a"
+   },
+   {
+    "test": "commentSuppression > a file-less suppression prints \"(no file)\" rather than a blank identity",
+    "key": "901c63f7db64"
+   },
+   {
+    "test": "commentSuppression > a file-less suppression prints \"(no file)\" rather than a blank identity",
+    "key": "b4b5c97974d2"
+   },
+   {
+    "test": "commentSuppression > a file-less suppression prints \"(no file)\" rather than a blank identity",
+    "key": "d70b0d5ac0db"
+   }
+  ],
+  "packages/core/tests/configuration-findings-not-lost.test.ts": [
+   {
+    "test": "finishPreset's report: 'warn' (bug 0577) > an ordinary violation is printed and returned, not thrown",
+    "key": "719b9a97171b"
+   },
+   {
+    "test": "finishPreset's report: 'warn' (bug 0577) > an ordinary violation is printed and returned, not thrown",
+    "key": "9fed6c6186bc"
+   },
+   {
+    "test": "finishPreset's report: 'warn' (bug 0577) > a configuration finding is thrown, alone, as a builder's .warn() throws it",
+    "key": "2c8e6ffc99df"
+   },
+   {
+    "test": "finishPreset's report: 'warn' (bug 0577) > a configuration finding is thrown, alone, as a builder's .warn() throws it",
+    "key": "c268435606c7"
+   },
+   {
+    "test": "finishPreset's report: 'warn' (bug 0577) > a configuration finding is thrown, alone, as a builder's .warn() throws it",
+    "key": "67e864594e27"
+   },
+   {
+    "test": "finishPreset's report: 'warn' (bug 0577) > a configuration finding is thrown, alone, as a builder's .warn() throws it",
+    "key": "67e864594e27"
+   },
+   {
+    "test": "collectViolations (bug 0586) > a configuration error is rethrown, not swallowed",
+    "key": "6bb4e5a8380f"
+   },
+   {
+    "test": "collectViolations (bug 0586) > a configuration error is rethrown, not swallowed",
+    "key": "c38d79a84248"
+   },
+   {
+    "test": "collectViolations (bug 0586) > a configuration error is rethrown, not swallowed",
+    "key": "e1c4e6aaeb96"
+   },
+   {
+    "test": "collectViolations (bug 0586) > any other error is rethrown",
+    "key": "2bbeec00ea98"
+   },
+   {
+    "test": "collectViolations (bug 0586) > a second kernel copy's ArchRuleError is harvested, by its structure",
+    "key": "9e7a8e77b4cc"
+   },
+   {
+    "test": "collectViolations (bug 0586) > CONTROL: a builder that passes contributes nothing, and one that violates its violations",
+    "key": "865be450427d"
+   },
+   {
+    "test": "collectViolations (bug 0586) > CONTROL: a builder that passes contributes nothing, and one that violates its violations",
+    "key": "f853e796cf92"
+   },
+   {
+    "test": "generateBaseline (bug 0595) > writes what can be accepted, then throws naming each configuration finding",
+    "key": "5efe0914b79d"
+   },
+   {
+    "test": "generateBaseline (bug 0595) > writes what can be accepted, then throws naming each configuration finding",
+    "key": "71d5fa366fee"
+   },
+   {
+    "test": "generateBaseline (bug 0595) > writes what can be accepted, then throws naming each configuration finding",
+    "key": "71d5fa366fee"
+   },
+   {
+    "test": "generateBaseline (bug 0595) > CONTROL: with no configuration finding, it writes and returns",
+    "key": "749de2923c02"
+   },
+   {
+    "test": "the composed path: a rule that examined nothing, collected and baselined (bugs 0586, 0595) > collectViolations keeps the rule's configuration finding, and generateBaseline refuses it by name",
+    "key": "3e69a6c1a61c"
+   },
+   {
+    "test": "the composed path: a rule that examined nothing, collected and baselined (bugs 0586, 0595) > collectViolations keeps the rule's configuration finding, and generateBaseline refuses it by name",
+    "key": "aa19a0cd70c3"
+   },
+   {
+    "test": "the composed path: a rule that examined nothing, collected and baselined (bugs 0586, 0595) > collectViolations keeps the rule's configuration finding, and generateBaseline refuses it by name",
+    "key": "3639cc2f8368"
+   }
+  ],
+  "packages/core/tests/diff-disclosure.test.ts": [
+   {
+    "test": "suppressionNotice > returns undefined when nothing was suppressed",
+    "key": "8debd7233790"
+   },
+   {
+    "test": "suppressionNotice > returns undefined when nothing was suppressed",
+    "key": "3c527f9a8899"
+   },
+   {
+    "test": "suppressionNotice > returns undefined when nothing was suppressed",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "suppressionNotice > names the count, singular vs plural",
+    "key": "976394f25620"
+   },
+   {
+    "test": "suppressionNotice > names the count, singular vs plural",
+    "key": "97fc32665399"
+   },
+   {
+    "test": "suppressionNotice > names the count, singular vs plural",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "suppressionNotice > names the changed-file scope when given",
+    "key": "9e9a8ab86174"
+   },
+   {
+    "test": "suppressionNotice > names the changed-file scope when given",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "suppressionNotice > drops the file-count clause when changedFiles is a negative sentinel",
+    "key": "85911174b289"
+   },
+   {
+    "test": "suppressionNotice > drops the file-count clause when changedFiles is a negative sentinel",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "suppressionNotice > names the base branch when given",
+    "key": "911cb0022c3f"
+   },
+   {
+    "test": "suppressionNotice > names the base branch when given",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "suppressionNotice > is not gated by process-level state — repeatable across calls",
+    "key": "976394f25620"
+   },
+   {
+    "test": "suppressionNotice > is not gated by process-level state — repeatable across calls",
+    "key": "976394f25620"
+   },
+   {
+    "test": "suppressionNotice > is not gated by process-level state — repeatable across calls",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "activeNotice > returns undefined when nothing was suppressed",
+    "key": "59e6a7cb9719"
+   },
+   {
+    "test": "activeNotice > returns undefined when nothing was suppressed",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "activeNotice > fires once per process, then goes quiet even if more is suppressed",
+    "key": "272347ae782a"
+   },
+   {
+    "test": "activeNotice > fires once per process, then goes quiet even if more is suppressed",
+    "key": "2fc7d8cb40d6"
+   },
+   {
+    "test": "activeNotice > fires once per process, then goes quiet even if more is suppressed",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "activeNotice > resets for tests",
+    "key": "272347ae782a"
+   },
+   {
+    "test": "activeNotice > resets for tests",
+    "key": "f5183ae1ced9"
+   },
+   {
+    "test": "activeNotice > resets for tests",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "activeNotice > resets for tests",
+    "key": "272347ae782a"
+   },
+   {
+    "test": "activeNotice > resets for tests",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "activeNotice > names the scope and base branch when given",
+    "key": "351c8714b83a"
+   },
+   {
+    "test": "activeNotice > names the scope and base branch when given",
+    "key": "8a30ec3822e7"
+   }
+  ],
+  "packages/core/tests/emitter-refuses-without-evidence.test.ts": [
+   {
+    "test": "a pass with no evidence at all > a bare array reaching reportViolations throws, carrying the no-receipt finding",
+    "key": "fbada9de76db"
+   },
+   {
+    "test": "a pass with no evidence at all > a bare array reaching finishPreset is the no-receipt finding",
+    "key": "6ce6d85086fb"
+   },
+   {
+    "test": "a pass with no evidence at all > fires even when the run was healthy — the defect is the shape, not the verdict",
+    "key": "a3740f2ee538"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > zero examined, zero violations, no declaration is the vacuous-pass finding",
+    "key": "4d5d3db264c6"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > zero examined, zero violations, no declaration is the vacuous-pass finding",
+    "key": "e0bbc77b4d07"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > CONTROL — zero examined WITH a declaration stays green",
+    "key": "3dfa5df221fd"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > CONTROL — zero examined WITH a declaration stays green",
+    "key": "8aa73a52a6d6"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > CONTROL — a healthy run that examined units and found nothing stays green",
+    "key": "0ef94efc57a0"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > CONTROL — a healthy run that examined units and found nothing stays green",
+    "key": "4ae900e64c74"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > does NOT stack on a receipt that already carries a finding",
+    "key": "90173d2df017"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > does NOT stack on a receipt that already carries a finding",
+    "key": "f9b5fe1fbea8"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > carries THAT finding through, asserted by identity not by length",
+    "key": "90173d2df017"
+   },
+   {
+    "test": "a pass whose evidence proves nothing > carries THAT finding through, asserted by identity not by length",
+    "key": "f9b5fe1fbea8"
+   },
+   {
+    "test": "a declaration that has expired (ADR-014 §3) > declared empty, then examined something, is the expired-declaration finding",
+    "key": "231fe5b27523"
+   },
+   {
+    "test": "a declaration that has expired (ADR-014 §3) > declared empty, then examined something, is the expired-declaration finding",
+    "key": "a58ef8a8b4da"
+   },
+   {
+    "test": "a declaration that has expired (ADR-014 §3) > names the number, because the number IS the finding",
+    "key": "95047b9126a6"
+   },
+   {
+    "test": "a declaration that has expired (ADR-014 §3) > names the number, because the number IS the finding",
+    "key": "bb3beb6cc3a0"
+   },
+   {
+    "test": "a declaration that has expired (ADR-014 §3) > fires even beside real violations — the declaration is wrong independently",
+    "key": "248f883ded39"
+   },
+   {
+    "test": "a declaration that has expired (ADR-014 §3) > fires even beside real violations — the declaration is wrong independently",
+    "key": "9a98736a04dc"
+   },
+   {
+    "test": "a declaration that has expired (ADR-014 §3) > CONTROL — declared empty AND examined zero stays green",
+    "key": "3dfa5df221fd"
+   },
+   {
+    "test": "a declaration that has expired (ADR-014 §3) > CONTROL — declared empty AND examined zero stays green",
+    "key": "8aa73a52a6d6"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > marked never-run, yet examined something, is the contradiction finding",
+    "key": "64107d9a920c"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > marked never-run, yet examined something, is the contradiction finding",
+    "key": "55a2e9e0b46d"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > marked never-run, yet carrying a violation, is the contradiction finding",
+    "key": "a41b1fd4f806"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > marked never-run, yet carrying a violation, is the contradiction finding",
+    "key": "77de68f7ab9e"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > names both numbers, because which half contradicted the flag is the fix",
+    "key": "08af700b8258"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > names both numbers, because which half contradicted the flag is the fix",
+    "key": "a58e47ba2ca8"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — a genuine notRun (zero examined, nothing found) stays green",
+    "key": "3ff39e77ff50"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — a genuine notRun (zero examined, nothing found) stays green",
+    "key": "76cb66481c78"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > a contradictory MEMBER is caught by the merge, which the gate cannot see",
+    "key": "335f5231b427"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > a contradictory MEMBER is caught by the merge, which the gate cannot see",
+    "key": "8e8e3e9dc8c4"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > a contradictory MEMBER is caught by the merge, which the gate cannot see",
+    "key": "88c3361aa205"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > a contradictory MEMBER is caught by the merge, which the gate cannot see",
+    "key": "319c027b909c"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — an honest notRun member beside a healthy one stays green",
+    "key": "3ff39e77ff50"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — an honest notRun member beside a healthy one stays green",
+    "key": "8e8e3e9dc8c4"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — an honest notRun member beside a healthy one stays green",
+    "key": "504d4568a46a"
+   },
+   {
+    "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — an honest notRun member beside a healthy one stays green",
+    "key": "c6754576f8f5"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > rides the throw under the default throw mode",
+    "key": "4d5d3db264c6"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > rides the throw under the default throw mode",
+    "key": "2774b3ddf312"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn — a printed unsuppressable finding above a zero exit is the lie",
+    "key": "4d5d3db264c6"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn — a printed unsuppressable finding above a zero exit is the lie",
+    "key": "792af49e3c99"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn — a printed unsuppressable finding above a zero exit is the lie",
+    "key": "6beac62b6309"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > THROWS under a bare reportViolations, which hands nothing back to act on",
+    "key": "4d5d3db264c6"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > THROWS under a bare reportViolations, which hands nothing back to act on",
+    "key": "9478c1a871e5"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > THROWS under a bare reportViolations, which hands nothing back to act on",
+    "key": "23bc45e659fc"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn for a contradicted notRun too — every emitter finding escalates",
+    "key": "eee4fca6b084"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn for a contradicted notRun too — every emitter finding escalates",
+    "key": "6557cacd086b"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn for a contradicted notRun too — every emitter finding escalates",
+    "key": "2cc6fddd156a"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > is returned, not thrown, under report: return — the caller owns it",
+    "key": "4d5d3db264c6"
+   },
+   {
+    "test": "the finding leaves by every door (ADR-014 §5) > is returned, not thrown, under report: return — the caller owns it",
+    "key": "e0bbc77b4d07"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > declared only if EVERY zero-contributing member declared",
+    "key": "3dfa5df221fd"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > declared only if EVERY zero-contributing member declared",
+    "key": "4d5d3db264c6"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > declared only if EVERY zero-contributing member declared",
+    "key": "b9da9c7ad317"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > declared only if EVERY zero-contributing member declared",
+    "key": "7016f1670f5b"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > an honest notRun member beside members that all declared empty is a declared pass",
+    "key": "3ff39e77ff50"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > an honest notRun member beside members that all declared empty is a declared pass",
+    "key": "3dfa5df221fd"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > an honest notRun member beside members that all declared empty is a declared pass",
+    "key": "e6624e522e3f"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > an honest notRun member beside members that all declared empty is a declared pass",
+    "key": "8aa73a52a6d6"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > every member notRun is still not a declared pass — nothing ran",
+    "key": "3ff39e77ff50"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > every member notRun is still not a declared pass — nothing ran",
+    "key": "3ff39e77ff50"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > every member notRun is still not a declared pass — nothing ran",
+    "key": "796f6966f8fd"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > every member notRun is still not a declared pass — nothing ran",
+    "key": "e0bbc77b4d07"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > a bare member is the no-receipt finding, not a silent zero",
+    "key": "835eb6164cb7"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > a bare member is the no-receipt finding, not a silent zero",
+    "key": "1c22491c568b"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > a bare member is the no-receipt finding, not a silent zero",
+    "key": "00425bd6c5bf"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > zero members is zero examined, not an absent denominator",
+    "key": "d880e02acc1a"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > zero members is zero examined, not an absent denominator",
+    "key": "e0bbc77b4d07"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > sourceEmpty on any member outranks a declaration on another",
+    "key": "86402f5e8179"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > sourceEmpty on any member outranks a declaration on another",
+    "key": "3dfa5df221fd"
+   },
+   {
+    "test": "the merge is fail-closed (ADR-014 §7, D7) > sourceEmpty on any member outranks a declaration on another",
+    "key": "93cba1d0581b"
+   }
+  ],
+  "packages/core/tests/exclusion-reason-and-nesting.test.ts": [
+   {
+    "test": "a waiver must state its reason > applies the waiver, so execute-rule can replace the finding it hid",
+    "key": "0d0e18e4d44d"
+   },
+   {
+    "test": "a waiver must state its reason > marks it undocumented, which is what makes the promotion possible",
+    "key": "0d0e18e4d44d"
+   },
+   {
+    "test": "a waiver must state its reason > reports the reasonless directive rather than passing over it",
+    "key": "0d0e18e4d44d"
+   },
+   {
+    "test": "a waiver must state its reason > still suppresses when a reason is given",
+    "key": "9bc1f8983189"
+   },
+   {
+    "test": "nested block directives > an inner block does not close the outer one",
+    "key": "0db4b82f7adf"
+   },
+   {
+    "test": "nested block directives > an inner block with a different rule id is not dropped",
+    "key": "f1048da70e29"
+   },
+   {
+    "test": "a reason-free -start still occupies a frame (regression, review of ADR-011 branch) > the outer block ends at its own -end, not the inner one",
+    "key": "eff45419208f"
+   },
+   {
+    "test": "a reason-free -start still occupies a frame (regression, review of ADR-011 branch) > the reason-free block applies and is reported as undocumented",
+    "key": "eff45419208f"
+   },
+   {
+    "test": "a reason-free -start still occupies a frame (regression, review of ADR-011 branch) > a balanced file reports no unmatched -end",
+    "key": "eff45419208f"
+   },
+   {
+    "test": "a malformed -start occupies a frame and says so (review of ADR-011 branch) > the outer block still ends at its own -end",
+    "key": "9c3c7440b57f"
+   },
+   {
+    "test": "a malformed -start occupies a frame and says so (review of ADR-011 branch) > a balanced file reports no unmatched -end",
+    "key": "9c3c7440b57f"
+   },
+   {
+    "test": "a malformed -start occupies a frame and says so (review of ADR-011 branch) > the malformed directive is reported, not swallowed",
+    "key": "9c3c7440b57f"
+   },
+   {
+    "test": "a malformed -start occupies a frame and says so (review of ADR-011 branch) > it suppresses nothing",
+    "key": "9c3c7440b57f"
+   },
+   {
+    "test": "a reason-free waiver becomes an unsuppressable finding (kernel) > applies the exemption and puts a configuration finding in its place",
+    "key": "8f6fd5d4f84b"
+   },
+   {
+    "test": "a reason-free waiver becomes an unsuppressable finding (kernel) > the remedy remediates: a reason clears the finding and keeps the exemption",
+    "key": "407075918a82"
+   },
+   {
+    "test": "a reason-free waiver becomes an unsuppressable finding (kernel) > CONTROL — an unwaived violation survives, so the two cases above are not vacuous",
+    "key": "8f84762555e4"
+   }
+  ],
+  "packages/core/tests/execute-rule.test.ts": [
+   {
+    "test": "applyFilters — rule metadata stamp > stamps ruleId, because, suggestion and docs when the violation carries none",
+    "key": "30701822a332"
+   },
+   {
+    "test": "applyFilters — rule metadata stamp > never overwrites a value the condition computed for this violation",
+    "key": "6a4d2e1d84f2"
+   },
+   {
+    "test": "applyFilters — rule metadata stamp > fills only the gaps when a violation carries some of the four",
+    "key": "ba8d214ce225"
+   },
+   {
+    "test": "applyFilters — rule metadata stamp > stamps every violation, not just the first",
+    "key": "534174afb90d"
+   },
+   {
+    "test": "applyFilters — rule metadata stamp > stamps because with no .rule() metadata at all",
+    "key": "af9989f18129"
+   },
+   {
+    "test": "applyFilters — rule metadata stamp > leaves a violation untouched when the rule declares nothing",
+    "key": "fcfed3b35eb0"
+   },
+   {
+    "test": "executeWarn — bypassFilters escalation > does not throw for an ordinary (non-bypassFilters) violation",
+    "key": "afc432ff869f"
+   },
+   {
+    "test": "executeWarn — bypassFilters escalation > throws for a bypassFilters violation even under .warn()",
+    "key": "1b58d68ac0db"
+   },
+   {
+    "test": "executeWarn — bypassFilters escalation > throws with ONLY the bypassFilters violations, not the ordinary ones alongside them",
+    "key": "e71d87fee219"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > executeCheck writes an activeNotice to stderr when the diff filter suppressed a finding",
+    "key": "e333aad1ec7d"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > executeCheck writes an activeNotice to stderr when the diff filter suppressed a finding",
+    "key": "ae73a8af4279"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > executeCheck writes an activeNotice to stderr when the diff filter suppressed a finding",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > executeWarn writes an activeNotice to stderr when the diff filter suppressed a finding",
+    "key": "044c3742bb60"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > executeWarn writes an activeNotice to stderr when the diff filter suppressed a finding",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > does not write a notice when the diff filter suppressed nothing",
+    "key": "00f36a19ede4"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > does not write a notice when the diff filter suppressed nothing",
+    "key": "8a30ec3822e7"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > fires only once per process across two separate rules",
+    "key": "044c3742bb60"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > fires only once per process across two separate rules",
+    "key": "041a97b58319"
+   },
+   {
+    "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > fires only once per process across two separate rules",
+    "key": "8a30ec3822e7"
+   }
+  ],
+  "packages/core/tests/inert-exclusion-comment.test.ts": [
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > reports a directive whose placement never reaches the violation",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > reports a directive whose placement never reaches the violation",
+    "key": "38e2ab793c56"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > reports a directive whose placement never reaches the violation",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > reports a directive that can never match because the rule declares no id",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > reports a directive that can never match because the rule declares no id",
+    "key": "7eece55c0563"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > reports a directive that can never match because the rule declares no id",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive that DOES apply is not reported",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive that DOES apply is not reported",
+    "key": "6565cd24b72b"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive that DOES apply is not reported",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a working directive is not reported — the spent-tracking regression, pinned",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a working directive is not reported — the spent-tracking regression, pinned",
+    "key": "417f63f8ff17"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a working directive is not reported — the spent-tracking regression, pinned",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > one working and one inert directive: only the inert one is named",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > one working and one inert directive: only the inert one is named",
+    "key": "075dc3c335b6"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > one working and one inert directive: only the inert one is named",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > the no-id report never prescribes an id that may belong to another rule",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > the no-id report never prescribes an id that may belong to another rule",
+    "key": "4a46e89333b7"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > the no-id report never prescribes an id that may belong to another rule",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a rule with NO reason is still named, by its own description (bug 0258 round 2)",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a rule with NO reason is still named, by its own description (bug 0258 round 2)",
+    "key": "92d92cc6eb1f"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a rule with NO reason is still named, by its own description (bug 0258 round 2)",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > the description wins over the reason — it is the one always present",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > the description wins over the reason — it is the one always present",
+    "key": "ead091bedc96"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > the description wins over the reason — it is the one always present",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a description of 'unnamed' is no discriminator, so the reason is used instead",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a description of 'unnamed' is no discriminator, so the reason is used instead",
+    "key": "20c22564acaa"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a description of 'unnamed' is no discriminator, so the reason is used instead",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a rule with a .because() reason is named by it (bug 0258)",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a rule with a .because() reason is named by it (bug 0258)",
+    "key": "eeb1a43dafc4"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a rule with a .because() reason is named by it (bug 0258)",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > two id-less rules over one file are now distinguishable",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > two id-less rules over one file are now distinguishable",
+    "key": "ec11705f4943"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > two id-less rules over one file are now distinguishable",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > two id-less rules over one file are now distinguishable",
+    "key": "c6d6c24d8db4"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > two id-less rules over one file are now distinguishable",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a rule with neither id nor reason is genuinely anonymous, and says so plainly",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a rule with neither id nor reason is genuinely anonymous, and says so plainly",
+    "key": "33195e42debf"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a rule with neither id nor reason is genuinely anonymous, and says so plainly",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a multi-line reason stays on one line, so the report keeps its shape",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a multi-line reason stays on one line, so the report keeps its shape",
+    "key": "fd1cfe00eafa"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a multi-line reason stays on one line, so the report keeps its shape",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a reason with padding is trimmed — asserted, not assumed",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a reason with padding is trimmed — asserted, not assumed",
+    "key": "856b3e34f704"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a reason with padding is trimmed — asserted, not assumed",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > an empty reason is no name at all, not an empty parenthetical",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > an empty reason is no name at all, not an empty parenthetical",
+    "key": "d4d70cec271e"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > an empty reason is no name at all, not an empty parenthetical",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a whitespace-only reason is also no name",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a whitespace-only reason is also no name",
+    "key": "bf2ea9dc767e"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a whitespace-only reason is also no name",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a quote inside the label is escaped, so the label still has an end",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a quote inside the label is escaped, so the label still has an end",
+    "key": "96cc0d5980f6"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a quote inside the label is escaped, so the label still has an end",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > the no-id report is one line per file, not one per directive",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > the no-id report is one line per file, not one per directive",
+    "key": "dd723dc7db91"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > the no-id report is one line per file, not one per directive",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a reason-free directive under a rule with no id still reports BOTH faults",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a reason-free directive under a rule with no id still reports BOTH faults",
+    "key": "1b62a474271e"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a reason-free directive under a rule with no id still reports BOTH faults",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a clean file is never parsed, so a defensive region cannot be reported",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a clean file is never parsed, so a defensive region cannot be reported",
+    "key": "2bfeb222ab37"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a clean file is never parsed, so a defensive region cannot be reported",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a region that suppresses nothing IN A FILE THAT DID FAIL is reported — the boundary, pinned",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a region that suppresses nothing IN A FILE THAT DID FAIL is reported — the boundary, pinned",
+    "key": "5ccaac858a64"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > a region that suppresses nothing IN A FILE THAT DID FAIL is reported — the boundary, pinned",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive for a DIFFERENT rule is not reported as this rule's problem",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive for a DIFFERENT rule is not reported as this rule's problem",
+    "key": "782b945783ae"
+   },
+   {
+    "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive for a DIFFERENT rule is not reported as this rule's problem",
+    "key": "b08cc2af2373"
+   }
+  ],
+  "packages/core/tests/preset-dispatch.test.ts": [
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > accepts a bare id (back-compat) and passes { id } to .rule()",
+    "key": "7829d83398c3"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > accepts a bare id (back-compat) and passes { id } to .rule()",
+    "key": "1a7d218166d0"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > accepts full metadata and threads it into .rule() verbatim",
+    "key": "7829d83398c3"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > accepts full metadata and threads it into .rule() verbatim",
+    "key": "cfd9ec0b574d"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > honours an override keyed by the metadata id",
+    "key": "7829d83398c3"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > honours an override keyed by the metadata id",
+    "key": "2c1394cda3bd"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > warn severity reports but does not aggregate for the throw",
+    "key": "7829d83398c3"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > warn severity reports but does not aggregate for the throw",
+    "key": "6e85023b461a"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > still aggregates a bypassFilters violation for the throw, even under a warn override",
+    "key": "7fd7e4db2089"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > still aggregates a bypassFilters violation for the throw, even under a warn override",
+    "key": "8a0cdd068d44"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > separates bypassFilters from ordinary violations under a warn override — only the former aggregates",
+    "key": "b41109528234"
+   },
+   {
+    "test": "dispatchRule() metadata form (plan 0071 Phase 1) > separates bypassFilters from ordinary violations under a warn override — only the former aggregates",
+    "key": "438c7becb1d7"
+   }
+  ],
+  "packages/core/tests/remedy-remediates.test.ts": [
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/no-receipt — a bare array > fires, and returning a receipt clears it",
+    "key": "6ce6d85086fb"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/no-receipt — a bare array > fires, and returning a receipt clears it",
+    "key": "096e9661c15d"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/no-receipt — a bare array > fires, and returning a receipt clears it",
+    "key": "21177e3b08b4"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/no-receipt — a bare array > names the call the remedy requires, so the reader can apply it",
+    "key": "6ce6d85086fb"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and widening the selection clears it",
+    "key": "4d5d3db264c6"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and widening the selection clears it",
+    "key": "e0bbc77b4d07"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and widening the selection clears it",
+    "key": "142117e59f38"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and widening the selection clears it",
+    "key": "1430ae1d1a7d"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and declaring the emptiness on the receipt clears it",
+    "key": "3dfa5df221fd"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and declaring the emptiness on the receipt clears it",
+    "key": "8aa73a52a6d6"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > names no preset option — ADR-014 §4, at a seam that may not be a preset",
+    "key": "4d5d3db264c6"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > names no preset option — ADR-014 §4, at a seam that may not be a preset",
+    "key": "e0bbc77b4d07"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > fires, and a source that loaded units clears it",
+    "key": "86402f5e8179"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > fires, and a source that loaded units clears it",
+    "key": "1e67c7d317dc"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > fires, and a source that loaded units clears it",
+    "key": "4ade3fc4a908"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > fires, and a source that loaded units clears it",
+    "key": "8201c961cc9c"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > OUTRANKS a declaration, which is the remedy it refuses to offer",
+    "key": "ae2d9ed75ff1"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > OUTRANKS a declaration, which is the remedy it refuses to offer",
+    "key": "419d7de65e39"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > OUTRANKS a declaration, which is the remedy it refuses to offer",
+    "key": "eea246288399"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > OUTRANKS a declaration, which is the remedy it refuses to offer",
+    "key": "cbf70641f492"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > does not send the reader to the remedy that cannot work",
+    "key": "86402f5e8179"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > does not send the reader to the remedy that cannot work",
+    "key": "1e67c7d317dc"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > fires, and removing the declaration clears it",
+    "key": "231fe5b27523"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > fires, and removing the declaration clears it",
+    "key": "a58ef8a8b4da"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > fires, and removing the declaration clears it",
+    "key": "84d69d3f35ad"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > fires, and removing the declaration clears it",
+    "key": "1372d4836895"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > names the number, so the reader knows the declaration is stale",
+    "key": "231fe5b27523"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > names the number, so the reader knows the declaration is stale",
+    "key": "a58ef8a8b4da"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the flag clears it",
+    "key": "eee4fca6b084"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the flag clears it",
+    "key": "c58c72cfd8cb"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the flag clears it",
+    "key": "835eb6164cb7"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the flag clears it",
+    "key": "a69b0f5358ba"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the evidence clears it",
+    "key": "3ff39e77ff50"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the evidence clears it",
+    "key": "76cb66481c78"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > CONTROL — an honest receipt reaches none of these",
+    "key": "f23f4e035542"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > CONTROL — an honest receipt reaches none of these",
+    "key": "f3aec283ce2f"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > CONTROL — an honest receipt reaches none of these",
+    "key": "3dfa5df221fd"
+   },
+   {
+    "test": "every emitter remedy remediates (ADR-009 rule 2) > CONTROL — an honest receipt reaches none of these",
+    "key": "8aa73a52a6d6"
+   }
+  ],
+  "packages/core/tests/report.test.ts": [
+   {
+    "test": "reportViolations() > emits rich text to stderr by default",
+    "key": "4a17003999fd"
+   },
+   {
+    "test": "reportViolations() > emits rich text to stderr by default",
+    "key": "3df25b7e0468"
+   },
+   {
+    "test": "reportViolations() > emits JSON to stdout when format is json",
+    "key": "558ee9ee2a5b"
+   },
+   {
+    "test": "reportViolations() > emits JSON to stdout when format is json",
+    "key": "cea7831fb57a"
+   },
+   {
+    "test": "finishPreset() > emits then throws under the default throw mode",
+    "key": "558ee9ee2a5b"
+   },
+   {
+    "test": "finishPreset() > emits then throws under the default throw mode",
+    "key": "595d2cc8ec15"
+   },
+   {
+    "test": "finishPreset() > returns violations without emitting under report: return",
+    "key": "c3223563d1c0"
+   },
+   {
+    "test": "finishPreset() > returns violations without emitting under report: return",
+    "key": "e061d4a53ab0"
+   },
+   {
+    "test": "finishPreset() > emits without throwing under report: warn",
+    "key": "4a17003999fd"
+   },
+   {
+    "test": "finishPreset() > emits without throwing under report: warn",
+    "key": "ebff2ec57b7c"
+   },
+   {
+    "test": "finishPreset() > emits JSON to stdout when format is json (preset can emit machine-readable)",
+    "key": "558ee9ee2a5b"
+   },
+   {
+    "test": "finishPreset() > emits JSON to stdout when format is json (preset can emit machine-readable)",
+    "key": "3ccc333bc0ea"
+   },
+   {
+    "test": "finishPreset() > refuses an unknown report mode instead of printing and passing",
+    "key": "558ee9ee2a5b"
+   },
+   {
+    "test": "finishPreset() > refuses an unknown report mode instead of printing and passing",
+    "key": "f7968fc43770"
+   },
+   {
+    "test": "finishPreset() > refuses an unknown report mode instead of printing and passing",
+    "key": "558ee9ee2a5b"
+   },
+   {
+    "test": "finishPreset() > refuses an unknown report mode instead of printing and passing",
+    "key": "f7968fc43770"
+   },
+   {
+    "test": "finishPreset() > refuses an unknown report mode instead of printing and passing",
+    "key": "6178431af61e"
+   },
+   {
+    "test": "finishPreset() > refuses retrun and false before the return comparison",
+    "key": "558ee9ee2a5b"
+   },
+   {
+    "test": "finishPreset() > refuses retrun and false before the return comparison",
+    "key": "9ebc66a82cea"
+   },
+   {
+    "test": "finishPreset() > refuses retrun and false before the return comparison",
+    "key": "558ee9ee2a5b"
+   },
+   {
+    "test": "finishPreset() > refuses retrun and false before the return comparison",
+    "key": "ec9ab50c7b8d"
+   },
+   {
+    "test": "finishPreset() > reads an undefined or null report mode as throw",
+    "key": "558ee9ee2a5b"
+   },
+   {
+    "test": "finishPreset() > reads an undefined or null report mode as throw",
+    "key": "a311aa33c6d4"
+   },
+   {
+    "test": "finishPreset() > reads an undefined or null report mode as throw",
+    "key": "558ee9ee2a5b"
+   },
+   {
+    "test": "finishPreset() > reads an undefined or null report mode as throw",
+    "key": "8643685aa104"
+   },
+   {
+    "test": "readReportMode() > accepts a dialect's extra mode and lists it in the refusal",
+    "key": "769a72054c23"
+   },
+   {
+    "test": "readReportMode() > accepts a dialect's extra mode and lists it in the refusal",
+    "key": "b717e184ce40"
+   },
+   {
+    "test": "readReportMode() > accepts a dialect's extra mode and lists it in the refusal",
+    "key": "c1094663ba12"
+   },
+   {
+    "test": "readReportMode() > accepts a dialect's extra mode and lists it in the refusal",
+    "key": "0aba99059d39"
+   },
+   {
+    "test": "readReportMode() > refuses an extra mode no caller declared",
+    "key": "27bc90403291"
+   }
+  ],
+  "packages/core/tests/source-text-registry.test.ts": [
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a relative root",
+    "key": "408cc5d0271d"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a relative root",
+    "key": "d0dddc2791c7"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a relative root",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root that exists on disk, naming it",
+    "key": "ce55a01db3c8"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root that exists on disk, naming it",
+    "key": "41429649de78"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root that exists on disk, naming it",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised",
+    "key": "e8407add3ca6"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised",
+    "key": "63d75381a5b5"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised",
+    "key": "f913446ec402"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised",
+    "key": "41429649de78"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "a993e25d5023"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "026ce650f44f"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "848144407486"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "d0ade7f6921c"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "b13070c5cdc4"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "78a0a2ec7801"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "1ff5bdf7e44b"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "9eac9f127fae"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "1b86799a3a1f"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "38a5618cdc73"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > keeps a __proto__ key as a key",
+    "key": "427e42fb0e91"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > keeps a __proto__ key as a key",
+    "key": "f7789c297f70"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > keeps a __proto__ key as a key",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > keeps a __proto__ key as a key",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps",
+    "key": "03ff7b39d7c3"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps",
+    "key": "beb12c136dfd"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps",
+    "key": "93b5f2120093"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps",
+    "key": "be0ebba6021c"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps",
+    "key": "3fc71e3ba0aa"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps",
+    "key": "452e8997e919"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps",
+    "key": "c9034f06c83c"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > compares roots by whole segments: /t/1 beside /t/10 is accepted",
+    "key": "b7012d345573"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > compares roots by whole segments: /t/1 beside /t/10 is accepted",
+    "key": "ba8c8f2c2510"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > compares roots by whole segments: /t/1 beside /t/10 is accepted",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > compares roots by whole segments: /t/1 beside /t/10 is accepted",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset",
+    "key": "900ca8670991"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset",
+    "key": "57aa08c074f5"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset",
+    "key": "ef84a7c3d945"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset",
+    "key": "939dc0aa1e65"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset",
+    "key": "e794a4bd3bd5"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset",
+    "key": "939dc0aa1e65"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "149248d32fe0"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "57a454e2163d"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "765ea5a5f23f"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "98be5855ba69"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "765ea5a5f23f"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "29998ec1cfda"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "765ea5a5f23f"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "c12571d310bb"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "765ea5a5f23f"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > copies the map: changing it after registering changes nothing",
+    "key": "28a8e10a033a"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > copies the map: changing it after registering changes nothing",
+    "key": "c8ca4da3e7b8"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > copies the map: changing it after registering changes nothing",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > copies the map: changing it after registering changes nothing",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses to register into a registry of another shape, naming both shapes",
+    "registry": {
+     "value": {
+      "version": 99,
+      "roots": {
+       "$map": []
+      }
+     },
+     "writable": true
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses to register into a registry of another shape, naming both shapes",
+    "key": "ccbc223f4e2b"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses to register into a registry of another shape, naming both shapes",
+    "key": "d0ee03fa6b3f"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses to register into a registry of another shape, naming both shapes",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses to register into a registry of another shape, naming both shapes",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses when the registry cannot be written to globalThis",
+    "registry": {
+     "value": {
+      "$undefined": true
+     },
+     "writable": false
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses when the registry cannot be written to globalThis",
+    "key": "5b60f7ff98a0"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses when the registry cannot be written to globalThis",
+    "key": "c022fc5b8004"
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses when the registry cannot be written to globalThis",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses when the registry cannot be written to globalThis",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.2: an unclaimed path is read from disk, as before",
+    "key": "262792b34b0d"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.2: an unclaimed path is read from disk, as before",
+    "key": "936d22f70021"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.2: an unclaimed path is read from disk, as before",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.2: an unclaimed path is read from disk, as before",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes",
+    "registry": {
+     "value": {
+      "version": 99,
+      "roots": {
+       "$map": []
+      }
+     },
+     "writable": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes",
+    "key": "e61e7cb4da01"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes",
+    "key": "b91f57f25b1e"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes",
+    "key": "b4f049d7d8bb"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a malformed registry of this shape is named as malformed, with its own remedy",
+    "registry": {
+     "value": {
+      "version": 1,
+      "roots": {
+       "$map": [
+        [
+         "/tmp/eess-0632-kNzImP/virtual-13",
+         {
+          "a.md": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+         }
+        ]
+       ]
+      }
+     },
+     "writable": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a malformed registry of this shape is named as malformed, with its own remedy",
+    "key": "2c1050110834"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a malformed registry of this shape is named as malformed, with its own remedy",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a malformed registry of this shape is named as malformed, with its own remedy",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "registry": {
+     "value": null,
+     "writable": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "key": "3e56a4f4aecd"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "registry": {
+     "value": "x",
+     "writable": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "key": "58c5fae2baf7"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "registry": {
+     "value": {},
+     "writable": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "key": "f55ae56517c0"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "registry": {
+     "value": {
+      "version": "1",
+      "roots": {
+       "$map": []
+      }
+     },
+     "writable": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "key": "f55ae56517c0"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies",
+    "registry": {
+     "value": {
+      "version": 99,
+      "roots": {
+       "$map": []
+      }
+     },
+     "writable": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies",
+    "key": "491df5b8ee0b"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies",
+    "key": "b50a2202b300"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies",
+    "key": "2bfc1215a194"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 1: a path under two roots, written past the refusals, is a finding, never a pick",
+    "registry": {
+     "value": {
+      "version": 1,
+      "roots": {
+       "$map": [
+        [
+         "/tmp/eess-0632-kNzImP/virtual-15",
+         {
+          "$map": [
+           [
+            "sub/a.md",
+            "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+           ]
+          ]
+         }
+        ],
+        [
+         "/tmp/eess-0632-kNzImP/virtual-15/sub",
+         {
+          "$map": [
+           [
+            "a.md",
+            "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+           ]
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     "writable": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 1: a path under two roots, written past the refusals, is a finding, never a pick",
+    "key": "58c05c08f307"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 1: a path under two roots, written past the refusals, is a finding, never a pick",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 1: a path under two roots, written past the refusals, is a finding, never a pick",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 2: a root created on disk after it was claimed is a finding, and no waiver from either source applies",
+    "key": "78c81d2c1f58"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 2: a root created on disk after it was claimed is a finding, and no waiver from either source applies",
+    "key": "c28d839d17ed"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 2: a root created on disk after it was claimed is a finding, and no waiver from either source applies",
+    "key": "0f5c8da4aa76"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 2: a root created on disk after it was claimed is a finding, and no waiver from either source applies",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 2: a root created on disk after it was claimed is a finding, and no waiver from either source applies",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 3: a real file whose spelling folds under the root is a finding, by its own cause",
+    "key": "fce3e98ba8dc"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 3: a real file whose spelling folds under the root is a finding, by its own cause",
+    "key": "ae410a4a65f3"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 3: a real file whose spelling folds under the root is a finding, by its own cause",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 3: a real file whose spelling folds under the root is a finding, by its own cause",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 3, cleared: the texts registered under another root",
+    "key": "2c0ff924f27d"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 3, cleared: the texts registered under another root",
+    "key": "53cb24ab1107"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 3, cleared: the texts registered under another root",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 3, cleared: the texts registered under another root",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path",
+    "key": "64890a1fbce1"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path",
+    "key": "25b79fb29770"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path",
+    "key": "8f65c7a6f658"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path",
+    "key": "0bad002ad452"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path",
+    "key": "fb3c551ce580"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path",
+    "key": "b56de99f79ed"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: an undocumented waiver's promoted finding lands on the reported file",
+    "key": "c292da4878b5"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: an undocumented waiver's promoted finding lands on the reported file",
+    "key": "e13b357076f2"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: an undocumented waiver's promoted finding lands on the reported file",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 4: an undocumented waiver's promoted finding lands on the reported file",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it",
+    "key": "cbef60e09ce9"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it",
+    "key": "b4d0a29956ae"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it",
+    "key": "6ade1b835485"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it",
+    "key": "50b496b77d10"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed",
+    "key": "1c024a3ea2b1"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed",
+    "key": "353fcf47509f"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed",
+    "key": "7c70a4f82186"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed",
+    "key": "f6411b328190"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > a second kernel copy in the realm reads what the first registered",
+    "key": "c0a7eaf6f422"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > a second kernel copy in the realm reads what the first registered",
+    "key": "3784420a75e5"
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > a second kernel copy in the realm reads what the first registered",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "the lookup, in ADR-024 clause 5 order > a second kernel copy in the realm reads what the first registered",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > CONTROL: without the directive, the finding is reported, and the rule examined something",
+    "key": "f58e149fd9d3"
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > CONTROL: without the directive, the finding is reported, and the rule examined something",
+    "key": "8e89282d7cc3"
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > CONTROL: without the directive, the finding is reported, and the rule examined something",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > CONTROL: without the directive, the finding is reported, and the rule examined something",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > the waiver in the registered text waives a kernel correspondence finding",
+    "key": "cee7bd21c11d"
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > the waiver in the registered text waives a kernel correspondence finding",
+    "key": "90f5f5cd2b43"
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > the waiver in the registered text waives a kernel correspondence finding",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > the waiver in the registered text waives a kernel correspondence finding",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > a miss is an error even under .warn(): the rule throws",
+    "key": "b74c4fdc225c"
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > a miss is an error even under .warn(): the rule throws",
+    "key": "fda07af475d1"
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > a miss is an error even under .warn(): the rule throws",
+    "registry": {
+     "$absent": true
+    }
+   },
+   {
+    "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > a miss is an error even under .warn(): the rule throws",
+    "key": "b08cc2af2373"
+   }
+  ],
+  "packages/core/tests/stderr.test.ts": [
+   {
+    "test": "writeStderr > writes the message to process.stderr",
+    "key": "4ce6b46c89d5"
+   },
+   {
+    "test": "writeStderr > writes the message to process.stderr",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "writeStderr > adds a trailing newline when absent",
+    "key": "0ebc6ea0f0b3"
+   },
+   {
+    "test": "writeStderr > adds a trailing newline when absent",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "writeStderr > does not double a newline that is already present",
+    "key": "c3bb29cd534d"
+   },
+   {
+    "test": "writeStderr > does not double a newline that is already present",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "writeStderr > attaches the EPIPE guard listener lazily, once, not per write",
+    "key": "61e60df1c10d"
+   },
+   {
+    "test": "writeStderr > attaches the EPIPE guard listener lazily, once, not per write",
+    "key": "3fd244164393"
+   },
+   {
+    "test": "writeStderr > attaches the EPIPE guard listener lazily, once, not per write",
+    "key": "86432d5b7a0b"
+   },
+   {
+    "test": "writeStderr > attaches the EPIPE guard listener lazily, once, not per write",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "writeStderr > resetStderrGuardForTests lets the next writeStderr call reattach the listener",
+    "key": "186ec210290d"
+   },
+   {
+    "test": "writeStderr > resetStderrGuardForTests lets the next writeStderr call reattach the listener",
+    "key": "b08cc2af2373"
+   },
+   {
+    "test": "writeStderr > resetStderrGuardForTests lets the next writeStderr call reattach the listener",
+    "key": "ed97ece8e24a"
+   },
+   {
+    "test": "writeStderr > resetStderrGuardForTests lets the next writeStderr call reattach the listener",
+    "key": "b08cc2af2373"
+   }
+  ],
+  "packages/ts/tests/cli/diff-disclosure.test.ts": [
+   {
+    "test": "(setup)",
+    "call": {
+     "function": "selectionMemo",
+     "module": "selection-memo",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$notData": "function",
+      "source": "(owner, compute) => {\n        const cached = cache.get(owner);\n        if (cached !== undefined)\n            return cached;\n        const computed = compute();\n        cache.set(owner, computed);\n        return computed;\n    }"
+     },
+     "outputNotData": [
+      "function"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "(setup)",
+    "call": {
+     "function": "selectionMemo",
+     "module": "selection-memo",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$notData": "function",
+      "source": "(owner, compute) => {\n        const cached = cache.get(owner);\n        if (cached !== undefined)\n            return cached;\n        const computed = compute();\n        cache.set(owner, computed);\n        return computed;\n    }"
+     },
+     "outputNotData": [
+      "function"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "(setup)",
+    "call": {
+     "function": "selectionMemo",
+     "module": "selection-memo",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$notData": "function",
+      "source": "(owner, compute) => {\n        const cached = cache.get(owner);\n        if (cached !== undefined)\n            return cached;\n        const computed = compute();\n        cache.set(owner, computed);\n        return computed;\n    }"
+     },
+     "outputNotData": [
+      "function"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "new DiffFilter",
+     "module": "diff-aware",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$set": [
+        "/x.ts",
+        "/y.ts"
+       ]
+      },
+      "main"
+     ],
+     "output": {
+      "$kernelObject": "DiffFilter"
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "collectResult",
+     "module": "collect-result",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ],
+      {
+       "examined": 1
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "self": "bound",
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "finishPreset",
+     "module": "report",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$array": [
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/a.ts",
+         "line": 1,
+         "message": "violation in /a.ts"
+        },
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/b.ts",
+         "line": 1,
+         "message": "violation in /b.ts"
+        },
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/c.ts",
+         "line": 1,
+         "message": "violation in /c.ts"
+        }
+       ],
+       "props": {
+        "examined": 1
+       }
+      },
+      {
+       "report": "return"
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "dedupeConfigFindings",
+     "module": "dedupe-config-findings",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      },
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/b.ts",
+       "line": 1,
+       "message": "violation in /b.ts"
+      },
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/c.ts",
+       "line": 1,
+       "message": "violation in /c.ts"
+      }
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "DiffFilter.filterToChanged",
+     "module": "DiffFilter",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ]
+     ],
+     "output": [],
+     "receiver": {
+      "function": "new DiffFilter",
+      "input": [
+       {
+        "$set": [
+         "/x.ts",
+         "/y.ts"
+        ]
+       },
+       "main"
+      ]
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "suppressionNotice",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      3,
+      2,
+      "main"
+     ],
+     "output": "[eess] Diff-aware mode suppressed 3 findings outside the 2 changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "writeStderr",
+     "module": "stderr",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      "[eess] Diff-aware mode suppressed 3 findings outside the 2 changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding."
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stderr": "[eess] Diff-aware mode suppressed 3 findings outside the 2 changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.\n",
+     "stderrWrites": [
+      "[eess] Diff-aware mode suppressed 3 findings outside the 2 changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.\n"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "commentSuppressionNotice",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "writeStderr",
+     "module": "stderr",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      "\n✓ eess-ts — 1 rule across 1 file · 0 failing (6ms)\n"
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stderr": "\n✓ eess-ts — 1 rule across 1 file · 0 failing (6ms)\n",
+     "stderrWrites": [
+      "\n✓ eess-ts — 1 rule across 1 file · 0 failing (6ms)\n"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when it suppressed EVERYTHING, which is the run that looks clean",
+    "call": {
+     "function": "resetDiffDisclosureForTests",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "self": "bound",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "new DiffFilter",
+     "module": "diff-aware",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$set": [
+        "/a.ts"
+       ]
+      },
+      "main"
+     ],
+     "output": {
+      "$kernelObject": "DiffFilter"
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "collectResult",
+     "module": "collect-result",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ],
+      {
+       "examined": 1
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "self": "bound",
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "finishPreset",
+     "module": "report",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$array": [
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/a.ts",
+         "line": 1,
+         "message": "violation in /a.ts"
+        },
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/b.ts",
+         "line": 1,
+         "message": "violation in /b.ts"
+        },
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/c.ts",
+         "line": 1,
+         "message": "violation in /c.ts"
+        }
+       ],
+       "props": {
+        "examined": 1
+       }
+      },
+      {
+       "report": "return"
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "dedupeConfigFindings",
+     "module": "dedupe-config-findings",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      },
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/b.ts",
+       "line": 1,
+       "message": "violation in /b.ts"
+      },
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/c.ts",
+       "line": 1,
+       "message": "violation in /c.ts"
+      }
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "DiffFilter.filterToChanged",
+     "module": "DiffFilter",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/c.ts",
+        "line": 1,
+        "message": "violation in /c.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      }
+     ],
+     "receiver": {
+      "function": "new DiffFilter",
+      "input": [
+       {
+        "$set": [
+         "/a.ts"
+        ]
+       },
+       "main"
+      ]
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "suppressionNotice",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      2,
+      1,
+      "main"
+     ],
+     "output": "[eess] Diff-aware mode suppressed 2 findings outside the 1 changed file (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "writeStderr",
+     "module": "stderr",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      "[eess] Diff-aware mode suppressed 2 findings outside the 1 changed file (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding."
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stderr": "[eess] Diff-aware mode suppressed 2 findings outside the 1 changed file (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.\n",
+     "stderrWrites": [
+      "[eess] Diff-aware mode suppressed 2 findings outside the 1 changed file (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.\n"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "commentSuppressionNotice",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "writeStderr",
+     "module": "stderr",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (3ms)\n"
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stderr": "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (3ms)\n",
+     "stderrWrites": [
+      "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (3ms)\n"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > says so when only some were suppressed, and still reports the survivors",
+    "call": {
+     "function": "resetDiffDisclosureForTests",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "self": "bound",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "new DiffFilter",
+     "module": "diff-aware",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$set": [
+        "/a.ts"
+       ]
+      },
+      "main"
+     ],
+     "output": {
+      "$kernelObject": "DiffFilter"
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "collectResult",
+     "module": "collect-result",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      {
+       "examined": 1
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "self": "bound",
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "finishPreset",
+     "module": "report",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$array": [
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/a.ts",
+         "line": 1,
+         "message": "violation in /a.ts"
+        }
+       ],
+       "props": {
+        "examined": 1
+       }
+      },
+      {
+       "report": "return"
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "dedupeConfigFindings",
+     "module": "dedupe-config-findings",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      }
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "DiffFilter.filterToChanged",
+     "module": "DiffFilter",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      }
+     ],
+     "receiver": {
+      "function": "new DiffFilter",
+      "input": [
+       {
+        "$set": [
+         "/a.ts"
+        ]
+       },
+       "main"
+      ]
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "suppressionNotice",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      0,
+      1,
+      "main"
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "commentSuppressionNotice",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "writeStderr",
+     "module": "stderr",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (3ms)\n"
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stderr": "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (3ms)\n",
+     "stderrWrites": [
+      "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (3ms)\n"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when it suppressed nothing, so the notice keeps meaning something",
+    "call": {
+     "function": "resetDiffDisclosureForTests",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "self": "bound",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "new DiffFilter",
+     "module": "diff-aware",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      null,
+      "main"
+     ],
+     "output": {
+      "$kernelObject": "DiffFilter"
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "collectResult",
+     "module": "collect-result",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      {
+       "examined": 1
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "self": "bound",
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "finishPreset",
+     "module": "report",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$array": [
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/a.ts",
+         "line": 1,
+         "message": "violation in /a.ts"
+        }
+       ],
+       "props": {
+        "examined": 1
+       }
+      },
+      {
+       "report": "return"
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "dedupeConfigFindings",
+     "module": "dedupe-config-findings",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      }
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "DiffFilter.filterToChanged",
+     "module": "DiffFilter",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      }
+     ],
+     "receiver": {
+      "function": "new DiffFilter",
+      "input": [
+       null,
+       "main"
+      ]
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "suppressionNotice",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      0,
+      -1,
+      "main"
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "commentSuppressionNotice",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "writeStderr",
+     "module": "stderr",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (15ms)\n"
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stderr": "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (15ms)\n",
+     "stderrWrites": [
+      "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (15ms)\n"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > stays quiet when git was unavailable, because then nothing was hidden",
+    "call": {
+     "function": "resetDiffDisclosureForTests",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "self": "bound",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > does not disclose when --changed was not asked for",
+    "call": {
+     "function": "collectResult",
+     "module": "collect-result",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      {
+       "examined": 1
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "self": "bound",
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > does not disclose when --changed was not asked for",
+    "call": {
+     "function": "finishPreset",
+     "module": "report",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$array": [
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/a.ts",
+         "line": 1,
+         "message": "violation in /a.ts"
+        }
+       ],
+       "props": {
+        "examined": 1
+       }
+      },
+      {
+       "report": "return"
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > does not disclose when --changed was not asked for",
+    "call": {
+     "function": "dedupeConfigFindings",
+     "module": "dedupe-config-findings",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      }
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > does not disclose when --changed was not asked for",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > does not disclose when --changed was not asked for",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > does not disclose when --changed was not asked for",
+    "call": {
+     "function": "commentSuppressionNotice",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > does not disclose when --changed was not asked for",
+    "call": {
+     "function": "writeStderr",
+     "module": "stderr",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (3ms)\n"
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stderr": "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (3ms)\n",
+     "stderrWrites": [
+      "\n✗ eess-ts — 1 rule across 1 file · 1 of 1 rule failing · 1 violation (3ms)\n"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the CLI discloses what --changed suppressed > does not disclose when --changed was not asked for",
+    "call": {
+     "function": "resetDiffDisclosureForTests",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "self": "bound",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > sets summary.reason when findings were suppressed",
+    "call": {
+     "function": "new DiffFilter",
+     "module": "diff-aware",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$set": [
+        "/x.ts",
+        "/y.ts",
+        "/z.ts"
+       ]
+      },
+      "main"
+     ],
+     "output": {
+      "$kernelObject": "DiffFilter"
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > sets summary.reason when findings were suppressed",
+    "call": {
+     "function": "collectResult",
+     "module": "collect-result",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       }
+      ],
+      {
+       "examined": 1
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "self": "bound",
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > sets summary.reason when findings were suppressed",
+    "call": {
+     "function": "finishPreset",
+     "module": "report",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$array": [
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/a.ts",
+         "line": 1,
+         "message": "violation in /a.ts"
+        },
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/b.ts",
+         "line": 1,
+         "message": "violation in /b.ts"
+        }
+       ],
+       "props": {
+        "examined": 1
+       }
+      },
+      {
+       "report": "return"
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > sets summary.reason when findings were suppressed",
+    "call": {
+     "function": "dedupeConfigFindings",
+     "module": "dedupe-config-findings",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      },
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/b.ts",
+       "line": 1,
+       "message": "violation in /b.ts"
+      }
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > sets summary.reason when findings were suppressed",
+    "call": {
+     "function": "DiffFilter.filterToChanged",
+     "module": "DiffFilter",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       },
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/b.ts",
+        "line": 1,
+        "message": "violation in /b.ts"
+       }
+      ]
+     ],
+     "output": [],
+     "receiver": {
+      "function": "new DiffFilter",
+      "input": [
+       {
+        "$set": [
+         "/x.ts",
+         "/y.ts",
+         "/z.ts"
+        ]
+       },
+       "main"
+      ]
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > sets summary.reason when findings were suppressed",
+    "call": {
+     "function": "suppressionNotice",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      2,
+      3,
+      "main"
+     ],
+     "output": "[eess] Diff-aware mode suppressed 2 findings outside the 3 changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > sets summary.reason when findings were suppressed",
+    "call": {
+     "function": "writeStderr",
+     "module": "stderr",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      "[eess] Diff-aware mode suppressed 2 findings outside the 3 changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding."
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stderr": "[eess] Diff-aware mode suppressed 2 findings outside the 3 changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.\n",
+     "stderrWrites": [
+      "[eess] Diff-aware mode suppressed 2 findings outside the 3 changed files (diffed against 'main'). Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.\n"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > sets summary.reason when findings were suppressed",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > sets summary.reason when findings were suppressed",
+    "call": {
+     "function": "resetDiffDisclosureForTests",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "self": "bound",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > leaves summary.reason null when nothing was suppressed",
+    "call": {
+     "function": "new DiffFilter",
+     "module": "diff-aware",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$set": [
+        "/a.ts"
+       ]
+      },
+      "main"
+     ],
+     "output": {
+      "$kernelObject": "DiffFilter"
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > leaves summary.reason null when nothing was suppressed",
+    "call": {
+     "function": "collectResult",
+     "module": "collect-result",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      {
+       "examined": 1
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "self": "bound",
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > leaves summary.reason null when nothing was suppressed",
+    "call": {
+     "function": "finishPreset",
+     "module": "report",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$array": [
+        {
+         "rule": "test",
+         "element": "Foo",
+         "file": "/a.ts",
+         "line": 1,
+         "message": "violation in /a.ts"
+        }
+       ],
+       "props": {
+        "examined": 1
+       }
+      },
+      {
+       "report": "return"
+      }
+     ],
+     "output": {
+      "$array": [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > leaves summary.reason null when nothing was suppressed",
+    "call": {
+     "function": "dedupeConfigFindings",
+     "module": "dedupe-config-findings",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      }
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > leaves summary.reason null when nothing was suppressed",
+    "call": {
+     "function": "DiffFilter.filterToChanged",
+     "module": "DiffFilter",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [
+       {
+        "rule": "test",
+        "element": "Foo",
+        "file": "/a.ts",
+        "line": 1,
+        "message": "violation in /a.ts"
+       }
+      ]
+     ],
+     "output": [
+      {
+       "rule": "test",
+       "element": "Foo",
+       "file": "/a.ts",
+       "line": 1,
+       "message": "violation in /a.ts"
+      }
+     ],
+     "receiver": {
+      "function": "new DiffFilter",
+      "input": [
+       {
+        "$set": [
+         "/a.ts"
+        ]
+       },
+       "main"
+      ]
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > leaves summary.reason null when nothing was suppressed",
+    "call": {
+     "function": "suppressionNotice",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      0,
+      1,
+      "main"
+     ],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > leaves summary.reason null when nothing was suppressed",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "--format json carries the disclosure on stdout > leaves summary.reason null when nothing was suppressed",
+    "call": {
+     "function": "resetDiffDisclosureForTests",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "self": "bound",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "checkAll discloses too, because it also filters once > names the count for the whole array",
+    "key": "4a82388ef6f1"
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > reaches stderr from a real .check({ diff }) — the per-rule call site",
+    "call": {
+     "function": "new DiffFilter",
+     "module": "diff-aware",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      {
+       "$set": [
+        "/nothing-here.ts"
+       ]
+      },
+      "main"
+     ],
+     "output": {
+      "$kernelObject": "DiffFilter"
+     },
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > reaches stderr from a real .check({ diff }) — the per-rule call site",
+    "call": {
+     "function": "resetDiffDisclosureForTests",
+     "module": "diff-disclosure",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "self": "bound",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > speaks on the first suppression and never again",
+    "key": "8cec0ab66fbc"
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > speaks on the first suppression and never again",
+    "key": "b731000de094"
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > speaks on the first suppression and never again",
+    "key": "e6980be04d97"
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > speaks on the first suppression and never again",
+    "key": "4a82388ef6f1"
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > says nothing at all until something is actually suppressed",
+    "key": "f74bef1b79a1"
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > says nothing at all until something is actually suppressed",
+    "key": "79a843acccb0"
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > says nothing at all until something is actually suppressed",
+    "key": "4a82388ef6f1"
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > does not claim a total it cannot know",
+    "key": "8cec0ab66fbc"
+   },
+   {
+    "test": "the per-rule terminals state the configuration once > does not claim a total it cannot know",
+    "key": "4a82388ef6f1"
+   },
+   {
+    "test": "suppressionNotice > is undefined when nothing was suppressed, so a caller cannot print a blank line",
+    "key": "c5f4a6ff0a8d"
+   },
+   {
+    "test": "suppressionNotice > is undefined when nothing was suppressed, so a caller cannot print a blank line",
+    "key": "1d132b76cc02"
+   },
+   {
+    "test": "suppressionNotice > is undefined when nothing was suppressed, so a caller cannot print a blank line",
+    "key": "4a82388ef6f1"
+   },
+   {
+    "test": "suppressionNotice > drops the file count rather than guessing when the filter does not expose one",
+    "key": "da99cea75ede"
+   },
+   {
+    "test": "suppressionNotice > drops the file count rather than guessing when the filter does not expose one",
+    "key": "4a82388ef6f1"
+   },
+   {
+    "test": "suppressionNotice > drops the branch clause rather than naming a branch it was not given",
+    "key": "d586e19221f4"
+   },
+   {
+    "test": "suppressionNotice > drops the branch clause rather than naming a branch it was not given",
+    "key": "4a82388ef6f1"
+   },
+   {
+    "test": "suppressionNotice > says the findings are still real, not that they passed",
+    "key": "9396ce75bffc"
+   },
+   {
+    "test": "suppressionNotice > says the findings are still real, not that they passed",
+    "key": "4a82388ef6f1"
+   }
+  ],
+  "packages/ts/tests/core/comment-suppression-is-disclosed.test.ts": [
+   {
+    "test": "inline comment suppression is disclosed > says nothing when nothing was suppressed — no blank line, no empty header",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > says nothing when nothing was suppressed — no blank line, no empty header",
+    "key": "ca3cac0a2e13"
+   },
+   {
+    "test": "inline comment suppression is disclosed > says nothing when nothing was suppressed — no blank line, no empty header",
+    "key": "1ad4b47e5924"
+   },
+   {
+    "test": "inline comment suppression is disclosed > says nothing when nothing was suppressed — no blank line, no empty header",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > names the rule and the file, not just a total",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > names the rule and the file, not just a total",
+    "key": "c785b69f0447"
+   },
+   {
+    "test": "inline comment suppression is disclosed > names the rule and the file, not just a total",
+    "key": "351374a9641a"
+   },
+   {
+    "test": "inline comment suppression is disclosed > names the rule and the file, not just a total",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > collapses repeats of one identity into a count, not repeated lines",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > collapses repeats of one identity into a count, not repeated lines",
+    "key": "4329cacc315b"
+   },
+   {
+    "test": "inline comment suppression is disclosed > collapses repeats of one identity into a count, not repeated lines",
+    "key": "4329cacc315b"
+   },
+   {
+    "test": "inline comment suppression is disclosed > collapses repeats of one identity into a count, not repeated lines",
+    "key": "4329cacc315b"
+   },
+   {
+    "test": "inline comment suppression is disclosed > collapses repeats of one identity into a count, not repeated lines",
+    "key": "e1812fafcc23"
+   },
+   {
+    "test": "inline comment suppression is disclosed > collapses repeats of one identity into a count, not repeated lines",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "9ea97f67c6a6"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "2d6ca29a9e70"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "93a7b7678924"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "7455d0265988"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "a03c1c04b877"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "dfc49695cc2b"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "b9467827358b"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "bfba4b023b44"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "fd0a021de5e3"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "a1cf7f9d4171"
+   },
+   {
+    "test": "inline comment suppression is disclosed > states the cap instead of truncating silently",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally",
+    "key": "4329cacc315b"
+   },
+   {
+    "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally",
+    "key": "79905df98cf9"
+   },
+   {
+    "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally",
+    "key": "c36e9bc004ac"
+   },
+   {
+    "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally",
+    "key": "1ad4b47e5924"
+   },
+   {
+    "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally",
+    "key": "ca3cac0a2e13"
+   },
+   {
+    "test": "inline comment suppression is disclosed > reset actually resets — a run does not inherit the previous run’s tally",
+    "key": "c36e9bc004ac"
+   }
+  ],
+  "packages/ts/tests/core/correspondence-core.test.ts": [
+   {
+    "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > reports missing = A \\ B (coverage gaps) by identity",
+    "key": "857e74e5f742"
+   },
+   {
+    "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > reports orphans = B \\ A",
+    "key": "60b20de24d74"
+   },
+   {
+    "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > bijection: identical sets produce no missing and no orphans",
+    "key": "016c83409958"
+   },
+   {
+    "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > flags an empty side (the non-vacuity signal the caller acts on)",
+    "key": "e157dae77d4d"
+   },
+   {
+    "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > flags an empty side (the non-vacuity signal the caller acts on)",
+    "key": "ebc0417c254c"
+   },
+   {
+    "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > collapses duplicate keys within a side (set semantics)",
+    "key": "2669f2fc2567"
+   },
+   {
+    "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > detects identity change even when cardinality is unchanged (the cardinality trap)",
+    "key": "99566176750f"
+   },
+   {
+    "test": "setCorrespondence (F2 — shared set-difference + non-vacuity core) > preserves first-appearance order for stable output",
+    "key": "e09dfdadfdb9"
+   }
+  ],
+  "packages/ts/tests/core/edge-coverage.test.ts": [
+   {
+    "test": "(setup)",
+    "call": {
+     "function": "selectionMemo",
+     "module": "selection-memo",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$notData": "function",
+      "source": "(owner, compute) => {\n        const cached = cache.get(owner);\n        if (cached !== undefined)\n            return cached;\n        const computed = compute();\n        cache.set(owner, computed);\n        return computed;\n    }"
+     },
+     "outputNotData": [
+      "function"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "(setup)",
+    "call": {
+     "function": "selectionMemo",
+     "module": "selection-memo",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$notData": "function",
+      "source": "(owner, compute) => {\n        const cached = cache.get(owner);\n        if (cached !== undefined)\n            return cached;\n        const computed = compute();\n        cache.set(owner, computed);\n        return computed;\n    }"
+     },
+     "outputNotData": [
+      "function"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "(setup)",
+    "call": {
+     "function": "selectionMemo",
+     "module": "selection-memo",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$notData": "function",
+      "source": "(owner, compute) => {\n        const cached = cache.get(owner);\n        if (cached !== undefined)\n            return cached;\n        const computed = compute();\n        cache.set(owner, computed);\n        return computed;\n    }"
+     },
+     "outputNotData": [
+      "function"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > still passes, because zero edges is compliance and not a fault",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > names the rule that tested no edges",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > names the rule that tested no edges",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "rule": "that reside in folder matching \"**/src/domain/**\" should only import from \"**/nowhere/**\"",
+       "subjects": 1,
+       "edges": 0,
+       "reason": "no-edges"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > stays silent about a rule that did test edges",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > stays silent about a rule that did test edges",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > stays silent about a rule that did test edges",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > never even runs the condition when the selector is empty",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > never even runs the condition when the selector is empty",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > excludes a zero-subject record if one is ever made",
+    "key": "d900f9bae1d6"
+   },
+   {
+    "test": "the vacuous pass is reported > excludes a zero-subject record if one is ever made",
+    "key": "f981e23e8bdf"
+   },
+   {
+    "test": "the vacuous pass is reported > excludes a zero-subject record if one is ever made",
+    "key": "d4e03dec3b24"
+   },
+   {
+    "test": "the vacuous pass is reported > excludes a zero-subject record if one is ever made",
+    "key": "240ae50de37b"
+   },
+   {
+    "test": "the vacuous pass is reported > stays silent about onlyBeImportedVia when the subject HAS importers",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > stays silent about onlyBeImportedVia when the subject HAS importers",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > stays silent about onlyHaveTypeImportsFrom when an import is in scope",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > stays silent about onlyHaveTypeImportsFrom when an import is in scope",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "rule": "that reside in folder matching \"**/src/app/**\" should only be imported via \"**/nowhere/**\"",
+       "subjects": 1,
+       "edges": 0,
+       "reason": "no-edges"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the vacuous pass is reported > covers the reverse direction and the type-import allowlist too",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "rule": "that reside in folder matching \"**/src/domain/**\" should only have type imports from \"**/nowhere/**\"",
+       "subjects": 1,
+       "edges": 0,
+       "reason": "no-edges"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice states the right cause, which is three different sentences > says \"no imports at all\" only when that is true",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice states the right cause, which is three different sentences > says \"no imports at all\" only when that is true",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "rule": "that reside in folder matching \"**/src/domain/**\" should only import from \"**/nowhere/**\"",
+       "subjects": 1,
+       "edges": 0,
+       "reason": "no-edges"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice states the right cause, which is three different sentences > says \"no imports at all\" only when that is true",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": "[eess] 1 allowlist rule passed without testing a single edge:\n  - that reside in folder matching \"**/src/domain/**\" should only import from \"**/nowhere/**\"\n    1 subject, 0 edges tested — those subjects have no imports at all, which is correct for a dependency-free module and means the rule certified nothing otherwise.\n  An allowlist constrains edges, so a subject with none cannot violate it. Only you can tell an intended shape from a rule that certified nothing.",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice states the right cause, which is three different sentences > says the imports were filtered when ignoreTypeImports excluded them",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice states the right cause, which is three different sentences > says the imports were filtered when ignoreTypeImports excluded them",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "rule": "that reside in file matching \"**/src/app/typed.ts\" should only import from \"**/nowhere/**\"",
+       "subjects": 1,
+       "edges": 0,
+       "reason": "all-filtered"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice states the right cause, which is three different sentences > says the imports were filtered when ignoreTypeImports excluded them",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": "[eess] 1 allowlist rule passed without testing a single edge:\n  - that reside in file matching \"**/src/app/typed.ts\" should only import from \"**/nowhere/**\"\n    1 subject, 0 edges tested — those subjects DO have imports — every one was excluded by `ignoreTypeImports` before the check saw it, so the allowlist was never consulted.\n  An allowlist constrains edges, so a subject with none cannot violate it. Only you can tell an intended shape from a rule that certified nothing.",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice states the right cause, which is three different sentences > says the glob matched nothing when that is the reason",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice states the right cause, which is three different sentences > says the glob matched nothing when that is the reason",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "rule": "that reside in folder matching \"**/src/app/**\" should only have type imports from \"**/nowhere/**\"",
+       "subjects": 2,
+       "edges": 0,
+       "reason": "none-matched"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice states the right cause, which is three different sentences > says the glob matched nothing when that is the reason",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": "[eess] 1 allowlist rule passed without testing a single edge:\n  - that reside in folder matching \"**/src/app/**\" should only have type imports from \"**/nowhere/**\"\n    2 subjects, 0 edges tested — those subjects have imports, and none matched the allowlist glob — so either nothing is in scope by design, or the glob is wrong.\n  An allowlist constrains edges, so a subject with none cannot violate it. Only you can tell an intended shape from a rule that certified nothing.",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "two runs of one rule description > keeps the vacuous run rather than letting the exercised one erase it",
+    "key": "d900f9bae1d6"
+   },
+   {
+    "test": "two runs of one rule description > keeps the vacuous run rather than letting the exercised one erase it",
+    "key": "6e85c245ba8f"
+   },
+   {
+    "test": "two runs of one rule description > keeps the vacuous run rather than letting the exercised one erase it",
+    "key": "5c97c0cb5485"
+   },
+   {
+    "test": "two runs of one rule description > keeps the vacuous run rather than letting the exercised one erase it",
+    "key": "9bac4fbde446"
+   },
+   {
+    "test": "two runs of one rule description > still reports nothing when both runs tested edges",
+    "key": "d900f9bae1d6"
+   },
+   {
+    "test": "two runs of one rule description > still reports nothing when both runs tested edges",
+    "key": "82fd3cc9c5f8"
+   },
+   {
+    "test": "two runs of one rule description > still reports nothing when both runs tested edges",
+    "key": "93584d4a0d23"
+   },
+   {
+    "test": "two runs of one rule description > still reports nothing when both runs tested edges",
+    "key": "5d60f7fd77f0"
+   },
+   {
+    "test": "the notice a reader actually sees > names the rules rather than counting them",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice a reader actually sees > names the rules rather than counting them",
+    "call": {
+     "function": "edgeCoverageNotice",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": "[eess] 1 allowlist rule passed without testing a single edge:\n  - that reside in folder matching \"**/src/domain/**\" should only import from \"**/nowhere/**\"\n    1 subject, 0 edges tested — those subjects have no imports at all, which is correct for a dependency-free module and means the rule certified nothing otherwise.\n  An allowlist constrains edges, so a subject with none cannot violate it. Only you can tell an intended shape from a rule that certified nothing.",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice a reader actually sees > reaches the JSON document structurally, not as prose",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice a reader actually sees > reaches the JSON document structurally, not as prose",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "rule": "that reside in folder matching \"**/src/domain/**\" should only import from \"**/nowhere/**\"",
+       "subjects": 1,
+       "edges": 0,
+       "reason": "no-edges"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice a reader actually sees > reaches the JSON document structurally, not as prose",
+    "call": {
+     "function": "formatViolationsJson",
+     "module": "format-json",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      [],
+      {
+       "$undefined": true
+      },
+      [
+       {
+        "rule": "that reside in folder matching \"**/src/domain/**\" should only import from \"**/nowhere/**\"",
+        "subjects": 1,
+        "edges": 0,
+        "reason": "no-edges"
+       }
+      ]
+     ],
+     "output": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"**/src/domain/**\\\" should only import from \\\"**/nowhere/**\\\"\",\n      \"subjects\": 1,\n      \"edges\": 0\n    }\n  ],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}",
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice a reader actually sees > does not describe a rule it was not given",
+    "call": {
+     "function": "resetEdgeCoverage",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice a reader actually sees > does not describe a rule it was not given",
+    "call": {
+     "function": "untestedRules",
+     "module": "edge-coverage",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "rule": "that reside in folder matching \"**/src/domain/**\" should only import from \"**/nowhere/**\"",
+       "subjects": 1,
+       "edges": 0,
+       "reason": "no-edges"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice a reader actually sees > does not describe a rule it was not given",
+    "call": {
+     "function": "formatViolationsJson",
+     "module": "format-json",
+     "cwd": "<EESS>/packages/ts",
+     "input": [
+      []
+     ],
+     "output": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}",
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "the notice a reader actually sees > is an empty array when every allowlist was exercised, not an absent key",
+    "key": "d900f9bae1d6"
+   },
+   {
+    "test": "the notice a reader actually sees > is an empty array when every allowlist was exercised, not an absent key",
+    "key": "0786bc9a34e6"
+   }
+  ],
+  "packages/ts/tests/core/exclusion-comments-reach-every-condition.test.ts": [
+   {
+    "test": "an exclusion comment reaches every condition family (bug 0041) > WIRING: the suppression is disclosed, not silently dropped",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "an exclusion comment reaches every condition family (bug 0041) > WIRING: the suppression is disclosed, not silently dropped",
+    "call": {
+     "function": "commentSuppressions",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "ruleId": "probe/no-forbidden",
+       "file": "/tmp/ts-archunit-0041-cN4xc3/src/consumer-excluded.ts"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "an exclusion comment reaches every condition family (bug 0041) > WIRING: the suppression is disclosed, not silently dropped",
+    "call": {
+     "function": "commentSuppressionNotice",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": "[eess] 1 finding suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - probe/no-forbidden in /tmp/ts-archunit-0041-cN4xc3/src/consumer-excluded.ts",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "an exclusion comment reaches every condition family (bug 0041) > WIRING: the suppression is disclosed, not silently dropped",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "an exclusion comment reaches every condition family (bug 0041) > WIRING CONTROL: a run that suppresses nothing discloses nothing",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "an exclusion comment reaches every condition family (bug 0041) > WIRING CONTROL: a run that suppresses nothing discloses nothing",
+    "call": {
+     "function": "commentSuppressions",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "an exclusion comment reaches every condition family (bug 0041) > WIRING CONTROL: a run that suppresses nothing discloses nothing",
+    "call": {
+     "function": "commentSuppressionNotice",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "an exclusion comment reaches every condition family (bug 0041) > the public isExcludedByComment still refuses an unstamped violation",
+    "key": "b74448a88488"
+   }
+  ],
+  "packages/ts/tests/integration/exclusion-comments-e2e.test.ts": [
+   {
+    "test": "(setup)",
+    "call": {
+     "function": "selectionMemo",
+     "module": "selection-memo",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$notData": "function",
+      "source": "(owner, compute) => {\n        const cached = cache.get(owner);\n        if (cached !== undefined)\n            return cached;\n        const computed = compute();\n        cache.set(owner, computed);\n        return computed;\n    }"
+     },
+     "outputNotData": [
+      "function"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "(setup)",
+    "call": {
+     "function": "selectionMemo",
+     "module": "selection-memo",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$notData": "function",
+      "source": "(owner, compute) => {\n        const cached = cache.get(owner);\n        if (cached !== undefined)\n            return cached;\n        const computed = compute();\n        cache.set(owner, computed);\n        return computed;\n    }"
+     },
+     "outputNotData": [
+      "function"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "(setup)",
+    "call": {
+     "function": "selectionMemo",
+     "module": "selection-memo",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$notData": "function",
+      "source": "(owner, compute) => {\n        const cached = cache.get(owner);\n        if (cached !== undefined)\n            return cached;\n        const computed = compute();\n        cache.set(owner, computed);\n        return computed;\n    }"
+     },
+     "outputNotData": [
+      "function"
+     ],
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > records a real suppression when applyFilters drops a comment-excluded violation",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > records a real suppression when applyFilters drops a comment-excluded violation",
+    "call": {
+     "function": "commentSuppressions",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "ruleId": "test/no-forbidden-call",
+       "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > records a real suppression when applyFilters drops a comment-excluded violation",
+    "call": {
+     "function": "commentSuppressionNotice",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": "[eess] 1 finding suppressed by inline // eess-exclude comments. They are exemptions, not passes:\n  - test/no-forbidden-call in <EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts",
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > does not record anything when the exclusion comment does not match (id-scoped miss)",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > does not record anything when the exclusion comment does not match (id-scoped miss)",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > does not record anything when the exclusion comment does not match (id-scoped miss)",
+    "call": {
+     "function": "commentSuppressions",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions",
+    "call": {
+     "function": "commentSuppressions",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "ruleId": "smells/duplicate-waiver",
+       "file": "/tmp/eess-0242-waiver-BxMPrH/a.ts"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions",
+    "call": {
+     "function": "commentSuppressions",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": [
+      {
+       "ruleId": "smells/duplicate-waiver",
+       "file": "/tmp/eess-0242-waiver-BxMPrH/a.ts"
+      }
+     ],
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — with no waiver at all the rule reds in both directions",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — with no waiver at all the rule reds in both directions",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — a waiver on the NON-anchor file suppresses in neither direction",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   },
+   {
+    "test": "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — a waiver on the NON-anchor file suppresses in neither direction",
+    "call": {
+     "function": "resetCommentSuppression",
+     "module": "comment-suppression",
+     "cwd": "<EESS>/packages/ts",
+     "input": [],
+     "output": {
+      "$undefined": true
+     },
+     "stateful": true,
+     "env": {
+      "TERM": "xterm-256color"
+     }
+    }
+   }
+  ]
+ }
+}

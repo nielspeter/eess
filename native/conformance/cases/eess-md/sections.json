@@ -1,0 +1,4941 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/sections.test.ts",
+ "corpora": {
+  "3433f19041747283": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Jh8ODN",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Jh8ODN",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n## A\n\n#### B\n\ntext\n\n## C\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "9dff30087041bb3e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-WahqwB",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-WahqwB",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n- ## Listed\n\n> ## Quoted\n\nSee[^1].\n\n[^1]: ## Noted\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "e7a8e8dee37be6e1": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-WDXS25",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-WDXS25",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## See [b](b.md)\n\ntext\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "8cc61997e80f3863": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-K0Txgd",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-K0Txgd",
+   "documents": [
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/a.md": "# Plan\n\n## Phase 1\n\n- a.ts\n\n## Phase 2\n\n### Files changed\n\n- b.ts\n"
+   },
+   "fileIndex": [
+    "plans/a.md"
+   ]
+  },
+  "8a7a40499cad1673": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-I94I0N",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-I94I0N",
+   "documents": [
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/a.md": "# Plan\n\n## Phase 1\n\ntext\n\n## Phase 2\n\n### Files changed\n"
+   },
+   "fileIndex": [
+    "plans/a.md"
+   ]
+  },
+  "5a8d6933e16292fa": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-WspnA2",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-WspnA2",
+   "documents": [
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/a.md": "## Phase 1\n\n#### Files changed\n"
+   },
+   "fileIndex": [
+    "plans/a.md"
+   ]
+  },
+  "a0c79cf6bc6004c8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-UKPPdE",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-UKPPdE",
+   "documents": [
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/a.md": "## Phase 1\n\n- ### Files changed\n"
+   },
+   "fileIndex": [
+    "plans/a.md"
+   ]
+  },
+  "c26e7398b0486f89": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-I6v7yI",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-I6v7yI",
+   "documents": [
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/a.md": "## Files changed\n",
+    "plans/b.md": "## Files Changed\n"
+   },
+   "fileIndex": [
+    "plans/a.md",
+    "plans/b.md"
+   ]
+  },
+  "aeb73ee786ef7a74": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-0hy7pK",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-0hy7pK",
+   "documents": [
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/a.md": "# A\n\n> ## Deprecated\n"
+   },
+   "fileIndex": [
+    "plans/a.md"
+   ]
+  },
+  "82709431a3c6ca7b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-eBnrb6",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-eBnrb6",
+   "documents": [
+    {
+     "relPath": "docs/x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/x.md": "# X\n\n> ## Deprecated\n",
+    "plans/a.md": "# A\n"
+   },
+   "fileIndex": [
+    "docs/x.md",
+    "plans/a.md"
+   ]
+  },
+  "d7f6704a29257257": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-fMv38H",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-fMv38H",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Enforcement\n\ntext\n\n## Next\n\n| Clause | Tier |\n| --- | --- |\n| a | 1 |\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "24a837bfcf2812c6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-d2upoE",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-d2upoE",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Enforcement\n\n| Clause | Tier |\n| --- | --- |\n| a | 1 |\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "456abf748b02240a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-N7fZgX",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-N7fZgX",
+   "documents": [
+    {
+     "relPath": "p/006.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "p/006.md": "# P\n\n### Acceptance criteria\n"
+   },
+   "fileIndex": [
+    "p/006.md"
+   ]
+  },
+  "c3811264337ad5ec": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-N1aiRq",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-N1aiRq",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Phase 1\n\n## Phase 2\n\n## Phase 3\n\n## Phase 4\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "efa1108aeca2c051": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-jlEbua",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-jlEbua",
+   "documents": [
+    {
+     "relPath": "p1.md",
+     "frozen": false
+    },
+    {
+     "relPath": "p2.md",
+     "frozen": false
+    },
+    {
+     "relPath": "p3.md",
+     "frozen": false
+    },
+    {
+     "relPath": "p4.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "p1.md": "## Phase 1\n\ntext\n",
+    "p2.md": "## Phase 2\n\ntext\n",
+    "p3.md": "## Phase 3\n\ntext\n",
+    "p4.md": "## Phase 4\n\ntext\n"
+   },
+   "fileIndex": [
+    "p1.md",
+    "p2.md",
+    "p3.md",
+    "p4.md"
+   ]
+  },
+  "610277da966165fe": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-iZUs1I",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-iZUs1I",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Files Changed\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "ec82290ef70f4fb2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-am2QfV",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-am2QfV",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "6fa2550c6b86fcb2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-IfCtlC",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-IfCtlC",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Status:** done\n\n**Status:** open\n\n## Phase 1\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "89d6cda7591b9d2b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-s9vqo9",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-s9vqo9",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## Deprecated\n\n## Deprecated\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "017c680d5c272f0e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Ep4x05",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Ep4x05",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## status\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "f9d48f6ccba11b35": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-HBAgMx",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-HBAgMx",
+   "documents": [
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/a.md": "## Phase 1\n\n### Files Changed\n"
+   },
+   "fileIndex": [
+    "plans/a.md"
+   ]
+  },
+  "fb95c9c781e1d08f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-dZfwMo",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-dZfwMo",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n## status\n\n- **State:** open\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "422716592b37c7c3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-t0AMPg",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-t0AMPg",
+   "documents": [
+    {
+     "relPath": "guide/http.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guide/http.md": "# HTTP\n\n## STATUS\n\nCodes.\n",
+    "plans/a.md": "# A\n\n## Status\n\n- **State:** open\n\n- [ ] a box\n"
+   },
+   "fileIndex": [
+    "guide/http.md",
+    "plans/a.md"
+   ]
+  },
+  "9377a346009da15a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-UTAymh",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-UTAymh",
+   "documents": [
+    {
+     "relPath": "guide/http.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guide/http.md": "# HTTP\n\n## STATUS\n\nCodes.\n",
+    "plans/a.md": "# A\n\n## Status\n\n- **State:** open\n\n- [ ] a box\n"
+   },
+   "fileIndex": [
+    "guide/http.md",
+    "plans/a.md"
+   ]
+  },
+  "f7c2f4aabe3d2a83": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Oku62y",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Oku62y",
+   "documents": [
+    {
+     "relPath": "guide/http.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guide/http.md": "# HTTP\n\n## STATUS\n\nCodes.\n",
+    "plans/a.md": "# A\n\n## Status\n\n- **State:** open\n\n- [ ] a box\n",
+    "plans/b.md": "# B\n\n## STATUS\n"
+   },
+   "fileIndex": [
+    "guide/http.md",
+    "plans/a.md",
+    "plans/b.md"
+   ]
+  },
+  "e583a5567c855a3b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-iLL2sL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-iLL2sL",
+   "documents": [
+    {
+     "relPath": "guide/http.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guide/http.md": "# HTTP\n\n## STATUS\n\nCodes.\n",
+    "plans/a.md": "# A\n\n## Status\n\n- **State:** open\n\n- [ ] a box\n"
+   },
+   "fileIndex": [
+    "guide/http.md",
+    "plans/a.md"
+   ]
+  },
+  "8319c0b163c9a145": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-UHaAR5",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-UHaAR5",
+   "documents": [
+    {
+     "relPath": "notes/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "p/live.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "notes/other.md": "# Other\n\n### Acceptance criteria\n",
+    "p/live.md": "# Live\n\n### Acceptance criteria\n"
+   },
+   "fileIndex": [
+    "notes/other.md",
+    "p/live.md"
+   ]
+  },
+  "01495834edff43c2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-eAdSZx",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-eAdSZx",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\ntext\n\n### deprecated\n\nx\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "d62ad3eecc261f6f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tpzoKX",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tpzoKX",
+   "documents": [
+    {
+     "relPath": "plans/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "plans/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plans/a.md": "## Phase 1\n\n### Files changed\n",
+    "plans/b.md": "## Notes\n\n### Files Changed\n"
+   },
+   "fileIndex": [
+    "plans/a.md",
+    "plans/b.md"
+   ]
+  },
+  "4b73d25cebefbacf": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-bXEk4E",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-bXEk4E",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Status\n\ntext\n\n## STATUS\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "225657f9f1444808": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Je6nEK",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Je6nEK",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n## Status\n\n- **State:** open\n\n## STATUS\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "268454dba2768d95": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-aaODa8",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-aaODa8",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Phase 1\n\ntext\n\n## Notes\n\n- ### Files changed\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "f281a2f8eff2a93a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-kpUovU",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-kpUovU",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "- ### Files changed\n\n## Phase 1\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "bbf59c4a1d99bb1f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-QNmemG",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-QNmemG",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n- ## X\n\n### X\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "9a3a081185c25121": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-fX0Zn3",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-fX0Zn3",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## X\n\n### X\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "f8259d98f32372d4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-nvw3Nt",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-nvw3Nt",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## STATUS\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "1daa26892f59cc77": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-CYsEBb",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-CYsEBb",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## Open questions\n\n- [x] settled\n",
+    "b.md": "# B\n\n## open questions\n\n- [ ] still open\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "b7b5be1abf6454eb": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3JaXFx",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3JaXFx",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## See also\n\n[b](b.md)\n",
+    "b.md": "# B\n\n## see also\n\n[a](a.md)\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "705957522c893ecf": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-X6kMqM",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-X6kMqM",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## status\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "d3b1dcd92cc20c7f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-YYr35n",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-YYr35n",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n### Deep\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "c8e5c23cf5aac9b0": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3WqKyL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3WqKyL",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## Deep\n",
+    "b.md": "# B\n\n## deep\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "2ead19cca5b1",
+   "tests": [
+    "what a section is (decision 4, one fixture each) > a depth skip nests: #### B is in ## A, and A has subsection B"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3433f19041747283"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "B",
+       {
+        "depth": 3
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3433f19041747283"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"A\" should have subsection \"B\" at depth 3",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/tmp/eess-md-tree-Jh8ODN/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "section \"A\" has no subsection \"B\" at depth 3; \"B\" at line 5 is at depth 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Top\n    2 | \n  > 3 | ## A\n    4 | \n    5 | #### B\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a0f06b77111f",
+   "tests": [
+    "what a section is (decision 4, one fixture each) > a heading in a list item, a blockquote or a footnote definition is not a section, and is named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9dff30087041bb3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Top"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       {
+        "regex": "^(Listed|Quoted|Noted)$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9dff30087041bb3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Top\" should have subsection \"/^(Listed|Quoted|Noted)$/\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-WahqwB/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"Top\" has no subsection \"/^(Listed|Quoted|Noted)$/\"; the heading \"Listed\" at line 3 is inside a list item, which does not start a section; the heading \"Quoted\" at line 5 is inside a blockquote, which does not start a section; the heading \"Noted\" at line 9 is inside a footnote definition, which does not start a section",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Top\n    2 | \n    3 | - ## Listed\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "0018e4fecf5d",
+   "tests": [
+    "what a section is (decision 4, one fixture each) > a heading in a list item, a blockquote or a footnote definition is not a section, and is named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9dff30087041bb3e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Listed"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9dff30087041bb3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Listed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-WahqwB/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Listed\"; the heading \"Listed\" at line 3 is inside a list item, which does not start a section",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Top\n    2 | \n    3 | - ## Listed\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "743a64e7cdf2",
+   "tests": [
+    "the extent > a link in a heading’s text is inside that heading’s section"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e7a8e8dee37be6e1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "See b"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e7a8e8dee37be6e1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "c2f24caf5fab",
+   "tests": [
+    "a break class per new way to fail > a section lacks a subsection"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8cc61997e80f3863"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       {
+        "regex": "^Phase \\d+",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "Files changed"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8cc61997e80f3863"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"/^Phase \\d+/\" should have subsection \"Files changed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/a.md:3",
+     "file": "/tmp/eess-md-tree-K0Txgd/plans/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "section \"Phase 1\" has no subsection \"Files changed\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Plan\n    2 | \n  > 3 | ## Phase 1\n    4 | \n    5 | - a.ts\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "f5aea71233b0",
+   "tests": [
+    "a break class per new way to fail > a subsection belongs to its own section, not the one before it (extent overrun)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8a7a40499cad1673"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       {
+        "regex": "^Phase",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "Files changed"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8a7a40499cad1673"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"/^Phase/\" should have subsection \"Files changed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/a.md:3",
+     "file": "/tmp/eess-md-tree-I94I0N/plans/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "section \"Phase 1\" has no subsection \"Files changed\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Plan\n    2 | \n  > 3 | ## Phase 1\n    4 | \n    5 | text\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "114ef07fca84",
+   "tests": [
+    "a break class per new way to fail > a subsection at the wrong depth"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5a8d6933e16292fa"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       {
+        "regex": "^Phase",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "Files changed",
+       {
+        "depth": 3
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5a8d6933e16292fa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"/^Phase/\" should have subsection \"Files changed\" at depth 3",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/a.md:1",
+     "file": "/tmp/eess-md-tree-WspnA2/plans/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"Phase 1\" has no subsection \"Files changed\" at depth 3; \"Files changed\" at line 3 is at depth 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Phase 1\n    2 | \n    3 | #### Files changed\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7421fa54bb63",
+   "tests": [
+    "a break class per new way to fail > a subsection that is only a heading in a container: one finding, the condition’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a0c79cf6bc6004c8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       {
+        "regex": "^Phase",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "Files changed"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a0c79cf6bc6004c8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"/^Phase/\" should have subsection \"Files changed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/a.md:1",
+     "file": "/tmp/eess-md-tree-UKPPdE/plans/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"Phase 1\" has no subsection \"Files changed\"; the heading \"Files changed\" at line 3 is inside a list item, which does not start a section",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Phase 1\n    2 | \n    3 | - ### Files changed\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "28f936da07f6",
+   "tests": [
+    "a break class per new way to fail > a selected name misspelt in one document: the scan reds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c26e7398b0486f89"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Files changed"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c26e7398b0486f89"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Files changed\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/b.md → section \"Files Changed\" (near miss)",
+     "file": "/tmp/eess-md-tree-I6v7yI/plans/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "the heading \"Files Changed\" is not the declared section \"Files changed\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Files changed\"",
+     "docs": null,
+     "codeFrame": "  > 1 | ## Files Changed\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "609d85fb9ea8",
+   "tests": [
+    "a break class per new way to fail > a section that must not exist, hidden in a container: the scan reds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "aeb73ee786ef7a74"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Deprecated"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "aeb73ee786ef7a74"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Deprecated\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/a.md → section \"Deprecated\" (in a blockquote)",
+     "file": "/tmp/eess-md-tree-0hy7pK/plans/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"Deprecated\" at line 3 is inside a blockquote, which does not start a section, so this rule does not read it",
+     "because": null,
+     "suggestion": "move the heading out of the blockquote, or write it as text",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | > ## Deprecated\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "29826c1fc421",
+   "tests": [
+    "a break class per new way to fail > a container heading outside the rule’s document scope gives no finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "82709431a3c6ca7b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Deprecated"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "plans/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "82709431a3c6ca7b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "74d0f0546285",
+   "tests": [
+    "a break class per new way to fail > a section lacks a table: the table in the next section does not count"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d7f6704a29257257"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Enforcement"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTable",
+      "args": [
+       {
+        "columns": [
+         {
+          "regex": "Clause",
+          "flags": ""
+         },
+         {
+          "regex": "Tier",
+          "flags": ""
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d7f6704a29257257"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Enforcement\" should have a table with columns /Clause/, /Tier/",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-fMv38H/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"Enforcement\" has no table with the required columns (/Clause/, /Tier/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Enforcement\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f2f4116f8401",
+   "tests": [
+    "a break class per new way to fail > a section lacks a table: the table in the next section does not count"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "24a837bfcf2812c6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Enforcement"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTable",
+      "args": [
+       {
+        "columns": [
+         {
+          "regex": "Clause",
+          "flags": ""
+         },
+         {
+          "regex": "Tier",
+          "flags": ""
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "24a837bfcf2812c6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "74dd49b12bb9",
+   "tests": [
+    "a break class per new way to fail > a document lacks a section at a depth: the depth is named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "456abf748b02240a"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Acceptance criteria",
+       {
+        "depth": 2
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "456abf748b02240a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Acceptance criteria\" at depth 2",
+     "ruleId": null,
+     "severity": null,
+     "element": "p/006.md",
+     "file": "/tmp/eess-md-tree-N7fZgX/p/006.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Acceptance criteria\" at depth 2; \"Acceptance criteria\" at line 3 is at depth 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # P\n    2 | \n    3 | ### Acceptance criteria\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a81878ee652a",
+   "tests": [
+    "a break class per new way to fail > a document lacks a section at a depth: the depth is named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "456abf748b02240a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Acceptance criteria",
+       {
+        "depth": 3
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "456abf748b02240a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have section \"Acceptance criteria\" at depth 3 should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "p/006.md",
+     "file": "/tmp/eess-md-tree-N7fZgX/p/006.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "p/006.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f2576db81f15",
+   "tests": [
+    "a break class per new way to fail > a document lacks a section at a depth: the depth is named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "456abf748b02240a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "predicateHaveSection",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           "Acceptance criteria",
+           {
+            "depth": 2
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "456abf748b02240a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have section \"Acceptance criteria\" at depth 2 should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "p/006.md → section \"Acceptance criteria\" (depth 3)",
+     "file": "/tmp/eess-md-tree-N7fZgX/p/006.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"Acceptance criteria\" at line 3 is at depth 3, and this rule reads depth 2",
+     "because": null,
+     "suggestion": "make it a depth-2 heading, or declare the depth this document uses",
+     "docs": null,
+     "codeFrame": "    1 | # P\n    2 | \n  > 3 | ### Acceptance criteria\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "01711834b2a6",
+   "tests": [
+    "a break class per new way to fail > a g-flagged name examines every section"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c3811264337ad5ec"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       {
+        "regex": "^Phase \\d+",
+        "flags": "g"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c3811264337ad5ec"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "20eb35d915e9",
+   "tests": [
+    "a break class per new way to fail > a g-flagged name examines every section"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c3811264337ad5ec"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       {
+        "regex": "Phase \\d+",
+        "flags": "y"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c3811264337ad5ec"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "2de9189cf25c",
+   "tests": [
+    "a break class per new way to fail > bug 0506, md: a g-flagged haveSection selector examines all four documents"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "efa1108aeca2c051"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       {
+        "regex": "^Phase \\d",
+        "flags": "g"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTable",
+      "args": [
+       {
+        "columns": [
+         {
+          "regex": "X",
+          "flags": ""
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "efa1108aeca2c051"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have section \"/^Phase \\d/g\" should have a table with columns /X/",
+     "ruleId": null,
+     "severity": null,
+     "element": "p1.md",
+     "file": "/tmp/eess-md-tree-jlEbua/p1.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no table with the required columns (/X/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Phase 1\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have section \"/^Phase \\d/g\" should have a table with columns /X/",
+     "ruleId": null,
+     "severity": null,
+     "element": "p2.md",
+     "file": "/tmp/eess-md-tree-jlEbua/p2.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no table with the required columns (/X/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Phase 2\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have section \"/^Phase \\d/g\" should have a table with columns /X/",
+     "ruleId": null,
+     "severity": null,
+     "element": "p3.md",
+     "file": "/tmp/eess-md-tree-jlEbua/p3.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no table with the required columns (/X/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Phase 3\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have section \"/^Phase \\d/g\" should have a table with columns /X/",
+     "ruleId": null,
+     "severity": null,
+     "element": "p4.md",
+     "file": "/tmp/eess-md-tree-jlEbua/p4.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no table with the required columns (/X/)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Phase 4\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "838564ec3bed",
+   "tests": [
+    "a break class per new way to fail > a rule that selects no section: the kernel’s zero-examined finding and the near miss"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "610277da966165fe"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Files changed"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "610277da966165fe"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Files changed\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"Files Changed\" (near miss)",
+     "file": "/tmp/eess-md-tree-iZUs1I/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "the heading \"Files Changed\" is not the declared section \"Files changed\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Files changed\"",
+     "docs": null,
+     "codeFrame": "  > 1 | ## Files Changed\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are named \"Files changed\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are named \"Files changed\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "cda10bc589c0",
+   "tests": [
+    "a break class per new way to fail > a scope that selects no document: plan 0457’s diagnosis, with the noun sections"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ec82290ef70f4fb2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "nope/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ec82290ef70f4fb2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that reside in folder nope/** should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that reside in folder nope/** should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(reside in folder nope/**) matched none of the corpus's 1 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(reside in folder nope/**) matched none of the corpus's 1 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(reside in folder nope/**) matched none of the corpus's 1 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "657808f6c88e",
+   "tests": [
+    "a break class per new way to fail > a document a lifted predicate cannot judge is reported, not dropped"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6fa2550c6b86fcb2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveField",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "label": "Status",
+                "forms": [
+                 "bold"
+                ],
+                "oneOf": {
+                 "regex": "^done$",
+                 "flags": ""
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6fa2550c6b86fcb2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3,5",
+     "file": "/tmp/eess-md-tree-IfCtlC/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 5 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "47fd43ce9afe",
+   "tests": [
+    "a break class per new way to fail > notExist reports each section at relPath:line of its heading"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "89d6cda7591b9d2b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Deprecated"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "89d6cda7591b9d2b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Deprecated\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/tmp/eess-md-tree-s9vqo9/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are named \"Deprecated\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/tmp/eess-md-tree-s9vqo9/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "0ba8585924b7",
+   "tests": [
+    "a near miss is one finding, the condition’s (PR #252) > haveSection with a depth names the near miss and the scan does not repeat it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "017c680d5c272f0e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Status",
+       {
+        "depth": 2
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "017c680d5c272f0e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Status\" at depth 2",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-Ep4x05/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Status\" at depth 2; the heading \"status\" at line 3 differs from \"Status\" only by case or spacing",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # A\n    2 | \n    3 | ## status\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8f89b899f3da",
+   "tests": [
+    "a near miss is one finding, the condition’s (PR #252) > haveSubsection names the near miss inside the section, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f9d48f6ccba11b35"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Phase 1"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "Files changed"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f9d48f6ccba11b35"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Phase 1\" should have subsection \"Files changed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/a.md:1",
+     "file": "/tmp/eess-md-tree-HBAgMx/plans/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"Phase 1\" has no subsection \"Files changed\"; the heading \"Files Changed\" at line 3 differs from \"Files changed\" only by case or spacing",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Phase 1\n    2 | \n    3 | ### Files Changed\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d9d7c2fb48ea",
+   "tests": [
+    "a near miss is one finding, the condition’s (PR #252) > a field region names the near miss, once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fb95c9c781e1d08f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fb95c9c781e1d08f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a State field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md",
+     "file": "/tmp/eess-md-tree-dZfwMo/bugs/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no section \"Status\" to read State from (region); the heading \"status\" at line 3 differs from \"Status\" only by case or spacing",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "48b3adf504c4",
+   "tests": [
+    "the near miss reads only what the rule can see (PR #252) > a docs() rule scoped to plans/ says nothing of a guide’s heading"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "422716592b37c7c3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           "plans/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "422716592b37c7c3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "aa81b4c10c78",
+   "tests": [
+    "the near miss reads only what the rule can see (PR #252) > a taskItems() rule scoped by inDocuments says nothing of it either"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9377a346009da15a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "plans/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Status"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9377a346009da15a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that reside in folder plans/** and are in sections that are named \"Status\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/a.md:7",
+     "file": "/tmp/eess-md-tree-UTAymh/plans/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "plans/a.md:7 should not exist (under \"Status\", line 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "fca1889073be",
+   "tests": [
+    "the near miss reads only what the rule can see (PR #252) > the same heading in a document the rule can see is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f7c2f4aabe3d2a83"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           "plans/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f7c2f4aabe3d2a83"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder plans/** should have a State field",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/b.md",
+     "file": "/tmp/eess-md-tree-Oku62y/plans/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no section \"Status\" to read State from (region); the heading \"STATUS\" at line 3 differs from \"Status\" only by case or spacing",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "2d16483c2745",
+   "tests": [
+    "the near miss reads only what the rule can see (PR #252) > without a scope, every document is visible to it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e583a5567c855a3b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Status"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e583a5567c855a3b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Status\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/a.md:3",
+     "file": "/tmp/eess-md-tree-iLL2sL/plans/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "plans/a.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are named \"Status\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guide/http.md → section \"STATUS\" (near miss)",
+     "file": "/tmp/eess-md-tree-iLL2sL/guide/http.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"STATUS\" is not the declared section \"Status\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Status\"",
+     "docs": null,
+     "codeFrame": "    1 | # HTTP\n    2 | \n  > 3 | ## STATUS\n    4 | \n    5 | Codes.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8c78be8683fd",
+   "tests": [
+    "what docs() can see (PR #252) > a docs() rule sees the documents its own predicates select, not the section-reading ones"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8319c0b163c9a145"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "p/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Acceptance criteria",
+       {
+        "depth": 2
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8319c0b163c9a145"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder p/** should have section \"Acceptance criteria\" at depth 2",
+     "ruleId": null,
+     "severity": null,
+     "element": "p/live.md",
+     "file": "/tmp/eess-md-tree-UHaAR5/p/live.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Acceptance criteria\" at depth 2; \"Acceptance criteria\" at line 3 is at depth 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Live\n    2 | \n    3 | ### Acceptance criteria\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "37eb2d60deee",
+   "tests": [
+    "what docs() can see (PR #252) > a docs() rule sees the documents its own predicates select, not the section-reading ones"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8319c0b163c9a145"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "p/**"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Acceptance criteria",
+       {
+        "depth": 2
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "8319c0b163c9a145"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder p/** and have section \"Acceptance criteria\" at depth 2 should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "p/live.md → section \"Acceptance criteria\" (depth 3)",
+     "file": "/tmp/eess-md-tree-UHaAR5/p/live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"Acceptance criteria\" at line 3 is at depth 3, and this rule reads depth 2",
+     "because": null,
+     "suggestion": "make it a depth-2 heading, or declare the depth this document uses",
+     "docs": null,
+     "codeFrame": "    1 | # Live\n    2 | \n  > 3 | ### Acceptance criteria\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "5d7b1138540d",
+   "tests": [
+    "each section-name registration is scanned (PR #252) > sectionsWithSubsection: an absence rule over a misspelt subsection reds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "01495834edff43c2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "Deprecated"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "01495834edff43c2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have subsection \"Deprecated\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"deprecated\" (near miss)",
+     "file": "/tmp/eess-md-tree-eAdSZx/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "the heading \"deprecated\" is not the declared section \"Deprecated\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Deprecated\"",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | text\n    4 | \n  > 5 | ### deprecated\n    6 | \n    7 | x\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "694c67389028",
+   "tests": [
+    "each section-name registration is scanned (PR #252) > the haveSubsection condition: a near miss outside the sections it judges"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d62ad3eecc261f6f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Phase 1"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "Files changed"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d62ad3eecc261f6f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Phase 1\" should have subsection \"Files changed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/b.md → section \"Files Changed\" (near miss)",
+     "file": "/tmp/eess-md-tree-tpzoKX/plans/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"Files Changed\" is not the declared section \"Files changed\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Files changed\"",
+     "docs": null,
+     "codeFrame": "    1 | ## Notes\n    2 | \n  > 3 | ### Files Changed\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "45ac8db65fc8",
+   "tests": [
+    "each section-name registration is scanned (PR #252) > haveSection with a depth: a near miss in a document that passes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4b73d25cebefbacf"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Status",
+       {
+        "depth": 2
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4b73d25cebefbacf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Status\" at depth 2",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"STATUS\" (near miss)",
+     "file": "/tmp/eess-md-tree-bXEk4E/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "the heading \"STATUS\" is not the declared section \"Status\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Status\"",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | text\n    4 | \n  > 5 | ## STATUS\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a72d3497d7d1",
+   "tests": [
+    "each section-name registration is scanned (PR #252) > a haveField region: a near miss in a document that passes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "225657f9f1444808"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "Status"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "225657f9f1444808"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a State field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md → section \"STATUS\" (near miss)",
+     "file": "/tmp/eess-md-tree-Je6nEK/bugs/b.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "the heading \"STATUS\" is not the declared section \"Status\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Status\"",
+     "docs": null,
+     "codeFrame": "    4 | \n    5 | - **State:** open\n    6 | \n  > 7 | ## STATUS\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c897238e707a",
+   "tests": [
+    "the notes and the scan, pinned (PR #252’s testing review) > a container heading in another section is the scan’s, not the condition’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "268454dba2768d95"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Phase 1"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "Files changed"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "268454dba2768d95"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Phase 1\" should have subsection \"Files changed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-aaODa8/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"Phase 1\" has no subsection \"Files changed\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Phase 1\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are named \"Phase 1\" should have subsection \"Files changed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"Files changed\" (in a list item)",
+     "file": "/tmp/eess-md-tree-aaODa8/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "the heading \"Files changed\" at line 7 is inside a list item, which does not start a section, so this rule does not read it",
+     "because": null,
+     "suggestion": "move the heading out of the list item, or write it as text",
+     "docs": null,
+     "codeFrame": "    4 | \n    5 | ## Notes\n    6 | \n  > 7 | - ### Files changed\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "edb75edb3f0a",
+   "tests": [
+    "the notes and the scan, pinned (PR #252’s testing review) > a container heading before the section is the scan’s, not the condition’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f281a2f8eff2a93a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Phase 1"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "Files changed"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f281a2f8eff2a93a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Phase 1\" should have subsection \"Files changed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/tmp/eess-md-tree-kpUovU/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "section \"Phase 1\" has no subsection \"Files changed\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | - ### Files changed\n    2 | \n  > 3 | ## Phase 1\n    4 | \n    5 | text\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are named \"Phase 1\" should have subsection \"Files changed\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"Files changed\" (in a list item)",
+     "file": "/tmp/eess-md-tree-kpUovU/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "the heading \"Files changed\" at line 1 is inside a list item, which does not start a section, so this rule does not read it",
+     "because": null,
+     "suggestion": "move the heading out of the list item, or write it as text",
+     "docs": null,
+     "codeFrame": "  > 1 | - ### Files changed\n    2 | \n    3 | ## Phase 1\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "bf324b39f8d6",
+   "tests": [
+    "the notes and the scan, pinned (PR #252’s testing review) > notes are in line order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bbf59c4a1d99bb1f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X",
+       {
+        "depth": 2
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "bbf59c4a1d99bb1f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"X\" at depth 2",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-QNmemG/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"X\" at depth 2; the heading \"X\" at line 3 is inside a list item, which does not start a section; \"X\" at line 5 is at depth 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # A\n    2 | \n    3 | - ## X\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "be28de3efd29",
+   "tests": [
+    "the notes and the scan, pinned (PR #252’s testing review) > a document with the name at the declared depth gets no depth note for its subsection of the name"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9a3a081185c25121"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X",
+       {
+        "depth": 2
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9a3a081185c25121"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "0fbeaa3d2e83",
+   "tests": [
+    "the notes and the scan, pinned (PR #252’s testing review) > a RegExp declaration does not stop the scan for a string one after it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f8259d98f32372d4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       {
+        "regex": "^Nope$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Status"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f8259d98f32372d4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"/^Nope$/\" and are in section \"Status\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"STATUS\" (near miss)",
+     "file": "/tmp/eess-md-tree-nvw3Nt/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "the heading \"STATUS\" is not the declared section \"Status\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Status\"",
+     "docs": null,
+     "codeFrame": "  > 1 | ## STATUS\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "d09d821a7743",
+   "tests": [
+    "a scope that reads the section does not hide its own near miss (PR #252 verify) > taskItems: a drifted open-questions heading in a scoped document is still named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1daa26892f59cc77"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Open questions",
+               {
+                "depth": 2
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Open questions"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1daa26892f59cc77"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open and are in documents that have section \"Open questions\" at depth 2 and are in sections that are named \"Open questions\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md → section \"open questions\" (near miss)",
+     "file": "/tmp/eess-md-tree-CYsEBb/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"open questions\" is not the declared section \"Open questions\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Open questions\"",
+     "docs": null,
+     "codeFrame": "    1 | # B\n    2 | \n  > 3 | ## open questions\n    4 | \n    5 | - [ ] still open\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "the scopes together matched 1 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "c1f3eecace4e",
+   "tests": [
+    "a scope that reads the section does not hide its own near miss (PR #252 verify) > links().areInSection(): the released near miss survives a section-reading document scope"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b7b5be1abf6454eb"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "See also",
+               {
+                "depth": 2
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "See also"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b7b5be1abf6454eb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"See also\" at depth 2 and are in section \"See also\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/tmp/eess-md-tree-3JaXFx/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that have section \"See also\" at depth 2 and are in section \"See also\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md → section \"see also\" (near miss)",
+     "file": "/tmp/eess-md-tree-3JaXFx/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"see also\" is not the declared section \"See also\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"See also\"",
+     "docs": null,
+     "codeFrame": "    1 | # B\n    2 | \n  > 3 | ## see also\n    4 | \n    5 | [a](a.md)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "fbddd39976b8",
+   "tests": [
+    "a scope that reads the section does not hide its own near miss (PR #252 verify) > docs().that().haveSection(name) without a depth records the name"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "705957522c893ecf"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Status"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "705957522c893ecf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have section \"Status\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → section \"status\" (near miss)",
+     "file": "/tmp/eess-md-tree-X6kMqM/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"status\" is not the declared section \"Status\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Status\"",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | ## status\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "a29c0f52267d",
+   "tests": [
+    "unchanged behaviour > haveSection without options keeps its verdict and message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d3b1dcd92cc20c7f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Missing"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d3b1dcd92cc20c7f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Missing\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-YYr35n/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Missing\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # A\n    2 | \n    3 | ### Deep\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "de855f1d8587",
+   "tests": [
+    "unchanged behaviour > haveSection without options keeps its verdict and message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d3b1dcd92cc20c7f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Deep"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d3b1dcd92cc20c7f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "b85c8de311c5",
+   "tests": [
+    "unchanged behaviour > the haveSection condition without options records nothing: a near miss is not a new finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c8e5c23cf5aac9b0"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Deep"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c8e5c23cf5aac9b0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Deep\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md",
+     "file": "/tmp/eess-md-tree-3WqKyL/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Deep\"; the heading \"deep\" at line 3 differs from \"Deep\" only by case or spacing",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # B\n    2 | \n    3 | ## deep\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

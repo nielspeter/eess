@@ -1,0 +1,114 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "collectErRelationships",
+ "modules": [
+  "models/er-entity"
+ ],
+ "cases": [
+  {
+   "key": "2d5acda9e668",
+   "function": "collectErRelationships",
+   "module": "models/er-entity",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > parses relationships with cardinality and quoted label"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseErDiagram",
+      "input": [
+       "erDiagram\n    JobSchedule ||--o{ JobExecutionLog : \"triggers\"\n    JobSchedule {\n        UUID id PK\n        String groupName UK \"job identifier\"\n        String cronExpression\n    }\n    JobExecutionLog {\n        UUID id PK\n        String result\n    }\n"
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "lhs": "JobSchedule",
+     "rhs": "JobExecutionLog",
+     "cardinality": "||--o{",
+     "label": "triggers"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2f01e6ceba25",
+   "function": "collectErRelationships",
+   "module": "models/er-entity",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > supports non-identifying lines and multiple keys"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseErDiagram",
+      "input": [
+       "erDiagram\n  X }o..o| Y\n  X { int a PK, FK }\n"
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "lhs": "X",
+     "rhs": "Y",
+     "cardinality": "}o..o|"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5f6cddfb4b5c",
+   "function": "collectErRelationships",
+   "module": "models/er-entity",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "erDiagram notes > parses note-for lines alongside relationships"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseErDiagram",
+      "input": [
+       "erDiagram\n  A ||--o{ B : \"x\"\n  note for A \"A is optional\"\n  note \"floating\"\n"
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "lhs": "A",
+     "rhs": "B",
+     "cardinality": "||--o{",
+     "label": "x"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

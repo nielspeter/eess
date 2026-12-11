@@ -1,0 +1,254 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "activeNotice",
+ "module": "diff-disclosure",
+ "cases": [
+  {
+   "key": "272347ae782a",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > fires once per process, then goes quiet even if more is suppressed"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > resets for tests"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    1
+   ],
+   "output": "[eess] Diff-aware mode is active: this run reports only findings in the files changed. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2fc7d8cb40d6",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > fires once per process, then goes quiet even if more is suppressed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    5
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "351c8714b83a",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > names the scope and base branch when given"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    1,
+    4,
+    "main"
+   ],
+   "output": "[eess] Diff-aware mode is active: this run reports only findings in the 4 files changed since 'main'. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "59e6a7cb9719",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > returns undefined when nothing was suppressed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    0
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "79a843acccb0",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "the per-rule terminals state the configuration once > says nothing at all until something is actually suppressed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    1,
+    2,
+    "main"
+   ],
+   "output": "[eess] Diff-aware mode is active: this run reports only findings in the 2 files changed since 'main'. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.",
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8cec0ab66fbc",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "the per-rule terminals state the configuration once > speaks on the first suppression and never again"
+    },
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "the per-rule terminals state the configuration once > does not claim a total it cannot know"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    3,
+    2,
+    "main"
+   ],
+   "output": "[eess] Diff-aware mode is active: this run reports only findings in the 2 files changed since 'main'. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.",
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b731000de094",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "the per-rule terminals state the configuration once > speaks on the first suppression and never again"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    3,
+    2,
+    "main"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e6980be04d97",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "the per-rule terminals state the configuration once > speaks on the first suppression and never again"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    99,
+    2,
+    "main"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f5183ae1ced9",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > resets for tests"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    1
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f74bef1b79a1",
+   "function": "activeNotice",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "the per-rule terminals state the configuration once > says nothing at all until something is actually suppressed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    0,
+    2,
+    "main"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,373 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "isTypeOnlyReExport",
+ "projects": {
+  "822722724df9aa5d": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/b.ts": "import type { Alpha } from './a.js'\nimport { type Alpha } from './a.js'\nimport { type Alpha, alpha } from './a.js'\nimport { alpha } from './a.js'\nexport type { Alpha } from './a.js'\nexport { type Alpha } from './a.js'\nexport { type Alpha, alpha } from './a.js'\nexport { alpha } from './a.js'\nexport * from './a.js'\nexport type * as NS from './a.js'\nexport type Ref = import('./a.js').Alpha\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "verbatimModuleSyntax": true,
+    "module": "ESNext",
+    "target": "ESNext"
+   },
+   "memory": true
+  },
+  "f3093315dc7123c2": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/b.ts": "import type { Alpha } from './a.js'\nimport { type Alpha } from './a.js'\nimport { type Alpha, alpha } from './a.js'\nimport { alpha } from './a.js'\nexport type { Alpha } from './a.js'\nexport { type Alpha } from './a.js'\nexport { type Alpha, alpha } from './a.js'\nexport { alpha } from './a.js'\nexport * from './a.js'\nexport type * as NS from './a.js'\nexport type Ref = import('./a.js').Alpha\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "verbatimModuleSyntax": false,
+    "module": "ESNext",
+    "target": "ESNext"
+   },
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "2f1ee88878e6",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 146,
+     "end": 181,
+     "line": 5
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "3551f9bab786",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 146,
+     "end": 181,
+     "line": 5
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  },
+  {
+   "key": "382d61e9abfc",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 292,
+     "end": 314,
+     "line": 9
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "3fc69b428044",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 261,
+     "end": 291,
+     "line": 8
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  },
+  {
+   "key": "4ac4027824d4",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 218,
+     "end": 260,
+     "line": 7
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  },
+  {
+   "key": "86216c590059",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 315,
+     "end": 348,
+     "line": 10
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "aad4c0ec2793",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 261,
+     "end": 291,
+     "line": 8
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "cc75ebb7e3a6",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 182,
+     "end": 217,
+     "line": 6
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "f0ded2b9f931",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 218,
+     "end": 260,
+     "line": 7
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "f15d27393b49",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 292,
+     "end": 314,
+     "line": 9
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  },
+  {
+   "key": "f784bba8c78b",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 315,
+     "end": 348,
+     "line": 10
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  },
+  {
+   "key": "fddbb1ebce24",
+   "function": "isTypeOnlyReExport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/import-options.ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ExportDeclaration",
+     "file": "/b.ts",
+     "start": 182,
+     "end": 217,
+     "line": 6
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  }
+ ]
+}

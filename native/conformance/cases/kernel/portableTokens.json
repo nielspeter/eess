@@ -1,0 +1,151 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "portableTokens",
+ "module": "identity-root",
+ "cases": [
+  {
+   "key": "263d8162ccf3",
+   "function": "portableTokens",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-accepted-list-is-portable.test.ts",
+     "test": "bug 0389: a portable entry never accepts a different finding (spike 0392) > a backslash at the root prefix is part of a file name, not a separator, on POSIX"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/r\\src/a.ts::m",
+    {
+     "root": "/r",
+     "name": "acme"
+    }
+   ],
+   "output": "/r\\src/a.ts::m",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "640ae1f09b68",
+   "function": "portableTokens",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-accepted-list-is-portable.test.ts",
+     "test": "bug 0389: a portable entry never accepts a different finding (spike 0392) > whole path tokens, not substrings: a root that spells a path segment keeps two files apart"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/app2/src/x.ts::m",
+    {
+     "root": "/app",
+     "name": "acme"
+    }
+   ],
+   "output": "/app2/src/x.ts::m",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8956996783db",
+   "function": "portableTokens",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-accepted-list-is-portable.test.ts",
+     "test": "bug 0389: a portable entry never accepts a different finding (spike 0392) > the rest of a path is kept as written, so a backslash names a different file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/r/src\\a.ts::m",
+    {
+     "root": "/r",
+     "name": "acme"
+    }
+   ],
+   "output": "<root:acme>/src\\a.ts::m",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b5c142f23b07",
+   "function": "portableTokens",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-accepted-list-is-portable.test.ts",
+     "test": "bug 0389: a portable entry never accepts a different finding (spike 0392) > whole path tokens, not substrings: a root that spells a path segment keeps two files apart"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/app/src/appuser.ts::m",
+    {
+     "root": "/app",
+     "name": "acme"
+    }
+   ],
+   "output": "<root:acme>/src/appuser.ts::m",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d7818e448825",
+   "function": "portableTokens",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-accepted-list-is-portable.test.ts",
+     "test": "bug 0389: a portable entry never accepts a different finding (spike 0392) > the rest of a path is kept as written, so a backslash names a different file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/r/src/a.ts::m",
+    {
+     "root": "/r",
+     "name": "acme"
+    }
+   ],
+   "output": "<root:acme>/src/a.ts::m",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e0f28c708c54",
+   "function": "portableTokens",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-accepted-list-is-portable.test.ts",
+     "test": "bug 0389: a portable entry never accepts a different finding (spike 0392) > whole path tokens, not substrings: a root that spells a path segment keeps two files apart"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/app/src/app/user.ts::m",
+    {
+     "root": "/app",
+     "name": "acme"
+    }
+   ],
+   "output": "<root:acme>/src/app/user.ts::m",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

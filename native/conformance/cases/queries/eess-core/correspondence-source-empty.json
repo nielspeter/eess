@@ -1,0 +1,97 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-core",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/core/tests/correspondence-source-empty.test.ts",
+ "corpora": {},
+ "cases": [
+  {
+   "key": "d973388f9ff8",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence-source-empty.test.ts",
+     "test": "a correspondence over a side whose source loaded nothing (spike 0640) > select() carries the builder source fact, and only when it is true"
+    }
+   ],
+   "calls": 1,
+   "plan": null,
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(i) => ({ name: i.name })"
+     }
+    }
+   ],
+   "builder": "ItemRules",
+   "output": {
+    "elements": [],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    },
+    "sourceEmpty": true
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "unrecorded": [
+    "ItemRules"
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/core"
+  },
+  {
+   "key": "087a58b1b9ca",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence-source-empty.test.ts",
+     "test": "a correspondence over a side whose source loaded nothing (spike 0640) > select() carries the builder source fact, and only when it is true"
+    }
+   ],
+   "calls": 1,
+   "plan": null,
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(i) => ({ name: i.name })"
+     }
+    }
+   ],
+   "builder": "ItemRules",
+   "output": {
+    "elements": [],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "unrecorded": [
+    "ItemRules"
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/core"
+  }
+ ]
+}

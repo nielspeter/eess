@@ -1,0 +1,1598 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/metric-identity-names-its-own-function.test.ts",
+ "projects": {
+  "8c65ae7805b55bfa": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2024",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "noEmit": true
+    },
+    "files": [
+     "./src/nested-object-literal.ts"
+    ]
+   },
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts": "/**\n * Bug 0068's fixture. Every shape here exists because a guard written without it\n * passed while the defect was live — the claims below are measured, not intended.\n *\n * 1. `makeAlpha` + its nested `errorResponseBuilder` — an object-literal function\n *    and its ENCLOSING function both breaching the same threshold. One per file\n *    cannot show the defect: the collision only exists when both findings fire,\n *    because the inner one was labelled with the outer one's name.\n * 2. `makeAlpha` takes FIVE parameters so the `parameters` metric forms a group\n *    too. Without this, `manyParams` and `takesFive` were merely two findings with\n *    two names, and the parameters row passed with its own fix reverted.\n * 3. `makeBeta` + `makeGamma` both return `{ build }` — two object-literal\n *    functions with the SAME own name in one file. `owningBindingName` refuses to\n *    prefix a literal returned from a factory, so both are named `build`; only the\n *    scope tells them apart.\n * 4. `makeDelta` + `makeEpsilon` return `{ build() {} }` in METHOD SHORTHAND.\n *    A shorthand is a `MethodDeclaration`, which HAS its own name — so\n *    `getElementName` returns `build` rather than walking to an ancestor, and a\n *    scope derived from it skipped the prefix. The arrow spelling above was\n *    guarded and this one was not: same code, two spellings, one guarded.\n * 5. `save` returns `{ save: … }` — an inner function whose name EQUALS its\n *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n *    scope is me\" and drops the prefix, re-creating the original collision.\n */\nexport function makeAlpha(\n  a: number,\n  b: number,\n  c: number,\n  d: number,\n  e: number,\n): {\n  errorResponseBuilder: (n: number) => string\n  manyParams: (a: number, b: number, c: number, d: number, e: number) => number\n} {\n  const prefix = 'alpha' + String(a + b)\n  const suffix = 'omega' + String(c + d)\n  const separator = String(e)\n  return {\n    errorResponseBuilder: (n: number): string => {\n      const head = prefix + separator\n      const tail = separator + suffix\n      const body = String(n)\n      return head + body + tail\n    },\n    manyParams: (a: number, b: number, c: number, d: number, e: number): number => {\n      return a + b + c + d + e\n    },\n  }\n}\n\nexport function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n  const sum = a + b + c\n  const rest = d + e\n  return sum + rest\n}\n\nexport function makeBeta(): { build: (n: number) => string } {\n  return {\n    build: (n: number): string => {\n      const one = String(n) + 'b'\n      const two = one + 'e'\n      const three = two + 't'\n      return three + 'a'\n    },\n  }\n}\n\nexport function makeGamma(): { build: (n: number) => string } {\n  return {\n    build: (n: number): string => {\n      const one = String(n) + 'g'\n      const two = one + 'a'\n      const three = two + 'm'\n      return three + 'ma'\n    },\n  }\n}\n\nexport function makeDelta(): { build: (n: number) => string } {\n  return {\n    build(n: number): string {\n      const one = String(n) + 'd'\n      const two = one + 'e'\n      const three = two + 'l'\n      return three + 'ta'\n    },\n  }\n}\n\nexport function makeEpsilon(): { build: (n: number) => string } {\n  return {\n    build(n: number): string {\n      const one = String(n) + 'e'\n      const two = one + 'p'\n      const three = two + 's'\n      return three + 'ilon'\n    },\n  }\n}\n\nexport function save(): { save: (n: number) => string } {\n  return {\n    save: (n: number): string => {\n      const one = String(n) + 's'\n      const two = one + 'a'\n      const three = two + 'v'\n      return three + 'e'\n    },\n  }\n}\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts": "// Class with methods of varying complexity.\n// Expected complexity values documented inline.\n\nexport class ComplexService {\n  // Complexity: 1 (no decision points)\n  simple(): string {\n    return 'hello'\n  }\n\n  // Complexity: 6 (if + for + if + && + ternary)\n  complex(items: string[], flag: boolean): number {\n    let count = 0\n    if (flag) {\n      for (const item of items) {\n        if (item.length > 0 && item !== 'skip') {\n          count += item.length > 10 ? 2 : 1\n        }\n      }\n    }\n    return count\n  }\n}\n\nexport class SimpleService {\n  // Complexity: 1\n  greet(name: string): string {\n    return `Hello, ${name}`\n  }\n\n  // Complexity: 1\n  add(a: number, b: number): number {\n    return a + b\n  }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts": "// Standalone functions and arrow functions with varying complexity.\n\n// Complexity: 5 (if + for + if + || + ??)\nexport function processItems(items: string[], defaultVal: string | null): string[] {\n  const result: string[] = []\n  if (items.length > 0) {\n    for (const item of items) {\n      if (item === 'skip' || item === 'ignore') {\n        continue\n      }\n      result.push(item ?? defaultVal ?? 'fallback')\n    }\n  }\n  return result\n}\n\n// Complexity: 1 (no decision points)\nexport function identity(x: number): number {\n  return x\n}\n\n// Arrow function — Complexity: 3 (if + && + ternary)\nexport const validate = (value: string, strict: boolean): boolean => {\n  if (value.length > 0 && strict) {\n    return value.length > 3 ? true : false\n  }\n  return false\n}\n\n// Many parameters — 6 params\nexport function createRecord(\n  name: string,\n  email: string,\n  age: number,\n  role: string,\n  active: boolean,\n  department: string,\n): Record<string, unknown> {\n  return { name, email, age, role, active, department }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts": "// Class with complex constructor and getter (tests member coverage)\n\nexport class ConfigService {\n  private readonly _value: string\n\n  // Constructor complexity: 4 (if + else-if + else-if + ??)\n  constructor(input: string | undefined, fallback: string | undefined) {\n    const resolved = input ?? fallback\n    if (resolved === 'production') {\n      this._value = 'prod-config'\n    } else if (resolved === 'staging') {\n      this._value = 'staging-config'\n    } else if (resolved === 'development') {\n      this._value = 'dev-config'\n    } else {\n      this._value = 'default-config'\n    }\n  }\n\n  // Getter complexity: 3 (if + &&)\n  get value(): string {\n    if (this._value.length > 0 && this._value !== 'default-config') {\n      return this._value.toUpperCase()\n    }\n    return this._value\n  }\n\n  // Setter complexity: 1\n  set value(_v: string) {\n    // read-only in practice\n  }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts": "// Class with many methods (for maxMethods tests)\n// and many lines (for maxClassLines tests)\n\nexport class LargeService {\n  method1(): void {\n    return\n  }\n  method2(): void {\n    return\n  }\n  method3(): void {\n    return\n  }\n  method4(): void {\n    return\n  }\n  method5(): void {\n    return\n  }\n  method6(): void {\n    return\n  }\n  method7(): void {\n    return\n  }\n  method8(): void {\n    return\n  }\n  method9(): void {\n    return\n  }\n  method10(): void {\n    return\n  }\n  method11(): void {\n    return\n  }\n  method12(): void {\n    return\n  }\n}\n\nexport class SmallService {\n  doA(): void {\n    return\n  }\n  doB(): void {\n    return\n  }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts": "// Class with methods that have many parameters.\n\nexport class ParamHeavy {\n  // 8 parameters — should violate maxParameters(4)\n  create(\n    name: string,\n    email: string,\n    age: number,\n    role: string,\n    active: boolean,\n    department: string,\n    manager: string,\n    location: string,\n  ): void {\n    void [name, email, age, role, active, department, manager, location]\n  }\n\n  // 2 parameters — should pass\n  update(id: string, data: Record<string, unknown>): void {\n    void [id, data]\n  }\n\n  // Constructor with 6 parameters — should violate maxParameters(4)\n  constructor(\n    public readonly id: string,\n    public readonly name: string,\n    public readonly email: string,\n    public readonly age: number,\n    public readonly role: string,\n    public readonly active: boolean,\n  ) {}\n}\n"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2024\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 11,
+     "module": 100,
+     "moduleResolution": 3,
+     "noEmit": true,
+     "configFilePath": "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+    },
+    "disk": true,
+    "also": {
+     "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts": "// Class with methods of varying complexity.\n// Expected complexity values documented inline.\n\nexport class ComplexService {\n  // Complexity: 1 (no decision points)\n  simple(): string {\n    return 'hello'\n  }\n\n  // Complexity: 6 (if + for + if + && + ternary)\n  complex(items: string[], flag: boolean): number {\n    let count = 0\n    if (flag) {\n      for (const item of items) {\n        if (item.length > 0 && item !== 'skip') {\n          count += item.length > 10 ? 2 : 1\n        }\n      }\n    }\n    return count\n  }\n}\n\nexport class SimpleService {\n  // Complexity: 1\n  greet(name: string): string {\n    return `Hello, ${name}`\n  }\n\n  // Complexity: 1\n  add(a: number, b: number): number {\n    return a + b\n  }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts": "// Standalone functions and arrow functions with varying complexity.\n\n// Complexity: 5 (if + for + if + || + ??)\nexport function processItems(items: string[], defaultVal: string | null): string[] {\n  const result: string[] = []\n  if (items.length > 0) {\n    for (const item of items) {\n      if (item === 'skip' || item === 'ignore') {\n        continue\n      }\n      result.push(item ?? defaultVal ?? 'fallback')\n    }\n  }\n  return result\n}\n\n// Complexity: 1 (no decision points)\nexport function identity(x: number): number {\n  return x\n}\n\n// Arrow function — Complexity: 3 (if + && + ternary)\nexport const validate = (value: string, strict: boolean): boolean => {\n  if (value.length > 0 && strict) {\n    return value.length > 3 ? true : false\n  }\n  return false\n}\n\n// Many parameters — 6 params\nexport function createRecord(\n  name: string,\n  email: string,\n  age: number,\n  role: string,\n  active: boolean,\n  department: string,\n): Record<string, unknown> {\n  return { name, email, age, role, active, department }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts": "// Class with complex constructor and getter (tests member coverage)\n\nexport class ConfigService {\n  private readonly _value: string\n\n  // Constructor complexity: 4 (if + else-if + else-if + ??)\n  constructor(input: string | undefined, fallback: string | undefined) {\n    const resolved = input ?? fallback\n    if (resolved === 'production') {\n      this._value = 'prod-config'\n    } else if (resolved === 'staging') {\n      this._value = 'staging-config'\n    } else if (resolved === 'development') {\n      this._value = 'dev-config'\n    } else {\n      this._value = 'default-config'\n    }\n  }\n\n  // Getter complexity: 3 (if + &&)\n  get value(): string {\n    if (this._value.length > 0 && this._value !== 'default-config') {\n      return this._value.toUpperCase()\n    }\n    return this._value\n  }\n\n  // Setter complexity: 1\n  set value(_v: string) {\n    // read-only in practice\n  }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts": "// Class with many methods (for maxMethods tests)\n// and many lines (for maxClassLines tests)\n\nexport class LargeService {\n  method1(): void {\n    return\n  }\n  method2(): void {\n    return\n  }\n  method3(): void {\n    return\n  }\n  method4(): void {\n    return\n  }\n  method5(): void {\n    return\n  }\n  method6(): void {\n    return\n  }\n  method7(): void {\n    return\n  }\n  method8(): void {\n    return\n  }\n  method9(): void {\n    return\n  }\n  method10(): void {\n    return\n  }\n  method11(): void {\n    return\n  }\n  method12(): void {\n    return\n  }\n}\n\nexport class SmallService {\n  doA(): void {\n    return\n  }\n  doB(): void {\n    return\n  }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts": "// Class with methods that have many parameters.\n\nexport class ParamHeavy {\n  // 8 parameters — should violate maxParameters(4)\n  create(\n    name: string,\n    email: string,\n    age: number,\n    role: string,\n    active: boolean,\n    department: string,\n    manager: string,\n    location: string,\n  ): void {\n    void [name, email, age, role, active, department, manager, location]\n  }\n\n  // 2 parameters — should pass\n  update(id: string, data: Record<string, unknown>): void {\n    void [id, data]\n  }\n\n  // Constructor with 6 parameters — should violate maxParameters(4)\n  constructor(\n    public readonly id: string,\n    public readonly name: string,\n    public readonly email: string,\n    public readonly age: number,\n    public readonly role: string,\n    public readonly active: boolean,\n  ) {}\n}\n"
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "700a7a913cc0",
+   "tests": [
+    "what the element change does to .excluding() (bug 0068) > an exclusion written against the printed name now silences that finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionLines",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           3
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8c65ae7805b55bfa",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeAlpha",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "makeAlpha has 25 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,",
+     "measured": 25,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "takesFive",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 51,
+     "kind": "violation",
+     "message": "takesFive has 5 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest",
+     "measured": 5,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeBeta",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 57,
+     "kind": "violation",
+     "message": "makeBeta has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    54 |   return sum + rest\n    55 | }\n    56 | \n  > 57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n    59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeGamma",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 68,
+     "kind": "violation",
+     "message": "makeGamma has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    65 |   }\n    66 | }\n    67 | \n  > 68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n    70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeDelta",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 79,
+     "kind": "violation",
+     "message": "makeDelta has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    76 |   }\n    77 | }\n    78 | \n  > 79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n    81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeEpsilon",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 90,
+     "kind": "violation",
+     "message": "makeEpsilon has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    87 |   }\n    88 | }\n    89 | \n  > 90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n    92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "save",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 101,
+     "kind": "violation",
+     "message": "save has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     98 |   }\n     99 | }\n    100 | \n  > 101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n    103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "errorResponseBuilder",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 39,
+     "kind": "violation",
+     "message": "errorResponseBuilder has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    36 |   const suffix = 'omega' + String(c + d)\n    37 |   const separator = String(e)\n    38 |   return {\n  > 39 |     errorResponseBuilder: (n: number): string => {\n    40 |       const head = prefix + separator\n    41 |       const tail = separator + suffix\n    42 |       const body = String(n)",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 59,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    56 | \n    57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n  > 59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'\n    61 |       const two = one + 'e'\n    62 |       const three = two + 't'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 70,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    67 | \n    68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n  > 70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'\n    72 |       const two = one + 'a'\n    73 |       const three = two + 'm'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 81,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    78 | \n    79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n  > 81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'\n    83 |       const two = one + 'e'\n    84 |       const three = two + 'l'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 92,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    89 | \n    90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n  > 92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'\n    94 |       const two = one + 'p'\n    95 |       const three = two + 's'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "save",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 103,
+     "kind": "violation",
+     "message": "save has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    100 | \n    101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n  > 103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'\n    105 |       const two = one + 'a'\n    106 |       const three = two + 'v'",
+     "measured": 6,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 14,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeAlpha::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::takesFive::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeBeta::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeGamma::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeDelta::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeEpsilon::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::save::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeAlpha.errorResponseBuilder::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeBeta.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeGamma.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeDelta.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeEpsilon.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::save.save::lines"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "what the element change does to .excluding() (bug 0068) > an exclusion written against the printed name now silences that finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "what the element change does to .excluding() (bug 0068) > an exclusion written against the printed name now silences that finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8995e2372b28",
+   "tests": [
+    "what the element change does to .excluding() (bug 0068) > an exclusion written against the printed name now silences that finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionLines",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           3
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "errorResponseBuilder"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8c65ae7805b55bfa",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeAlpha",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "makeAlpha has 25 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,",
+     "measured": 25,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "takesFive",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 51,
+     "kind": "violation",
+     "message": "takesFive has 5 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest",
+     "measured": 5,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeBeta",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 57,
+     "kind": "violation",
+     "message": "makeBeta has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    54 |   return sum + rest\n    55 | }\n    56 | \n  > 57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n    59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeGamma",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 68,
+     "kind": "violation",
+     "message": "makeGamma has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    65 |   }\n    66 | }\n    67 | \n  > 68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n    70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeDelta",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 79,
+     "kind": "violation",
+     "message": "makeDelta has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    76 |   }\n    77 | }\n    78 | \n  > 79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n    81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeEpsilon",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 90,
+     "kind": "violation",
+     "message": "makeEpsilon has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    87 |   }\n    88 | }\n    89 | \n  > 90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n    92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "save",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 101,
+     "kind": "violation",
+     "message": "save has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     98 |   }\n     99 | }\n    100 | \n  > 101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n    103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 59,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    56 | \n    57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n  > 59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'\n    61 |       const two = one + 'e'\n    62 |       const three = two + 't'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 70,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    67 | \n    68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n  > 70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'\n    72 |       const two = one + 'a'\n    73 |       const three = two + 'm'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 81,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    78 | \n    79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n  > 81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'\n    83 |       const two = one + 'e'\n    84 |       const three = two + 'l'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 92,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    89 | \n    90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n  > 92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'\n    94 |       const two = one + 'p'\n    95 |       const three = two + 's'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "save",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 103,
+     "kind": "violation",
+     "message": "save has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    100 | \n    101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n  > 103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'\n    105 |       const two = one + 'a'\n    106 |       const three = two + 'v'",
+     "measured": 6,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 14,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeAlpha::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::takesFive::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeBeta::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeGamma::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeDelta::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeEpsilon::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::save::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeBeta.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeGamma.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeDelta.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeEpsilon.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::save.save::lines"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "what the element change does to .excluding() (bug 0068) > an exclusion written against the printed name now silences that finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "what the element change does to .excluding() (bug 0068) > an exclusion written against the printed name now silences that finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e0414e012167",
+   "tests": [
+    "what the element change does to .excluding() (bug 0068) > excluding the enclosing function no longer silences the arrows inside it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionLines",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           3
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "makeAlpha"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8c65ae7805b55bfa",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "takesFive",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 51,
+     "kind": "violation",
+     "message": "takesFive has 5 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest",
+     "measured": 5,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeBeta",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 57,
+     "kind": "violation",
+     "message": "makeBeta has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    54 |   return sum + rest\n    55 | }\n    56 | \n  > 57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n    59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeGamma",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 68,
+     "kind": "violation",
+     "message": "makeGamma has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    65 |   }\n    66 | }\n    67 | \n  > 68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n    70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeDelta",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 79,
+     "kind": "violation",
+     "message": "makeDelta has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    76 |   }\n    77 | }\n    78 | \n  > 79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n    81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeEpsilon",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 90,
+     "kind": "violation",
+     "message": "makeEpsilon has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    87 |   }\n    88 | }\n    89 | \n  > 90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n    92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "save",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 101,
+     "kind": "violation",
+     "message": "save has 10 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     98 |   }\n     99 | }\n    100 | \n  > 101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n    103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "errorResponseBuilder",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 39,
+     "kind": "violation",
+     "message": "errorResponseBuilder has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    36 |   const suffix = 'omega' + String(c + d)\n    37 |   const separator = String(e)\n    38 |   return {\n  > 39 |     errorResponseBuilder: (n: number): string => {\n    40 |       const head = prefix + separator\n    41 |       const tail = separator + suffix\n    42 |       const body = String(n)",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 59,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    56 | \n    57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n  > 59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'\n    61 |       const two = one + 'e'\n    62 |       const three = two + 't'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 70,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    67 | \n    68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n  > 70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'\n    72 |       const two = one + 'a'\n    73 |       const three = two + 'm'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 81,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    78 | \n    79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n  > 81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'\n    83 |       const two = one + 'e'\n    84 |       const three = two + 'l'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "build",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 92,
+     "kind": "violation",
+     "message": "build has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    89 | \n    90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n  > 92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'\n    94 |       const two = one + 'p'\n    95 |       const three = two + 's'",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /.*/ should have no more than 3 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "save",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 103,
+     "kind": "violation",
+     "message": "save has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    100 | \n    101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n  > 103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'\n    105 |       const two = one + 'a'\n    106 |       const three = two + 'v'",
+     "measured": 6,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 14,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::takesFive::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeBeta::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeGamma::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeDelta::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeEpsilon::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::save::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeAlpha.errorResponseBuilder::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeBeta.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeGamma.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeDelta.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeEpsilon.build::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::save.save::lines"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "what the element change does to .excluding() (bug 0068) > excluding the enclosing function no longer silences the arrows inside it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "what the element change does to .excluding() (bug 0068) > excluding the enclosing function no longer silences the arrows inside it": 1
+     }
+    }
+   ]
+  }
+ ]
+}

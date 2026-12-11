@@ -1,0 +1,63 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "selectMatching",
+ "module": "correspondence",
+ "cases": [
+  {
+   "key": "f6870238e327",
+   "function": "selectMatching",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/matching-elements.test.ts",
+     "test": "matchingElements > gives selectMatching the same elements it computes on its own"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     {
+      "description": "is one of a, c",
+      "test": {
+       "$notData": "function",
+       "source": "(element) => allowed.includes(element)"
+      }
+     }
+    ],
+    {
+     "label": "letter",
+     "identify": {
+      "$notData": "function",
+      "source": "(name) => ({\n\t\t\t\tname,\n\t\t\t\tfile: \"letters.ts\",\n\t\t\t\tline: 1\n\t\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "elements": [
+     "a",
+     "c"
+    ],
+    "label": "letter",
+    "identify": {
+     "$notData": "function",
+     "source": "(name) => ({\n\t\t\t\tname,\n\t\t\t\tfile: \"letters.ts\",\n\t\t\t\tline: 1\n\t\t\t})"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

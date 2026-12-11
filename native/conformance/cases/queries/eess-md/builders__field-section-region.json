@@ -1,0 +1,77 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/field-section-region.test.ts",
+ "corpora": {
+  "0812e5ec8080aa47": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-WPWOMv",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-WPWOMv",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "11e4b4971890",
+   "function": "fields",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/field-section-region.test.ts",
+     "test": "a field read inside a named section (plan 0505) > a region that is neither the header nor a section is refused"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0812e5ec8080aa47"
+       },
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ],
+        "region": "footer"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: fields: region must be 'header' or { section, depth? }, got \"footer\"",
+   "corpora": [
+    "0812e5ec8080aa47"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

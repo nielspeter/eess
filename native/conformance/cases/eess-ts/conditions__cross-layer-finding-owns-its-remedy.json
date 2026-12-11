@@ -1,0 +1,984 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/cross-layer-finding-owns-its-remedy.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "37ef1d103f70",
+   "tests": [
+    "an empty-layer finding carries its own remedy (bug 0042) > VACUITY: the empty layer actually produces a configuration finding",
+    "an empty-layer finding carries its own remedy (bug 0042) > with no author metadata: still carries a remedy",
+    "an empty-layer finding carries its own remedy (bug 0042) > the remedy remediates: fixing the .layer() glob clears the finding",
+    "an empty-layer finding carries its own remedy (bug 0042) > the remedy names the .layer() call, not an array the caller cannot build",
+    "an empty-layer finding carries its own remedy (bug 0042) > the rule description names the layers in declaration order — a baseline identity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [ghost, schemas] should have a matching counterpart in the paired layer",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an empty-layer finding carries its own remedy (bug 0042) > VACUITY: the empty layer actually produces a configuration finding",
+      "an empty-layer finding carries its own remedy (bug 0042) > with no author metadata: still carries a remedy",
+      "an empty-layer finding carries its own remedy (bug 0042) > the remedy remediates: fixing the .layer() glob clears the finding",
+      "an empty-layer finding carries its own remedy (bug 0042) > the remedy names the .layer() call, not an array the caller cannot build",
+      "an empty-layer finding carries its own remedy (bug 0042) > the rule description names the layers in declaration order — a baseline identity"
+     ],
+     "executions": 5,
+     "byTest": {
+      "an empty-layer finding carries its own remedy (bug 0042) > VACUITY: the empty layer actually produces a configuration finding": 1,
+      "an empty-layer finding carries its own remedy (bug 0042) > with no author metadata: still carries a remedy": 1,
+      "an empty-layer finding carries its own remedy (bug 0042) > the remedy remediates: fixing the .layer() glob clears the finding": 1,
+      "an empty-layer finding carries its own remedy (bug 0042) > the remedy names the .layer() call, not an array the caller cannot build": 1,
+      "an empty-layer finding carries its own remedy (bug 0042) > the rule description names the layers in declaration order — a baseline identity": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4f493b6ae6cd",
+   "tests": [
+    "an empty-layer finding carries its own remedy (bug 0042) > with author metadata: its own remedy, never the author’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "arch/layers",
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/layers",
+        "because": "every route needs a schema",
+        "suggestion": "Split the cycle by extracting a shared module.",
+        "docs": "https://example.test/authors-page"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [ghost, schemas] should have a matching counterpart in the paired layer",
+     "ruleId": "arch/layers",
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": "every route needs a schema",
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an empty-layer finding carries its own remedy (bug 0042) > with author metadata: its own remedy, never the author’s"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an empty-layer finding carries its own remedy (bug 0042) > with author metadata: its own remedy, never the author’s": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9690194585a1",
+   "tests": [
+    "an empty-layer finding carries its own remedy (bug 0042) > the remedy remediates: fixing the .layer() glob clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an empty-layer finding carries its own remedy (bug 0042) > the remedy remediates: fixing the .layer() glob clears the finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an empty-layer finding carries its own remedy (bug 0042) > the remedy remediates: fixing the .layer() glob clears the finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7afc72acba6c",
+   "tests": [
+    "an empty-layer finding carries its own remedy (bug 0042) > a three-layer chain offers the removal clause, because there it is true",
+    "an empty-layer finding carries its own remedy (bug 0042) > CONTROL: order is asserted, not merely membership"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "sdk",
+       "**/src/sdk/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [ghost, schemas, sdk] should have a matching counterpart in the paired layer",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Or drop the layer: 2 would remain, still a valid chain. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an empty-layer finding carries its own remedy (bug 0042) > a three-layer chain offers the removal clause, because there it is true",
+      "an empty-layer finding carries its own remedy (bug 0042) > CONTROL: order is asserted, not merely membership"
+     ],
+     "executions": 2,
+     "byTest": {
+      "an empty-layer finding carries its own remedy (bug 0042) > a three-layer chain offers the removal clause, because there it is true": 1,
+      "an empty-layer finding carries its own remedy (bug 0042) > CONTROL: order is asserted, not merely membership": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ccdbc16ec768",
+   "tests": [
+    "an empty-layer finding carries its own remedy (bug 0042) > the context wins over an explicit argument, and that is the silent change"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function",
+    "instance of SourceFile"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "ghost",
+       "**/src/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            {
+             "name": "ghost",
+             "pattern": "**/src/nowhere-at-all/**",
+             "files": [
+              {
+               "opaque": "instance of SourceFile"
+              },
+              {
+               "opaque": "instance of SourceFile"
+              }
+             ]
+            },
+            {
+             "name": "schemas",
+             "pattern": "**/src/schemas/**",
+             "files": [
+              {
+               "opaque": "instance of SourceFile"
+              },
+              {
+               "opaque": "instance of SourceFile"
+              }
+             ]
+            }
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [ghost, schemas] should have a matching counterpart in the paired layer",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ghost",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+     "because": null,
+     "suggestion": "Fix the .layer(\"ghost\", \"**/src/nowhere-at-all/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an empty-layer finding carries its own remedy (bug 0042) > the context wins over an explicit argument, and that is the silent change"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an empty-layer finding carries its own remedy (bug 0042) > the context wins over an explicit argument, and that is the silent change": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0e31bd420c24",
+   "tests": [
+    "an empty-layer finding carries its own remedy (bug 0042) > CONTROL: a real violation of the same rule still inherits all four"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "arch/layers",
+   "builder": "PairFinalBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/src/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/src/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => false"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/layers",
+        "because": "every route needs a schema",
+        "suggestion": "Split the cycle by extracting a shared module.",
+        "docs": "https://example.test/authors-page"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "cross-layer [routes, schemas] should have a matching counterpart in the paired layer",
+     "ruleId": "arch/layers",
+     "severity": "error",
+     "element": "order-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/order-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "File \"order-route.ts\" in layer \"routes\" has no matching counterpart in layer \"schemas\"",
+     "because": "every route needs a schema",
+     "suggestion": "Split the cycle by extracting a shared module.",
+     "docs": "https://example.test/authors-page",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "cross-layer [routes, schemas] should have a matching counterpart in the paired layer",
+     "ruleId": "arch/layers",
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "File \"user-route.ts\" in layer \"routes\" has no matching counterpart in layer \"schemas\"",
+     "because": "every route needs a schema",
+     "suggestion": "Split the cycle by extracting a shared module.",
+     "docs": "https://example.test/authors-page",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an empty-layer finding carries its own remedy (bug 0042) > CONTROL: a real violation of the same rule still inherits all four"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an empty-layer finding carries its own remedy (bug 0042) > CONTROL: a real violation of the same rule still inherits all four": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "an empty-layer finding carries its own remedy (bug 0042) > VACUITY: the empty layer actually produces a configuration finding": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "an empty-layer finding carries its own remedy (bug 0042) > with no author metadata: still carries a remedy": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "an empty-layer finding carries its own remedy (bug 0042) > the remedy remediates: fixing the .layer() glob clears the finding": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "an empty-layer finding carries its own remedy (bug 0042) > the remedy names the .layer() call, not an array the caller cannot build": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "an empty-layer finding carries its own remedy (bug 0042) > the rule description names the layers in declaration order — a baseline identity": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "an empty-layer finding carries its own remedy (bug 0042) > with author metadata: its own remedy, never the author’s": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "an empty-layer finding carries its own remedy (bug 0042) > a three-layer chain offers the removal clause, because there it is true": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "an empty-layer finding carries its own remedy (bug 0042) > CONTROL: order is asserted, not merely membership": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "an empty-layer finding carries its own remedy (bug 0042) > the context wins over an explicit argument, and that is the silent change": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ],
+  "an empty-layer finding carries its own remedy (bug 0042) > CONTROL: a real violation of the same rule still inherits all four": [
+   "method CrossLayerBuilder.layer",
+   "method CrossLayerBuilder.mapping",
+   "method MappedCrossLayerBuilder.forEachPair",
+   "method PairConditionBuilder.should"
+  ]
+ }
+}

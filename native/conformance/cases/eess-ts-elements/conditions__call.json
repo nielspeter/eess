@@ -1,0 +1,1045 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/call.test.ts",
+ "projects": {
+  "0940fc8db4d07923": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', (req, res) => {\n          handleError(req, res)\n          res.json([])\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "d8c8e1cc88c7e6ef": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', (req, res) => {\n          res.json([])\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b5cbf3124bec3554": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', (req, res, next) => {\n          handleError(req, res)\n          next()\n        }, (req, res) => {\n          res.json([])\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "da444dadab1cca5f": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', (req, res) => {\n          validate(req)\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "e440324d7ff5c26c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', function handler(req, res) {\n          validate(req)\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2905597cc6609214": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', authenticate, (req, res) => {\n          res.json([])\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "95e32a0146bf86cb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', (req, res) => {\n          handleError(req, res)\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b3a17ff97e0fb780": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', (req, res) => {\n          const x = process.env\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "4e019d90eff5426a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', (req, res) => {\n          throw new Error('fail')\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "df21f8313df21121": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', (req, res) => {\n          db.query('SELECT 1')\n          db.query('SELECT 2')\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b0907b5aada20778": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', (req, res) => {\n          db.query('SELECT 1')\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "88b666561ac9",
+   "tests": [
+    "call conditions > haveCallbackContaining > passes when callback contains the specified call"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "handleError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 108,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0940fc8db4d07923",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "50fdd97d98ff",
+   "tests": [
+    "call conditions > haveCallbackContaining > fails when callback does not contain the specified call"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "handleError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 76,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8c8e1cc88c7e6ef",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get does not have a callback containing call to 'handleError'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "b94971e7a769",
+   "tests": [
+    "call conditions > haveCallbackContaining > searches all function-like arguments (not just last)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "handleError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 158,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b5cbf3124bec3554",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "eb521431fd3f",
+   "tests": [
+    "call conditions > haveCallbackContaining > handles arrow function callbacks"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "validate"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 77,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da444dadab1cca5f",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "6c2df95b71f8",
+   "tests": [
+    "call conditions > haveCallbackContaining > handles function expression callbacks"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "validate"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 90,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e440324d7ff5c26c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "9f1a2b96f441",
+   "tests": [
+    "call conditions > haveCallbackContaining > ignores non-function arguments (strings, identifiers)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "handleError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 90,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2905597cc6609214",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get does not have a callback containing call to 'handleError'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "23fdbcea2a58",
+   "tests": [
+    "call conditions > haveCallbackContaining > works with call() matcher"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "handleError"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 85,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "95e32a0146bf86cb",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "1d0f59c67ebb",
+   "tests": [
+    "call conditions > haveCallbackContaining > works with access() matcher"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "access",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "process.env"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 85,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b3a17ff97e0fb780",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "a050445fe542",
+   "tests": [
+    "call conditions > haveCallbackContaining > works with newExpr() matcher"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "newExpr",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Error"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 87,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4e019d90eff5426a",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "62529eba1013",
+   "tests": [
+    "call conditions > notHaveCallbackContaining > passes when callback does NOT contain the specified call"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "db.query"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 76,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8c8e1cc88c7e6ef",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "b457eb6f506c",
+   "tests": [
+    "call conditions > notHaveCallbackContaining > fails with violation for each matching node in callbacks"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "db.query"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 115,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "df21f8313df21121",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get has callback containing call to 'db.query' at line 3",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get has callback containing call to 'db.query' at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "3bc9ff5f1c20",
+   "tests": [
+    "call conditions > notHaveCallbackContaining > reports correct line numbers for violations"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveCallbackContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "db.query"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 84,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b0907b5aada20778",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get has callback containing call to 'db.query' at line 3",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

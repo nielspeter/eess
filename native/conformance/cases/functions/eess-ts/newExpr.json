@@ -1,0 +1,100 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "newExpr",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "cc50c21bc2ce",
+   "function": "newExpr",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds new Error in ProductService"
+    },
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > does NOT find new Error in OrderService (uses DomainError)"
+    },
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds multiple violations in EdgeCaseService"
+    },
+    {
+     "file": "packages/ts/tests/conditions/body-analysis.test.ts",
+     "test": "Body analysis conditions (class) > classUseInsteadOf() > has correct description"
+    },
+    {
+     "file": "packages/ts/tests/conditions/body-analysis-function.test.ts",
+     "test": "functionUseInsteadOf() > has correct description"
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > newExpr() > has syntaxKinds for NewExpression"
+    }
+   ],
+   "calls": 6,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "Error"
+   ],
+   "output": {
+    "$members": {
+     "description": "new 'Error'",
+     "syntaxKinds": [
+      215
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f395c9a03837",
+   "function": "newExpr",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds new DomainError in OrderService"
+    },
+    {
+     "file": "packages/ts/tests/conditions/body-analysis.test.ts",
+     "test": "Body analysis conditions (class) > classUseInsteadOf() > has correct description"
+    },
+    {
+     "file": "packages/ts/tests/conditions/body-analysis-function.test.ts",
+     "test": "functionUseInsteadOf() > has correct description"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "DomainError"
+   ],
+   "output": {
+    "$members": {
+     "description": "new 'DomainError'",
+     "syntaxKinds": [
+      215
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

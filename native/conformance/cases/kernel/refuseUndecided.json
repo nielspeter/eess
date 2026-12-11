@@ -1,0 +1,109 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "refuseUndecided",
+ "module": "undecided",
+ "cases": [
+  {
+   "key": "2f0261064a12",
+   "function": "refuseUndecided",
+   "module": "undecided",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "undecidedViolations and refuseUndecided > a door that hands back no findings refuses, naming the first cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    "select()"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "52b592046b18",
+   "function": "refuseUndecided",
+   "module": "undecided",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "undecidedViolations and refuseUndecided > a door that hands back no findings refuses, naming the first cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "file": "/docs/a.md",
+      "line": 3,
+      "element": "a.md",
+      "message": "status cannot be read"
+     },
+     {
+      "file": "/docs/b.md",
+      "line": 1,
+      "element": "b.md",
+      "message": "status cannot be read"
+     }
+    ],
+    "select()"
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. a.md: status cannot be read (and 1 more). Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "select()"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9803f3b7e38c",
+   "function": "refuseUndecided",
+   "module": "undecided",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "undecidedViolations and refuseUndecided > a door that hands back no findings refuses, naming the first cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "file": "/docs/a.md",
+      "line": 3,
+      "element": "a.md",
+      "message": "status cannot be read"
+     }
+    ],
+    {
+     "name": "test()",
+     "remedy": "or ask the rule"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "test() cannot answer: a predicate cannot judge a subject, and test() hands back no findings to report it. a.md: status cannot be read. Fix the cause, or ask the rule.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "test()"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

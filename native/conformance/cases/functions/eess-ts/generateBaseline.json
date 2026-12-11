@@ -1,0 +1,743 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "generateBaseline",
+ "modules": [
+  "helpers/baseline"
+ ],
+ "cases": [
+  {
+   "key": "317038f872a0",
+   "function": "generateBaseline",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/metric-ratchet.test.ts",
+     "test": "the mechanism the ratchet rests on > writes no measurement for an ordinary finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4/arch-baseline.json",
+     "exists": false
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/ts-archunit-ratchet-5vdxQ4/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-11-29T14:53:48.912Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"r\",\n      \"file\": \"/src/a.ts\",\n      \"line\": 1,\n      \"hash\": \"06510f09c2930dfc\",\n      \"subject\": \"1910236b99f9a783\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "E",
+      "file": "/src/a.ts",
+      "line": 1,
+      "message": "plain finding"
+     }
+    ],
+    "/tmp/ts-archunit-ratchet-5vdxQ4/arch-baseline.json"
+   ],
+   "output": {
+    "before": {
+     "$undefined": true
+    },
+    "after": 1,
+    "added": 1,
+    "removed": 0,
+    "priorHashVersion": {
+     "$undefined": true
+    },
+    "priorUnreadable": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "324484d64977",
+   "function": "generateBaseline",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-description-change.test.ts",
+     "test": "the diagnosis degrades honestly rather than guessing > writes a subject for every entry it records"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/archunit-descchange-wOK1hk/baseline.json",
+     "exists": false
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/archunit-descchange-wOK1hk"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/archunit-descchange-wOK1hk/baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-11-29T14:55:01.339Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"that extend BaseService should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"eabc3f0fe46daa08\",\n      \"subject\": \"c766ed36436af1cd\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "that extend BaseService should not contain call to parseInt",
+      "element": "A.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "A.total contains call to parseInt"
+     }
+    ],
+    "/tmp/archunit-descchange-wOK1hk/baseline.json",
+    {
+     "root": "/tmp/archunit-descchange-wOK1hk"
+    }
+   ],
+   "output": {
+    "before": {
+     "$undefined": true
+    },
+    "after": 1,
+    "added": 1,
+    "removed": 0,
+    "priorHashVersion": {
+     "$undefined": true
+    },
+    "priorUnreadable": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3f5a8941fa64",
+   "function": "generateBaseline",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "generateBaseline > stores relative paths"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs/baseline.json",
+     "exists": false
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/ts-archunit-baseline-qoWQrs/baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-11-29T14:54:21.738Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"f37602ef4b2c076a\",\n      \"subject\": \"3e5bbeb4c20a1503\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/tmp/ts-archunit-baseline-qoWQrs/src/services/product.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "ProductService"
+     }
+    ],
+    "/tmp/ts-archunit-baseline-qoWQrs/baseline.json"
+   ],
+   "output": {
+    "before": {
+     "$undefined": true
+    },
+    "after": 1,
+    "added": 1,
+    "removed": 0,
+    "priorHashVersion": {
+     "$undefined": true
+    },
+    "priorUnreadable": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7c0af61823e0",
+   "function": "generateBaseline",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "bypassFilters meta-findings (plan 0067) > generateBaseline does not write bypassFilters findings into the file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va/baseline.json",
+     "exists": false
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/ts-archunit-baseline-qnI1va/baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-11-29T14:54:21.755Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"/project/src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"4134b6ef7b656f83\",\n      \"subject\": \"f5baa9d5edd62e28\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "empty-selector",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "empty selector",
+      "element": "ProductService",
+      "bypassFilters": true
+     },
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "A"
+     }
+    ],
+    "/tmp/ts-archunit-baseline-qnI1va/baseline.json"
+   ],
+   "output": {
+    "before": {
+     "$undefined": true
+    },
+    "after": 1,
+    "added": 1,
+    "removed": 0,
+    "priorHashVersion": {
+     "$undefined": true
+    },
+    "priorUnreadable": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "81b0735eecda",
+   "function": "generateBaseline",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "generateBaseline > writes valid JSON with correct structure"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne/baseline.json",
+     "exists": false
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/ts-archunit-baseline-f6Tqne/baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-11-29T14:54:21.735Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 2,\n  \"violations\": [\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"/project/src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"f37602ef4b2c076a\",\n      \"subject\": \"3e5bbeb4c20a1503\"\n    },\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"/project/src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"c562814c85aeccdc\",\n      \"subject\": \"dab40bba58ba76dc\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "ProductService"
+     },
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "OrderService"
+     }
+    ],
+    "/tmp/ts-archunit-baseline-f6Tqne/baseline.json"
+   ],
+   "output": {
+    "before": {
+     "$undefined": true
+    },
+    "after": 2,
+    "added": 2,
+    "removed": 0,
+    "priorHashVersion": {
+     "$undefined": true
+    },
+    "priorUnreadable": false
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

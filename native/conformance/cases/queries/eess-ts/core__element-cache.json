@@ -1,0 +1,2740 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/element-cache.test.ts",
+ "projects": {
+  "6636144ffba79869": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./one.ts"
+    ]
+   },
+   "files": {
+    "/one.ts": "export class One {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "54a5e0cc2f81b22e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./one.ts",
+     "./two.ts"
+    ]
+   },
+   "files": {
+    "/one.ts": "export class One {}",
+    "/two.ts": "export class Two {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "054cb71715b5",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > issues one collection for five rules, not five"
+    },
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > collects once for a cold project, and the count is the file count"
+    },
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > collects once per project for every cached entry point, not just calls()"
+    },
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > returns the same subjects it did before, elementwise"
+    },
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > still hands out a fresh array from subjects()"
+    },
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > does not share a cache between two different projects"
+    }
+   ],
+   "calls": 23,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/bare-calls.ts",
+     "start": 208,
+     "end": 238,
+     "line": 6,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/bare-calls.ts",
+     "start": 269,
+     "end": 300,
+     "line": 10,
+     "name": "db.query",
+     "object": "db",
+     "method": "query"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 700,
+     "end": 865,
+     "line": 19,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 769,
+     "end": 790,
+     "line": 20,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 793,
+     "end": 817,
+     "line": 21,
+     "name": "normalizePagination",
+     "method": "normalizePagination"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 833,
+     "end": 845,
+     "line": 22,
+     "name": "fetchUsers",
+     "method": "fetchUsers"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 848,
+     "end": 862,
+     "line": 23,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 867,
+     "end": 1055,
+     "line": 26,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1015,
+     "end": 1035,
+     "line": 28,
+     "name": "createUser",
+     "method": "createUser"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1038,
+     "end": 1052,
+     "line": 29,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1057,
+     "end": 1205,
+     "line": 32,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1135,
+     "end": 1152,
+     "line": 33,
+     "name": "authenticate",
+     "method": "authenticate"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1155,
+     "end": 1176,
+     "line": 34,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1179,
+     "end": 1202,
+     "line": 35,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1188,
+     "end": 1201,
+     "line": 35,
+     "name": "getSettings",
+     "method": "getSettings"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1207,
+     "end": 1222,
+     "line": 38,
+     "name": "app.use",
+     "object": "app",
+     "method": "use"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1215,
+     "end": 1221,
+     "line": 38,
+     "name": "cors",
+     "method": "cors"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1223,
+     "end": 1249,
+     "line": 39,
+     "name": "app.use",
+     "object": "app",
+     "method": "use"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 374,
+     "end": 568,
+     "line": 11,
+     "name": "router.get",
+     "object": "router",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 460,
+     "end": 466,
+     "line": 14,
+     "name": "next",
+     "method": "next"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 523,
+     "end": 544,
+     "line": 17,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 549,
+     "end": 561,
+     "line": 18,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 602,
+     "end": 758,
+     "line": 23,
+     "name": "router.post",
+     "object": "router",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 688,
+     "end": 706,
+     "line": 24,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 709,
+     "end": 730,
+     "line": 25,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 733,
+     "end": 755,
+     "line": 26,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 318,
+     "end": 615,
+     "line": 8,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 669,
+     "end": 901,
+     "line": 28,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 945,
+     "end": 1127,
+     "line": 45,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 1186,
+     "end": 1347,
+     "line": 58,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 1389,
+     "end": 1603,
+     "line": 72,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 371,
+     "end": 499,
+     "line": 10,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 473,
+     "end": 491,
+     "line": 13,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 543,
+     "end": 632,
+     "line": 18,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 606,
+     "end": 624,
+     "line": 20,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 673,
+     "end": 755,
+     "line": 25,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 801,
+     "end": 971,
+     "line": 32,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 874,
+     "end": 891,
+     "line": 35,
+     "name": "authenticate",
+     "method": "authenticate"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 945,
+     "end": 963,
+     "line": 39,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1036,
+     "end": 1095,
+     "line": 44,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1158,
+     "end": 1350,
+     "line": 49,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1324,
+     "end": 1342,
+     "line": 58,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1713,
+     "end": 1855,
+     "line": 67,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1771,
+     "end": 1788,
+     "line": 69,
+     "name": "authenticate",
+     "method": "authenticate"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1829,
+     "end": 1847,
+     "line": 72,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 2093,
+     "end": 2191,
+     "line": 79,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 2165,
+     "end": 2183,
+     "line": 81,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/optional-chaining.ts",
+     "start": 97,
+     "end": 191,
+     "line": 6,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 428,
+     "end": 546,
+     "line": 12,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 587,
+     "end": 671,
+     "line": 22,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 717,
+     "end": 762,
+     "line": 31,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 825,
+     "end": 926,
+     "line": 34,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 967,
+     "end": 1076,
+     "line": 44,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 1115,
+     "end": 1157,
+     "line": 54,
+     "name": "app.delete",
+     "object": "app",
+     "method": "delete"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "f07eb0fa640e",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > collects once per project for every cached entry point, not just calls()"
+    }
+   ],
+   "calls": 6,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "b305f4ba9a60",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > collects once per project for every cached entry point, not just calls()"
+    },
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > still hands out a fresh array from subjects()"
+    },
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "populations that must not share a key > separates functions(p) from functions(p, COLLECT_ALL)"
+    },
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "populations that must not share a key > separates within(selection).functions() from functions()"
+    }
+   ],
+   "calls": 11,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 2,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "processData",
+      "line": 5,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "fetchFromDb",
+      "line": 9,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "cors",
+      "line": 10,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 12,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 13,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "fetchUsers",
+      "line": 14,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "createUser",
+      "line": 15,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "getSettings",
+      "line": 16,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "normalizePagination",
+      "line": 17,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "next",
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "validateInput",
+      "line": 7,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 8,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "validateInput",
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 7,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 8,
+      "async": false,
+      "exported": false
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "57073b92fdda",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > collects once per project for every cached entry point, not just calls()"
+    }
+   ],
+   "calls": 6,
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "c3f7be2fbb48",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > collects once per project for every cached entry point, not just calls()"
+    }
+   ],
+   "calls": 6,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "fe6f77792033",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "collection happens once per project > collects once per project for every cached entry point, not just calls()"
+    }
+   ],
+   "calls": 2,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/bare-calls.ts",
+     "start": 61,
+     "end": 303,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 37,
+     "end": 1250,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 50,
+     "end": 759,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 73,
+     "end": 1604,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 54,
+     "end": 2192,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/optional-chaining.ts",
+     "start": 27,
+     "end": 192,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 58,
+     "end": 1158,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "ec7567fb8c75",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "the population is frozen, and resetProjectCache() is the way out > does not see a source file added after the first collection"
+    },
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "the population is frozen, and resetProjectCache() is the way out > sees it after resetProjectCache()"
+    }
+   ],
+   "calls": 3,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/one.ts",
+     "start": 0,
+     "end": 19,
+     "line": 1,
+     "name": "One"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6636144ffba79869",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "66582a622b47",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "the population is frozen, and resetProjectCache() is the way out > sees it after resetProjectCache()"
+    }
+   ],
+   "calls": 1,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/one.ts",
+     "start": 0,
+     "end": 19,
+     "line": 1,
+     "name": "One"
+    },
+    {
+     "$node": "ClassDeclaration",
+     "file": "/two.ts",
+     "start": 0,
+     "end": 19,
+     "line": 1,
+     "name": "Two"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "54a5e0cc2f81b22e",
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "ac977ad7de4a",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "the population is frozen, and resetProjectCache() is the way out > gives a project() caller a new object, so its cache cannot be stale"
+    }
+   ],
+   "calls": 2,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/bare-calls.ts",
+     "start": 208,
+     "end": 238,
+     "line": 6,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/bare-calls.ts",
+     "start": 269,
+     "end": 300,
+     "line": 10,
+     "name": "db.query",
+     "object": "db",
+     "method": "query"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 700,
+     "end": 865,
+     "line": 19,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 769,
+     "end": 790,
+     "line": 20,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 793,
+     "end": 817,
+     "line": 21,
+     "name": "normalizePagination",
+     "method": "normalizePagination"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 833,
+     "end": 845,
+     "line": 22,
+     "name": "fetchUsers",
+     "method": "fetchUsers"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 848,
+     "end": 862,
+     "line": 23,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 867,
+     "end": 1055,
+     "line": 26,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1015,
+     "end": 1035,
+     "line": 28,
+     "name": "createUser",
+     "method": "createUser"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1038,
+     "end": 1052,
+     "line": 29,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1057,
+     "end": 1205,
+     "line": 32,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1135,
+     "end": 1152,
+     "line": 33,
+     "name": "authenticate",
+     "method": "authenticate"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1155,
+     "end": 1176,
+     "line": 34,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1179,
+     "end": 1202,
+     "line": 35,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1188,
+     "end": 1201,
+     "line": 35,
+     "name": "getSettings",
+     "method": "getSettings"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1207,
+     "end": 1222,
+     "line": 38,
+     "name": "app.use",
+     "object": "app",
+     "method": "use"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1215,
+     "end": 1221,
+     "line": 38,
+     "name": "cors",
+     "method": "cors"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1223,
+     "end": 1249,
+     "line": 39,
+     "name": "app.use",
+     "object": "app",
+     "method": "use"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 374,
+     "end": 568,
+     "line": 11,
+     "name": "router.get",
+     "object": "router",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 460,
+     "end": 466,
+     "line": 14,
+     "name": "next",
+     "method": "next"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 523,
+     "end": 544,
+     "line": 17,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 549,
+     "end": 561,
+     "line": 18,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 602,
+     "end": 758,
+     "line": 23,
+     "name": "router.post",
+     "object": "router",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 688,
+     "end": 706,
+     "line": 24,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 709,
+     "end": 730,
+     "line": 25,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 733,
+     "end": 755,
+     "line": 26,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 318,
+     "end": 615,
+     "line": 8,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 669,
+     "end": 901,
+     "line": 28,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 945,
+     "end": 1127,
+     "line": 45,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 1186,
+     "end": 1347,
+     "line": 58,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 1389,
+     "end": 1603,
+     "line": 72,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 371,
+     "end": 499,
+     "line": 10,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 473,
+     "end": 491,
+     "line": 13,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 543,
+     "end": 632,
+     "line": 18,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 606,
+     "end": 624,
+     "line": 20,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 673,
+     "end": 755,
+     "line": 25,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 801,
+     "end": 971,
+     "line": 32,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 874,
+     "end": 891,
+     "line": 35,
+     "name": "authenticate",
+     "method": "authenticate"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 945,
+     "end": 963,
+     "line": 39,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1036,
+     "end": 1095,
+     "line": 44,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1158,
+     "end": 1350,
+     "line": 49,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1324,
+     "end": 1342,
+     "line": 58,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1713,
+     "end": 1855,
+     "line": 67,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1771,
+     "end": 1788,
+     "line": 69,
+     "name": "authenticate",
+     "method": "authenticate"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1829,
+     "end": 1847,
+     "line": 72,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 2093,
+     "end": 2191,
+     "line": 79,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 2165,
+     "end": 2183,
+     "line": 81,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/optional-chaining.ts",
+     "start": 97,
+     "end": 191,
+     "line": 6,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 428,
+     "end": 546,
+     "line": 12,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 587,
+     "end": 671,
+     "line": 22,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 717,
+     "end": 762,
+     "line": 31,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 825,
+     "end": 926,
+     "line": 34,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 967,
+     "end": 1076,
+     "line": 44,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 1115,
+     "end": 1157,
+     "line": 54,
+     "name": "app.delete",
+     "object": "app",
+     "method": "delete"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "3ceeb435d544",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "populations that must not share a key > separates functions(p) from functions(p, COLLECT_ALL)"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 2,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "processData",
+      "line": 5,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "fetchFromDb",
+      "line": 9,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "cors",
+      "line": 10,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 12,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 13,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "fetchUsers",
+      "line": 14,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "createUser",
+      "line": 15,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "getSettings",
+      "line": 16,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "normalizePagination",
+      "line": 17,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "next",
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "validateInput",
+      "line": 7,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 8,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "validateInput",
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 7,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 12,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 19,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 26,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "hooks.onRequest",
+      "line": 34,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 38,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 57,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "preHandler",
+      "line": 68,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 71,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 80,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 8,
+      "async": false,
+      "exported": false
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "c82b1d4a982d",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "populations that must not share a key > separates two option sets that differ only in a later-added field"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeMethods": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 2,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "processData",
+      "line": 5,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "fetchFromDb",
+      "line": 9,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "cors",
+      "line": 10,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 12,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 13,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "fetchUsers",
+      "line": 14,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "createUser",
+      "line": 15,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "getSettings",
+      "line": 16,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "normalizePagination",
+      "line": 17,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "next",
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "validateInput",
+      "line": 7,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 8,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "validateInput",
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 7,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 8,
+      "async": false,
+      "exported": false
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "4082e7f79121",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "populations that must not share a key > separates two option sets that differ only in a later-added field"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeMethods": true,
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 2,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "processData",
+      "line": 5,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "fetchFromDb",
+      "line": 9,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "cors",
+      "line": 10,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 12,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 13,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "fetchUsers",
+      "line": 14,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "createUser",
+      "line": 15,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "getSettings",
+      "line": 16,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "normalizePagination",
+      "line": 17,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "next",
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "validateInput",
+      "line": 7,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handleError",
+      "line": 8,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "validateInput",
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 7,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 12,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 19,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 26,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "hooks.onRequest",
+      "line": 34,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 38,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 57,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "preHandler",
+      "line": 68,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 71,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 80,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "authenticate",
+      "line": 8,
+      "async": false,
+      "exported": false
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "856d25c6932a",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/element-cache.test.ts",
+     "test": "populations that must not share a key > separates within(selection).functions() from functions()"
+    }
+   ],
+   "calls": 1,
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 19,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 26,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 32,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 13,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 16,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 23,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 24,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 41,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 54,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 68,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 84,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 12,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 19,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 26,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "hooks.onRequest",
+      "line": 34,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 38,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 44,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 57,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "preHandler",
+      "line": 68,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 71,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 80,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 18,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 27,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 31,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 40,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 50,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 54,
+      "async": false,
+      "exported": false
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  }
+ ]
+}

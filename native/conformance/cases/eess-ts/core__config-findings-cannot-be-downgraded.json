@@ -1,0 +1,560 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/config-findings-cannot-be-downgraded.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "2d848ad2e142",
+   "tests": [
+    ".warn() > throws for a configuration finding",
+    ".warn() > throws carrying ONLY the configuration findings",
+    ".warn() > logs the ordinary violations before throwing"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveDefaultExport",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/nowhere-at-all/**\" should not have a default export",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/nowhere-at-all/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "warn": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/nowhere-at-all/**\" should not have a default export\n\n  This rule's selector reside in folder matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/nowhere-at-all/**\" should not have a default export\n\n  This rule's selector reside in folder matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+     ],
+     "tests": [
+      ".warn() > throws for a configuration finding",
+      ".warn() > throws carrying ONLY the configuration findings",
+      ".warn() > logs the ordinary violations before throwing"
+     ],
+     "executions": 3,
+     "byTest": {
+      ".warn() > throws for a configuration finding": 1,
+      ".warn() > throws carrying ONLY the configuration findings": 1,
+      ".warn() > logs the ordinary violations before throwing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "31b2f7ef3891",
+   "tests": [
+    ".warn() > still does not throw for ordinary violations"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/bad/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/bad/**\" should not have aliased imports",
+     "ruleId": null,
+     "severity": "error",
+     "element": "aliased-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "aliased-import.ts aliases \"Entity\" as \"DomainEntity\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/bad/**\" should not have aliased imports",
+     "ruleId": null,
+     "severity": "error",
+     "element": "aliased-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "aliased-import.ts aliases \"validate\" as \"check\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 7,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts::aliased::Entity::DomainEntity",
+    "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts::aliased::validate::check"
+   ],
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that reside in folder matching \"**/bad/**\" should not have aliased imports\n\n  aliased-import.ts aliases \"Entity\" as \"DomainEntity\"\n  tests/fixtures/modules/src/bad/aliased-import.ts:1 — aliased-import.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: that reside in folder matching \"**/bad/**\" should not have aliased imports\n\n  aliased-import.ts aliases \"validate\" as \"check\"\n  tests/fixtures/modules/src/bad/aliased-import.ts:2 — aliased-import.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that reside in folder matching \"**/bad/**\" should not have aliased imports\n\n  aliased-import.ts aliases \"Entity\" as \"DomainEntity\"\n  tests/fixtures/modules/src/bad/aliased-import.ts:1 — aliased-import.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: that reside in folder matching \"**/bad/**\" should not have aliased imports\n\n  aliased-import.ts aliases \"validate\" as \"check\"\n  tests/fixtures/modules/src/bad/aliased-import.ts:2 — aliased-import.ts\n"
+     ],
+     "tests": [
+      ".warn() > still does not throw for ordinary violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".warn() > still does not throw for ordinary violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2dff7e62d922",
+   "tests": [
+    "the aliases inherit it > .asSeverity(\"warn\") cannot downgrade the finding on the check path",
+    "the aliases inherit it > .asSeverity(\"warn\") cannot downgrade it on the .violations() path either"
+   ],
+   "terminals": [
+    "check",
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveDefaultExport",
+      "args": []
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/nowhere-at-all/**\" should not have a default export",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/nowhere-at-all/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/nowhere-at-all/**\" should not have a default export\n\n  This rule's selector reside in folder matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/nowhere-at-all/**\" should not have a default export\n\n  This rule's selector reside in folder matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+     ],
+     "tests": [
+      "the aliases inherit it > .asSeverity(\"warn\") cannot downgrade the finding on the check path"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the aliases inherit it > .asSeverity(\"warn\") cannot downgrade the finding on the check path": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the aliases inherit it > .asSeverity(\"warn\") cannot downgrade it on the .violations() path either"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the aliases inherit it > .asSeverity(\"warn\") cannot downgrade it on the .violations() path either": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9bd0360e97a9",
+   "tests": [
+    "the aliases inherit it > an ordinary violation IS still downgraded by .asSeverity(\"warn\")"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/bad/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/bad/**\" should not have aliased imports",
+     "ruleId": null,
+     "severity": "warn",
+     "element": "aliased-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "aliased-import.ts aliases \"Entity\" as \"DomainEntity\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/bad/**\" should not have aliased imports",
+     "ruleId": null,
+     "severity": "warn",
+     "element": "aliased-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "aliased-import.ts aliases \"validate\" as \"check\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 7,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts::aliased::Entity::DomainEntity",
+    "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts::aliased::validate::check"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the aliases inherit it > an ordinary violation IS still downgraded by .asSeverity(\"warn\")"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the aliases inherit it > an ordinary violation IS still downgraded by .asSeverity(\"warn\")": 1
+     }
+    }
+   ]
+  }
+ ]
+}

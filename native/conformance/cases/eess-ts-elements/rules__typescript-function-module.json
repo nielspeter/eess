@@ -1,0 +1,1250 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/typescript-function-module.test.ts",
+ "projects": {
+  "106140475993a511": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      export function loadUser(data: unknown): User {\n        return data as User\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "8727ec5fc0f6d08b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      function isUser(x: unknown): x is User {\n        return typeof x === 'object' && x !== null && 'name' in x\n      }\n      export function loadUser(data: unknown): User {\n        if (!isUser(data)) throw new Error('invalid')\n        return data\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "07a9ed7590c442b9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      export function roles() {\n        return ['admin', 'user'] as const\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "f44baf0f9c4f3002": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      export function loadUser(data: unknown): User {\n        return <User>data\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "277cadba52f40668": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      export const loadUser = (data: unknown): User => {\n        const user = data as User\n        return user\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "da779833d8d88ee8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      export function loadUser(data: object): User {\n        return data as unknown as User\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2a5a18de1bd926ab": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      type User = { name: string } | undefined\n      export const getName = (user: User) => user!.name\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "4ebabf6a4bb58f04": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      type User = { name: string } | undefined\n      export function getName(user: User): string {\n        if (!user) throw new Error('user required')\n        return user.name\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "8888b29be8b5656c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface Config { port: number }\n      const raw: unknown = {}\n      export const config = raw as Config\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "9867a56f51a22e58": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      export class UserService {\n        load(data: unknown): User {\n          return data as User\n        }\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "040fa6d1840ed6b7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface Config { port: number }\n      export class Server {\n        private config: Config\n        constructor(raw: unknown) {\n          this.config = raw as Config\n        }\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "8347bac62541961f": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      const data: unknown = {}\n      export const user = <User>data\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "52b59ec61925e47d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      export const ROLES = ['admin', 'user'] as const\n      export function names() {\n        return ['a', 'b'] as const\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "698543ebc135f220": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      type User = { name: string } | undefined\n      const user: User = undefined\n      export const name = user!.name\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "7c5053ba52befe47": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      type User = { name: string }\n      export function getName(u: User): string {\n        return u.name\n      }\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "3cadb9d1cfe8",
+   "tests": [
+    "functionNoTypeAssertions() > catches `as Type` in a standalone function"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "loadUser",
+     "line": 3,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/test.ts",
+      "start": 45,
+      "end": 128,
+      "line": 3,
+      "name": "loadUser"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "106140475993a511",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "loadUser",
+      "file": "/test.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "loadUser contains type assertion at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "f7b7f0e73750",
+   "tests": [
+    "functionNoTypeAssertions() > passes when function uses type guards instead"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "isUser",
+     "line": 3,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/test.ts",
+      "start": 45,
+      "end": 159,
+      "line": 3,
+      "name": "isUser"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "loadUser",
+     "line": 6,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/test.ts",
+      "start": 166,
+      "end": 295,
+      "line": 6,
+      "name": "loadUser"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8727ec5fc0f6d08b",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "c30950792f80",
+   "tests": [
+    "functionNoTypeAssertions() > allows `as const`"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "roles",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 82,
+      "line": 2,
+      "name": "roles"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07a9ed7590c442b9",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "3ea62e0decba",
+   "tests": [
+    "functionNoTypeAssertions() > catches angle-bracket `<Type>value` assertions in function bodies"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "loadUser",
+     "line": 3,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/test.ts",
+      "start": 45,
+      "end": 126,
+      "line": 3,
+      "name": "loadUser"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f44baf0f9c4f3002",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "loadUser",
+      "file": "/test.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "loadUser contains type assertion at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "ea8378bbcf94",
+   "tests": [
+    "functionNoTypeAssertions() > catches `as Type` in arrow function block bodies"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "loadUser",
+     "line": 3,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/test.ts",
+      "start": 58,
+      "end": 157,
+      "line": 3,
+      "name": "loadUser"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "277cadba52f40668",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "loadUser",
+      "file": "/test.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "loadUser contains type assertion at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "b7a228e9e59f",
+   "tests": [
+    "functionNoTypeAssertions() > reports each cast in `as unknown as T` double-cast as a separate violation"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "loadUser",
+     "line": 3,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/test.ts",
+      "start": 45,
+      "end": 138,
+      "line": 3,
+      "name": "loadUser"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da779833d8d88ee8",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "loadUser",
+      "file": "/test.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "loadUser contains type assertion at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "loadUser",
+      "file": "/test.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "loadUser contains type assertion at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "2d781d6f6c98",
+   "tests": [
+    "functionNoNonNullAssertions() > catches `user!` in an arrow function"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoNonNullAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "getName",
+     "line": 3,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "/test.ts",
+      "start": 67,
+      "end": 103,
+      "line": 3,
+      "name": "getName"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2a5a18de1bd926ab",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "getName",
+      "file": "/test.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "getName contains non-null assertion at line 3",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "efa42fad5586",
+   "tests": [
+    "functionNoNonNullAssertions() > passes when function handles null explicitly"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "functionNoNonNullAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "getName",
+     "line": 3,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "/test.ts",
+      "start": 54,
+      "end": 184,
+      "line": 3,
+      "name": "getName"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4ebabf6a4bb58f04",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "b5ec26885ad8",
+   "tests": [
+    "moduleNoTypeAssertions() > catches `as Type` at module top-level"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 117,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8888b29be8b5656c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "test.ts",
+      "file": "/test.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "test.ts contains type assertion at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "a25a22756b5f",
+   "tests": [
+    "moduleNoTypeAssertions() > catches `as Type` inside a class method (broader scope)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 160,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9867a56f51a22e58",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "UserService.load",
+      "file": "/test.ts",
+      "line": 5,
+      "kind": "violation",
+      "message": "UserService.load contains type assertion at line 5",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "e592bc362f63",
+   "tests": [
+    "moduleNoTypeAssertions() > catches `as Type` inside a class constructor (full-file traversal)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 196,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "040fa6d1840ed6b7",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "Server.constructor",
+      "file": "/test.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "Server.constructor contains type assertion at line 6",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "9dc25ee28496",
+   "tests": [
+    "moduleNoTypeAssertions() > catches angle-bracket `<Type>value` assertions"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 111,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8347bac62541961f",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "test.ts",
+      "file": "/test.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "test.ts contains type assertion at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "745b400c5306",
+   "tests": [
+    "moduleNoTypeAssertions() > passes when file only has `as const`"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNoTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 134,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "52b59ec61925e47d",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "e9695d708785",
+   "tests": [
+    "moduleNoNonNullAssertions() > catches `!` anywhere in the file"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNoNonNullAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 124,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "698543ebc135f220",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "test.ts",
+      "file": "/test.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "test.ts contains non-null assertion at line 4",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "da1b391be5cb",
+   "tests": [
+    "moduleNoNonNullAssertions() > passes when file has no `!` assertions"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "moduleNoNonNullAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 119,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7c5053ba52befe47",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

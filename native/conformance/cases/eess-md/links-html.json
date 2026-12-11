@@ -1,0 +1,6416 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/links-html.test.ts",
+ "corpora": {
+  "bf7c519c533a030d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<p>\n<a\n  href=\"./gone.md\">x</a>\n</p>\n</div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/91fef01515e88d8b",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9ae2c33c2383b56b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n> <div>\n> <a href=\"./gone.md\">x</a>\n> </div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9235117d9a66501d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4418404b61c17a04": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<details>\n```\n<a href=\"./gone.md\">F</a>\n```\n</details>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/bdacc53136cdf792",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3b7060b9dc804ad4": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<map name=\"m\">\n<area shape=\"rect\" href=\"./gone.md\" alt=\"A\">\n</map>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1f5114418d0ccef6",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "816cffad2d64aba3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=\"./a.md\">a</a> here\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/11bd1870c21f4b51",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cc97870f6a6b2531": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./a.md\">a</a>\n</div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f5b02edb095b7f16",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "08bf3a1bc1ff0887": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<a href=\"./R&amp;D.md\">x</a>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n",
+      "docs/R&D.md": "# RD\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5654cc7b425ba982",
+   "documents": [
+    {
+     "relPath": "docs/R&D.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2265f2f7668dccba": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<a href=\"./Q&amp;A.md\">x</a>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c732a9055f0e0d76",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c194979ce0839a4b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"https://example.com/x\">e</a>\n<a href=\"\">s</a>\n<a href>v</a>\n<a href=\"#n\">f</a>\n<a name=\"n\">n</a>\n<a :href=\"foo\">b</a>\n</div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/996e605d090fbaa5",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0f64aa838e9a05c2": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./a.md\">a</a>\n<a href=\"./a.md\">b</a>\n</div>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d7be3a04f53db9a2",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "aa3acc2604164008": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./a.md\"\n\ntitle=\"t\">x</a>\n</div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4d6a34ddfd8d796c",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a19455c11473629a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./a.md\"\ntitle=\"t\">x</a>\n</div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/cacfe2f3c5c4aded",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "650e4d537feef9a8": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n> <div>\n> <a href=\"./a.md\"\n>\n> title=\"t\">x</a>\n> </div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6c9763ff62a2a86e",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e2f78e182759f3b3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n> <div>\n> <a href=\"./a.md\"\n> title=\"t\">x</a>\n> </div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d3e62ab2d5ed2d83",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2cc11b5a13a33b19": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./a.md\"\n\n\ntitle=\"t\">x</a>\n</div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c81dbea3c553d29b",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "79bea2661ab5312d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./a.md>x</a>\n</div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/be5d335e010c5ae9",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2d6caf589e644291": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./a.md\">x</a>\n</div>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/468986c46513a47f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4d7ca1c20eb7204d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=a.md title=a/b>x</a> here\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f4cf099531d8bba4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7a09b43790484a93": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=a.md title=\"a/b\">x</a> here\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4639a11662be1528",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4ee1ed42d585087c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=./a.md title=a/b>x</a>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ba7779b402c31623",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "238906a5713b7c64": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=\"./a.md\" title=\"a/b\">x</a>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/dd91e6b7cb163b99",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "06f6394f1f5cb0e6": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a\nhref=./a.md>x</a>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5b0b7f70f9eef9e5",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2784fe06ddffaed3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a\nhref=\"./a.md\">x</a>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/681c3d43386dcd2e",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "94fa4636b0574440": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=./a.md title=*t*>x</a>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2fb0296a20abe373",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6b992ec4af657b0f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=\"./a.md\" title=*t*>x</a>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3c2f5db77cd6dd3a",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cc42d882639f8180": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=\"./gone.md\"title=\"y\">W</a> here\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5ef868260e920e06",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9b3398cb9673f5dc": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a @click=\"go\" href=\"./gone.md\">C</a> here\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/17adbb60fe8ddf89",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d8122b8480c2fb6d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a name=a/b>x</a>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/392c13bc7aebad69",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1370fff9724415e0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee \\<a href=./gone.md>x</a>\n",
+      "docs/a.md": "# A\n\n[home](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/07e32b80f60b9c1f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3ae1ea83dbe4cd18": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=./a.md title=a/b>x</a>\n",
+      "docs/a.md": "# A\n",
+      "notes/n.md": "# R\n\nnothing here\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5991866f6ded520d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes/n.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f109cea67d44b50a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## Refs\n\nsee <a href=./a.md title=a/b>x</a>\n\n## Other\n\nsee <a href=./a.md title=a/b>y</a>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b4f0637a8ce23b76",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "08ae11e89532a833": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n**Links:**\n\n- see <a href=./a.md title=a/b>x</a>\n\nsee <a href=./a.md title=a/b>y</a>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e866861a1c49104c",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e9efb4894ddc9ced": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=./a.md title=a/b>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/0e7462087a2c81db",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "775979c4dcdfe769": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n**Links:**\n\n<ul>\n<li><a href=\"./a.md\">a</a></li>\n</ul>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/acae3b27637d000a",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "398e9e49c6fe4b6a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## Refs\n\n**Links:** <a href=\"./a.md\">a</a>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6254653cbec66c55",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ff61720986a94751": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [b](./b.md).\n",
+      "docs/b.md": "# B\n\n<a href=\"./a.md\">a</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/77df049ce07ced8f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0fd168b7dcd49e92": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [b](./b.md).\n",
+      "docs/b.md": "# B\n\n<!-- <a href=\"./a.md\">a</a> -->\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/29e328fbe74e3767",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cc61e02bce517854": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=x.md>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7edd0c704df47f0f",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3b9e8f92cd667a04": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a title=\"a>b\" href=\"./x.md\">x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c88bf6fcbaeeac03",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "67073f0b04b2daa1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nthe <a href>element</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/12af7e818cf57812",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d633665bd3cd0347": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<a href=docs/>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a124fd80bab912b3",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "df8670ad1e42287e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./x.md\"title=\"y\">W</a>\n</div>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b14a72a789a32f45",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6fb48657653011d3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div align=center>\n<a @click=\"go\" href=\"./x.md\">C</a>\n</div>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/547450b61bb50f08",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f5c81d2ea57f91ef": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<details>\n```\n<a href=\"./x.md\">F</a>\n```\n</details>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/558ea1f163f89564",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d74083284a6a2a3f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<script>\nvar s = '<a href=\"./x.md\">S</a>'\n</script>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d217910e7aa580ad",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9c489a202aaf137d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<pre>\n<a href=\"./x.md\">P</a>\n</pre>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/683b22314ebc33ad",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "52dd28dd34a685c0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<map name=\"m\">\n<area href=\"./x.md\" alt=\"A\">\n</map>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/67660a1fc87bd88c",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4e8be8e099ae99cf": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=./x.md>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8433fd4351153923",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2c0fd27d21957e9c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=x.md title=a/b>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/aaf2cb566f9c7991",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2ba73fdba4e5defe": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a\nhref=./x.md>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b2e365e3d4ac8307",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "387f8ea2e9579693": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n| h |\n| - |\n| <a href=./x.md>x</a> |\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/20c0aba3748f3ba3",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7b03f2e99b3c8ab8": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n> | h |\n> | - |\n> | <a href=./x.md>x</a> |\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e65a33f42f6eacb3",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c4ec0e49aee8a664": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## see <a href=./x.md>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b526ba00e553c65c",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ef469c985ef5c2aa": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n> see <a class=\"c\"\n> href=./x.md>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e93e917cf2c59af8",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "89d7e5e075743f91": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=./a*b*.md>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1efca739213efcd9",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1b3bd965020f296e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a title=\"`\" href=./x.md>x`</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/07cb51d9944e9472",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "91f9d4779bf2c743": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee R&amp;D <a href=./x.md>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3d94944a8077bea1",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "5abab5d128277b0d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee \\\\<a href=./x.md>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/82edf61067cb364f",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "be9b5806703def48": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./x\n\nmd\">x</a>\n</div>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/308b89c06e4a6a50",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d06a90851db82a1b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<div>\n<a href=\"./gone.md>x</a>\n</div>\n\nSee \"this\" -> there.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d884c28cce5e1baa",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b3efa1aa968e4259": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n> <div>\n> <a\nhref=\"./gone.md\">x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3635a6ceba60adda",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "251bb42cc3a81a83": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<map>\n<area href=\"./x.md\n</map>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e29be1f811f2248e",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "35dda35abca805be": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=\"./x.md\"title=\"y\">W</a> here\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/824b8d9b06d67d0f",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "71ab431b10f61741": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a @click=\"go\" href=\"./x.md\">C</a> here\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e8701fb9f727f65a",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "19c0b107761467ef": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=\"./x.md>x</a> here\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ce2963fb334c3d79",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "068d158d140f03fb": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a name=a/b>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/73854e80c3f16f38",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3abfa6488e28256c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee \\<a href=./x.md>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3f894ef8aabdb861",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ae1f8a7e9761fca1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee &lt;a href=./x.md>x\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d50c8f61643d7792",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "758b94220208f994": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<![CDATA[\n<a href=\"./x.md\">D</a>\n]]>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3c1687403e7e29e9",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0a5a5c58966aa4b9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <img alt=\"<a href='./g.md'>\"> here\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/82d85a5c2a777843",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4a04945500357695": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n![logo <a href=./x.md>](y.png)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8753e82869e885ae",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1393bf50c8f7e57e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n[x](y.md \"<a href=./z.md>\")\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ccebd54ca255a750",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f6412c46d312c4d2": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n<script>\nconst s = '<a href=\"' + u\n</script>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/dac6c2295fa12b90",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "ff583b0b88ff",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > a readable broken href is red at its own line inside a multi-line block"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bf7c519c533a030d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "bf7c519c533a030d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → ./gone.md",
+     "file": "/__eess_text_corpus__/91fef01515e88d8b/docs/p.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | <div>\n    4 | <p>\n    5 | <a\n  > 6 |   href=\"./gone.md\">x</a>\n    7 | </p>\n    8 | </div>\n    9 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "6a89f8870c60",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > in a blockquote, in a <details> fence, and an <area>, each at its line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9ae2c33c2383b56b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9ae2c33c2383b56b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → ./gone.md",
+     "file": "/__eess_text_corpus__/9235117d9a66501d/docs/p.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n    3 | > <div>\n  > 4 | > <a href=\"./gone.md\">x</a>\n    5 | > </div>\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "265a4a798611",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > in a blockquote, in a <details> fence, and an <area>, each at its line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4418404b61c17a04"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4418404b61c17a04"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → ./gone.md",
+     "file": "/__eess_text_corpus__/bdacc53136cdf792/docs/p.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | <details>\n    4 | ```\n  > 5 | <a href=\"./gone.md\">F</a>\n    6 | ```\n    7 | </details>\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "a47053e366b4",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > in a blockquote, in a <details> fence, and an <area>, each at its line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3b7060b9dc804ad4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3b7060b9dc804ad4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → ./gone.md",
+     "file": "/__eess_text_corpus__/1f5114418d0ccef6/docs/p.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n    3 | <map name=\"m\">\n  > 4 | <area shape=\"rect\" href=\"./gone.md\" alt=\"A\">\n    5 | </map>\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "c58f3ca89327",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > a readable href that resolves is green, inline and in a block"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "816cffad2d64aba3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "816cffad2d64aba3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "dda343381854",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > a readable href that resolves is green, inline and in a block"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cc97870f6a6b2531"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cc97870f6a6b2531"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "4609aa85a01d",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > ./R&amp;D.md resolves against R&D.md, and a broken one is quoted decoded"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "08bf3a1bc1ff0887"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "08bf3a1bc1ff0887"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "0e54172a264a",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > ./R&amp;D.md resolves against R&D.md, and a broken one is quoted decoded"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2265f2f7668dccba"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2265f2f7668dccba"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → ./Q&A.md",
+     "file": "/__eess_text_corpus__/c732a9055f0e0d76/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./Q&A.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n  > 3 | <a href=\"./Q&amp;A.md\">x</a>\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "1197c39b2d5a",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > produces no broken link for an external href, \"\", a valueless href, \"#n\", <a name> or :href"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c194979ce0839a4b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c194979ce0839a4b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "67960e50d037",
+   "tests": [
+    "links() reads an href in raw HTML (R1) > counts each href read in examined"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0f64aa838e9a05c2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0f64aa838e9a05c2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "f2f7424a045f",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > split-tag (P15), and removing the blank line clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "aa3acc2604164008"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "aa3acc2604164008"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/4d6a34ddfd8d796c/docs/p.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: its HTML tag is cut by a blank line, which ends the HTML block, so its target is not checked.",
+     "because": null,
+     "suggestion": "Keep the tag inside one HTML block: remove the blank lines inside it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7fda279ee381",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > split-tag (P15), and removing the blank line clears it",
+    "an HTML link links() cannot read is reported under its cause (R3) > split-tag over two blank lines: the remedy names the blank lines, and removing them clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a19455c11473629a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a19455c11473629a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "23da50d89274",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > split-tag inside a blockquote (E3): the walk passes the quote’s depth, and the remedy clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "650e4d537feef9a8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "650e4d537feef9a8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/6c9763ff62a2a86e/docs/p.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: its HTML tag is cut by a blank line, which ends the HTML block, so its target is not checked.",
+     "because": null,
+     "suggestion": "Keep the tag inside one HTML block: remove the blank lines inside it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "bf9120696f57",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > split-tag inside a blockquote (E3): the walk passes the quote’s depth, and the remedy clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e2f78e182759f3b3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e2f78e182759f3b3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "16295966ea9c",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > split-tag over two blank lines: the remedy names the blank lines, and removing them clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2cc11b5a13a33b19"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2cc11b5a13a33b19"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/c81dbea3c553d29b/docs/p.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: its HTML tag is cut by a blank line, which ends the HTML block, so its target is not checked.",
+     "because": null,
+     "suggestion": "Keep the tag inside one HTML block: remove the blank lines inside it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c253759b034e",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unterminated (a quote that never closes), and closing it clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "79bea2661ab5312d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "79bea2661ab5312d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/be5d335e010c5ae9/docs/p.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: its HTML tag never closes inside its HTML block, so its target is not checked.",
+     "because": null,
+     "suggestion": "Close the tag inside the same HTML block: its quote, or its \">\".",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "495f53ecf13b",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unterminated (a quote that never closes), and closing it clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2d6caf589e644291"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2d6caf589e644291"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "967f32859678",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unquoted-slash names every attribute holding a \"/\", and quoting them clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4d7ca1c20eb7204d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4d7ca1c20eb7204d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/f4cf099531d8bba4/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `title`'s unquoted value holds a \"/\", so its target is not checked.",
+     "because": null,
+     "suggestion": "Quote `title`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7483c41eff1a",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unquoted-slash names every attribute holding a \"/\", and quoting them clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7a09b43790484a93"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7a09b43790484a93"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "c90e66e89918",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unquoted-slash names every attribute holding a \"/\", and quoting them clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4ee1ed42d585087c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4ee1ed42d585087c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/ba7779b402c31623/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "b0c23e5725e7",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unquoted-slash names every attribute holding a \"/\", and quoting them clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "238906a5713b7c64"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "238906a5713b7c64"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "803a582209c2",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unquoted-slash across a line break (P3) and around emphasis (Q2), and quoting clears both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "06f6394f1f5cb0e6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "06f6394f1f5cb0e6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/5b0b7f70f9eef9e5/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "cfe75b1972c7",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unquoted-slash across a line break (P3) and around emphasis (Q2), and quoting clears both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2784fe06ddffaed3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2784fe06ddffaed3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "c4f7dcb77b72",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unquoted-slash across a line break (P3) and around emphasis (Q2), and quoting clears both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "94fa4636b0574440"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "94fa4636b0574440"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/2fb0296a20abe373/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c3f82d34ec3d",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > unquoted-slash across a line break (P3) and around emphasis (Q2), and quoting clears both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6b992ec4af657b0f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6b992ec4af657b0f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "449080dedaaa",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > what GitHub renders as text gives no finding of any rule id (P7, P8, Q7, \\<a)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cc42d882639f8180"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cc42d882639f8180"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "cb75fd27839a",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > what GitHub renders as text gives no finding of any rule id (P7, P8, Q7, \\<a)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9b3398cb9673f5dc"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9b3398cb9673f5dc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "162aa9e84629",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > what GitHub renders as text gives no finding of any rule id (P7, P8, Q7, \\<a)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d8122b8480c2fb6d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d8122b8480c2fb6d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "5c3463671ef8",
+   "tests": [
+    "an HTML link links() cannot read is reported under its cause (R3) > what GitHub renders as text gives no finding of any rule id (P7, P8, Q7, \\<a)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1370fff9724415e0"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1370fff9724415e0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "8f8020ade267",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > resolve(), beLinkedBack(), satisfy() and notExist() each report it",
+    "an unread link is undecided in every links() rule its predicates reach (R4) > is unsuppressable: .excluding() keeps it, it carries bypassFilters, and .warn() still throws"
+   ],
+   "terminals": [
+    "violations",
+    "warn"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1ea83dbe4cd18"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1ea83dbe4cd18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/5991866f6ded520d/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "163e1259f1f7",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > resolve(), beLinkedBack(), satisfy() and notExist() each report it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1ea83dbe4cd18"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1ea83dbe4cd18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/5991866f6ded520d/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "97319c7a0444",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > resolve(), beLinkedBack(), satisfy() and notExist() each report it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1ea83dbe4cd18"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "any"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1ea83dbe4cd18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/5991866f6ded520d/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "78ca34f548fc",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > resolve(), beLinkedBack(), satisfy() and notExist() each report it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1ea83dbe4cd18"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1ea83dbe4cd18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/5991866f6ded520d/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "a9918f84e522",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > a path scope decides it out; areExternal() cannot, since its URL is unknown"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1ea83dbe4cd18"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in notes/n.md"
+        },
+        "sources": {
+         "test": "(l) => l.doc.relPath === path"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1ea83dbe4cd18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in notes/n.md should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in notes/n.md should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "2e782ed5fa86",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > a path scope decides it out; areExternal() cannot, since its URL is unknown"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1ea83dbe4cd18"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areExternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1ea83dbe4cd18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/5991866f6ded520d/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "3cbc85c0d95f",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > areInSection() reaches a site in the section, and decides out one outside it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f109cea67d44b50a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Refs"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f109cea67d44b50a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/b4f0637a8ce23b76/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "709b7f688261",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > areLabelled() reaches a site under the label, and decides out one elsewhere"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "08ae11e89532a833"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Links"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "08ae11e89532a833"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/e866861a1c49104c/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "2b0dc1b59c86",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > a predicate that reads .text cannot decide a site out: its text is unknown"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1ea83dbe4cd18"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "text x"
+        },
+        "sources": {
+         "test": "(l) => l.text === \"nothing like it\""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1ea83dbe4cd18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/5991866f6ded520d/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "9e13035182aa",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > is unsuppressable: .excluding() keeps it, it carries bypassFilters, and .warn() still throws"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1ea83dbe4cd18"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1ea83dbe4cd18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/5991866f6ded520d/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "b5d20819ff67",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > is not counted in examined; over only unread links there is no zero-examined finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e9efb4894ddc9ced"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e9efb4894ddc9ced"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/0e7462087a2c81db/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "3f9ab34600ff",
+   "tests": [
+    "an unread link is undecided in every links() rule its predicates reach (R4) > is not counted in examined; over only unread links there is no zero-examined finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e9efb4894ddc9ced"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e9efb4894ddc9ced"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/0e7462087a2c81db/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "6226acef106d",
+   "tests": [
+    "what changes for the other readers of links() > R8: an href in a top-level HTML block has no block, and a label above a <ul> block declares nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "775979c4dcdfe769"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Links"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "775979c4dcdfe769"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Links\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → label \"Links\" (empty)",
+     "file": "/__eess_text_corpus__/acae3b27637d000a/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the \"Links\" label stands alone with no list directly under it, so it declares nothing",
+     "because": null,
+     "suggestion": "put its list right after it, or its links on its line",
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n  > 3 | **Links:**\n    4 | \n    5 | <ul>\n    6 | <li><a href=\"./a.md\">a</a></li>",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Links\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are declared under the label \"Links\" should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "2d48d1dc756f",
+   "tests": [
+    "what changes for the other readers of links() > areLabelled() and areInSection() declare an inline href like an inline link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "398e9e49c6fe4b6a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Links"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "398e9e49c6fe4b6a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "9f479b0af8bb",
+   "tests": [
+    "what changes for the other readers of links() > areLabelled() and areInSection() declare an inline href like an inline link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "398e9e49c6fe4b6a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Refs"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "398e9e49c6fe4b6a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "c20406418d37",
+   "tests": [
+    "what changes for the other readers of links() > an href counts as a link back, and gives its section a link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ff61720986a94751"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in docs/a.md"
+        },
+        "sources": {
+         "test": "(l) => l.doc.relPath === path"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ff61720986a94751"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "fab46d0ee6b1",
+   "tests": [
+    "what changes for the other readers of links() > an href counts as a link back, and gives its section a link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ff61720986a94751"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "B"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ff61720986a94751"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "204f43b43ad3",
+   "tests": [
+    "what changes for the other readers of links() > a commented-out href is not a link back, and gives a section no link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0fd168b7dcd49e92"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in docs/a.md"
+        },
+        "sources": {
+         "test": "(l) => l.doc.relPath === path"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0fd168b7dcd49e92"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in docs/a.md should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → docs/b.md",
+     "file": "/__eess_text_corpus__/29e328fbe74e3767/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/a.md declares docs/b.md, and docs/b.md does not link back",
+     "because": null,
+     "suggestion": "add a link to docs/a.md in docs/b.md, or remove docs/b.md from the declaration",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [b](./b.md).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "6317bf9233d7",
+   "tests": [
+    "what changes for the other readers of links() > a commented-out href is not a link back, and gives a section no link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0fd168b7dcd49e92"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "B"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0fd168b7dcd49e92"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"B\" should hold a link",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/b.md:1",
+     "file": "/__eess_text_corpus__/29e328fbe74e3767/docs/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"B\" holds no link",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # B\n    2 | \n    3 | <!-- <a href=\"./a.md\">a</a> -->\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "46f510117867",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a href=x.md>x</a>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cc61e02bce517854"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cc61e02bce517854"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/7edd0c704df47f0f/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/p.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c64e564e2a83",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a title=\\\"a>b\\\" href=\\\"./x.md\\\">x</a>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3b9e8f92cd667a04"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3b9e8f92cd667a04"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/c88bf6fcbaeeac03/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/p.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c30fd736fb7b",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"the <a href>element</a>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "67073f0b04b2daa1"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "67073f0b04b2daa1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/12af7e818cf57812/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/p.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c3b7b1ae17bf",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<a href=docs/>x</a>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d633665bd3cd0347"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d633665bd3cd0347"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/a124fd80bab912b3/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/p.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7f8db0ce5a39",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<div>\\n<a href=\\\"./x.md\\\"title=\\\"y\\\">W</a>\\n</div>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "df8670ad1e42287e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "df8670ad1e42287e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/b14a72a789a32f45/docs/p.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "docs/p.md:4 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "eb9bdbc8c25b",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<div align=center>\\n<a @click=\\\"go\\\" href=\\\"./x.md\\\">C</a>\\n</div>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6fb48657653011d3"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6fb48657653011d3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/547450b61bb50f08/docs/p.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "docs/p.md:4 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3651456f5cf1",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<details>\\n```\\n<a href=\\\"./x.md\\\">F</a>\\n```\\n</details>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f5c81d2ea57f91ef"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f5c81d2ea57f91ef"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/558ea1f163f89564/docs/p.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "docs/p.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1f95412bb66a",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<script>\\nvar s = '<a href=\\\"./x.md\\\">S</a>'\\n</script>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d74083284a6a2a3f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d74083284a6a2a3f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/d217910e7aa580ad/docs/p.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "docs/p.md:4 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c4424d0c2cc5",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<pre>\\n<a href=\\\"./x.md\\\">P</a>\\n</pre>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9c489a202aaf137d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9c489a202aaf137d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/683b22314ebc33ad/docs/p.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "docs/p.md:4 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8240b545ec98",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<map name=\\\"m\\\">\\n<area href=\\\"./x.md\\\" alt=\\\"A\\\">\\n</map>\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "52dd28dd34a685c0"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "52dd28dd34a685c0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/67660a1fc87bd88c/docs/p.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "docs/p.md:4 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "ba1335ba3210",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a href=./x.md>x</a>\" → read 0 · unread 3:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4e8be8e099ae99cf"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4e8be8e099ae99cf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/8433fd4351153923/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "4f2c40fb2c46",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a href=x.md title=a/b>x</a>\" → read 0 · unread 3:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2c0fd27d21957e9c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2c0fd27d21957e9c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/aaf2cb566f9c7991/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `title`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `title`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "cc87176e0bba",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a\\nhref=./x.md>x</a>\" → read 0 · unread 3:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2ba73fdba4e5defe"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2ba73fdba4e5defe"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/b2e365e3d4ac8307/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "88b8f4954c9a",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"| h |\\n| - |\\n| <a href=./x.md>x</a> |\" → read 0 · unread 5:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "387f8ea2e9579693"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "387f8ea2e9579693"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/20c0aba3748f3ba3/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "34109f8f9647",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"> | h |\\n> | - |\\n> | <a href=./x.md>x</a> |\" → read 0 · unread 5:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b03f2e99b3c8ab8"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7b03f2e99b3c8ab8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/e65a33f42f6eacb3/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "2a8499aefb3e",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"## see <a href=./x.md>x</a>\" → read 0 · unread 3:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c4ec0e49aee8a664"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c4ec0e49aee8a664"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/b526ba00e553c65c/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "b8a7ddf16ff4",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"> see <a class=\\\"c\\\"\\n> href=./x.md>x</a>\" → read 0 · unread 3:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ef469c985ef5c2aa"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ef469c985ef5c2aa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/e93e917cf2c59af8/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "119fc0f2870e",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a href=./a*b*.md>x</a>\" → read 0 · unread 3:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "89d7e5e075743f91"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "89d7e5e075743f91"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/1efca739213efcd9/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "57349cadb1b7",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a title=\\\"`\\\" href=./x.md>x`</a>\" → read 0 · unread 3:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1b3bd965020f296e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1b3bd965020f296e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/07cb51d9944e9472/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "ef7038dcf318",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see R&amp;D <a href=./x.md>x</a>\" → read 0 · unread 3:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "91f9d4779bf2c743"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "91f9d4779bf2c743"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/3d94944a8077bea1/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "64b1c9d7960f",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see \\\\\\\\<a href=./x.md>x</a>\" → read 0 · unread 3:unquoted-slash"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5abab5d128277b0d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5abab5d128277b0d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/82edf61067cb364f/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s unquoted value holds a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s value: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "69f9dadec9f1",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<div>\\n<a href=\\\"./x\\n\\nmd\\\">x</a>\\n</div>\" → read 0 · unread 4:split-tag"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "be9b5806703def48"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "be9b5806703def48"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/308b89c06e4a6a50/docs/p.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: its HTML tag is cut by a blank line, which ends the HTML block, so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Keep the tag inside one HTML block: remove the blank lines inside it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "16de94e482c0",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<div>\\n<a href=\\\"./gone.md>x</a>\\n</div>\\n\\nSee \\\"this\\\" -> there.\" → read 0 · unread 4:unterminated"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d06a90851db82a1b"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d06a90851db82a1b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/d884c28cce5e1baa/docs/p.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: its HTML tag never closes inside its HTML block, so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the tag inside the same HTML block: its quote, or its \">\".",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "85e0b6718066",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"> <div>\\n> <a\\nhref=\\\"./gone.md\\\">x</a>\" → read 0 · unread 4:unterminated"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b3efa1aa968e4259"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b3efa1aa968e4259"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/3635a6ceba60adda/docs/p.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: its HTML tag never closes inside its HTML block, so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the tag inside the same HTML block: its quote, or its \">\".",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "91ea4fb840cf",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<map>\\n<area href=\\\"./x.md\\n</map>\" → read 0 · unread 4:unterminated"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "251bb42cc3a81a83"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "251bb42cc3a81a83"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:4",
+     "file": "/__eess_text_corpus__/e29be1f811f2248e/docs/p.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: its HTML tag never closes inside its HTML block, so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the tag inside the same HTML block: its quote, or its \">\".",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "78b283c9e768",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a href=\\\"./x.md\\\"title=\\\"y\\\">W</a> here\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "35dda35abca805be"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "35dda35abca805be"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "dcf382f96850",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a @click=\\\"go\\\" href=\\\"./x.md\\\">C</a> here\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "71ab431b10f61741"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "71ab431b10f61741"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "9e3acd901b51",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a href=\\\"./x.md>x</a> here\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "19c0b107761467ef"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "19c0b107761467ef"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "72f0ce8a4908",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <a name=a/b>x</a>\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "068d158d140f03fb"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "068d158d140f03fb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "b6a6219162bf",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see \\\\<a href=./x.md>x</a>\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3abfa6488e28256c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3abfa6488e28256c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "3a8029714565",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see &lt;a href=./x.md>x\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ae1f8a7e9761fca1"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ae1f8a7e9761fca1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "23ea9c9c3432",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<![CDATA[\\n<a href=\\\"./x.md\\\">D</a>\\n]]>\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "758b94220208f994"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "758b94220208f994"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "785efd173337",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"see <img alt=\\\"<a href='./g.md'>\\\"> here\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0a5a5c58966aa4b9"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0a5a5c58966aa4b9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "14c7a3bfcaa2",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"![logo <a href=./x.md>](y.png)\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4a04945500357695"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4a04945500357695"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "512cf8d6e46b",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"[x](y.md \\\"<a href=./z.md>\\\")\" → read 1 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1393bf50c8f7e57e"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1393bf50c8f7e57e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/ccebd54ca255a750/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/p.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e3c8075386f5",
+   "tests": [
+    "every <a or <area start ends read, with a cause, or in a named silence (R3 invariant) > \"<script>\\nconst s = '<a href=\\\"' + u\\n</script>\" → read 0 · unread none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f6412c46d312c4d2"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f6412c46d312c4d2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  }
+ ]
+}

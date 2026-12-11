@@ -1,0 +1,69 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/core__a-predicate-that-cannot-judge-is-refused.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "850d49a90959",
+      "rulesFile": "// eess-ts rule case core__a-predicate-that-cannot-judge-is-refused#850d49a90959, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, not } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json\"))\n    .that()\n    .satisfy(not({ \"description\": \"have a readable status\", \"undecided\": ((c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]), \"test\": (() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}) }))\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"an eess-ts rule\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"an eess-ts rule is misconfigured in this rule file, so its rules enforced nothing in this run: an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. UserService: status cannot be read (and 2 more). Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021).\",\n      \"because\": null,\n      \"suggestion\": \"Fix the call to an eess-ts rule in this rule file. This is a fault in how the rule was configured, not a finding about the code under test — editing the code cannot clear it.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "no report"
+    },
+    {
+      "key": "963021b915e2",
+      "rulesFile": "// eess-ts rule case core__a-predicate-that-cannot-judge-is-refused#963021b915e2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, or } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json\"))\n    .that()\n    .satisfy(or({ \"description\": \"always\", \"test\": (() => true) }, { \"description\": \"have a readable status\", \"undecided\": ((c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]), \"test\": (() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}) }))\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 3,\n    \"errors\": 3,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that always or have a readable status should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UserService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/architecture/src/bad-class-service.ts\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"UserService should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | /**\\n    2 |  * Fixture: class service that does NOT call a repository — fails classMustCall.\\n    3 |  */\\n  > 4 | export class UserService {\\n    5 |   getUser(id: number): { id: number; name: string } {\\n    6 |     return { id, name: 'Hardcoded' }\\n    7 |   }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that always or have a readable status should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UserService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/architecture/src/good-class-service.ts\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"UserService should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    3 | /**\\n    4 |  * Fixture: class service that calls a repository — passes classMustCall.\\n    5 |  */\\n  > 6 | export class UserService {\\n    7 |   private repo = new UserRepository()\\n    8 | \\n    9 |   getUser(id: number): { id: number; name: string } {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that always or have a readable status should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"UserRepository\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/architecture/src/user-repository.ts\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"UserRepository should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | /**\\n    2 |  * Fixture: a repository — services should call it.\\n    3 |  */\\n  > 4 | export class UserRepository {\\n    5 |   findById(id: number): { id: number; name: string } {\\n    6 |     return { id, name: 'User' }\\n    7 |   }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "5241861e1225",
+      "rulesFile": "// eess-ts rule case core__a-predicate-that-cannot-judge-is-refused#5241861e1225, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, and } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json\"))\n    .that()\n    .satisfy(and({ \"description\": \"never\", \"test\": (() => false) }, { \"description\": \"have a readable status\", \"undecided\": ((c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]), \"test\": (() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}) }))\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "30296fe8ff26",
+      "rulesFile": "// eess-ts rule case core__a-predicate-that-cannot-judge-is-refused#30296fe8ff26, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, and } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json\"))\n    .that()\n    .satisfy(and({ \"description\": \"always\", \"test\": (() => true) }, { \"description\": \"have a readable status\", \"undecided\": ((c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]), \"test\": (() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}) }))\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"an eess-ts rule\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"an eess-ts rule is misconfigured in this rule file, so its rules enforced nothing in this run: an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. UserService: status cannot be read (and 2 more). Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021).\",\n      \"because\": null,\n      \"suggestion\": \"Fix the call to an eess-ts rule in this rule file. This is a fault in how the rule was configured, not a finding about the code under test — editing the code cannot clear it.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "no report"
+    },
+    {
+      "key": "fdedfc559f47",
+      "rulesFile": "// eess-ts rule case core__a-predicate-that-cannot-judge-is-refused#fdedfc559f47, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, or } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json\"))\n    .that()\n    .satisfy(or({ \"description\": \"never\", \"test\": (() => false) }, { \"description\": \"have a readable status\", \"undecided\": ((c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]), \"test\": (() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}) }))\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"an eess-ts rule\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"an eess-ts rule is misconfigured in this rule file, so its rules enforced nothing in this run: an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. UserService: status cannot be read (and 2 more). Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021).\",\n      \"because\": null,\n      \"suggestion\": \"Fix the call to an eess-ts rule in this rule file. This is a fault in how the rule was configured, not a finding about the code under test — editing the code cannot clear it.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "no report"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "findDirective",
+ "modules": [
+  "parser/parse-directives"
+ ],
+ "cases": [
+  {
+   "key": "000c58374bdc",
+   "function": "findDirective",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > extracts a @schema path"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "directives": [
+      {
+       "kind": "schema",
+       "path": "./arch.schema.ts",
+       "raw": "%% @schema ./arch.schema.ts"
+      }
+     ],
+     "diagnostics": []
+    },
+    "schema"
+   ],
+   "output": [
+    {
+     "kind": "schema",
+     "path": "./arch.schema.ts",
+     "raw": "%% @schema ./arch.schema.ts"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2c0860f83249",
+   "function": "findDirective",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > emits a warning for an unknown directive but still keeps it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "directives": [
+      {
+       "kind": "unknown",
+       "name": "experimental",
+       "raw": "%% @experimental whatever"
+      }
+     ],
+     "diagnostics": [
+      {
+       "level": "warning",
+       "message": "unknown directive @experimental — accepted as-is, but no semantics applied",
+       "raw": "%% @experimental whatever"
+      }
+     ]
+    },
+    "unknown"
+   ],
+   "output": [
+    {
+     "kind": "unknown",
+     "name": "experimental",
+     "raw": "%% @experimental whatever"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2f3014d72cef",
+   "function": "findDirective",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > extracts a @stereotype name and body"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "directives": [
+      {
+       "kind": "stereotype",
+       "name": "service",
+       "body": "allowedDeps: [repository]",
+       "raw": "%% @stereotype service { allowedDeps: [repository] }"
+      }
+     ],
+     "diagnostics": []
+    },
+    "stereotype"
+   ],
+   "output": [
+    {
+     "kind": "stereotype",
+     "name": "service",
+     "body": "allowedDeps: [repository]",
+     "raw": "%% @stereotype service { allowedDeps: [repository] }"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dce966ec16a4",
+   "function": "findDirective",
+   "module": "parser/parse-directives",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > extracts an @id mapping"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "directives": [
+      {
+       "kind": "id",
+       "className": "Foo",
+       "id": "stable-id-123",
+       "raw": "%% @id Foo stable-id-123"
+      }
+     ],
+     "diagnostics": []
+    },
+    "id"
+   ],
+   "output": [
+    {
+     "kind": "id",
+     "className": "Foo",
+     "id": "stable-id-123",
+     "raw": "%% @id Foo stable-id-123"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

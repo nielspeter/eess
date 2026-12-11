@@ -1,0 +1,168 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/graphql/resolvers-skip-constructors-and-accessors.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "3f9fe1389cf0",
+   "tests": [
+    "bug 0315: resolvers() leaves out constructors and accessors > a class-based resolver is judged on its methods and function-valued properties only"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0315-resolver-subjects",
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/class-based-0315.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "loader.load"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0315-resolver-subjects"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "resolvers should not contain call to 'loader.load'",
+     "ruleId": "test/0315-resolver-subjects",
+     "severity": "error",
+     "element": "AssetResolver.asset",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/class-based-0315.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "AssetResolver.asset contains call to 'loader.load' at line 20",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "resolvers should not contain call to 'loader.load'",
+     "ruleId": "test/0315-resolver-subjects",
+     "severity": "error",
+     "element": "AssetResolver.related",
+     "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/class-based-0315.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "AssetResolver.related contains call to 'loader.load' at line 23",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/graphql/src/class-based-0315.ts::AssetResolver.asset::call to 'loader.load'#1",
+    "function-body::<EESS>/packages/ts/tests/fixtures/graphql/src/class-based-0315.ts::AssetResolver.related::call to 'loader.load'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0315: resolvers() leaves out constructors and accessors > a class-based resolver is judged on its methods and function-valued properties only"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0315: resolvers() leaves out constructors and accessors > a class-based resolver is judged on its methods and function-valued properties only": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/corpus-frozen-globs.test.ts",
+ "corpora": {
+  "35147a0c1cc02dd8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-rvVg3N",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": [
+       "archive/**",
+       "live.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-rvVg3N",
+   "documents": [
+    {
+     "relPath": "archive/old.md",
+     "frozen": true
+    },
+    {
+     "relPath": "live.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "archive/old.md": "# Old\n\n- [ ] old\n",
+    "live.md": "# Live\n\n- [x] new\n"
+   },
+   "fileIndex": [
+    "archive/old.md",
+    "live.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "f16d6211ea25",
+   "tests": [
+    "a corpus's frozen globs are judged at load (bug 0499) > a frozen glob that marks a document loads, and the absence rule over it reports the box"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "35147a0c1cc02dd8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "areFrozen",
+              "from": "@nielspeter/eess-md",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "35147a0c1cc02dd8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open and are in documents that are frozen should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "archive/old.md:3",
+     "file": "/tmp/eess-md-tree-rvVg3N/archive/old.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "archive/old.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

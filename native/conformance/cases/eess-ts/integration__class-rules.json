@@ -1,0 +1,368 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/class-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "b9a36f42fe8c",
+   "tests": [
+    "classes() member property conditions integration (plan 0030) > enforces no forbidden property on class"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^ClassWithForbiddenProp$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldNotHavePropertyNamed",
+      "args": [
+       "offset"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^ClassWithForbiddenProp$/ should not have properties named \"offset\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ClassWithForbiddenProp",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 106,
+     "kind": "violation",
+     "message": "ClassWithForbiddenProp has forbidden property \"offset\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    103 |   name: string = ''\n    104 | }\n    105 | \n  > 106 | export class ClassWithForbiddenProp {\n    107 |   offset: number = 0\n    108 |   filter: string = ''\n    109 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^ClassWithForbiddenProp$/ should not have properties named \"offset\"\n\n  ClassWithForbiddenProp has forbidden property \"offset\"\n  tests/fixtures/poc/src/members.ts:106 — ClassWithForbiddenProp\n\n    103 |   name: string = ''\n    104 | }\n    105 | \n  > 106 | export class ClassWithForbiddenProp {\n    107 |   offset: number = 0\n    108 |   filter: string = ''\n    109 | }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^ClassWithForbiddenProp$/ should not have properties named \"offset\"\n\n  ClassWithForbiddenProp has forbidden property \"offset\"\n  tests/fixtures/poc/src/members.ts:106 — ClassWithForbiddenProp\n\n    103 |   name: string = ''\n    104 | }\n    105 | \n  > 106 | export class ClassWithForbiddenProp {\n    107 |   offset: number = 0\n    108 |   filter: string = ''\n    109 | }\n"
+     ],
+     "tests": [
+      "classes() member property conditions integration (plan 0030) > enforces no forbidden property on class"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() member property conditions integration (plan 0030) > enforces no forbidden property on class": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cd6e18aa19f2",
+   "tests": [
+    "classes() member property conditions integration (plan 0030) > enforces readonly on classes (no double-should)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(ReadonlyClass|MutableClass)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveOnlyReadonlyProperties",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^(ReadonlyClass|MutableClass)$/ should have only readonly properties",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MutableClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 101,
+     "kind": "violation",
+     "message": "MutableClass has mutable property \"id\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^(ReadonlyClass|MutableClass)$/ should have only readonly properties",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MutableClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 101,
+     "kind": "violation",
+     "message": "MutableClass has mutable property \"name\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that have name matching /^(ReadonlyClass|MutableClass)$/ should have only readonly properties\n\n  MutableClass has mutable property \"id\"\n  tests/fixtures/poc/src/members.ts:101 — MutableClass\n\n     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have name matching /^(ReadonlyClass|MutableClass)$/ should have only readonly properties\n\n  MutableClass has mutable property \"name\"\n  tests/fixtures/poc/src/members.ts:101 — MutableClass\n\n     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that have name matching /^(ReadonlyClass|MutableClass)$/ should have only readonly properties\n\n  MutableClass has mutable property \"id\"\n  tests/fixtures/poc/src/members.ts:101 — MutableClass\n\n     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have name matching /^(ReadonlyClass|MutableClass)$/ should have only readonly properties\n\n  MutableClass has mutable property \"name\"\n  tests/fixtures/poc/src/members.ts:101 — MutableClass\n\n     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }\n"
+     ],
+     "tests": [
+      "classes() member property conditions integration (plan 0030) > enforces readonly on classes (no double-should)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() member property conditions integration (plan 0030) > enforces readonly on classes (no double-should)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "572042a855ef",
+   "tests": [
+    "classes() member property conditions integration (plan 0030) > enforces property count on classes"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(ReadonlyClass|MutableClass|ClassWithForbiddenProp)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "maxProperties",
+      "args": [
+       10
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "classes() member property conditions integration (plan 0030) > enforces property count on classes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() member property conditions integration (plan 0030) > enforces property count on classes": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,301 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/module-workspace-roots.test.ts",
+ "projects": {
+  "83bba911f307f9bb": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/consumer.ts": "import { alphaApi } from './api/handler.js'\nconsole.log(alphaApi)\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/consumer.ts": "import { betaApi } from './api/handler.js'\nconsole.log(betaApi)\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts": "export const alphaApi = 1\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts": "export const betaApi = 1\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"strict\": true\n  },\n  \"include\": [\"src/**/*.ts\"]\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"strict\": true\n  },\n  \"include\": [\"src/**/*.ts\"]\n}\n"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "022e9c54f8d0",
+   "tests": [
+    "module predicates resolve per package in a workspace (plan 0148) > havePathMatching matches a file's own path in EVERY package, not just the tie-break winner"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePathMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "src/api/handler.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "workspace",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+     ],
+     "sourceFiles": 2,
+     "load": {
+      "name": "workspace",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+       ]
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "b6ad19274812",
+   "tests": [
+    "module predicates resolve per package in a workspace (plan 0148) > havePathMatching matches a file's own path in EVERY package, not just the tie-break winner"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePathMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "src/api/handler.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts",
+      "start": 0,
+      "end": 25,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "workspace",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+     ],
+     "sourceFiles": 2,
+     "load": {
+      "name": "workspace",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+       ]
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "72198b53f6f1",
+   "tests": [
+    "module predicates resolve per package in a workspace (plan 0148) > importFrom matches an importer whose target resolves relative to ITS OWN package root"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "importFrom",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "src/api/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/consumer.ts",
+      "start": 0,
+      "end": 66,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "83bba911f307f9bb",
+     "sourceFiles": 4,
+     "load": {
+      "name": "workspace",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+       ]
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "87064f2ce091",
+   "tests": [
+    "module predicates resolve per package in a workspace (plan 0148) > importFrom matches an importer whose target resolves relative to ITS OWN package root"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "importFrom",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "src/api/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/consumer.ts",
+      "start": 0,
+      "end": 64,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "83bba911f307f9bb",
+     "sourceFiles": 4,
+     "load": {
+      "name": "workspace",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+       ]
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "69c903444692",
+   "tests": [
+    "module predicates resolve per package in a workspace (plan 0148) > CONTROL: havePathMatching does not match a folder no package has"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePathMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "src/nonexistent/handler.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "workspace",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+     ],
+     "sourceFiles": 2,
+     "load": {
+      "name": "workspace",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+        "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+       ]
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  }
+ ]
+}

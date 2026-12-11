@@ -1,0 +1,1528 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/call-args.test.ts",
+ "projects": {
+  "bf822999642914ea": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', {\n          schema: { response: {} },\n          preHandler: [authenticate],\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b8b2958ab4ea3932": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.post('/orders', {\n          schema: { body: {} },\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c420f26b86be7901": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/health', (req, res) => {\n          res.json({ status: 'ok' })\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "fe15d7b8ac1e1655": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        declare const schema: object\n        app.post('/items', {\n          schema,\n          preHandler: [authenticate],\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "18fe99be933e82e0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/users', {\n          schema: { response: {} },\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "0825a2288eef9824": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/legacy', {\n          deprecated: true,\n          schema: { response: {} },\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "f2d68f63ca5a22c0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/legacy', {\n          deprecated: true,\n          internal: true,\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "4087c828e1f97f76": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.post('/items', {\n          additionalProperties: true,\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "3921ef58e6db49ac": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.post('/users', {\n          schema: {\n            body: {\n              type: 'object',\n              additionalProperties: true,\n            },\n          },\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "67b55910e3e93563": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.get('/health', {\n          schema: { response: {} },\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "632a2f6589109cf6": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.post('/orders', {\n          additionalProperties: false,\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "f8a61177ad3981c2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        fn({ handler: validate() })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b49317b4a1f8552d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.post('/users', {\n          schema: {\n            body: {\n              additionalProperties: true,\n              properties: {\n                metadata: {\n                  additionalProperties: true,\n                },\n              },\n            },\n          },\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "986f56fa4da86881": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        app.post('/deep', {\n          level1: {\n            level2: {\n              level3: {\n                additionalProperties: true,\n              },\n            },\n          },\n        })\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "2fd3ef87860d",
+   "tests": [
+    "call argument property conditions > haveArgumentWithProperty > passes when argument has all named properties"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentWithProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "schema",
+       "preHandler"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 113,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bf822999642914ea",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "a35a5b262972",
+   "tests": [
+    "call argument property conditions > haveArgumentWithProperty > fails when argument is missing a property"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentWithProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "schema",
+       "preHandler"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.post",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 73,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b8b2958ab4ea3932",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.post",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.post has no argument with properties \"schema\", \"preHandler\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "c71af8a79415",
+   "tests": [
+    "call argument property conditions > haveArgumentWithProperty > fails when no object literal argument exists"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentWithProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "schema"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 91,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c420f26b86be7901",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get has no argument with properties \"schema\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "16ec51a65783",
+   "tests": [
+    "call argument property conditions > haveArgumentWithProperty > works with single name"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentWithProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "schema"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 113,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bf822999642914ea",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "a8fe88a39d56",
+   "tests": [
+    "call argument property conditions > haveArgumentWithProperty > handles shorthand properties"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentWithProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "schema"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.post",
+     "line": 3,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 46,
+      "end": 133,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fe15d7b8ac1e1655",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "63c53259a9e4",
+   "tests": [
+    "call argument property conditions > notHaveArgumentWithProperty > passes when no argument has forbidden property"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveArgumentWithProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "deprecated"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 75,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18fe99be933e82e0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "5f9317967e98",
+   "tests": [
+    "call argument property conditions > notHaveArgumentWithProperty > reports violation per forbidden property found"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveArgumentWithProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "deprecated"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 104,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0825a2288eef9824",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get argument has forbidden property \"deprecated\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "0cac1359d689",
+   "tests": [
+    "call argument property conditions > notHaveArgumentWithProperty > reports multiple violations for multiple forbidden properties"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveArgumentWithProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "deprecated",
+       "internal"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 94,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f2d68f63ca5a22c0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get argument has forbidden property \"deprecated\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get argument has forbidden property \"internal\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "928b4a4a4570",
+   "tests": [
+    "call argument property conditions > haveArgumentContaining > passes when argument contains matching property at top level"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.post",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 78,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4087c828e1f97f76",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "9e0b37ae2960",
+   "tests": [
+    "call argument property conditions > haveArgumentContaining > passes when nested argument contains matching property"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.post",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 180,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3921ef58e6db49ac",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "623522250af4",
+   "tests": [
+    "call argument property conditions > haveArgumentContaining > fails when no argument contains match"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 76,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "67b55910e3e93563",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.get",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.get has no argument containing property 'additionalProperties' = true",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "bcd576038d2a",
+   "tests": [
+    "call argument property conditions > haveArgumentContaining > fails when value does not match"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.post",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 80,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "632a2f6589109cf6",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.post",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.post has no argument containing property 'additionalProperties' = true",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "d85bb1add489",
+   "tests": [
+    "call argument property conditions > haveArgumentContaining > works with any ExpressionMatcher, not just property()"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "validate"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "fn",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 36,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f8a61177ad3981c2",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "f1acf4608f31",
+   "tests": [
+    "call argument property conditions > notHaveArgumentContaining > passes when no argument contains match"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.post",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 80,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "632a2f6589109cf6",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "e8b3b1db3769",
+   "tests": [
+    "call argument property conditions > notHaveArgumentContaining > reports violation per match found"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.post",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 288,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b49317b4a1f8552d",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.post",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.post argument contains property 'additionalProperties' = true at line 5",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.post",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.post argument contains property 'additionalProperties' = true at line 8",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "6a4f115f4c52",
+   "tests": [
+    "call argument property conditions > notHaveArgumentContaining > reports correct line number in violation"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.post",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 78,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4087c828e1f97f76",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.post",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.post argument contains property 'additionalProperties' = true at line 3",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "94a18217ba28",
+   "tests": [
+    "call argument property conditions > notHaveArgumentContaining > finds deeply nested properties (3 levels)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "property",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "additionalProperties",
+           true
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.post",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 194,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "986f56fa4da86881",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "app.post",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "app.post argument contains property 'additionalProperties' = true at line 6",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "fffc5af2d8e2",
+   "tests": [
+    "call argument property conditions > notHaveArgumentContaining > works with call() matcher in arguments"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHaveArgumentContaining",
+      "from": "internal:conditions/call.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "validate"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "fn",
+     "line": 2,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 36,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f8a61177ad3981c2",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "fn",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "fn argument contains call to 'validate' at line 2",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

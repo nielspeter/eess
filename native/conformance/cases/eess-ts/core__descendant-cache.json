@@ -1,0 +1,1030 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/descendant-cache.test.ts",
+ "projects": {
+  "60b9725614e09961": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/parse.ts"
+    ]
+   },
+   "files": {
+    "/src/parse.ts": "export function a() { JSON.parse(\"{}\") }\nexport function b() { const x = 1; return x }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "faefd6b352aaa1c8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export function f() { eval(\"x\") }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "d68f947877f7aec5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/danger.ts"
+    ]
+   },
+   "files": {
+    "/src/danger.ts": "export function a() { eval(\"x\") }\nexport function b() { console.log(1) }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "62c7bce07ee09616": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/danger.ts"
+    ]
+   },
+   "files": {
+    "/src/danger.ts": "export function a() { eval(\"x\") }\nexport function b() { console.log(1) }\nexport function c() { eval(\"y\"); console.log(2) }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "2b92df3fc79a",
+   "tests": [
+    "the broad walk is shared too > is actually wired into findMatchesBroad, not merely available"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "JSON\\.parse\\(",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "60b9725614e09961",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /JSON\\.parse\\(/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a",
+     "file": "/src/parse.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a contains expression matching /JSON\\.parse\\(/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/parse.ts::a::expression matching /JSON\\.parse\\(/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/JSON\\.parse\\(/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/JSON\\.parse\\(/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "the broad walk is shared too > is actually wired into findMatchesBroad, not merely available"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the broad walk is shared too > is actually wired into findMatchesBroad, not merely available": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7574fdd6891c",
+   "tests": [
+    "the broad walk is shared too > is actually wired into findMatchesBroad, not merely available"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "JSON\\.stringify\\(",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "60b9725614e09961",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/JSON\\.stringify\\(/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/JSON\\.stringify\\(/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "the broad walk is shared too > is actually wired into findMatchesBroad, not merely available"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the broad walk is shared too > is actually wired into findMatchesBroad, not merely available": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ca501042a10a",
+   "tests": [
+    "a forgotten descendant does not become a crash > re-walks when the cached nodes were forgotten under it",
+    "a forgotten descendant does not become a crash > does not fix forgetNodesCreatedInBlock, which was already broken"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "eval"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "faefd6b352aaa1c8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "f",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "f contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/a.ts::f::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a forgotten descendant does not become a crash > re-walks when the cached nodes were forgotten under it",
+      "a forgotten descendant does not become a crash > does not fix forgetNodesCreatedInBlock, which was already broken"
+     ],
+     "executions": 4,
+     "byTest": {
+      "a forgotten descendant does not become a crash > re-walks when the cached nodes were forgotten under it": 2,
+      "a forgotten descendant does not become a crash > does not fix forgetNodesCreatedInBlock, which was already broken": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "9e2fa2598c62",
+   "tests": [
+    "a forgotten descendant does not become a crash > does not fix forgetNodesCreatedInBlock, which was already broken"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "eval"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "faefd6b352aaa1c8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": null,
+   "examined": null,
+   "threw": "Attempted to get information from a node that was removed or forgotten.",
+   "threwBy": "InvalidOperationError",
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a forgotten descendant does not become a crash > does not fix forgetNodesCreatedInBlock, which was already broken"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a forgotten descendant does not become a crash > does not fix forgetNodesCreatedInBlock, which was already broken": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "781a19e60b50",
+   "tests": [
+    "the rule that pays for it > is actually wired into body-traversal, not merely available"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "eval"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d68f947877f7aec5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a",
+     "file": "/src/danger.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/danger.ts::a::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the rule that pays for it > is actually wired into body-traversal, not merely available"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the rule that pays for it > is actually wired into body-traversal, not merely available": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7a8910b07dd2",
+   "tests": [
+    "the rule that pays for it > is actually wired into body-traversal, not merely available"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d68f947877f7aec5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b",
+     "file": "/src/danger.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "b contains call to 'console.log' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/danger.ts::b::call to 'console.log'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the rule that pays for it > is actually wired into body-traversal, not merely available"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the rule that pays for it > is actually wired into body-traversal, not merely available": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f1200419645a",
+   "tests": [
+    "the rule that pays for it > reports the same violations cached as uncached"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "eval"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "62c7bce07ee09616",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a",
+     "file": "/src/danger.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "c",
+     "file": "/src/danger.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "c contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "function-body::/src/danger.ts::a::call to 'eval'#1",
+    "function-body::/src/danger.ts::c::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the rule that pays for it > reports the same violations cached as uncached"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the rule that pays for it > reports the same violations cached as uncached": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "8bfec81fc784",
+   "tests": [
+    "the rule that pays for it > reports the same violations cached as uncached"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "console.log"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "62c7bce07ee09616",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b",
+     "file": "/src/danger.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "b contains call to 'console.log' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "c",
+     "file": "/src/danger.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "c contains call to 'console.log' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "function-body::/src/danger.ts::b::call to 'console.log'#1",
+    "function-body::/src/danger.ts::c::call to 'console.log'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the rule that pays for it > reports the same violations cached as uncached"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the rule that pays for it > reports the same violations cached as uncached": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "the broad walk is shared too > is actually wired into findMatchesBroad, not merely available": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ],
+  "a forgotten descendant does not become a crash > re-walks when the cached nodes were forgotten under it": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ],
+  "a forgotten descendant does not become a crash > does not fix forgetNodesCreatedInBlock, which was already broken": [
+   "fn ts:core/project.ts#resetProjectCache",
+   "method InvalidOperationError.toString"
+  ],
+  "the rule that pays for it > is actually wired into body-traversal, not merely available": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ],
+  "the rule that pays for it > reports the same violations cached as uncached": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ]
+ }
+}

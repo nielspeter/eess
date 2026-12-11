@@ -1,0 +1,101 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-core",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/core/tests/should-twice-keeps-the-first-assertion.test.ts",
+ "corpora": {},
+ "cases": [
+  {
+   "key": "cb836655215c",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/core/tests/should-twice-keeps-the-first-assertion.test.ts",
+     "test": "a second .should() keeps the first assertion (bug 0156, kernel side) > the rule description names both conditions, so the identity reflects both"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "WidgetRules"
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "contain \"z\""
+        },
+        "sources": {
+         "evaluate": "(elements, context) => elements.filter((w) => !w.name.includes(needle)).map((w) => ({\n\t\t\trule: context.rule,\n\t\t\telement: w.name,\n\t\t\tfile: \"\",\n\t\t\tline: 0,\n\t\t\tmessage: `${w.name} does not contain \"${needle}\"`\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "contain \"q\""
+        },
+        "sources": {
+         "evaluate": "(elements, context) => elements.filter((w) => !w.name.includes(needle)).map((w) => ({\n\t\t\trule: context.rule,\n\t\t\telement: w.name,\n\t\t\tfile: \"\",\n\t\t\tline: 0,\n\t\t\tmessage: `${w.name} does not contain \"${needle}\"`\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "builder": "WidgetRules",
+   "output": {
+    "rule": "should contain \"z\" and contain \"q\"",
+    "id": {
+     "$undefined": true
+    },
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": {
+     "$undefined": true
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "unrecorded": [
+    "WidgetRules"
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/core"
+  }
+ ]
+}

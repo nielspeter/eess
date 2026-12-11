@@ -1,0 +1,3575 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "testFile": "packages/core/tests/correspondence.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "846ab8c10bd7",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "A"
+          },
+          {
+           "name": "GHOST-1"
+          },
+          {
+           "name": "GHOST-2"
+          }
+         ],
+         "label": "index row",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "A"
+          }
+         ],
+         "label": "file",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "an index row that names no file is a spec pointing at nothing"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "spec/index-matches-files",
+        "suggestion": "remove the row",
+        "docs": "adr/001.md"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "spec/index-matches-files",
+      "element": "GHOST-1",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST-1\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "an index row that names no file is a spec pointing at nothing",
+      "suggestion": "remove the row",
+      "docs": "adr/001.md"
+     },
+     {
+      "rule": "correspondence",
+      "ruleId": "spec/index-matches-files",
+      "element": "GHOST-2",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST-2\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "an index row that names no file is a spec pointing at nothing",
+      "suggestion": "remove the row",
+      "docs": "adr/001.md"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "spec/index-matches-files",
+      "element": "GHOST-1",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST-1\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "an index row that names no file is a spec pointing at nothing",
+      "suggestion": "remove the row",
+      "docs": "adr/001.md"
+     },
+     {
+      "rule": "correspondence",
+      "ruleId": "spec/index-matches-files",
+      "element": "GHOST-2",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST-2\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "an index row that names no file is a spec pointing at nothing",
+      "suggestion": "remove the row",
+      "docs": "adr/001.md"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > carries because, suggestion, docs and ruleId onto EVERY violation from .violations()"
+    }
+   ]
+  },
+  {
+   "key": "94314420b6c2",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "GHOST"
+          }
+         ],
+         "label": "index row",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "file",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "the rationale"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "r",
+        "suggestion": "the remedy"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "r",
+      "element": "GHOST",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "the rationale",
+      "suggestion": "the remedy"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "r",
+      "element": "GHOST",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "the rationale",
+      "suggestion": "the remedy"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > carries the rationale into --format json, which returned null before"
+    }
+   ]
+  },
+  {
+   "key": "a9effa323412",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "GHOST"
+          }
+         ],
+         "label": "index row",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "file",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "the rationale"
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "GHOST",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "the rationale"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "GHOST",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "the rationale"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > stamps because without .rule() — .because() alone is enough"
+    }
+   ]
+  },
+  {
+   "key": "5ee5be2578af",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "GHOST"
+          }
+         ],
+         "label": "index row",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "file",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        },
+        "suggest": {
+         "left": {
+          "opaque": "function",
+          "source": "(info) => `drop the row for ${info.name}`"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "why"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "r"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "r",
+      "element": "GHOST",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST\" has no matching file\n  drop the row for GHOST",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "why"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "r",
+      "element": "GHOST",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"GHOST\" has no matching file\n  drop the row for GHOST",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "why"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > suggest folds into the message and never becomes v.suggestion"
+    }
+   ]
+  },
+  {
+   "key": "a37d69daab5b",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "ONLY-LEFT"
+          }
+         ],
+         "label": "index row",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "ONLY-RIGHT"
+          }
+         ],
+         "label": "file",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "both"
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "r",
+        "suggestion": "remove the row from the index"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "r",
+      "element": "ONLY-LEFT",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"ONLY-LEFT\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "suggestion": "remove the row from the index"
+     },
+     {
+      "rule": "correspondence",
+      "ruleId": "r",
+      "element": "ONLY-RIGHT",
+      "file": "<selection>",
+      "line": 0,
+      "message": "file \"ONLY-RIGHT\" has no matching index row",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "suggestion": "remove the row from the index"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "r",
+      "element": "ONLY-LEFT",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"ONLY-LEFT\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "suggestion": "remove the row from the index"
+     },
+     {
+      "rule": "correspondence",
+      "ruleId": "r",
+      "element": "ONLY-RIGHT",
+      "file": "<selection>",
+      "line": 0,
+      "message": "file \"ONLY-RIGHT\" has no matching index row",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "suggestion": "remove the row from the index"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > stamps one rule-level suggestion onto every branch, including opposite ones"
+    }
+   ]
+  },
+  {
+   "key": "de1d039ee06e",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "A"
+          },
+          {
+           "name": "B"
+          }
+         ],
+         "label": "diagram class",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "A"
+          },
+          {
+           "name": "B"
+          }
+         ],
+         "label": "TS class",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 4,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 4
+    }
+   },
+   "returned": {
+    "$undefined": true
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > beComplete passes when both sets match by key"
+    }
+   ]
+  },
+  {
+   "key": "3e6768f042c6",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "A"
+          },
+          {
+           "name": "Extra"
+          }
+         ],
+         "label": "diagram class",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "A"
+          }
+         ],
+         "label": "TS class",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "both"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Extra",
+      "file": "<selection>",
+      "line": 0,
+      "message": "diagram class \"Extra\" has no matching TS class",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Extra",
+      "file": "<selection>",
+      "line": 0,
+      "message": "diagram class \"Extra\" has no matching TS class",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > flags a left element with no right counterpart"
+    }
+   ]
+  },
+  {
+   "key": "ca5a8989a6f3",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "A"
+          }
+         ],
+         "label": "L",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "A"
+          },
+          {
+           "name": "B"
+          }
+         ],
+         "label": "R",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "B",
+      "file": "<selection>",
+      "line": 0,
+      "message": "R \"B\" has no matching L",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "B",
+      "file": "<selection>",
+      "line": 0,
+      "message": "R \"B\" has no matching L",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > flags a right element with no left counterpart"
+    }
+   ]
+  },
+  {
+   "key": "bc2127833596",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "A"
+          }
+         ],
+         "label": "L",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "A"
+          },
+          {
+           "name": "B"
+          }
+         ],
+         "label": "R",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > direction left-to-right ignores unmatched right elements"
+    }
+   ]
+  },
+  {
+   "key": "41de74eced8e",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "A"
+          }
+         ],
+         "label": "L",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "A"
+          },
+          {
+           "name": "A"
+          }
+         ],
+         "label": "R",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "A",
+      "file": "<selection>",
+      "line": 0,
+      "message": "L \"A\" matches multiple Rs — the correspondence is ambiguous",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "A",
+      "file": "<selection>",
+      "line": 0,
+      "message": "L \"A\" matches multiple Rs — the correspondence is ambiguous",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > detects ambiguous many-to-one matches"
+    }
+   ]
+  },
+  {
+   "key": "702a539323b1",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "x",
+           "n": 1
+          }
+         ],
+         "label": "L",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "y",
+           "m": 1
+          }
+         ],
+         "label": "R",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "matchBy": {
+         "opaque": "function",
+         "source": "(l, r) => l.n === r.m"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$undefined": true
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > matchBy fallback works when there is no shared key"
+    }
+   ]
+  },
+  {
+   "key": "0ab3b34ff4ef",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "A",
+           "deps": [
+            "B"
+           ]
+          }
+         ],
+         "label": "L",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "A",
+           "imports": []
+          }
+         ],
+         "label": "R",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "preserveRelations",
+      "args": [
+       {
+        "left": {
+         "opaque": "function",
+         "source": "(l) => l.deps"
+        },
+        "right": {
+         "opaque": "function",
+         "source": "(r) => r.imports"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "A",
+      "file": "<selection>",
+      "line": 0,
+      "message": "L \"A\" relates to \"B\" but its R counterpart does not",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "A",
+      "file": "<selection>",
+      "line": 0,
+      "message": "L \"A\" relates to \"B\" but its R counterpart does not",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > preserveRelations flags a relation missing on the counterpart"
+    }
+   ]
+  },
+  {
+   "key": "060594d0a1e4",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "Extra"
+          }
+         ],
+         "label": "L",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "R",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "diagram must match code"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "crossval/test"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "Extra"
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": [],
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > is a TerminalBuilder — because/rule/excluding/warn available"
+    }
+   ]
+  },
+  {
+   "key": "45d1aefae388",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "A"
+          },
+          {
+           "name": "Ghost"
+          }
+         ],
+         "label": "L",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "A"
+          }
+         ],
+         "label": "R",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "both"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Ghost",
+      "file": "<selection>",
+      "line": 0,
+      "message": "L \"Ghost\" has no matching R",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Ghost",
+      "file": "<selection>",
+      "line": 0,
+      "message": "L \"Ghost\" has no matching R",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > keys by each side identify().name when keyBy is omitted"
+    }
+   ]
+  },
+  {
+   "key": "56425dfca7d4",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "cell": "core"
+          },
+          {
+           "cell": "md"
+          }
+         ],
+         "label": "row",
+         "identify": {
+          "opaque": "function",
+          "source": "(r) => ({ name: r.cell })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "pkgName": "core"
+          }
+         ],
+         "label": "pkg",
+         "identify": {
+          "opaque": "function",
+          "source": "(p) => ({ name: p.pkgName })"
+         }
+        },
+        "keyBy": {
+         "left": {
+          "opaque": "function",
+          "source": "(r) => r.cell"
+         },
+         "right": {
+          "opaque": "function",
+          "source": "(p) => p.pkgName"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "both"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "md",
+      "file": "<selection>",
+      "line": 0,
+      "message": "row \"md\" has no matching pkg",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "md",
+      "file": "<selection>",
+      "line": 0,
+      "message": "row \"md\" has no matching pkg",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > accepts a { left, right } pair — each side keyed by its own type, no union code"
+    }
+   ]
+  },
+  {
+   "key": "531c512a4d61",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "display": "ADR 001",
+           "num": "001"
+          },
+          {
+           "display": "ADR 002",
+           "num": "002"
+          }
+         ],
+         "label": "index row",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.display })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "display": "file 001",
+           "num": "001"
+          }
+         ],
+         "label": "file",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.display })"
+         }
+        },
+        "keyBy": {
+         "left": {
+          "opaque": "function",
+          "source": "(x) => x.num"
+         },
+         "right": {
+          "opaque": "function",
+          "source": "(x) => x.num"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "both"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "ADR 002",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"ADR 002\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "ADR 002",
+      "file": "<selection>",
+      "line": 0,
+      "message": "index row \"ADR 002\" has no matching file",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > joins on the key even when it differs from the display name"
+    }
+   ]
+  },
+  {
+   "key": "4d97d53a66e1",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [],
+         "label": "index row",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "file",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$undefined": true
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > ADR-010 cardinality exemption — per-check, not blanket (plan 0088 review) > beComplete() over two empty sides passes — an absence assertion with nothing to be absent"
+    }
+   ]
+  },
+  {
+   "key": "5255272cdc6b",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [],
+         "label": "index row",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "file",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "preserveRelations",
+      "args": [
+       {
+        "left": {
+         "opaque": "function",
+         "source": "() => []"
+        },
+        "right": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$undefined": true
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > ADR-010 cardinality exemption — per-check, not blanket (plan 0088 review) > preserveRelations() over two empty sides passes too — the exemption is not beComplete()-only"
+    }
+   ]
+  },
+  {
+   "key": "b5d8b3dc6df1",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [],
+         "label": "index row",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "file",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "unnamed",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "unnamed",
+        "file": "",
+        "line": 0,
+        "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+        "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+        "because": {
+         "$undefined": true
+        },
+        "bypassFilters": true
+       }
+      ],
+      "props": {
+       "examined": 0
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: unnamed\n\n  this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.\n",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > ADR-010 cardinality exemption — per-check, not blanket (plan 0088 review) > with no check chained at all, two empty sides is NOT exempt — an empty check list asserts nothing"
+    }
+   ]
+  },
+  {
+   "key": "6129bb8c37a4",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [],
+         "label": "citation",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "x"
+          }
+         ],
+         "label": "test title",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > a left-to-right beComplete() over an empty left side reds its expectNonEmpty() declaration"
+    }
+   ]
+  },
+  {
+   "key": "675fca72a06d",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "x"
+          }
+         ],
+         "label": "test title",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "citation",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "right-to-left"
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > a right-to-left beComplete() over an empty right side reds its expectNonEmpty() declaration"
+    }
+   ]
+  },
+  {
+   "key": "89e1266fc316",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [],
+         "label": "citation",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "x"
+          }
+         ],
+         "label": "test title",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > expectEmpty() on a one-way check does not expire because the side it never reads holds something"
+    }
+   ]
+  },
+  {
+   "key": "a50a587d591f",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [],
+         "label": "citation",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "x"
+          }
+         ],
+         "label": "test title",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "left-to-right"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > a one-way beComplete() over an empty checked side, declaring nothing, passes as an absence assertion"
+    }
+   ]
+  },
+  {
+   "key": "985f953b3205",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [],
+         "label": "citation",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [],
+         "label": "citation",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > beComplete() in both directions over two empty sides reds its expectNonEmpty() declaration"
+    }
+   ]
+  },
+  {
+   "key": "469a13e086f2",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [],
+         "label": "citation",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "x"
+          }
+         ],
+         "label": "test title",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "x",
+      "file": "<selection>",
+      "line": 0,
+      "message": "test title \"x\" has no matching citation",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "x",
+      "file": "<selection>",
+      "line": 0,
+      "message": "test title \"x\" has no matching citation",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > beComplete() in both directions still counts both sides"
+    }
+   ]
+  },
+  {
+   "key": "a2e19fb3c3ed",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "a"
+          }
+         ],
+         "label": "citation",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "x"
+          }
+         ],
+         "label": "test title",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "preserveRelations",
+      "args": [
+       {
+        "left": {
+         "opaque": "function",
+         "source": "() => [\"r\"]"
+        },
+        "right": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > preserveRelations() over two sides that share no key examined nothing, so expectNonEmpty() reds"
+    }
+   ]
+  },
+  {
+   "key": "b2f760101f42",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "x"
+          }
+         ],
+         "label": "test title",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "x"
+          }
+         ],
+         "label": "test title",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "unnamed",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "unnamed",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > with no check chained, non-empty sides examined nothing — nothing was asserted over them"
+    }
+   ]
+  },
+  {
+   "key": "3a21a6189635",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "CorrespondenceBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "core:correspondence",
+      "args": [
+       {
+        "left": {
+         "elements": [
+          {
+           "name": "x"
+          },
+          {
+           "name": "a"
+          }
+         ],
+         "label": "citation",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "right": {
+         "elements": [
+          {
+           "name": "x"
+          }
+         ],
+         "label": "test title",
+         "identify": {
+          "opaque": "function",
+          "source": "(x) => ({ name: x.name })"
+         }
+        },
+        "keyBy": {
+         "opaque": "function",
+         "source": "(e) => e.name"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "preserveRelations",
+      "args": [
+       {
+        "left": {
+         "opaque": "function",
+         "source": "() => []"
+        },
+        "right": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > preserveRelations() counts each left element it compared"
+    }
+   ]
+  }
+ ]
+}

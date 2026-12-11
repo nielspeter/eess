@@ -1,0 +1,695 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/metrics.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "1420ee9ed8a7",
+   "tests": [
+    "class metric predicates > haveCyclomaticComplexity > matches classes with complex methods"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "greaterThan": 3
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 95,
+      "end": 520,
+      "line": 4,
+      "name": "ComplexService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "638d3dda8f7e",
+   "tests": [
+    "class metric predicates > haveCyclomaticComplexity > does not match simple classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "greaterThan": 3
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+      "start": 522,
+      "end": 714,
+      "line": 24,
+      "name": "SimpleService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "91be191cdce9",
+   "tests": [
+    "class metric predicates > haveCyclomaticComplexity > catches complex constructors"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "greaterThan": 3
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+      "start": 70,
+      "end": 884,
+      "line": 3,
+      "name": "ConfigService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "3c661b858153",
+   "tests": [
+    "class metric predicates > haveMoreLinesThan > matches large classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMoreLinesThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       5
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "start": 95,
+      "end": 547,
+      "line": 4,
+      "name": "LargeService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "6d69c7f05d88",
+   "tests": [
+    "class metric predicates > haveMoreLinesThan > does not match small classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMoreLinesThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       500
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "start": 549,
+      "end": 640,
+      "line": 43,
+      "name": "SmallService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "a12c5991edb9",
+   "tests": [
+    "class metric predicates > haveMoreMethodsThan > matches classes with many methods"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMoreMethodsThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       5
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "start": 95,
+      "end": 547,
+      "line": 4,
+      "name": "LargeService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "2db5ae089f31",
+   "tests": [
+    "class metric predicates > haveMoreMethodsThan > does not match small classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMoreMethodsThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       5
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+      "start": 549,
+      "end": 640,
+      "line": 43,
+      "name": "SmallService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "80c5bad4a9b0",
+   "tests": [
+    "function metric predicates > haveComplexity > matches complex functions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveComplexity",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "greaterThan": 3
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "processItems",
+     "line": 4,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 113,
+      "end": 440,
+      "line": 4,
+      "name": "processItems"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "f42f563e01e3",
+   "tests": [
+    "function metric predicates > haveComplexity > does not match simple functions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveComplexity",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "greaterThan": 3
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "identity",
+     "line": 18,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 480,
+      "end": 538,
+      "line": 18,
+      "name": "identity"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "0707a38925fe",
+   "tests": [
+    "function metric predicates > haveComplexity > works on arrow functions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveComplexity",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "greaterThan": 1
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "validate",
+     "line": 23,
+     "node": {
+      "kind": "VariableDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 607,
+      "end": 764,
+      "line": 23,
+      "name": "validate"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "9b8d6d004d11",
+   "tests": [
+    "function metric predicates > haveMoreFunctionLinesThan > matches long functions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMoreFunctionLinesThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "processItems",
+     "line": 4,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 113,
+      "end": 440,
+      "line": 4,
+      "name": "processItems"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "72c00f50ec57",
+   "tests": [
+    "function metric predicates > haveMoreFunctionLinesThan > does not match short functions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMoreFunctionLinesThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       100
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "identity",
+     "line": 18,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+      "start": 480,
+      "end": 538,
+      "line": 18,
+      "name": "identity"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  }
+ ]
+}

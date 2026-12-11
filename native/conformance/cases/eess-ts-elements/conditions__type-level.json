@@ -1,0 +1,834 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/type-level.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "4ad615304414",
+   "tests": [
+    "havePropertyType condition > produces violation for bare string sortBy"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 56,
+      "end": 137,
+      "line": 2,
+      "name": "UnsafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type",
+      "ruleId": null,
+      "element": "UnsafeOptions",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "property \"sortBy\" has type 'string' which does not match the expected type constraint",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "54384cd9780d",
+   "tests": [
+    "havePropertyType condition > produces no violation for union of string literals"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 160,
+      "end": 269,
+      "line": 8,
+      "name": "SafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "05b476c9c230",
+   "tests": [
+    "havePropertyType condition > produces no violation for aliased union (AliasedOptions)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 359,
+      "end": 445,
+      "line": 16,
+      "name": "AliasedOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "e2f19c6485d0",
+   "tests": [
+    "havePropertyType condition > produces no violation for Partial<StrictOptions>"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 564,
+      "end": 621,
+      "line": 25,
+      "name": "PartialStrictOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "0f0601452f47",
+   "tests": [
+    "havePropertyType condition > produces no violation for Pick<SafeOptions, \"sortBy\">"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 665,
+      "end": 720,
+      "line": 28,
+      "name": "PickedOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "ff699f65c3cb",
+   "tests": [
+    "havePropertyType condition > skips elements without the named property"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 900,
+      "end": 972,
+      "line": 36,
+      "name": "UnrelatedOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "f87c0ba83d3d",
+   "tests": [
+    "havePropertyType condition > works with isUnionOfLiterals matcher"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "isUnionOfLiterals",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 160,
+      "end": 269,
+      "line": 8,
+      "name": "SafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "23181fe4d8f3",
+   "tests": [
+    "havePropertyType condition > works with isUnionOfLiterals matcher"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "isUnionOfLiterals",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 56,
+      "end": 137,
+      "line": 2,
+      "name": "UnsafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type",
+      "ruleId": null,
+      "element": "UnsafeOptions",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "property \"sortBy\" has type 'string' which does not match the expected type constraint",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "35e749838ba3",
+   "tests": [
+    "havePropertyType condition > works with isUnionOfLiterals matcher"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "isUnionOfLiterals",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 793,
+      "end": 858,
+      "line": 31,
+      "name": "SingleLiteralOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type",
+      "ruleId": null,
+      "element": "SingleLiteralOptions",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "line": 31,
+      "kind": "violation",
+      "message": "property \"sortBy\" has type '\"created_at\"' which does not match the expected type constraint",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    28 | export type PickedOptions = Pick<SafeOptions, 'sortBy'>\n    29 | \n    30 | // Edge case: single string literal (not a union, but not bare string)\n  > 31 | export interface SingleLiteralOptions {\n    32 |   sortBy?: 'created_at'\n    33 | }\n    34 | ",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "7530788a154a",
+   "tests": [
+    "havePropertyType condition > evaluates multiple elements at once"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 56,
+      "end": 137,
+      "line": 2,
+      "name": "UnsafeOptions"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 160,
+      "end": 269,
+      "line": 8,
+      "name": "SafeOptions"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 359,
+      "end": 445,
+      "line": 16,
+      "name": "AliasedOptions"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "types that have property \"sortBy\" should have property \"sortBy\" with matching type",
+      "ruleId": null,
+      "element": "UnsafeOptions",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "property \"sortBy\" has type 'string' which does not match the expected type constraint",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // BAD: bare string — the type checker should flag this\n  > 2 | export interface UnsafeOptions {\n    3 |   sortBy?: string\n    4 |   direction?: 'asc' | 'desc'\n    5 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

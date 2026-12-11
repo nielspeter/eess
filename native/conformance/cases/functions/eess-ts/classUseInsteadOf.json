@@ -1,0 +1,55 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "classUseInsteadOf",
+ "modules": [
+  "conditions/body-analysis"
+ ],
+ "cases": [
+  {
+   "key": "c23d0be0616e",
+   "function": "classUseInsteadOf",
+   "module": "conditions/body-analysis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/body-analysis.test.ts",
+     "test": "Body analysis conditions (class) > classUseInsteadOf() > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "newExpr",
+      "module": "ts:helpers/matchers",
+      "input": [
+       "Error"
+      ]
+     }
+    },
+    {
+     "$made": {
+      "function": "newExpr",
+      "module": "ts:helpers/matchers",
+      "input": [
+       "DomainError"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "use new 'DomainError' instead of new 'Error'",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

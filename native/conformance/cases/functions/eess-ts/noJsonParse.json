@@ -1,0 +1,36 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "noJsonParse",
+ "modules": [
+  "rules/security"
+ ],
+ "cases": [
+  {
+   "key": "9db519807f48",
+   "function": "noJsonParse",
+   "module": "rules/security",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/security.test.ts",
+     "test": "security rules > noJsonParse() > describes itself by its matcher — the string baselines hash on"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not contain call to 'JSON.parse'",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

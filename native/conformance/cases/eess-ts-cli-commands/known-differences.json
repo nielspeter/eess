@@ -1,0 +1,19 @@
+{
+ "suites": {
+  "eess-ts-cli-commands": {
+   "explain-config · from-config · from-config": "declined (exit 2, so the caller runs eess-ts): eess-ts.config.ts: a config file is a module this program cannot load (finding 2004)",
+   "explain-config · given · given": "declined (exit 2, so the caller runs eess-ts): eess-ts.config.ts: a config file is a module this program cannot load (finding 2004)",
+   "explain-factory · json · json": "declined (exit 2, so the caller runs eess-ts): factory.rules.ts: its default export is a function, not an array; the recording cannot see what it returns (finding 2004)",
+   "explain-md-rules · json · json": "declined (exit 2, so the caller runs eess-ts): fixable.rules.ts: fx/links-resolve: describing a rule over `links` is not ported (its builder has its own describeRule()) (finding 2004)",
+   "explain-spec · json · json": "declined (exit 2, so the caller runs eess-ts): spec.rules.ts: spec/readme-packages-match-workspace: describing a rule over `correspondence` is not ported (its builder has its own describeRule()) (finding 2004)",
+   "fix-fixable · fix · fix": "declined (exit 2, so the caller runs eess-ts): 1 rule(s) this engine does not judge, so no report is printed: fx/links-resolve: rules over `links` are not ported (finding 2003)",
+   "fix-fixable · fix-apply · docs/doc.md · fix-apply": "declined (exit 2, so the caller runs eess-ts): 1 rule(s) this engine does not judge, so no report is printed: fx/links-resolve: rules over `links` are not ported (finding 2003)",
+   "fix-fixable · fix-apply · docs/other.md · fix-apply": "declined (exit 2, so the caller runs eess-ts): 1 rule(s) this engine does not judge, so no report is printed: fx/links-resolve: rules over `links` are not ported (finding 2003)",
+   "fix-fixable · fix-json · fix-json": "declined (exit 2, so the caller runs eess-ts): 1 rule(s) this engine does not judge, so no report is printed: fx/links-resolve: rules over `links` are not ported (finding 2003)",
+   "init-bad-package · init · arch-baseline.json · init": "declined (exit 2, so the caller runs eess-ts): package.json is not JSON to serde_json (trailing comma at line 1 column 21); eess-ts says what V8's parser says of it, which is not ported (finding 2002)",
+   "init-bad-package · init · arch.rules.ts · init": "declined (exit 2, so the caller runs eess-ts): package.json is not JSON to serde_json (trailing comma at line 1 column 21); eess-ts says what V8's parser says of it, which is not ported (finding 2002)",
+   "init-bad-package · init · eess-ts.config.ts · init": "declined (exit 2, so the caller runs eess-ts): package.json is not JSON to serde_json (trailing comma at line 1 column 21); eess-ts says what V8's parser says of it, which is not ported (finding 2002)",
+   "init-bad-package · init · package.json · init": "declined (exit 2, so the caller runs eess-ts): package.json is not JSON to serde_json (trailing comma at line 1 column 21); eess-ts says what V8's parser says of it, which is not ported (finding 2002)"
+  }
+ }
+}

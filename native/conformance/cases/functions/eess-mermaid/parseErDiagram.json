@@ -1,0 +1,313 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "parseErDiagram",
+ "modules": [
+  "parser/parse-er-diagram"
+ ],
+ "cases": [
+  {
+   "key": "55c5eb709c80",
+   "function": "parseErDiagram",
+   "module": "parser/parse-er-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "erDiagram notes > parses note-for lines alongside relationships"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "erDiagram\n  A ||--o{ B : \"x\"\n  note for A \"A is optional\"\n  note \"floating\"\n"
+   ],
+   "output": {
+    "$type": "ErDiagram",
+    "relationships": [
+     {
+      "$type": "ErRelationship",
+      "lhs": "A",
+      "cardinality": "||--o{",
+      "rhs": "B",
+      "label": "x",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "notes": [
+     {
+      "$type": "ErNote",
+      "target": "A",
+      "text": "A is optional",
+      "$cstNode": {
+       "line": 2
+      }
+     },
+     {
+      "$type": "ErNote",
+      "text": "floating",
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "entities": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b613ae92a62e",
+   "function": "parseErDiagram",
+   "module": "parser/parse-er-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > throws MermaidUnitParseError on malformed input"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "erDiagram\n  X {{ nope"
+   ],
+   "threw": {
+    "$error": "MermaidUnitParseError",
+    "message": "MermaidUnit parse failed:\nparser: Expecting token of type '}' but found `{`.\nparser: Expecting token of type 'ID' but found ``.",
+    "props": {
+     "errors": [
+      "parser: Expecting token of type '}' but found `{`.",
+      "parser: Expecting token of type 'ID' but found ``."
+     ],
+     "name": "MermaidUnitParseError"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b951104bf8c7",
+   "function": "parseErDiagram",
+   "module": "parser/parse-er-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > supports non-identifying lines and multiple keys"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "erDiagram\n  X }o..o| Y\n  X { int a PK, FK }\n"
+   ],
+   "output": {
+    "$type": "ErDiagram",
+    "relationships": [
+     {
+      "$type": "ErRelationship",
+      "lhs": "X",
+      "cardinality": "}o..o|",
+      "rhs": "Y",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "entities": [
+     {
+      "$type": "ErEntityDef",
+      "name": "X",
+      "attributes": [
+       {
+        "$type": "ErAttribute",
+        "type": "int",
+        "name": "a",
+        "keys": [
+         "PK",
+         "FK"
+        ],
+        "$cstNode": {
+         "line": 2
+        }
+       }
+      ],
+      "$cstNode": {
+       "line": 2
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bbb61492e6a9",
+   "function": "parseErDiagram",
+   "module": "parser/parse-er-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > declares implicit entities from relationship endpoints"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "erDiagram\n  A ||--|| B : linked\n"
+   ],
+   "output": {
+    "$type": "ErDiagram",
+    "relationships": [
+     {
+      "$type": "ErRelationship",
+      "lhs": "A",
+      "cardinality": "||--||",
+      "rhs": "B",
+      "label": "linked",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "entities": [],
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bdc5916b1031",
+   "function": "parseErDiagram",
+   "module": "parser/parse-er-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > parses entities with typed attributes, keys, and comments"
+    },
+    {
+     "file": "packages/mermaid/tests/er-diagram.test.ts",
+     "test": "parseErDiagram() > parses relationships with cardinality and quoted label"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "erDiagram\n    JobSchedule ||--o{ JobExecutionLog : \"triggers\"\n    JobSchedule {\n        UUID id PK\n        String groupName UK \"job identifier\"\n        String cronExpression\n    }\n    JobExecutionLog {\n        UUID id PK\n        String result\n    }\n"
+   ],
+   "output": {
+    "$type": "ErDiagram",
+    "relationships": [
+     {
+      "$type": "ErRelationship",
+      "lhs": "JobSchedule",
+      "cardinality": "||--o{",
+      "rhs": "JobExecutionLog",
+      "label": "triggers",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "entities": [
+     {
+      "$type": "ErEntityDef",
+      "name": "JobSchedule",
+      "attributes": [
+       {
+        "$type": "ErAttribute",
+        "type": "UUID",
+        "name": "id",
+        "keys": [
+         "PK"
+        ],
+        "$cstNode": {
+         "line": 3
+        }
+       },
+       {
+        "$type": "ErAttribute",
+        "type": "String",
+        "name": "groupName",
+        "keys": [
+         "UK"
+        ],
+        "comment": "job identifier",
+        "$cstNode": {
+         "line": 4
+        }
+       },
+       {
+        "$type": "ErAttribute",
+        "type": "String",
+        "name": "cronExpression",
+        "$cstNode": {
+         "line": 5
+        },
+        "keys": []
+       }
+      ],
+      "$cstNode": {
+       "line": 2
+      }
+     },
+     {
+      "$type": "ErEntityDef",
+      "name": "JobExecutionLog",
+      "attributes": [
+       {
+        "$type": "ErAttribute",
+        "type": "UUID",
+        "name": "id",
+        "keys": [
+         "PK"
+        ],
+        "$cstNode": {
+         "line": 8
+        }
+       },
+       {
+        "$type": "ErAttribute",
+        "type": "String",
+        "name": "result",
+        "$cstNode": {
+         "line": 9
+        },
+        "keys": []
+       }
+      ],
+      "$cstNode": {
+       "line": 7
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "notes": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

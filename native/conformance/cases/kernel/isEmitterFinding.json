@@ -1,0 +1,95 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "isEmitterFinding",
+ "module": "emitter-findings",
+ "cases": [
+  {
+   "key": "3d9037012486",
+   "function": "isEmitterFinding",
+   "module": "emitter-findings",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "isEmitterFinding > is an emitter finding by its rule id, else its rule"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "ruleId": "emitter/source-empty",
+     "rule": "x"
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4604a2e51824",
+   "function": "isEmitterFinding",
+   "module": "emitter-findings",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "isEmitterFinding > is an emitter finding by its rule id, else its rule"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {}
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5b0ebee9c4f6",
+   "function": "isEmitterFinding",
+   "module": "emitter-findings",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "isEmitterFinding > is an emitter finding by its rule id, else its rule"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "ruleId": "my/rule",
+     "rule": "emitter/no-receipt"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cd91b561a2d4",
+   "function": "isEmitterFinding",
+   "module": "emitter-findings",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "isEmitterFinding > is an emitter finding by its rule id, else its rule"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "emitter/no-receipt"
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

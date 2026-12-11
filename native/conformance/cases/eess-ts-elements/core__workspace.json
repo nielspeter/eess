@@ -1,0 +1,140 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/workspace.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "4fe3b4ca4474",
+   "tests": [
+    "workspace() > makes cross-workspace imports visible to beImported()"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beImported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/src/utils.ts",
+      "start": 0,
+      "end": 156,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "workspace",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/tsconfig.json",
+      "<EESS>/packages/ts/tests/fixtures/workspace/packages/app/tsconfig.json"
+     ],
+     "sourceFiles": 3,
+     "load": {
+      "name": "workspace",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/tsconfig.json",
+        "<EESS>/packages/ts/tests/fixtures/workspace/packages/app/tsconfig.json"
+       ]
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "89d3490ccee1",
+   "tests": [
+    "workspace() > detects genuinely dead modules in the unified workspace"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beImported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/src/orphan.ts",
+      "start": 63,
+      "end": 109,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "workspace",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/tsconfig.json",
+      "<EESS>/packages/ts/tests/fixtures/workspace/packages/app/tsconfig.json"
+     ],
+     "sourceFiles": 3,
+     "load": {
+      "name": "workspace",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       [
+        "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/tsconfig.json",
+        "<EESS>/packages/ts/tests/fixtures/workspace/packages/app/tsconfig.json"
+       ]
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "orphan.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/src/orphan.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "orphan.ts is not imported by any other module",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

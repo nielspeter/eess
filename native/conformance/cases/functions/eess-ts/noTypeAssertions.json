@@ -1,0 +1,36 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "noTypeAssertions",
+ "modules": [
+  "rules/typescript"
+ ],
+ "cases": [
+  {
+   "key": "c9b9cffe1195",
+   "function": "noTypeAssertions",
+   "module": "rules/typescript",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/typescript.test.ts",
+     "test": "typescript rules > noTypeAssertions() > has matcher-derived description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not contain type assertion",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,756 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/an-accessor-is-named-two-ways-and-static-members-collide.test.ts",
+ "projects": {
+  "60bcc65fb1878561": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/box.ts"
+    ]
+   },
+   "files": {
+    "/src/box.ts": "declare const a: boolean, b: boolean, c: boolean\nexport class Box {\n  static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n  get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n  set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n  static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n  make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "4fb641a2e38b",
+   "tests": [
+    "bug 0320: accessor names and static members > KNOWN GAP — a class metric names an accessor by its name alone, a function metric with get or set",
+    "bug 0320: accessor names and static members > KNOWN GAP — a static member and an instance member of one name report the same element and message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0320-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0320-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "60bcc65fb1878561",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": "test/0320-class",
+     "severity": "error",
+     "element": "Box.make",
+     "file": "/src/box.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "Box.make has cyclomatic complexity 4 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n  > 6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    8 | }\n    9 | ",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": "test/0320-class",
+     "severity": "error",
+     "element": "Box.make",
+     "file": "/src/box.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Box.make has cyclomatic complexity 4 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n  > 7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    8 | }\n    9 | ",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": "test/0320-class",
+     "severity": "error",
+     "element": "Box.size",
+     "file": "/src/box.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Box.size has cyclomatic complexity 4 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare const a: boolean, b: boolean, c: boolean\n    2 | export class Box {\n  > 3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": "test/0320-class",
+     "severity": "error",
+     "element": "Box.size",
+     "file": "/src/box.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Box.size has cyclomatic complexity 4 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare const a: boolean, b: boolean, c: boolean\n    2 | export class Box {\n    3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n  > 4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": "test/0320-class",
+     "severity": "error",
+     "element": "Box.size",
+     "file": "/src/box.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Box.size has cyclomatic complexity 4 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class Box {\n    3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n  > 5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    8 | }",
+     "measured": 4,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/box.ts::Box.make::complexity",
+    "/src/box.ts::Box.make::complexity#1",
+    "/src/box.ts::Box.size::complexity",
+    "/src/box.ts::Box.size::complexity#1",
+    "/src/box.ts::Box.size::complexity#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0320: accessor names and static members > KNOWN GAP — a class metric names an accessor by its name alone, a function metric with get or set",
+      "bug 0320: accessor names and static members > KNOWN GAP — a static member and an instance member of one name report the same element and message"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0320: accessor names and static members > KNOWN GAP — a class metric names an accessor by its name alone, a function metric with get or set": 1,
+      "bug 0320: accessor names and static members > KNOWN GAP — a static member and an instance member of one name report the same element and message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9d00160a79bf",
+   "tests": [
+    "bug 0320: accessor names and static members > KNOWN GAP — a class metric names an accessor by its name alone, a function metric with get or set",
+    "bug 0320: accessor names and static members > KNOWN GAP — a static member and an instance member of one name report the same element and message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0320-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0320-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "60bcc65fb1878561",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": "test/0320-function",
+     "severity": "error",
+     "element": "Box.make",
+     "file": "/src/box.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "Box.make has cyclomatic complexity 4 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n  > 6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    8 | }\n    9 | ",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": "test/0320-function",
+     "severity": "error",
+     "element": "Box.make",
+     "file": "/src/box.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Box.make has cyclomatic complexity 4 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n  > 7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    8 | }\n    9 | ",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": "test/0320-function",
+     "severity": "error",
+     "element": "Box.get size",
+     "file": "/src/box.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Box.get size has cyclomatic complexity 4 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare const a: boolean, b: boolean, c: boolean\n    2 | export class Box {\n  > 3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": "test/0320-function",
+     "severity": "error",
+     "element": "Box.get size",
+     "file": "/src/box.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Box.get size has cyclomatic complexity 4 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare const a: boolean, b: boolean, c: boolean\n    2 | export class Box {\n    3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n  > 4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": "test/0320-function",
+     "severity": "error",
+     "element": "Box.set size",
+     "file": "/src/box.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Box.set size has cyclomatic complexity 4 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class Box {\n    3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n  > 5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    8 | }",
+     "measured": 4,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "/src/box.ts::Box.make::complexity",
+    "/src/box.ts::Box.make::complexity#1",
+    "/src/box.ts::Box.get size::complexity",
+    "/src/box.ts::Box.get size::complexity#1",
+    "/src/box.ts::Box.set size::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0320: accessor names and static members > KNOWN GAP — a class metric names an accessor by its name alone, a function metric with get or set",
+      "bug 0320: accessor names and static members > KNOWN GAP — a static member and an instance member of one name report the same element and message"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0320: accessor names and static members > KNOWN GAP — a class metric names an accessor by its name alone, a function metric with get or set": 1,
+      "bug 0320: accessor names and static members > KNOWN GAP — a static member and an instance member of one name report the same element and message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f2ef3b871821",
+   "tests": [
+    "bug 0320: accessor names and static members > KNOWN GAP — an exclusion naming one of two same-named members excludes both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0320-excluding",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0320-excluding"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "Box.get size"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "60bcc65fb1878561",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": "test/0320-excluding",
+     "severity": "error",
+     "element": "Box.make",
+     "file": "/src/box.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "Box.make has cyclomatic complexity 4 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n  > 6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    8 | }\n    9 | ",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": "test/0320-excluding",
+     "severity": "error",
+     "element": "Box.make",
+     "file": "/src/box.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Box.make has cyclomatic complexity 4 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n  > 7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    8 | }\n    9 | ",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": "test/0320-excluding",
+     "severity": "error",
+     "element": "Box.set size",
+     "file": "/src/box.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Box.set size has cyclomatic complexity 4 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class Box {\n    3 |   static get size() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    4 |   get size() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n  > 5 |   set size(v: number) { if (a) { if (b) { if (c) { return } } } }\n    6 |   static make() { if (a) { if (b) { if (c) { return 1 } } } return 0 }\n    7 |   make() { if (a) { if (b) { if (c) { return 1 } } } return 2 }\n    8 | }",
+     "measured": 4,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "/src/box.ts::Box.make::complexity",
+    "/src/box.ts::Box.make::complexity#1",
+    "/src/box.ts::Box.set size::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0320: accessor names and static members > KNOWN GAP — an exclusion naming one of two same-named members excludes both"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0320: accessor names and static members > KNOWN GAP — an exclusion naming one of two same-named members excludes both": 1
+     }
+    }
+   ]
+  }
+ ]
+}

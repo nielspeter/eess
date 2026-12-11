@@ -1,0 +1,417 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "mergeCollectResults",
+ "module": "collect-result",
+ "cases": [
+  {
+   "key": "1c22491c568b",
+   "function": "mergeCollectResults",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > a bare member is the no-receipt finding, not a silent zero"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "$array": [],
+      "props": {
+       "examined": 5
+      }
+     },
+     []
+    ]
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/no-receipt",
+      "ruleId": "emitter/no-receipt",
+      "element": "emitter/no-receipt",
+      "file": "",
+      "line": 0,
+      "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+      "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "504d4568a46a",
+   "function": "mergeCollectResults",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — an honest notRun member beside a healthy one stays green"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "$array": [],
+      "props": {
+       "examined": 0,
+       "notRun": true
+      }
+     },
+     {
+      "$array": [],
+      "props": {
+       "examined": 100
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 100
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "796f6966f8fd",
+   "function": "mergeCollectResults",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > every member notRun is still not a declared pass — nothing ran"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "$array": [],
+      "props": {
+       "examined": 0,
+       "notRun": true
+      }
+     },
+     {
+      "$array": [],
+      "props": {
+       "examined": 0,
+       "notRun": true
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "88c3361aa205",
+   "function": "mergeCollectResults",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > a contradictory MEMBER is caught by the merge, which the gate cannot see"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "$array": [],
+      "props": {
+       "examined": 7,
+       "notRun": true
+      }
+     },
+     {
+      "$array": [],
+      "props": {
+       "examined": 100
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/contradictory-evidence",
+      "ruleId": "emitter/contradictory-evidence",
+      "element": "emitter/contradictory-evidence",
+      "file": "",
+      "line": 0,
+      "message": "this verdict is marked as never having run, but examined 7 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.",
+      "suggestion": "this verdict is marked as never having run, but examined 7 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 107
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "93cba1d0581b",
+   "function": "mergeCollectResults",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > sourceEmpty on any member outranks a declaration on another"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "$array": [],
+      "props": {
+       "examined": 0,
+       "sourceEmpty": true
+      }
+     },
+     {
+      "$array": [],
+      "props": {
+       "examined": 0,
+       "declaredEmpty": true
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b0a946a30595",
+   "function": "mergeCollectResults",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-empty.test.ts",
+     "test": "plan 0652: withSourceEmpty > beside a non-zero examined, returns the merge's result field for field, adding none of its own"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "$array": [],
+      "props": {
+       "examined": 0,
+       "sourceEmpty": true
+      }
+     },
+     {
+      "$array": [
+       {
+        "rule": "demo",
+        "ruleId": "demo/one",
+        "element": "demo/one",
+        "file": "a.ts",
+        "line": 1,
+        "message": "demo/one"
+       }
+      ],
+      "props": {
+       "examined": 3,
+       "declaredEmpty": true,
+       "undecided": 1
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "demo",
+      "ruleId": "demo/one",
+      "element": "demo/one",
+      "file": "a.ts",
+      "line": 1,
+      "message": "demo/one"
+     },
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b9da9c7ad317",
+   "function": "mergeCollectResults",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > declared only if EVERY zero-contributing member declared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "$array": [],
+      "props": {
+       "examined": 0,
+       "declaredEmpty": true
+      }
+     },
+     {
+      "$array": [],
+      "props": {
+       "examined": 0
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/pass-without-evidence",
+      "ruleId": "emitter/pass-without-evidence",
+      "element": "emitter/pass-without-evidence",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+      "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d880e02acc1a",
+   "function": "mergeCollectResults",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > zero members is zero examined, not an absent denominator"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    []
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e6624e522e3f",
+   "function": "mergeCollectResults",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > an honest notRun member beside members that all declared empty is a declared pass"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "$array": [],
+      "props": {
+       "examined": 0,
+       "notRun": true
+      }
+     },
+     {
+      "$array": [],
+      "props": {
+       "examined": 0,
+       "declaredEmpty": true
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

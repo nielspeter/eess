@@ -1,0 +1,51 @@
+{
+ "schema": "eess-ts-cross-project-host/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "files": {
+  "tsconfig.json": "{ \"include\": [\"src\"] }\n",
+  "src/services.ts": "export class UserService {}\nexport class OrderService {}\nexport class AuditService {}\n",
+  "src/handlers.ts": "export function handleUser() {}\nexport function handleOrder() {}\nexport function handleGhost() {}\n"
+ },
+ "keys": {
+  "UserService": "User",
+  "OrderService": "Order",
+  "AuditService": "Audit",
+  "handleUser": "User",
+  "handleOrder": "Order",
+  "handleGhost": "Ghost"
+ },
+ "cases": [
+  {
+   "case": "bijective",
+   "examined": 6,
+   "violations": [
+    {
+     "rule": "crossProject [services <-> handlers]",
+     "ruleId": "cross/bijective",
+     "element": "AuditService",
+     "file": "<root>/src/services.ts",
+     "line": 3,
+     "message": "services \"Audit\" has no matching handlers",
+     "severity": "error"
+    },
+    {
+     "rule": "crossProject [services <-> handlers]",
+     "ruleId": "cross/bijective",
+     "element": "handleGhost",
+     "file": "<root>/src/handlers.ts",
+     "line": 3,
+     "message": "handlers \"Ghost\" has no matching services",
+     "severity": "error"
+    }
+   ]
+  },
+  {
+   "case": "complete",
+   "examined": 7,
+   "violations": []
+  }
+ ]
+}

@@ -1,0 +1,1182 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/metric-identity-names-its-own-function.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "f12a49247084",
+   "tests": [
+    "a function metric identifies the function its message names (bug 0068) > CONTROL: the fixture produces the elements this file reasons about",
+    "a function metric identifies the function its message names (bug 0068) > lines: every finding carries its own identity",
+    "a function metric identifies the function its message names (bug 0068) > two object-literal functions with the same own name stay distinct",
+    "a function metric identifies the function its message names (bug 0068) > a nested function whose name equals its enclosing function stays distinct",
+    "a function metric identifies the function its message names (bug 0068) > the identity and element name the function the message names"
+   ],
+   "executions": 6,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionLines",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "makeAlpha",
+     "line": 25,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 1619,
+      "end": 2292,
+      "line": 25,
+      "name": "makeAlpha"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "takesFive",
+     "line": 51,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2294,
+      "end": 2451,
+      "line": 51,
+      "name": "takesFive"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeBeta",
+     "line": 57,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2453,
+      "end": 2692,
+      "line": 57,
+      "name": "makeBeta"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeGamma",
+     "line": 68,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2694,
+      "end": 2935,
+      "line": 68,
+      "name": "makeGamma"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeDelta",
+     "line": 79,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2937,
+      "end": 3173,
+      "line": 79,
+      "name": "makeDelta"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeEpsilon",
+     "line": 90,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3175,
+      "end": 3415,
+      "line": 90,
+      "name": "makeEpsilon"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "save",
+     "line": 101,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3417,
+      "end": 3650,
+      "line": 101,
+      "name": "save"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "errorResponseBuilder",
+     "line": 39,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 1995,
+      "end": 2162,
+      "line": 39
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "manyParams",
+     "line": 45,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2180,
+      "end": 2285,
+      "line": 45
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 59,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2538,
+      "end": 2685,
+      "line": 59
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 70,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2780,
+      "end": 2928,
+      "line": 70
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 81,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3016,
+      "end": 3166,
+      "line": 81,
+      "name": "build"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 92,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3256,
+      "end": 3408,
+      "line": 92,
+      "name": "build"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "save",
+     "line": 103,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3496,
+      "end": 3643,
+      "line": 103
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeAlpha",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 25,
+      "kind": "violation",
+      "message": "makeAlpha has 25 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,",
+      "measured": 25,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "takesFive",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 51,
+      "kind": "violation",
+      "message": "takesFive has 5 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest",
+      "measured": 5,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeBeta",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 57,
+      "kind": "violation",
+      "message": "makeBeta has 10 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    54 |   return sum + rest\n    55 | }\n    56 | \n  > 57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n    59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'",
+      "measured": 10,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeGamma",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 68,
+      "kind": "violation",
+      "message": "makeGamma has 10 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    65 |   }\n    66 | }\n    67 | \n  > 68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n    70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'",
+      "measured": 10,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeDelta",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 79,
+      "kind": "violation",
+      "message": "makeDelta has 10 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    76 |   }\n    77 | }\n    78 | \n  > 79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n    81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'",
+      "measured": 10,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeEpsilon",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 90,
+      "kind": "violation",
+      "message": "makeEpsilon has 10 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    87 |   }\n    88 | }\n    89 | \n  > 90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n    92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'",
+      "measured": 10,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "save",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 101,
+      "kind": "violation",
+      "message": "save has 10 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     98 |   }\n     99 | }\n    100 | \n  > 101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n    103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'",
+      "measured": 10,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "errorResponseBuilder",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 39,
+      "kind": "violation",
+      "message": "errorResponseBuilder has 6 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    36 |   const suffix = 'omega' + String(c + d)\n    37 |   const separator = String(e)\n    38 |   return {\n  > 39 |     errorResponseBuilder: (n: number): string => {\n    40 |       const head = prefix + separator\n    41 |       const tail = separator + suffix\n    42 |       const body = String(n)",
+      "measured": 6,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "build",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 59,
+      "kind": "violation",
+      "message": "build has 6 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    56 | \n    57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n  > 59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'\n    61 |       const two = one + 'e'\n    62 |       const three = two + 't'",
+      "measured": 6,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "build",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 70,
+      "kind": "violation",
+      "message": "build has 6 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    67 | \n    68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n  > 70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'\n    72 |       const two = one + 'a'\n    73 |       const three = two + 'm'",
+      "measured": 6,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "build",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 81,
+      "kind": "violation",
+      "message": "build has 6 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    78 | \n    79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n  > 81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'\n    83 |       const two = one + 'e'\n    84 |       const three = two + 'l'",
+      "measured": 6,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "build",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 92,
+      "kind": "violation",
+      "message": "build has 6 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    89 | \n    90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n  > 92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'\n    94 |       const two = one + 'p'\n    95 |       const three = two + 's'",
+      "measured": 6,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "save",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 103,
+      "kind": "violation",
+      "message": "save has 6 code lines (max: 3)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    100 | \n    101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n  > 103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'\n    105 |       const two = one + 'a'\n    106 |       const three = two + 'v'",
+      "measured": 6,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "323a525c1aec",
+   "tests": [
+    "a function metric identifies the function its message names (bug 0068) > CONTROL: the fixture produces the elements this file reasons about",
+    "a function metric identifies the function its message names (bug 0068) > parameters: every finding carries its own identity",
+    "a function metric identifies the function its message names (bug 0068) > the identity and element name the function the message names"
+   ],
+   "executions": 3,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionParameters",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       4
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "makeAlpha",
+     "line": 25,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 1619,
+      "end": 2292,
+      "line": 25,
+      "name": "makeAlpha"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "takesFive",
+     "line": 51,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2294,
+      "end": 2451,
+      "line": 51,
+      "name": "takesFive"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeBeta",
+     "line": 57,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2453,
+      "end": 2692,
+      "line": 57,
+      "name": "makeBeta"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeGamma",
+     "line": 68,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2694,
+      "end": 2935,
+      "line": 68,
+      "name": "makeGamma"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeDelta",
+     "line": 79,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2937,
+      "end": 3173,
+      "line": 79,
+      "name": "makeDelta"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeEpsilon",
+     "line": 90,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3175,
+      "end": 3415,
+      "line": 90,
+      "name": "makeEpsilon"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "save",
+     "line": 101,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3417,
+      "end": 3650,
+      "line": 101,
+      "name": "save"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "errorResponseBuilder",
+     "line": 39,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 1995,
+      "end": 2162,
+      "line": 39
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "manyParams",
+     "line": 45,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2180,
+      "end": 2285,
+      "line": 45
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 59,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2538,
+      "end": 2685,
+      "line": 59
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 70,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2780,
+      "end": 2928,
+      "line": 70
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 81,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3016,
+      "end": 3166,
+      "line": 81,
+      "name": "build"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 92,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3256,
+      "end": 3408,
+      "line": 92,
+      "name": "build"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "save",
+     "line": 103,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3496,
+      "end": 3643,
+      "line": 103
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeAlpha",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 25,
+      "kind": "violation",
+      "message": "makeAlpha has 5 parameters (max: 4) — use an options object",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,",
+      "measured": 5,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "takesFive",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 51,
+      "kind": "violation",
+      "message": "takesFive has 5 parameters (max: 4) — use an options object",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest",
+      "measured": 5,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "manyParams",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 45,
+      "kind": "violation",
+      "message": "manyParams has 5 parameters (max: 4) — use an options object",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    42 |       const body = String(n)\n    43 |       return head + body + tail\n    44 |     },\n  > 45 |     manyParams: (a: number, b: number, c: number, d: number, e: number): number => {\n    46 |       return a + b + c + d + e\n    47 |     },\n    48 |   }",
+      "measured": 5,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "71874a46bd52",
+   "tests": [
+    "a function metric identifies the function its message names (bug 0068) > complexity: every finding carries its own identity",
+    "a function metric identifies the function its message names (bug 0068) > the identity and element name the function the message names"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxFunctionComplexity",
+      "from": "@nielspeter/eess-ts/rules/metrics-function",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "makeAlpha",
+     "line": 25,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 1619,
+      "end": 2292,
+      "line": 25,
+      "name": "makeAlpha"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "takesFive",
+     "line": 51,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2294,
+      "end": 2451,
+      "line": 51,
+      "name": "takesFive"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeBeta",
+     "line": 57,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2453,
+      "end": 2692,
+      "line": 57,
+      "name": "makeBeta"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeGamma",
+     "line": 68,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2694,
+      "end": 2935,
+      "line": 68,
+      "name": "makeGamma"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeDelta",
+     "line": 79,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2937,
+      "end": 3173,
+      "line": 79,
+      "name": "makeDelta"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "makeEpsilon",
+     "line": 90,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3175,
+      "end": 3415,
+      "line": 90,
+      "name": "makeEpsilon"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "save",
+     "line": 101,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3417,
+      "end": 3650,
+      "line": 101,
+      "name": "save"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "errorResponseBuilder",
+     "line": 39,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 1995,
+      "end": 2162,
+      "line": 39
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "manyParams",
+     "line": 45,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2180,
+      "end": 2285,
+      "line": 45
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 59,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2538,
+      "end": 2685,
+      "line": 59
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 70,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 2780,
+      "end": 2928,
+      "line": 70
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 81,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3016,
+      "end": 3166,
+      "line": 81,
+      "name": "build"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "build",
+     "line": 92,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3256,
+      "end": 3408,
+      "line": 92,
+      "name": "build"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "save",
+     "line": 103,
+     "node": {
+      "kind": "ArrowFunction",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "start": 3496,
+      "end": 3643,
+      "line": 103
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeAlpha",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 25,
+      "kind": "violation",
+      "message": "makeAlpha has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "takesFive",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 51,
+      "kind": "violation",
+      "message": "takesFive has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeBeta",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 57,
+      "kind": "violation",
+      "message": "makeBeta has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    54 |   return sum + rest\n    55 | }\n    56 | \n  > 57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n    59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeGamma",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 68,
+      "kind": "violation",
+      "message": "makeGamma has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    65 |   }\n    66 | }\n    67 | \n  > 68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n    70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeDelta",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 79,
+      "kind": "violation",
+      "message": "makeDelta has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    76 |   }\n    77 | }\n    78 | \n  > 79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n    81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "makeEpsilon",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 90,
+      "kind": "violation",
+      "message": "makeEpsilon has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    87 |   }\n    88 | }\n    89 | \n  > 90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n    92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "save",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 101,
+      "kind": "violation",
+      "message": "save has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     98 |   }\n     99 | }\n    100 | \n  > 101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n    103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "errorResponseBuilder",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 39,
+      "kind": "violation",
+      "message": "errorResponseBuilder has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    36 |   const suffix = 'omega' + String(c + d)\n    37 |   const separator = String(e)\n    38 |   return {\n  > 39 |     errorResponseBuilder: (n: number): string => {\n    40 |       const head = prefix + separator\n    41 |       const tail = separator + suffix\n    42 |       const body = String(n)",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "manyParams",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 45,
+      "kind": "violation",
+      "message": "manyParams has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    42 |       const body = String(n)\n    43 |       return head + body + tail\n    44 |     },\n  > 45 |     manyParams: (a: number, b: number, c: number, d: number, e: number): number => {\n    46 |       return a + b + c + d + e\n    47 |     },\n    48 |   }",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "build",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 59,
+      "kind": "violation",
+      "message": "build has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    56 | \n    57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n  > 59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'\n    61 |       const two = one + 'e'\n    62 |       const three = two + 't'",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "build",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 70,
+      "kind": "violation",
+      "message": "build has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    67 | \n    68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n  > 70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'\n    72 |       const two = one + 'a'\n    73 |       const three = two + 'm'",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "build",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 81,
+      "kind": "violation",
+      "message": "build has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    78 | \n    79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n  > 81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'\n    83 |       const two = one + 'e'\n    84 |       const three = two + 'l'",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "build",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 92,
+      "kind": "violation",
+      "message": "build has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    89 | \n    90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n  > 92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'\n    94 |       const two = one + 'p'\n    95 |       const three = two + 's'",
+      "measured": 1,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "save",
+      "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+      "line": 103,
+      "kind": "violation",
+      "message": "save has cyclomatic complexity 1 (max: 0)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    100 | \n    101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n  > 103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'\n    105 |       const two = one + 'a'\n    106 |       const three = two + 'v'",
+      "measured": 1,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

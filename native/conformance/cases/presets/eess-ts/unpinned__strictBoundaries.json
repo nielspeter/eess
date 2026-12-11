@@ -1,0 +1,2594 @@
+{
+ "schema": "eess-preset-expansions/1",
+ "dialect": "eess-ts",
+ "preset": "strictBoundaries",
+ "projects": {},
+ "cases": [
+  {
+   "key": "c3502507da76",
+   "preset": "strictBoundaries",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "1. unknown override keys > strictBoundaries: one unknown key"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/feature-*",
+     "shared": [
+      "**/shared/**"
+     ],
+     "overrides": {
+      "preset/boundaries/no-cros-boundary": "off"
+     },
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'preset/boundaries/no-cros-boundary'",
+        "ruleId": "preset/override/preset/boundaries/no-cros-boundary",
+        "element": "preset/boundaries/no-cros-boundary",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/boundaries/no-cros-boundary' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/boundaries/shared-discovery, preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation, preset/boundaries/test-isolation, preset/boundaries/no-duplicate-bodies. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "feature-a": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "feature-b": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cycles",
+         "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+         "imperative": "Do NOT create an import cycle between boundaries",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**",
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/shared/**",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/shared/**",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "[eess] Override key 'preset/boundaries/no-cros-boundary' does not match any rule in this preset. Available rules: preset/boundaries/shared-discovery, preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation, preset/boundaries/test-isolation, preset/boundaries/no-duplicate-bodies\n",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset override 'preset/boundaries/no-cros-boundary'",
+       "ruleId": "preset/override/preset/boundaries/no-cros-boundary",
+       "element": "preset/boundaries/no-cros-boundary",
+       "file": "",
+       "line": 0,
+       "message": "Override key 'preset/boundaries/no-cros-boundary' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+       "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+       "suggestion": "Correct the key, or remove it. This preset's rules are: preset/boundaries/shared-discovery, preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation, preset/boundaries/test-isolation, preset/boundaries/no-duplicate-bodies. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 10
+    }
+   }
+  },
+  {
+   "key": "c919d31e931d",
+   "preset": "strictBoundaries",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "1. unknown override keys > strictBoundaries: two unknown keys, builders"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/feature-*",
+     "shared": [
+      "**/shared/**"
+     ],
+     "overrides": {
+      "preset/boundaries/b": "warn",
+      "preset/boundaries/a": "error"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset override 'preset/boundaries/b'",
+        "ruleId": "preset/override/preset/boundaries/b",
+        "element": "preset/boundaries/b",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/boundaries/b' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/boundaries/shared-discovery, preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation, preset/boundaries/test-isolation, preset/boundaries/no-duplicate-bodies. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       },
+       {
+        "rule": "preset override 'preset/boundaries/a'",
+        "ruleId": "preset/override/preset/boundaries/a",
+        "element": "preset/boundaries/a",
+        "file": "",
+        "line": 0,
+        "message": "Override key 'preset/boundaries/a' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+        "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+        "suggestion": "Correct the key, or remove it. This preset's rules are: preset/boundaries/shared-discovery, preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation, preset/boundaries/test-isolation, preset/boundaries/no-duplicate-bodies. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "feature-a": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "feature-b": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cycles",
+         "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+         "imperative": "Do NOT create an import cycle between boundaries",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**",
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/shared/**",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/shared/**",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "[eess] Override key 'preset/boundaries/b' does not match any rule in this preset. Available rules: preset/boundaries/shared-discovery, preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation, preset/boundaries/test-isolation, preset/boundaries/no-duplicate-bodies\n[eess] Override key 'preset/boundaries/a' does not match any rule in this preset. Available rules: preset/boundaries/shared-discovery, preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation, preset/boundaries/test-isolation, preset/boundaries/no-duplicate-bodies\n",
+   "aggregating": false,
+   "delivered": {
+    "builders": 6
+   }
+  },
+  {
+   "key": "6c8357d142df",
+   "preset": "strictBoundaries",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "2. unbound expectEmpty > strictBoundaries: an id built several times stands once in \"constructed\""
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/feature-*",
+     "shared": [
+      "**/shared/**"
+     ],
+     "isolateTests": true,
+     "expectEmpty": [
+      "preset/boundaries/no-duplicate-bodies"
+     ],
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/boundaries/no-duplicate-bodies'",
+        "ruleId": "preset/expect-empty/preset/boundaries/no-duplicate-bodies",
+        "element": "preset/boundaries/no-duplicate-bodies",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/boundaries/no-duplicate-bodies', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "Correct the id, or remove it. This preset constructed: preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation, preset/boundaries/test-isolation. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "feature-a": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "feature-b": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cycles",
+         "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+         "imperative": "Do NOT create an import cycle between boundaries",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**",
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/shared/**",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/shared/**",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFile",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**/*.test.*"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**/*.test.*"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/test-isolation",
+         "because": "one boundary's tests reaching into another's makes the two impossible to move, delete or run independently",
+         "suggestion": "Duplicate the small fixture it needs, or promote the shared helper into a test-support module both boundaries may import.",
+         "imperative": "Do NOT import another boundary's tests — duplicate the fixture or share it explicitly",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/test-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFile",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**/*.test.*"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**/*.test.*"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/test-isolation",
+         "because": "one boundary's tests reaching into another's makes the two impossible to move, delete or run independently",
+         "suggestion": "Duplicate the small fixture it needs, or promote the shared helper into a test-support module both boundaries may import.",
+         "imperative": "Do NOT import another boundary's tests — duplicate the fixture or share it explicitly",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/test-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset expectEmpty 'preset/boundaries/no-duplicate-bodies'",
+       "ruleId": "preset/expect-empty/preset/boundaries/no-duplicate-bodies",
+       "element": "preset/boundaries/no-duplicate-bodies",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/boundaries/no-duplicate-bodies', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "Correct the id, or remove it. This preset constructed: preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation, preset/boundaries/test-isolation. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 12
+    }
+   }
+  },
+  {
+   "key": "14b2bdbb3fac",
+   "preset": "strictBoundaries",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "2. unbound expectEmpty > strictBoundaries: a duplicated id beside a bound one"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/feature-*",
+     "shared": [
+      "**/shared/**"
+     ],
+     "expectEmpty": [
+      "preset/boundaries/test-isolation",
+      "preset/boundaries/no-cycles",
+      "preset/boundaries/test-isolation"
+     ],
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/boundaries/test-isolation'",
+        "ruleId": "preset/expect-empty/preset/boundaries/test-isolation",
+        "element": "preset/boundaries/test-isolation",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/boundaries/test-isolation', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "Correct the id, or remove it. This preset constructed: preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "feature-a": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "feature-b": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cycles",
+         "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+         "imperative": "Do NOT create an import cycle between boundaries",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      },
+      {
+       "name": "expectEmpty",
+       "args": []
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**",
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/shared/**",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/shared/**",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 6
+   }
+  },
+  {
+   "key": "0d60d8a4d58f",
+   "preset": "strictBoundaries",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "2. unbound expectEmpty > strictBoundaries: \"constructed NO rules\" beside a failed discovery"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/no-such-feature-*",
+     "expectEmpty": [
+      "preset/boundaries/no-cross-boundary"
+     ],
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/boundaries/no-cross-boundary'",
+        "ruleId": "preset/expect-empty/preset/boundaries/no-cross-boundary",
+        "element": "preset/boundaries/no-cross-boundary",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/boundaries/no-cross-boundary', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset/boundaries/discovery",
+        "ruleId": "preset/boundaries/discovery",
+        "element": "preset/boundaries/discovery",
+        "file": "",
+        "line": 0,
+        "message": "Discovery matched 0 subjects for glob '**/src/no-such-feature-*'. Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+        "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+        "suggestion": "Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+        "severity": "error",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset expectEmpty 'preset/boundaries/no-cross-boundary'",
+       "ruleId": "preset/expect-empty/preset/boundaries/no-cross-boundary",
+       "element": "preset/boundaries/no-cross-boundary",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/boundaries/no-cross-boundary', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset/boundaries/discovery",
+       "ruleId": "preset/boundaries/discovery",
+       "element": "preset/boundaries/discovery",
+       "file": "",
+       "line": 0,
+       "message": "Discovery matched 0 subjects for glob '**/src/no-such-feature-*'. Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+       "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+       "suggestion": "Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+       "severity": "error",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 0
+    }
+   }
+  },
+  {
+   "key": "001c73dd968e",
+   "preset": "strictBoundaries",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "2. unbound expectEmpty > strictBoundaries: \"constructed NO rules\" beside failed folder and shared discoveries"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/no-such-feature-*",
+     "shared": [
+      "**/no-such-shared/**"
+     ],
+     "expectEmpty": [
+      "preset/boundaries/no-cycles",
+      "preset/boundaries/shared-isolation"
+     ],
+     "report": "return"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/boundaries/no-cycles'",
+        "ruleId": "preset/expect-empty/preset/boundaries/no-cycles",
+        "element": "preset/boundaries/no-cycles",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/boundaries/no-cycles', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       },
+       {
+        "rule": "preset expectEmpty 'preset/boundaries/shared-isolation'",
+        "ruleId": "preset/expect-empty/preset/boundaries/shared-isolation",
+        "element": "preset/boundaries/shared-isolation",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/boundaries/shared-isolation', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset/boundaries/discovery",
+        "ruleId": "preset/boundaries/discovery",
+        "element": "preset/boundaries/discovery",
+        "file": "",
+        "line": 0,
+        "message": "Discovery matched 0 subjects for glob '**/src/no-such-feature-*'. Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+        "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+        "suggestion": "Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+        "severity": "error",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset/boundaries/shared-discovery",
+        "ruleId": "preset/boundaries/shared-discovery",
+        "element": "preset/boundaries/shared-discovery",
+        "file": "",
+        "line": 0,
+        "message": "Discovery matched 0 subjects for glob '**/no-such-shared/**'. A shared glob is tried against the absolute file path and the path named from the project root, and '**/no-such-shared/**' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/no-such-shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.",
+        "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+        "suggestion": "A shared glob is tried against the absolute file path and the path named from the project root, and '**/no-such-shared/**' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/no-such-shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.",
+        "severity": "error",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "preset expectEmpty 'preset/boundaries/no-cycles'",
+       "ruleId": "preset/expect-empty/preset/boundaries/no-cycles",
+       "element": "preset/boundaries/no-cycles",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/boundaries/no-cycles', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset expectEmpty 'preset/boundaries/shared-isolation'",
+       "ruleId": "preset/expect-empty/preset/boundaries/shared-isolation",
+       "element": "preset/boundaries/shared-isolation",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/boundaries/shared-isolation', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset/boundaries/discovery",
+       "ruleId": "preset/boundaries/discovery",
+       "element": "preset/boundaries/discovery",
+       "file": "",
+       "line": 0,
+       "message": "Discovery matched 0 subjects for glob '**/src/no-such-feature-*'. Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+       "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+       "suggestion": "Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+       "severity": "error",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset/boundaries/shared-discovery",
+       "ruleId": "preset/boundaries/shared-discovery",
+       "element": "preset/boundaries/shared-discovery",
+       "file": "",
+       "line": 0,
+       "message": "Discovery matched 0 subjects for glob '**/no-such-shared/**'. A shared glob is tried against the absolute file path and the path named from the project root, and '**/no-such-shared/**' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/no-such-shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.",
+       "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+       "suggestion": "A shared glob is tried against the absolute file path and the path named from the project root, and '**/no-such-shared/**' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/no-such-shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.",
+       "severity": "error",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 0
+    }
+   }
+  },
+  {
+   "key": "72274571da5d",
+   "preset": "strictBoundaries",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "5. configuration findings in the throw and warn modes > strictBoundaries: a failed discovery, report 'throw' with a reason"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/no-such-feature-*",
+     "report": "throw",
+     "reason": "boundaries must be found"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset/boundaries/discovery",
+        "ruleId": "preset/boundaries/discovery",
+        "element": "preset/boundaries/discovery",
+        "file": "",
+        "line": 0,
+        "message": "Discovery matched 0 subjects for glob '**/src/no-such-feature-*'. Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+        "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+        "suggestion": "Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+        "severity": "error",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    }
+   ],
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: preset/boundaries/discovery\n\n  Discovery matched 0 subjects for glob '**/src/no-such-feature-*'. Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).\n  Why: a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing\n  Fix: Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).\n",
+   "aggregating": false,
+   "delivered": {
+    "threw": {
+     "name": "ArchRuleError",
+     "message": "Architecture violation (1 found) — boundaries must be found",
+     "violations": [
+      {
+       "rule": "preset/boundaries/discovery",
+       "ruleId": "preset/boundaries/discovery",
+       "element": "preset/boundaries/discovery",
+       "file": "",
+       "line": 0,
+       "message": "Discovery matched 0 subjects for glob '**/src/no-such-feature-*'. Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+       "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+       "suggestion": "Boundary discovery tried '**/src/no-such-feature-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+       "severity": "error",
+       "bypassFilters": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "36e2a8889def",
+   "preset": "strictBoundaries",
+   "tests": [
+    {
+     "file": "../proto/conformance/record/presets-unpinned/presets-unpinned.test.ts",
+     "test": "5. configuration findings in the throw and warn modes > strictBoundaries: a failed shared discovery and an unbound id, report 'warn'"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "folders": "**/src/feature-*",
+     "shared": [
+      "**/src/shared"
+     ],
+     "expectEmpty": [
+      "preset/boundaries/no-duplicate-bodies"
+     ],
+     "report": "warn"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/boundaries/no-duplicate-bodies'",
+        "ruleId": "preset/expect-empty/preset/boundaries/no-duplicate-bodies",
+        "element": "preset/boundaries/no-duplicate-bodies",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/boundaries/no-duplicate-bodies', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "Correct the id, or remove it. This preset constructed: preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "configuration": {
+      "violations": [
+       {
+        "rule": "preset/boundaries/shared-discovery",
+        "ruleId": "preset/boundaries/shared-discovery",
+        "element": "preset/boundaries/shared-discovery",
+        "file": "",
+        "line": 0,
+        "message": "Discovery matched 0 subjects for glob '**/src/shared'. A shared glob is tried against the absolute file path and the path named from the project root, and '**/src/shared' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/src/shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.",
+        "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+        "suggestion": "A shared glob is tried against the absolute file path and the path named from the project root, and '**/src/shared' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/src/shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.",
+        "severity": "error",
+        "bypassFilters": true
+       }
+      ],
+      "examined": 0
+     }
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "feature-a": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "feature-b": "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cycles",
+         "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+         "imperative": "Do NOT create an import cycle between boundaries",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**",
+         "**/src/shared"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**",
+         "**/src/shared"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/no-cross-boundary",
+         "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+         "suggestion": "Move the code both boundaries need into a shared folder (**/src/shared), or remove the dependency on the other boundary.",
+         "imperative": "Do NOT import a file outside this boundary or its shared modules",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/src/shared",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "atPath",
+           "from": "@nielspeter/eess-ts/presets",
+           "args": [
+            "**/src/shared",
+            "shared"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/boundaries/shared-isolation",
+         "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+         "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+         "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+         "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "Architecture Violation [1 of 4]\n\n  Rule: preset/expect-empty/preset/boundaries/no-duplicate-bodies — preset expectEmpty 'preset/boundaries/no-duplicate-bodies'\n\n  expectEmpty names 'preset/boundaries/no-duplicate-bodies', which this preset did not construct, so the declaration applies to nothing.\n  Why: a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for\n  Fix: Correct the id, or remove it. This preset constructed: preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n\nArchitecture Violation [2 of 4]\n\n  Rule: preset/boundaries/shared-discovery\n\n  Discovery matched 0 subjects for glob '**/src/shared'. A shared glob is tried against the absolute file path and the path named from the project root, and '**/src/shared' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/src/shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.\n  Why: a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing\n  Fix: A shared glob is tried against the absolute file path and the path named from the project root, and '**/src/shared' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/src/shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.\n\nArchitecture Violation [3 of 4]\n\n  Rule: preset/boundaries/no-cross-boundary — that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\", \"**/src/shared\"\n\n  service.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/shared/logger.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**, **/src/shared]\n  tests/fixtures/presets/boundaries/src/feature-a/service.ts:1 — service.ts\n  Why: boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names\n  Fix: Move the code both boundaries need into a shared folder (**/src/shared), or remove the dependency on the other boundary.\n\nArchitecture Violation [4 of 4]\n\n  Rule: preset/boundaries/no-cross-boundary — that reside in folder matching \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\" should only import from \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\", \"**/src/shared\"\n\n  service.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/shared/logger.ts\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**, **/src/shared]\n  tests/fixtures/presets/boundaries/src/feature-b/service.ts:1 — service.ts\n  Why: boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names\n  Fix: Move the code both boundaries need into a shared folder (**/src/shared), or remove the dependency on the other boundary.\n",
+   "aggregating": false,
+   "delivered": {
+    "threw": {
+     "name": "ArchRuleError",
+     "message": "Architecture violations (2 found)",
+     "violations": [
+      {
+       "rule": "preset expectEmpty 'preset/boundaries/no-duplicate-bodies'",
+       "ruleId": "preset/expect-empty/preset/boundaries/no-duplicate-bodies",
+       "element": "preset/boundaries/no-duplicate-bodies",
+       "file": "",
+       "line": 0,
+       "message": "expectEmpty names 'preset/boundaries/no-duplicate-bodies', which this preset did not construct, so the declaration applies to nothing.",
+       "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+       "suggestion": "Correct the id, or remove it. This preset constructed: preset/boundaries/no-cycles, preset/boundaries/no-cross-boundary, preset/boundaries/shared-isolation. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      },
+      {
+       "rule": "preset/boundaries/shared-discovery",
+       "ruleId": "preset/boundaries/shared-discovery",
+       "element": "preset/boundaries/shared-discovery",
+       "file": "",
+       "line": 0,
+       "message": "Discovery matched 0 subjects for glob '**/src/shared'. A shared glob is tried against the absolute file path and the path named from the project root, and '**/src/shared' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/src/shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.",
+       "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+       "suggestion": "A shared glob is tried against the absolute file path and the path named from the project root, and '**/src/shared' matched no file in this project. A shared entry must match FILES to create an allowance, so a folder glob needs a trailing '/**' (e.g. '**/src/shared/**'); otherwise a path segment does not match what is on disk, or the folder holds no source files your tsconfig includes.",
+       "severity": "error",
+       "bypassFilters": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

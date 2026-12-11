@@ -1,0 +1,1108 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/helpers/matchers-typescript.test.ts",
+ "projects": {
+  "d01bd7158ce91d49": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      const data: unknown = {}\n      const user = data as User\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "45904befc16b2cca": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const ROLES = ['admin', 'user'] as const"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "37b11e43e30467a5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      const x = fn()\n      const y = new Error('msg')\n      const z = obj.prop\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2609d71aa286f949": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      const data: object = {}\n      const user = data as unknown as User\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "4303c472f6fa45d0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      interface User { name: string }\n      const data: unknown = {}\n      const user = <User>data\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "3a605121094f9e17": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      type Config = { readonly port: number }\n      const raw = { port: 8080 }\n      const config = raw satisfies Config as Readonly<Config>\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "27ab6e74a2f4aadc": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      const user: { name: string } | undefined = undefined as unknown as { name: string }\n      const name = user!.name\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b9a8a2227ff3c9fb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      const arr: string[] = []\n      const first = arr[0]!\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "bf8d0c43e28075cd": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      const x = true\n      const y = !x\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "362585220e0dd2da": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n      const x = fn()\n      const y = new Error('msg')\n    "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "c10ca4ce9c77",
+   "tests": [
+    "typeAssertion() matcher > matches `data as User` expressions"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "AsExpression",
+      "file": "/test.ts",
+      "start": 89,
+      "end": 101,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d01bd7158ce91d49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "f9001065746b",
+   "tests": [
+    "typeAssertion() matcher > does NOT match `as const` by default"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "AsExpression",
+      "file": "/test.ts",
+      "start": 14,
+      "end": 40,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "45904befc16b2cca",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "66f59cd432cc",
+   "tests": [
+    "typeAssertion() matcher > matches `as const` when allowConst is false"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "allowConst": false
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "AsExpression",
+      "file": "/test.ts",
+      "start": 14,
+      "end": 40,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "45904befc16b2cca",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "475d97e931dc",
+   "tests": [
+    "typeAssertion() matcher > matches `as Type` even when allowConst is false"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "allowConst": false
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "AsExpression",
+      "file": "/test.ts",
+      "start": 89,
+      "end": 101,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d01bd7158ce91d49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "051fff10d8c8",
+   "tests": [
+    "typeAssertion() matcher > does NOT match CallExpression, NewExpression, etc."
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 17,
+      "end": 21,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "37b11e43e30467a5",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "a17b796eaaac",
+   "tests": [
+    "typeAssertion() matcher > does NOT match CallExpression, NewExpression, etc."
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NewExpression",
+      "file": "/test.ts",
+      "start": 38,
+      "end": 54,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "37b11e43e30467a5",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "85511910df00",
+   "tests": [
+    "typeAssertion() matcher > does NOT match CallExpression, NewExpression, etc."
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAccessExpression",
+      "file": "/test.ts",
+      "start": 71,
+      "end": 79,
+      "line": 4,
+      "name": "prop"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "37b11e43e30467a5",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "bbcdfa8a4568",
+   "tests": [
+    "typeAssertion() matcher > matches BOTH casts in `as unknown as T` double-cast"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "AsExpression",
+      "file": "/test.ts",
+      "start": 88,
+      "end": 111,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2609d71aa286f949",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "8618c2e1a92c",
+   "tests": [
+    "typeAssertion() matcher > matches BOTH casts in `as unknown as T` double-cast"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "AsExpression",
+      "file": "/test.ts",
+      "start": 88,
+      "end": 103,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2609d71aa286f949",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "beb66b41a38d",
+   "tests": [
+    "typeAssertion() matcher > matches angle-bracket `<Type>value` assertions (allowConst has no effect)"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAssertionExpression",
+      "file": "/test.ts",
+      "start": 89,
+      "end": 99,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4303c472f6fa45d0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a0ec1fcb9d61",
+   "tests": [
+    "typeAssertion() matcher > matches angle-bracket `<Type>value` assertions (allowConst has no effect)"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "allowConst": true
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAssertionExpression",
+      "file": "/test.ts",
+      "start": 89,
+      "end": 99,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4303c472f6fa45d0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "c5359558823f",
+   "tests": [
+    "typeAssertion() matcher > matches angle-bracket `<Type>value` assertions (allowConst has no effect)"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "allowConst": false
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAssertionExpression",
+      "file": "/test.ts",
+      "start": 89,
+      "end": 99,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4303c472f6fa45d0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "db76a94f0cd9",
+   "tests": [
+    "typeAssertion() matcher > matches `as` portion of mixed `satisfies`/`as` expression"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "AsExpression",
+      "file": "/test.ts",
+      "start": 101,
+      "end": 141,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3a605121094f9e17",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "1b285c505a6c",
+   "tests": [
+    "nonNullAssertion() matcher > matches `user!` expressions"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "nonNullAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NonNullExpression",
+      "file": "/test.ts",
+      "start": 110,
+      "end": 115,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "27ab6e74a2f4aadc",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "006524cb52eb",
+   "tests": [
+    "nonNullAssertion() matcher > matches `arr[0]!` element access non-null assertions"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "nonNullAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NonNullExpression",
+      "file": "/test.ts",
+      "start": 52,
+      "end": 59,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b9a8a2227ff3c9fb",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "cda65d7fb97e",
+   "tests": [
+    "nonNullAssertion() matcher > does NOT match logical `!x` (PrefixUnaryExpression)"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "nonNullAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PrefixUnaryExpression",
+      "file": "/test.ts",
+      "start": 38,
+      "end": 40,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bf8d0c43e28075cd",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "22a15e926f25",
+   "tests": [
+    "nonNullAssertion() matcher > does NOT match CallExpression or other unrelated nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "nonNullAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 17,
+      "end": 21,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "362585220e0dd2da",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "2078af3be850",
+   "tests": [
+    "nonNullAssertion() matcher > does NOT match CallExpression or other unrelated nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "nonNullAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NewExpression",
+      "file": "/test.ts",
+      "start": 38,
+      "end": 54,
+      "line": 3
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "362585220e0dd2da",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "23bb555ecbb5",
+   "tests": [
+    "nonNullAssertion() matcher > does NOT match `as` expressions"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "nonNullAssertion",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "AsExpression",
+      "file": "/test.ts",
+      "start": 89,
+      "end": 101,
+      "line": 4
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d01bd7158ce91d49",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,416 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "isArchConfigError",
+ "module": "errors",
+ "cases": [
+  {
+   "key": "026ce650f44f",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: key '../a.md' under '/tmp/eess-0632-kNzImP/virtual-2' contains '..'.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "38a5618cdc73",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: the text of 'a.md' under '/tmp/eess-0632-kNzImP/virtual-2' is not a string.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3fc71e3ba0aa",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-4/a/b/sub' overlaps the claimed root '/tmp/eess-0632-kNzImP/virtual-4/a/b'; one file would have two texts.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41429649de78",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root that exists on disk, naming it"
+    },
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: root '/tmp/eess-0632-kNzImP' exists on disk, so registered text would stand in for a real file.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "63d75381a5b5",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a root on disk by either spelling: as written, or once normalised"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-1/a/b' exists on disk, so registered text would stand in for a real file.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "765ea5a5f23f",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > normalises a root one way: two spellings of one root are refused as one"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-7' is already claimed with other texts; a root names one text per path for the realm.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "78a0a2ec7801",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: key '/a.md' under '/tmp/eess-0632-kNzImP/virtual-2' is absolute.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "939dc0aa1e65",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > accepts an exactly equal map again, and refuses a subset and a superset"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-6' is already claimed with other texts; a root names one text per path for the realm.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "93b5f2120093",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-4/a/b' is already claimed with other texts; a root names one text per path for the realm.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9eac9f127fae",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: key 'a//b.md' under '/tmp/eess-0632-kNzImP/virtual-2' is not normalised.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c022fc5b8004",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses when the registry cannot be written to globalThis"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: the source-text registry could not be written to this realm's `globalThis`, so root '/tmp/eess-0632-kNzImP/virtual-10' is not claimed.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c9034f06c83c",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses an equal, a containing and a contained root, naming the one it overlaps"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: root '/tmp/eess-0632-kNzImP/virtual-4/a' overlaps the claimed root '/tmp/eess-0632-kNzImP/virtual-4/a/b'; one file would have two texts.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d0ade7f6921c",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a non-canonical key and a non-string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: key 'a\\b.md' under '/tmp/eess-0632-kNzImP/virtual-2' contains a backslash.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d0dddc2791c7",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses a relative root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: root 'virtual/a' is relative; a claimed root is absolute.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d0ee03fa6b3f",
+   "function": "isArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > refuses to register into a registry of another shape, naming both shapes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "ArchConfigError",
+     "message": "registerSourceText: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it. To fix: install one registry shape: upgrade the package that brings the older kernel.",
+     "props": {
+      "name": "ArchConfigError",
+      "subject": "registerSourceText"
+     }
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

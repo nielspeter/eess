@@ -1,0 +1,98 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "crossvalidate",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "seams": [
+  "rule execution",
+  "element function (dialect function over parsed elements)"
+ ],
+ "command": "node proto/conformance/record/dialect-rules-merge.mjs <recording> crossvalidate",
+ "reported": {
+  "files": 14,
+  "tests": 170,
+  "passed": 170,
+  "failed": 0
+ },
+ "testsAssigned": 85,
+ "testsSeen": 85,
+ "testsWithACase": 85,
+ "testsNamed": 77,
+ "notNamed": [
+  {
+   "test": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts > one input that loaded nothing beside one that loaded (bug 0477) > adrCitationsResolve over an empty corpus and a project that loads reports the empty corpus",
+   "calls": [
+    "method Object.getSourceFiles"
+   ]
+  },
+  {
+   "test": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts > the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > CONTROL: over a project that loads files, the declaration and the counts behave as before",
+   "calls": [
+    "method Object.getSourceFiles"
+   ]
+  },
+  {
+   "test": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts > a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > a feature file with no scenario yet is a loaded source: the declaration holds",
+   "calls": [
+    "method Object.features",
+    "method Object.scenarios"
+   ]
+  },
+  {
+   "test": "packages/crossvalidate/tests/files.test.ts > files() > feeds a kernel correspondence() as one side",
+   "calls": [
+    "fn core:correspondence#correspondence",
+    "fn crossvalidate:files#files"
+   ]
+  },
+  {
+   "test": "packages/crossvalidate/tests/md-ts.test.ts > adrCitationsResolve() — a title ends at the delimiter that opened it > round-trips titles delimited by \", ` and one holding an escaped quote",
+   "calls": [
+    "fn crossvalidate:it-title#citedItTitles"
+   ]
+  },
+  {
+   "test": "packages/crossvalidate/tests/mermaid-parser-port.test.ts > mermaidParser() fills eess-md's parser port > is a CodeBlockParser by type, and runs the two-line example",
+   "calls": [
+    "fn md:builders/code-blocks#codeBlocks",
+    "fn md:model/code-block-parse#parseCodeBlocks",
+    "fn mermaid:mermaid-js/mermaid-parser#mermaidParser",
+    "fn mermaid:parser/diagram-kind#diagramPreamble",
+    "fn mermaid:parser/mermaid-line-map#hasTrailingComment",
+    "fn mermaid:parser/mermaid-line-map#mermaidLineMap"
+   ]
+  },
+  {
+   "test": "packages/crossvalidate/tests/mermaid-parser-port.test.ts > mermaidParser() fills eess-md's parser port > reports each of spike 0428 mapped blocks on its exact Markdown line",
+   "calls": [
+    "fn md:builders/code-blocks#codeBlocks",
+    "fn md:model/code-block-parse#parseCodeBlocks",
+    "fn mermaid:mermaid-js/mermaid-parser#mermaidParser",
+    "fn mermaid:parser/diagram-kind#diagramPreamble",
+    "fn mermaid:parser/mermaid-line-map#hasTrailingComment",
+    "fn mermaid:parser/mermaid-line-map#mermaidLineMap"
+   ]
+  },
+  {
+   "test": "packages/crossvalidate/tests/mermaid-parser-port.test.ts > mermaidParser() fills eess-md's parser port > names the block, not a line, for a block with a trailing comment",
+   "calls": [
+    "fn md:builders/code-blocks#codeBlocks",
+    "fn md:model/code-block-parse#parseCodeBlocks",
+    "fn mermaid:mermaid-js/mermaid-parser#mermaidParser",
+    "fn mermaid:parser/diagram-kind#diagramPreamble",
+    "fn mermaid:parser/mermaid-line-map#hasTrailingComment",
+    "fn mermaid:parser/mermaid-line-map#mermaidLineMap"
+   ]
+  }
+ ],
+ "testsWithNoCase": [],
+ "recordedLines": 160,
+ "linesOutsideATest": 0,
+ "linesOfOtherSeams": 60,
+ "casesAfterDeduplication": 95,
+ "caseFiles": 9,
+ "bytes": 914612,
+ "recorderErrors": 0
+}

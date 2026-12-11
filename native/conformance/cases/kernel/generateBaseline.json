@@ -1,0 +1,1058 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "generateBaseline",
+ "module": "baseline",
+ "cases": [
+  {
+   "key": "5efe0914b79d",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "generateBaseline (bug 0595) > writes what can be accepted, then throws naming each configuration finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-0595-N7xxzR"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-0595-N7xxzR/baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:04.002Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"demo rule\",\n      \"file\": \"../..<EESS>/packages/core/a.ts\",\n      \"line\": 1,\n      \"hash\": \"f44fff34425febe6\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/rule",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "an ordinary violation"
+     },
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/dead-scope",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "the scope selects nothing",
+      "suggestion": "widen the scope",
+      "bypassFilters": true
+     }
+    ],
+    "/tmp/eess-0595-N7xxzR/baseline.json"
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — 1 configuration finding(s) not baselined: each reports that a rule's instrument is broken, which no baseline can accept. The baseline was written for the rest",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "demo rule",
+       "ruleId": "demo/dead-scope",
+       "element": "a.ts",
+       "file": "a.ts",
+       "line": 1,
+       "message": "the scope selects nothing",
+       "suggestion": "widen the scope",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "not baselined, a.ts:1 [demo/dead-scope]: the scope selects nothing\n  Fix: widen the scope\n",
+   "stderrWrites": [
+    "not baselined, a.ts:1 [demo/dead-scope]: the scope selects nothing\n  Fix: widen the scope\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "749de2923c02",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "generateBaseline (bug 0595) > CONTROL: with no configuration finding, it writes and returns"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0595-N7xxzR/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-0595-N7xxzR"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-0595-N7xxzR/clean.json",
+     "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:04.005Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"demo rule\",\n      \"file\": \"../..<EESS>/packages/core/a.ts\",\n      \"line\": 1,\n      \"hash\": \"f44fff34425febe6\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/rule",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "an ordinary violation"
+     }
+    ],
+    "/tmp/eess-0595-N7xxzR/clean.json"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aa19a0cd70c3",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "the composed path: a rule that examined nothing, collected and baselined (bugs 0586, 0595) > collectViolations keeps the rule's configuration finding, and generateBaseline refuses it by name"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0586-az761W/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0586-az761W/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0586-az761W/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0586-az761W/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0586-az761W/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0586-az761W/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0586-az761W/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-0586-az761W"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-0586-az761W/b.json",
+     "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:04.010Z\",\n  \"count\": 0,\n  \"violations\": []\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "should be fine",
+      "ruleId": "demo/dead",
+      "element": "demo/dead",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "/tmp/eess-0586-az761W/b.json"
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — 1 configuration finding(s) not baselined: each reports that a rule's instrument is broken, which no baseline can accept. The baseline was written for the rest",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "should be fine",
+       "ruleId": "demo/dead",
+       "element": "demo/dead",
+       "file": "",
+       "line": 0,
+       "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+       "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+       "because": {
+        "$undefined": true
+       },
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "not baselined, (no file) [demo/dead]: this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.\n  Fix: this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.\n",
+   "stderrWrites": [
+    "not baselined, (no file) [demo/dead]: this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.\n  Fix: this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "47b5b7dd7a61",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-3Gzk2g/.git",
+     "exists": true
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-5209-baseline-3Gzk2g"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-5209-baseline-3Gzk2g/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T16:20:53.246Z\",\n  \"count\": 3,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"4f01d57483308763\"\n    },\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"67176dee76a19f49\"\n    },\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"94dee53394cb6f1e\",\n      \"measured\": 12,\n      \"measuredUnit\": \"methods\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order.total",
+      "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+      "line": 12,
+      "message": "Order.total calls parseInt"
+     },
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Cart",
+      "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+      "line": 12,
+      "message": "reads /tmp/eess-5209-baseline-3Gzk2g/src/cart.ts",
+      "identity": "/tmp/eess-5209-baseline-3Gzk2g/src/cart.ts::parseInt"
+     },
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order",
+      "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+      "line": 12,
+      "message": "Order has 12 methods",
+      "measured": 12,
+      "measuredUnit": "methods"
+     },
+     {
+      "rule": "classes should not call parseInt",
+      "element": "src/**",
+      "file": "",
+      "line": 0,
+      "message": "the selector matched nothing",
+      "bypassFilters": true
+     }
+    ],
+    "/tmp/eess-5209-baseline-3Gzk2g/arch-baseline.json"
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — 1 configuration finding(s) not baselined: each reports that a rule's instrument is broken, which no baseline can accept. The baseline was written for the rest",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "classes should not call parseInt",
+       "element": "src/**",
+       "file": "",
+       "line": 0,
+       "message": "the selector matched nothing",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "not baselined, (no file) [classes should not call parseInt]: the selector matched nothing\n",
+   "stderrWrites": [
+    "not baselined, (no file) [classes should not call parseInt]: the selector matched nothing\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "89fce223621c",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline over a folder with no repository is rooted at the nearest package"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/package.json",
+     "text": "{\"name\":\"loose\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-5209-baseline-package-o7dFu8/out/baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T16:20:53.253Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"../src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"4f01d57483308763\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order.total",
+      "file": "/tmp/eess-5209-baseline-package-o7dFu8/src/order.ts",
+      "line": 12,
+      "message": "Order.total calls parseInt"
+     }
+    ],
+    "/tmp/eess-5209-baseline-package-o7dFu8/out/baseline.json"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fd885b2d3e19",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > an entry written before units were stamped is compared only for a unit whose meaning never changed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-units-ctXgZF/.git",
+     "exists": true
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-5209-baseline-units-ctXgZF"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-5209-baseline-units-ctXgZF/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T16:20:53.251Z\",\n  \"count\": 2,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"94dee53394cb6f1e\",\n      \"measured\": 12\n    },\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"519ee2ffd2f9559e\",\n      \"measured\": 200\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order",
+      "file": "/tmp/eess-5209-baseline-units-ctXgZF/src/order.ts",
+      "line": 12,
+      "message": "Order has 12 methods",
+      "measured": 12,
+      "measuredUnit": {
+       "$undefined": true
+      }
+     },
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order",
+      "file": "/tmp/eess-5209-baseline-units-ctXgZF/src/order.ts",
+      "line": 12,
+      "message": "Order spans 200 lines",
+      "measured": 200,
+      "measuredUnit": {
+       "$undefined": true
+      }
+     }
+    ],
+    "/tmp/eess-5209-baseline-units-ctXgZF/arch-baseline.json"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "20d682debb4a",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > half of a surrogate pair alone in a field no reader reads"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-lone-AAVuWd/.git",
+     "exists": true
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-5209-baseline-lone-AAVuWd"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-5209-baseline-lone-AAVuWd/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T18:19:00.617Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"4f01d57483308763\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order.total",
+      "file": "/tmp/eess-5209-baseline-lone-AAVuWd/src/order.ts",
+      "line": 12,
+      "message": "Order.total calls parseInt"
+     }
+    ],
+    "/tmp/eess-5209-baseline-lone-AAVuWd/arch-baseline.json"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3800dfec0bb7",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > nesting deeper than 128"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-deep-eKgb8A/.git",
+     "exists": true
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-5209-baseline-deep-eKgb8A"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-5209-baseline-deep-eKgb8A/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T18:19:00.619Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"4f01d57483308763\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order.total",
+      "file": "/tmp/eess-5209-baseline-deep-eKgb8A/src/order.ts",
+      "line": 12,
+      "message": "Order.total calls parseInt"
+     }
+    ],
+    "/tmp/eess-5209-baseline-deep-eKgb8A/arch-baseline.json"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "68f2aa9ba672",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > a number past f64 in a field no reader reads"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-huge-lgdzTr/.git",
+     "exists": true
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-5209-baseline-huge-lgdzTr"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-5209-baseline-huge-lgdzTr/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T18:19:00.621Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"4f01d57483308763\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order.total",
+      "file": "/tmp/eess-5209-baseline-huge-lgdzTr/src/order.ts",
+      "line": 12,
+      "message": "Order.total calls parseInt"
+     }
+    ],
+    "/tmp/eess-5209-baseline-huge-lgdzTr/arch-baseline.json"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f7b421c8185c",
+   "function": "generateBaseline",
+   "module": "baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > a measurement past f64 accepts every measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-5209-baseline-infinite-9Fw40W/.git",
+     "exists": true
+    }
+   ],
+   "writes": [
+    {
+     "op": "mkdirSync",
+     "path": "/tmp/eess-5209-baseline-infinite-9Fw40W"
+    },
+    {
+     "op": "writeFileSync",
+     "path": "/tmp/eess-5209-baseline-infinite-9Fw40W/arch-baseline.json",
+     "text": "{\n  \"generatedAt\": \"2026-12-05T18:19:00.622Z\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not call parseInt\",\n      \"file\": \"src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"94dee53394cb6f1e\",\n      \"measured\": 12,\n      \"measuredUnit\": \"methods\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order",
+      "file": "/tmp/eess-5209-baseline-infinite-9Fw40W/src/order.ts",
+      "line": 12,
+      "message": "Order has 12 methods",
+      "measured": 12,
+      "measuredUnit": "methods"
+     }
+    ],
+    "/tmp/eess-5209-baseline-infinite-9Fw40W/arch-baseline.json"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

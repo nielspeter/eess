@@ -1,0 +1,652 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/in-documents.test.ts",
+ "corpora": {
+  "08ff80529aa7cee4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-KvDXb7",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-KvDXb7",
+   "documents": [
+    {
+     "relPath": "plain.md",
+     "frozen": false
+    },
+    {
+     "relPath": "with.md",
+     "frozen": false
+    },
+    {
+     "relPath": "without.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plain.md": "# Plain\n\nNothing here.\n",
+    "with.md": "# with\n\n## Verification\n\nSee [the other page](without.md).\n\nRead `without.md:1` first.\n\n- [ ] open in with\n\nOwner: Platform\n\n| Package | Status |\n| ------- | ------ |\n| with | live |\n\n```mermaid\ngraph TD\n```\n",
+    "without.md": "# without\n\nSee [the other page](with.md).\n\nRead `with.md:1` first.\n\n- [ ] open in without\n\nOwner: Platform\n\n| Package | Status |\n| ------- | ------ |\n| without | live |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "plain.md",
+    "with.md",
+    "without.md"
+   ]
+  },
+  "991003a937879d04": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-04KOXQ",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-04KOXQ",
+   "documents": [
+    {
+     "relPath": "bugs/conflict.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/done.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/conflict.md": "# C\n\n**Status:** done\n**Status:** open\n\n- [ ] one\n- [ ] two\n",
+    "bugs/done.md": "# D\n\n**Status:** done\n\n- [ ] left open\n"
+   },
+   "fileIndex": [
+    "bugs/conflict.md",
+    "bugs/done.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "4eb3ceff9ab3",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-documents.test.ts",
+     "test": "inDocuments: what the selection and the receipt carry > .select() holds only the matched documents' rows"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "08ff80529aa7cee4"
+       },
+       {
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "row"
+     },
+     "sources": {
+      "identify": "(r) => ({ name: r.get(\"pkg\") })"
+     }
+    }
+   ],
+   "builder": "RowsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "cells": [
+       "with",
+       "live"
+      ],
+      "get": {
+       "$byRole": {
+        "pkg": "with"
+       }
+      },
+      "rowIndex": 0,
+      "line": 15,
+      "doc": {
+       "$document": "with.md",
+       "file": "/tmp/eess-md-tree-KvDXb7/with.md",
+       "frozen": false
+      },
+      "table": {
+       "header": [
+        "Package",
+        "Status"
+       ],
+       "rows": [
+        [
+         "with",
+         "live"
+        ]
+       ],
+       "rowLines": [
+        15
+       ],
+       "line": 13,
+       "sectionPath": [
+        "with",
+        "Verification"
+       ]
+      }
+     }
+    ],
+    "label": "row",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "08ff80529aa7cee4"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "99e0cdd2ef60",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-documents.test.ts",
+     "test": "inDocuments: a document the predicate cannot judge (ADR-021) > .select() through the lift refuses an undecided document, naming the cause"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "991003a937879d04"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test",
+             "undecided"
+            ],
+            "data": {
+             "description": "are done"
+            },
+            "sources": {
+             "test": "(d) => {\n\t\t\t\tcalls.test += 1;\n\t\t\t\tif (d.relPath === \"bugs/conflict.md\") throw new Error(\"test() asked of an undecided document\");\n\t\t\t\treturn true;\n\t\t\t}",
+             "undecided": "(d) => {\n\t\t\t\tcalls.undecided += 1;\n\t\t\t\treturn d.relPath === \"bugs/conflict.md\" ? [{\n\t\t\t\t\tfile: d.file,\n\t\t\t\t\tline: 3,\n\t\t\t\t\telement: \"bugs/conflict.md:3,4\",\n\t\t\t\t\tmessage: \"given twice\"\n\t\t\t\t}] : [];\n\t\t\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "select",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "identify"
+        ],
+        "data": {
+         "label": "box"
+        },
+        "sources": {
+         "identify": "(t) => ({ name: t.doc.relPath })"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "TaskItemRuleBuilder",
+   "threw": "ArchConfigError: select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. bugs/conflict.md:3,4: given twice (and 1 more). Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "991003a937879d04"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "cf8676d29c3a",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-documents.test.ts",
+     "test": "inDocuments: a document the predicate cannot judge (ADR-021) > the lifted test() refuses an undecided document, naming the cause"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "inDocuments",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test",
+         "undecided"
+        ],
+        "data": {
+         "description": "are done"
+        },
+        "sources": {
+         "test": "(d) => {\n\t\t\t\tcalls.test += 1;\n\t\t\t\tif (d.relPath === \"bugs/conflict.md\") throw new Error(\"test() asked of an undecided document\");\n\t\t\t\treturn true;\n\t\t\t}",
+         "undecided": "(d) => {\n\t\t\t\tcalls.undecided += 1;\n\t\t\t\treturn d.relPath === \"bugs/conflict.md\" ? [{\n\t\t\t\t\tfile: d.file,\n\t\t\t\t\tline: 3,\n\t\t\t\t\telement: \"bugs/conflict.md:3,4\",\n\t\t\t\t\tmessage: \"given twice\"\n\t\t\t\t}] : [];\n\t\t\t}"
+        }
+       }
+      ]
+     },
+     {
+      "name": "test",
+      "args": [
+       {
+        "doc": {
+         "file": "/tmp/eess-md-tree-sOM1Dq/bugs/conflict.md",
+         "relPath": "bugs/conflict.md",
+         "frozen": false,
+         "text": "# C\n\n**Status:** done\n**Status:** open\n\n- [ ] one\n- [ ] two\n",
+         "sections": [
+          {
+           "name": "C",
+           "depth": 1,
+           "line": 1
+          }
+         ],
+         "tables": [],
+         "codeBlocks": [],
+         "root": {
+          "type": "root",
+          "children": [
+           {
+            "type": "heading",
+            "depth": 1,
+            "children": [
+             {
+              "type": "text",
+              "value": "C",
+              "position": {
+               "start": {
+                "line": 1,
+                "column": 3,
+                "offset": 2
+               },
+               "end": {
+                "line": 1,
+                "column": 4,
+                "offset": 3
+               }
+              }
+             }
+            ],
+            "position": {
+             "start": {
+              "line": 1,
+              "column": 1,
+              "offset": 0
+             },
+             "end": {
+              "line": 1,
+              "column": 4,
+              "offset": 3
+             }
+            }
+           },
+           {
+            "type": "paragraph",
+            "children": [
+             {
+              "type": "strong",
+              "children": [
+               {
+                "type": "text",
+                "value": "Status:",
+                "position": {
+                 "start": {
+                  "line": 3,
+                  "column": 3,
+                  "offset": 7
+                 },
+                 "end": {
+                  "line": 3,
+                  "column": 10,
+                  "offset": 14
+                 }
+                }
+               }
+              ],
+              "position": {
+               "start": {
+                "line": 3,
+                "column": 1,
+                "offset": 5
+               },
+               "end": {
+                "line": 3,
+                "column": 12,
+                "offset": 16
+               }
+              }
+             },
+             {
+              "type": "text",
+              "value": " done\n",
+              "position": {
+               "start": {
+                "line": 3,
+                "column": 12,
+                "offset": 16
+               },
+               "end": {
+                "line": 4,
+                "column": 1,
+                "offset": 22
+               }
+              }
+             },
+             {
+              "type": "strong",
+              "children": [
+               {
+                "type": "text",
+                "value": "Status:",
+                "position": {
+                 "start": {
+                  "line": 4,
+                  "column": 3,
+                  "offset": 24
+                 },
+                 "end": {
+                  "line": 4,
+                  "column": 10,
+                  "offset": 31
+                 }
+                }
+               }
+              ],
+              "position": {
+               "start": {
+                "line": 4,
+                "column": 1,
+                "offset": 22
+               },
+               "end": {
+                "line": 4,
+                "column": 12,
+                "offset": 33
+               }
+              }
+             },
+             {
+              "type": "text",
+              "value": " open",
+              "position": {
+               "start": {
+                "line": 4,
+                "column": 12,
+                "offset": 33
+               },
+               "end": {
+                "line": 4,
+                "column": 17,
+                "offset": 38
+               }
+              }
+             }
+            ],
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 1,
+              "offset": 5
+             },
+             "end": {
+              "line": 4,
+              "column": 17,
+              "offset": 38
+             }
+            }
+           },
+           {
+            "type": "list",
+            "ordered": false,
+            "start": null,
+            "spread": false,
+            "children": [
+             {
+              "type": "listItem",
+              "spread": false,
+              "checked": false,
+              "children": [
+               {
+                "type": "paragraph",
+                "children": [
+                 {
+                  "type": "text",
+                  "value": "one",
+                  "position": {
+                   "start": {
+                    "line": 6,
+                    "column": 7,
+                    "offset": 46
+                   },
+                   "end": {
+                    "line": 6,
+                    "column": 10,
+                    "offset": 49
+                   }
+                  }
+                 }
+                ],
+                "position": {
+                 "start": {
+                  "line": 6,
+                  "column": 7,
+                  "offset": 46
+                 },
+                 "end": {
+                  "line": 6,
+                  "column": 10,
+                  "offset": 49
+                 }
+                }
+               }
+              ],
+              "position": {
+               "start": {
+                "line": 6,
+                "column": 1,
+                "offset": 40
+               },
+               "end": {
+                "line": 6,
+                "column": 10,
+                "offset": 49
+               }
+              }
+             },
+             {
+              "type": "listItem",
+              "spread": false,
+              "checked": false,
+              "children": [
+               {
+                "type": "paragraph",
+                "children": [
+                 {
+                  "type": "text",
+                  "value": "two",
+                  "position": {
+                   "start": {
+                    "line": 7,
+                    "column": 7,
+                    "offset": 56
+                   },
+                   "end": {
+                    "line": 7,
+                    "column": 10,
+                    "offset": 59
+                   }
+                  }
+                 }
+                ],
+                "position": {
+                 "start": {
+                  "line": 7,
+                  "column": 7,
+                  "offset": 56
+                 },
+                 "end": {
+                  "line": 7,
+                  "column": 10,
+                  "offset": 59
+                 }
+                }
+               }
+              ],
+              "position": {
+               "start": {
+                "line": 7,
+                "column": 1,
+                "offset": 50
+               },
+               "end": {
+                "line": 7,
+                "column": 10,
+                "offset": 59
+               }
+              }
+             }
+            ],
+            "position": {
+             "start": {
+              "line": 6,
+              "column": 1,
+              "offset": 40
+             },
+             "end": {
+              "line": 7,
+              "column": 10,
+              "offset": 59
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 1,
+            "offset": 0
+           },
+           "end": {
+            "line": 8,
+            "column": 1,
+            "offset": 60
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "Object",
+   "threw": "ArchConfigError: test() cannot answer: a predicate cannot judge a subject, and test() hands back no findings to report it. bugs/conflict.md:3,4: given twice. Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

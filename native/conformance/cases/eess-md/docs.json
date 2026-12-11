@@ -1,0 +1,399 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/docs.test.ts",
+ "corpora": {
+  "e61bebe06b21f9de": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/good.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/good.md",
+     "frozen": false,
+     "sha1": "703f40276751695299fba53395d930bf4889ebdc"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "620999c95fb7656a": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/good.md",
+       "docs/bad.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/bad.md",
+     "frozen": false,
+     "sha1": "ce96623e6fdc6c1fc8dca2f94d4c4a3f526a42a5"
+    },
+    {
+     "relPath": "docs/good.md",
+     "frozen": false,
+     "sha1": "703f40276751695299fba53395d930bf4889ebdc"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "18aefe08678ed671": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/bad.md",
+     "frozen": false,
+     "sha1": "ce96623e6fdc6c1fc8dca2f94d4c4a3f526a42a5"
+    },
+    {
+     "relPath": "docs/good.md",
+     "frozen": false,
+     "sha1": "703f40276751695299fba53395d930bf4889ebdc"
+    },
+    {
+     "relPath": "docs/links.md",
+     "frozen": false,
+     "sha1": "1873bf0c4c8c91ff9c568db757b00b1c969af725"
+    },
+    {
+     "relPath": "docs/pointers.md",
+     "frozen": false,
+     "sha1": "719f2f2f48451cac2eb25183f124c354cd661dec"
+    },
+    {
+     "relPath": "docs/sanctioned-pointer.md",
+     "frozen": false,
+     "sha1": "0a288816f24b8fdb8130338a90e8d40b403c3d02"
+    }
+   ],
+   "fileIndexSize": 23
+  }
+ },
+ "cases": [
+  {
+   "key": "be163433a16f",
+   "tests": [
+    "corpus() + docs() > haveSection (condition) passes when every doc has the section"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e61bebe06b21f9de"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Enforcement"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e61bebe06b21f9de"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "3e992718d446",
+   "tests": [
+    "corpus() + docs() > haveSection (condition) fails when a doc lacks the section"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "620999c95fb7656a"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Enforcement"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "620999c95fb7656a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Enforcement\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/bad.md",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/bad.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Enforcement\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # ADR-0002 — Example\n    2 | \n    3 | ## Context\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "checkThrew": "ArchRuleError"
+  },
+  {
+   "key": "fef6856d3cf8",
+   "tests": [
+    "corpus() + docs() > haveSection (condition) fails when a doc lacks the section"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "620999c95fb7656a"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Enforcement"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "620999c95fb7656a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Enforcement\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/bad.md",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/bad.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Enforcement\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # ADR-0002 — Example\n    2 | \n    3 | ## Context\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "468fbacc31c0",
+   "tests": [
+    "corpus() + docs() > haveSection (predicate) scopes the rule to matching docs"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "18aefe08678ed671"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Enforcement"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTable",
+      "args": [
+       {
+        "columns": [
+         {
+          "regex": "tier",
+          "flags": "i"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "18aefe08678ed671"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "58ac66557eb3",
+   "tests": [
+    "corpus() + docs() > haveTable fails when a required column is missing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e61bebe06b21f9de"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTable",
+      "args": [
+       {
+        "columns": [
+         {
+          "regex": "mechanism",
+          "flags": "i"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e61bebe06b21f9de"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a table with columns /mechanism/i",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/good.md",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/good.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "no table with the required columns (/mechanism/i)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Enforcement\n    4 | \n  > 5 | | Clause         | Tier | Status |\n    6 | | -------------- | ---- | ------ |\n    7 | | no hard delete | 1    | gated  |\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

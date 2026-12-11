@@ -1,0 +1,6040 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/callback-conditions-read-every-callback.test.ts",
+ "projects": {
+  "2d9cb0dc11a0d5fa": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ handler: () => legacy(1) });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7ec1abdea6920bcd": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ handler() { return legacy(1) } });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "05ca740e6363097a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse((() => legacy(1)));\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "eb85f2c1eff44e29": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse(((() => legacy(1)) as Fn));\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "33ab9ed6adf25a93": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ opts: { handler: () => legacy(1) } });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b07b479496ae550a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse(() => legacy(1));\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "15e99c848d40ee7f": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse(function () { return legacy(1) });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6c1efa9870166783": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ handler: (() => legacy(1)) });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b16ed5e930a4ca99": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ handler: (() => legacy(1)) as Fn });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "073ab727ba085b81": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ opts: ({ handler: () => legacy(1) }) });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "87f9983ced885583": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ handler: () => 1 });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "dad1fb40a41bba59": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse(legacy(1));\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "21f0a369e7b60669": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ value: legacy(1) });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "bd65f516286de2c8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse(handler);\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "2faa30623f2c0093": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ a: { b: { c: { handler: () => legacy(1) } } } });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "57f8bbf9c2c62fd8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse([() => legacy(1)]);\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "4367cd08f9b3f2aa": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ get handler() { return legacy(1) } });\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f07cb788d7060205": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse((() => legacy(1)),\n  () => legacy(2));\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "a4a3e60dfaaae7e1": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ handler: (() => legacy(1)) },\n  () => legacy(2));\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "68320d28b7ea6cc5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nuse({ handler: () => legacy(1) },\n  () => legacy(2));\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "5399f9ff0428f453": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/calls.ts"
+    ]
+   },
+   "files": {
+    "/src/calls.ts": "declare function legacy(n: number): number\ndeclare function use(...v: unknown[]): void\ndeclare const handler: () => number\ntype Fn = () => number\nconst api = { handler: () => legacy(1) };\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "140ccd08780b",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2d9cb0dc11a0d5fa",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "15f257be6a81",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7ec1abdea6920bcd",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::handler::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f051cd3c5010",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "05ca740e6363097a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bb8a4488844e",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "eb85f2c1eff44e29",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "37460a8df2ff",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33ab9ed6adf25a93",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "362f75a88607",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b07b479496ae550a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "21bf04cbc4a5",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "15e99c848d40ee7f",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "23ed3116dbb5",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6c1efa9870166783",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a151d26583fe",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b16ed5e930a4ca99",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9747c6357f37",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "073ab727ba085b81",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-callback",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports a callback in an options object, a method shorthand and one behind a wrapper": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9f29d3c55557",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2d9cb0dc11a0d5fa",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6c2f8f38be8c",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7ec1abdea6920bcd",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ce90a0bf0acc",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "05ca740e6363097a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "715c3a6aeb28",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "eb85f2c1eff44e29",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d2c79ea0deb7",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33ab9ed6adf25a93",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "32f54e6d938c",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b07b479496ae550a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cae373d0baf6",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "15e99c848d40ee7f",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "462e14b7aa5b",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6c1efa9870166783",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1ca424763975",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b16ed5e930a4ca99",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "46b3f8fe00a0",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "073ab727ba085b81",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "26d94255ba9b",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-requires",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-requires"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "87f9983ced885583",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should have callback containing call to 'legacy'",
+     "ruleId": "test/0324-requires",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use does not have a callback containing call to 'legacy'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > takes the same callbacks as satisfying a requirement": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1bd7881f7a62",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2d9cb0dc11a0d5fa",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "handler",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "handler contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "099b1a04cafb",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7ec1abdea6920bcd",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "handler",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "handler contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::handler::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "372ca2b25b19",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "05ca740e6363097a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "<anonymous>",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "<anonymous> contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "38f608121715",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "eb85f2c1eff44e29",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "<anonymous>",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "<anonymous> contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "79cfbb087ad4",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33ab9ed6adf25a93",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "opts.handler",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "opts.handler contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9267bc21923c",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b07b479496ae550a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "<anonymous>",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "<anonymous> contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1673c725a597",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "15e99c848d40ee7f",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "<anonymous>",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "<anonymous> contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e3bb895f3e3a",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6c1efa9870166783",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "handler",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "handler contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1e1236ebb1d6",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b16ed5e930a4ca99",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "handler",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "handler contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "909a349bb718",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "073ab727ba085b81",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "opts.handler",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "opts.handler contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > agrees with within(), which reads the same definition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ac2e6f3fc025",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports nothing for an argument that holds no callback"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dad1fb40a41bba59",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports nothing for an argument that holds no callback"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports nothing for an argument that holds no callback": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "494022555333",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reports nothing for an argument that holds no callback"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "21f0a369e7b60669",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reports nothing for an argument that holds no callback"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reports nothing for an argument that holds no callback": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "02f8214c6b33",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bd65f516286de2c8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "981b32312426",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2faa30623f2c0093",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e89470926017",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "57f8bbf9c2c62fd8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "df5a9152573f",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-callback",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-callback"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4367cd08f9b3f2aa",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "875625f2b0e9",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2faa30623f2c0093",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "test/0324-within",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4cd8685d0e90",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "57f8bbf9c2c62fd8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within",
+     "severity": "error",
+     "element": "test/0324-within",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > still does not read a name, a collection, a getter, or past three object literals": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "54759077d69b",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > keeps the identity of a callback within() read before, when a wrapped one appears first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within-order",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within-order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f07cb788d7060205",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within-order",
+     "severity": "error",
+     "element": "<anonymous>",
+     "file": "/src/calls.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "<anonymous> contains expression matching /legacy/ at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within-order",
+     "severity": "error",
+     "element": "<anonymous>",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "<anonymous> contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1",
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > keeps the identity of a callback within() read before, when a wrapped one appears first"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > keeps the identity of a callback within() read before, when a wrapped one appears first": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a80abf1c1b1a",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > keeps the identity of a callback within() read before, when a wrapped one appears first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-within-order",
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withMethod",
+          "args": [
+           "use"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "expression",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "legacy",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-within-order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a4a3e60dfaaae7e1",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within-order",
+     "severity": "error",
+     "element": "<anonymous>",
+     "file": "/src/calls.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "<anonymous> contains expression matching /legacy/ at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain expression matching /legacy/",
+     "ruleId": "test/0324-within-order",
+     "severity": "error",
+     "element": "handler",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "handler contains expression matching /legacy/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1",
+    "function-body::/src/calls.ts::Identifier::expression matching /legacy/#1#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] expression(/legacy/) is a broad matcher. Prefer call(), access(), or newExpr() for precise matching.\n"
+     ],
+     "broadMatchersAsked": [
+      false
+     ],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > keeps the identity of a callback within() read before, when a wrapped one appears first"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > keeps the identity of a callback within() read before, when a wrapped one appears first": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f6c18a150d30",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > numbers a newly read callback after the one read before it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-order",
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "use"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveCallbackContaining",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "68320d28b7ea6cc5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-order",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that with method 'use' should not have callback containing call to 'legacy'",
+     "ruleId": "test/0324-order",
+     "severity": "error",
+     "element": "use",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "use has callback containing call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#1",
+    "call-callback::/src/calls.ts::CallExpression::use :: call to 'legacy'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > numbers a newly read callback after the one read before it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > numbers a newly read callback after the one read before it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8bf4e466c3a6",
+   "tests": [
+    "bug 0324: the callback conditions read every callback the call passes > reads a callback in an object literal for functions() too, unchanged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0324-functions",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0324-functions"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5399f9ff0428f453",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'legacy'",
+     "ruleId": "test/0324-functions",
+     "severity": "error",
+     "element": "api.handler",
+     "file": "/src/calls.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "api.handler contains call to 'legacy' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "function-body::/src/calls.ts::CallExpression::call to 'legacy'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0324: the callback conditions read every callback the call passes > reads a callback in an object literal for functions() too, unchanged"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0324: the callback conditions read every callback the call passes > reads a callback in an object literal for functions() too, unchanged": 1
+     }
+    }
+   ]
+  }
+ ]
+}

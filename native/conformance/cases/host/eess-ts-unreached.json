@@ -1,0 +1,562 @@
+{
+  "schema": "eess-host-cases/1",
+  "package": "eess-ts",
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "scenarios": "record/ts-host-unreached.mjs",
+  "cases": [
+    {
+      "key": "correspondence-complete-right-to-left",
+      "answer": {
+        "value": [
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route"
+          }
+        ],
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "correspondence-complete-by-a-direction-it-does-not-name",
+      "answer": {
+        "value": [
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "a",
+            "file": "src/route.ts",
+            "line": 1,
+            "message": "Route \"a\" has no matching Handler"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "d",
+            "file": "src/route.ts",
+            "line": 3,
+            "message": "Route \"d\" has no matching Handler"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route"
+          }
+        ],
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "correspondence-checked-both-ways-then-right-to-left",
+      "answer": {
+        "value": [
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "a",
+            "file": "src/route.ts",
+            "line": 1,
+            "message": "Route \"a\" has no matching Handler"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "d",
+            "file": "src/route.ts",
+            "line": 3,
+            "message": "Route \"d\" has no matching Handler"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route"
+          }
+        ],
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "correspondence-suggests-for-the-right-side",
+      "answer": {
+        "value": [
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route\n  add a route for undefined"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "codeFrame"
+            ],
+            "rule": "correspondence",
+            "ruleId": "routes/handled",
+            "element": "c",
+            "file": "src/handler.ts",
+            "line": 2,
+            "message": "Handler \"c\" has no matching Route\n  add a route for undefined"
+          }
+        ],
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "correspondence-whose-identify-throws",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: identify"
+        }
+      }
+    },
+    {
+      "key": "correspondence-whose-key-throws",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: keyBy"
+        }
+      }
+    },
+    {
+      "key": "correspondence-whose-matchBy-throws",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: matchBy"
+        }
+      }
+    },
+    {
+      "key": "correspondence-whose-suggest-throws",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: suggest"
+        }
+      }
+    },
+    {
+      "key": "correspondence-whose-relation-throws",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: relations"
+        }
+      }
+    },
+    {
+      "key": "builder-with-its-own-selector-fault",
+      "answer": {
+        "value": [
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "suggestion",
+              "because",
+              "bypassFilters"
+            ],
+            "rule": "that are elements should be flagged",
+            "element": "that are elements should be flagged",
+            "file": "",
+            "line": 0,
+            "message": "This absence rule examined nothing because its selector the selector is broken: reads nothing. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+            "suggestion": "name a folder",
+            "bypassFilters": true
+          }
+        ],
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "builder-whose-selector-fault-throws",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: cardinalitySelectorFault"
+        }
+      }
+    },
+    {
+      "key": "builder-whose-asserts-cardinality-throws",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: assertsCardinality"
+        }
+      }
+    },
+    {
+      "key": "builder-expected-empty-that-examined-two",
+      "answer": {
+        "value": [
+          {
+            "keys": [
+              "rule",
+              "element",
+              "file",
+              "line",
+              "message"
+            ],
+            "rule": "that are elements should be flagged",
+            "element": "a",
+            "file": "src/a.ts",
+            "line": 1,
+            "message": "flagged"
+          },
+          {
+            "keys": [
+              "rule",
+              "element",
+              "file",
+              "line",
+              "message"
+            ],
+            "rule": "that are elements should be flagged",
+            "element": "b",
+            "file": "src/b.ts",
+            "line": 1,
+            "message": "flagged"
+          },
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "suggestion",
+              "because",
+              "bypassFilters"
+            ],
+            "rule": "that are elements should be flagged",
+            "element": "that are elements should be flagged",
+            "file": "",
+            "line": 0,
+            "message": "this rule declared .expectEmpty() but examined 2 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+            "suggestion": "this rule declared .expectEmpty() but examined 2 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+            "bypassFilters": true
+          }
+        ],
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "builder-expected-non-empty-that-examined-nothing",
+      "answer": {
+        "value": [
+          {
+            "keys": [
+              "rule",
+              "ruleId",
+              "element",
+              "file",
+              "line",
+              "message",
+              "suggestion",
+              "because",
+              "bypassFilters"
+            ],
+            "rule": "that are elements should be flagged",
+            "element": "that are elements should be flagged",
+            "file": "",
+            "line": 0,
+            "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+            "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+            "bypassFilters": true
+          }
+        ],
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "builder-whose-source-empty-throws",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: sourceEmpty"
+        }
+      }
+    },
+    {
+      "key": "builder-whose-get-elements-throws",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: getElements"
+        }
+      }
+    },
+    {
+      "key": "builder-finding-held-element-excluded-by-its-text",
+      "answer": {
+        "value": [],
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "builder-finding-held-element-whose-text-throws-at-an-exclusion",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: element.toString"
+        }
+      }
+    },
+    {
+      "key": "builder-finding-held-message-whose-text-throws-at-the-report",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: message.toString"
+        }
+      }
+    },
+    {
+      "key": "builder-finding-held-file-whose-text-throws-at-the-waiver-scan",
+      "answer": {
+        "value": [
+          {
+            "keys": [
+              "rule",
+              "element",
+              "file",
+              "line",
+              "message",
+              "ruleId"
+            ],
+            "rule": "that are elements should be flagged",
+            "element": "a",
+            "file": {},
+            "line": 1,
+            "message": "flagged",
+            "ruleId": "mine/held"
+          }
+        ],
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "builder-whose-condition-throws-at-check",
+      "answer": {
+        "stdout": "",
+        "stderr": "",
+        "threw": {
+          "name": "Error",
+          "message": "the caller's own error: evaluate"
+        }
+      }
+    }
+  ]
+}
