@@ -297,6 +297,9 @@ pub fn resolve_options(custom_conditions: &[String], tsconfig: Option<&str>) -> 
             (".cjs".into(), list(&[".cts", ".d.cts", ".cjs"])),
         ],
         main_fields: list(&["types", "typings", "main"]),
+        // The path as found: TypeScript takes the real path only of what it names an external
+        // library's ([`named`], findings 6189 and 6192).
+        symlinks: false,
         // The tsconfig's `paths` and `baseUrl` are the resolver's to apply.
         tsconfig: tsconfig.map(|file| {
             oxc_resolver::TsconfigDiscovery::Manual(oxc_resolver::TsconfigOptions {
@@ -460,6 +463,9 @@ pub struct TakesJs {
     pub arbitrary_extensions: bool,
     /// The library the program reads: what declares a global a module starts with (finding 5858).
     pub libraries: crate::tsconfig::Libraries,
+    /// `preserveSymlinks`: a file the `node_modules` search finds is named by the path as found,
+    /// not by its real path ([`named`], finding 6192).
+    pub preserve_symlinks: bool,
 }
 
 impl TakesJs {
@@ -477,6 +483,7 @@ impl TakesJs {
             target: None,
             lib: None,
         },
+        preserve_symlinks: false,
     };
 
     /// What a tsconfig's options take.
@@ -491,6 +498,7 @@ impl TakesJs {
             no_lib: config.no_lib,
             arbitrary_extensions: config.arbitrary_extensions,
             libraries: config.libraries.clone(),
+            preserve_symlinks: config.preserve_symlinks,
         }
     }
 
@@ -734,6 +742,81 @@ pub fn resolve_imported_in<Fs: oxc_resolver::FileSystem + 'static>(
     mode: Mode,
     texts: Texts,
 ) -> Option<String> {
+    found_in(resolver, takes_js, mode, texts, file, specifier)
+        .map(|found| named(resolver, specifier, takes_js, found))
+}
+
+/// The name TypeScript gives the file a resolution found
+/// (`createResolvedModuleWithFailedLookupLocationsHandlingSymlink`, findings 6189 and 6192): its
+/// real path where a bare name found an external library's file (`isExternalLibraryImport`: a
+/// path with `node_modules` in it, which every answer of the `node_modules` search is, and an
+/// answer of `paths` or `baseUrl` may be), unless `preserveSymlinks`; the path as found otherwise,
+/// for a relative or rooted name, and for a `#` name a package's `imports` map. A type root's
+/// answer is an external library's wherever it is ([`in_type_roots`]). What `paths` or `baseUrl`
+/// found outside `node_modules` is named from the tsconfig as written ([`from_tsconfig_as_written`]).
+fn named<Fs: oxc_resolver::FileSystem + 'static>(
+    resolver: &oxc_resolver::ResolverGeneric<Fs>,
+    specifier: &str,
+    takes_js: &TakesJs,
+    found: String,
+) -> String {
+    let imports = specifier.starts_with('#')
+        && !matches!(
+            takes_js.resolution,
+            Resolution::Node10 | Resolution::Classic { .. }
+        );
+    if imports || classic::is_relative_or_rooted(specifier) {
+        return found;
+    }
+    if !found.contains("/node_modules/") {
+        return from_tsconfig_as_written(resolver, found);
+    }
+    if takes_js.preserve_symlinks {
+        return found;
+    }
+    classic::real(resolver, found)
+}
+
+/// `found`, under the real folder of the resolver's tsconfig, under that tsconfig's folder as
+/// written instead, where the two differ. The resolver anchors `baseUrl` and `paths` at the real
+/// folder of its tsconfig; TypeScript at the folder its path names (`getPathsBasePath`), so a
+/// project whose tsconfig is named through a link finds them by the link's path (findings 6189
+/// and 6192).
+fn from_tsconfig_as_written<Fs: oxc_resolver::FileSystem + 'static>(
+    resolver: &oxc_resolver::ResolverGeneric<Fs>,
+    found: String,
+) -> String {
+    let Some(oxc_resolver::TsconfigDiscovery::Manual(options)) = &resolver.options().tsconfig
+    else {
+        return found;
+    };
+    let written = options.config_file.to_string_lossy();
+    let real = classic::real(resolver, written.to_string());
+    if real == written {
+        return found;
+    }
+    let (Some(real_dir), Some(written_dir)) =
+        (Path::new(&real).parent(), options.config_file.parent())
+    else {
+        return found;
+    };
+    match Path::new(&found).strip_prefix(real_dir) {
+        Ok(rest) if !rest.as_os_str().is_empty() => {
+            written_dir.join(rest).to_string_lossy().into_owned()
+        }
+        _ => found,
+    }
+}
+
+/// [`resolve_imported_in`], each file by the path it was found at.
+fn found_in<Fs: oxc_resolver::FileSystem + 'static>(
+    resolver: &oxc_resolver::ResolverGeneric<Fs>,
+    takes_js: &TakesJs,
+    mode: Mode,
+    texts: Texts,
+    file: &str,
+    specifier: &str,
+) -> Option<String> {
     let dir = Path::new(file).parent()?;
     let bare = !(specifier.starts_with('.') || specifier.starts_with('/'));
     if let Some(found) = as_typescript(resolver, dir, specifier, takes_js, mode, texts) {
@@ -741,7 +824,7 @@ pub fn resolve_imported_in<Fs: oxc_resolver::FileSystem + 'static>(
             .filter(|found| takes_js.keeps_arbitrary(file, specifier, found));
     }
     if let Some(in_mode) = in_mode(resolver, takes_js.resolution, mode) {
-        return resolve_imported_in(&in_mode, file, specifier, takes_js, mode, texts);
+        return found_in(&in_mode, takes_js, mode, texts, file, specifier);
     }
     if let Some(settled) = classic::of_other_extension(resolver, dir, specifier) {
         return settled.filter(|found| takes_js.keeps_arbitrary(file, specifier, found));
@@ -759,7 +842,7 @@ pub fn resolve_imported_in<Fs: oxc_resolver::FileSystem + 'static>(
     let node10 = takes_js.resolution == Resolution::Node10;
     let found = if node10 {
         typescript_first::node10(resolver, dir, specifier)
-            .or_else(|| in_type_roots(resolver, specifier, takes_js.type_roots.as_deref()))
+            .or_else(|| in_type_roots(resolver, specifier, takes_js))
             .or_else(any)
     } else {
         any().map(|found| typescript_first::package(resolver, dir, specifier, found))
@@ -826,7 +909,7 @@ pub fn resolve_imported_in<Fs: oxc_resolver::FileSystem + 'static>(
         })
         .or_else(|| {
             (!node10 && found_nothing)
-                .then(|| in_type_roots(resolver, specifier, takes_js.type_roots.as_deref()))
+                .then(|| in_type_roots(resolver, specifier, takes_js))
                 .flatten()
         })
         .or_else(javascript)
@@ -879,9 +962,15 @@ fn as_typescript<Fs: oxc_resolver::FileSystem + 'static>(
         (Resolution::Classic { json }, _) => {
             Some(classic::resolve(resolver, dir, specifier, json, roots))
         }
-        (Resolution::Node16 { json }, Mode::Import) => {
-            Some(esm::resolve(resolver, dir, specifier, json, roots, texts))
-        }
+        (Resolution::Node16 { json }, Mode::Import) => Some(esm::resolve(
+            resolver,
+            dir,
+            specifier,
+            json,
+            roots,
+            takes_js.preserve_symlinks,
+            texts,
+        )),
         _ => None,
     }
 }
@@ -941,18 +1030,24 @@ fn taken(found: String, bare: bool, takes_js: &TakesJs) -> Option<String> {
 /// `resolveFromTypeRoot` under the Node resolutions (`nodeModuleNameResolverWorker`, after
 /// `loadModuleFromNearestNodeModulesDirectory` in the pass that takes declarations; finding 5717):
 /// a bare name in each of `typeRoots`, as `classic` looks (finding 5700); in ES module mode as
-/// [`esm`] looks. A name with a `:` is looked for nowhere.
+/// [`esm`] looks. A name with a `:` is looked for nowhere. What a type root holds is an external
+/// library's, named by its real path unless `preserveSymlinks` (findings 6189 and 6192).
 fn in_type_roots<Fs: oxc_resolver::FileSystem + 'static>(
     resolver: &oxc_resolver::ResolverGeneric<Fs>,
     specifier: &str,
-    roots: Option<&[String]>,
+    takes_js: &TakesJs,
 ) -> Option<String> {
-    let roots = roots?;
+    let roots = takes_js.type_roots.as_deref()?;
     let name = specifier.replace('\\', "/");
     if classic::is_relative_or_rooted(&name) || name.contains(':') {
         return None;
     }
-    classic::Files::of(resolver).in_type_roots(resolver, roots, &name)
+    let found = classic::Files::of(resolver).in_type_roots(resolver, roots, &name)?;
+    Some(if takes_js.preserve_symlinks {
+        found
+    } else {
+        classic::real(resolver, found)
+    })
 }
 
 fn by_name(a: &str, b: &str) -> std::cmp::Ordering {
@@ -1744,5 +1839,64 @@ mod tests {
         assert!(is_declaration_file("/p/a.d.ts"));
         assert!(is_declaration_file("/p/style.d.css.ts"));
         assert!(!is_declaration_file("/p/a.ts"));
+    }
+
+    /// A module found through a link is named as TypeScript names it (findings 6189 and 6192): a
+    /// relative or rooted name, and what `paths` and `baseUrl` find, by the path as written; what the
+    /// `node_modules` search or a type root finds by its real path, or, with `preserveSymlinks`, by
+    /// the path as found. The fixtures and the names are TypeScript's `resolveModuleName` as eess-ts
+    /// 8595143 runs it (`proto/conformance/record/ts-resolve-links.mjs`). Before the fix every
+    /// answer was the real path: `./b` from a project named through a link named `real/src/b.ts`.
+    #[cfg(unix)]
+    #[test]
+    fn a_module_is_named_through_a_link_as_typescript_names_it() {
+        let recorded: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../conformance/cases/ts-resolve/module-links.json"
+        ))
+        .unwrap();
+        for fixture in recorded["fixtures"].as_array().unwrap() {
+            let name = format!(
+                "{}-{}",
+                fixture["name"].as_str().unwrap(),
+                fixture["preserveSymlinks"]
+            );
+            let dir =
+                std::env::temp_dir().join(format!("eess-ts-6189-{name}-{}", std::process::id()));
+            // The folder of `path` made, `path` under the fixture's folder.
+            let made = |path: &str| {
+                let at = dir.join(path);
+                std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+                at
+            };
+            for (path, text) in fixture["files"].as_object().unwrap() {
+                std::fs::write(made(path), text.as_str().unwrap()).unwrap();
+            }
+            for (path, target) in fixture["links"].as_object().unwrap() {
+                std::os::unix::fs::symlink(target.as_str().unwrap(), made(path)).unwrap();
+            }
+            let dir = std::fs::canonicalize(&dir).unwrap();
+            let root = dir.to_string_lossy().into_owned();
+            let config =
+                crate::tsconfig::read(&format!("{root}/{}", fixture["tsconfig"].as_str().unwrap()))
+                    .unwrap();
+            let resolver = resolver(
+                &config.custom_conditions,
+                config.maps_paths.then_some(config.path.as_str()),
+            );
+            let takes_js = TakesJs::of(&config);
+            for resolution in fixture["resolutions"].as_array().unwrap() {
+                let file = format!("{root}/{}", resolution["file"].as_str().unwrap());
+                let specifier = resolution["specifier"].as_str().unwrap();
+                let mode = file_mode(&file, takes_js.resolution, &disk_text);
+                let found =
+                    resolve_imported_in(&resolver, &file, specifier, &takes_js, mode, &disk_text);
+                assert_eq!(
+                    found.map(|p| p.replace(&root, "<root>")).as_deref(),
+                    resolution["resolvedFileName"].as_str(),
+                    "{name}: {specifier}"
+                );
+            }
+            std::fs::remove_dir_all(&dir).unwrap();
+        }
     }
 }

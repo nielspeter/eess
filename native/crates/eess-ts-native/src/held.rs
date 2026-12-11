@@ -304,6 +304,7 @@ fn takes_js(options: &Value) -> project::TakesJs {
             .as_object()
             .map(crate::tsconfig::Libraries::of)
             .unwrap_or_default(),
+        preserve_symlinks: flag("preserveSymlinks") == Some(true),
     }
 }
 

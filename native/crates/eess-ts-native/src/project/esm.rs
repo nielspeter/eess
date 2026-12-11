@@ -38,13 +38,17 @@ const TYPESCRIPT: Kinds = Kinds {
 /// extension alone, never a folder; a bare one by the `imports` of its package (`#…`), by its own
 /// package's name, then in each `node_modules` from `dir` up, TypeScript's files and declarations
 /// (with `@types`) before JavaScript, then in each of `type_roots`. A package's `exports` and
-/// `imports` are read under the conditions `import`, `types` and `node`.
+/// `imports` are read under the conditions `import`, `types` and `node`. Each file is named by the
+/// path it is found at, a type root's by its real path unless `preserve_symlinks`
+/// (`preserveSymlinks`); the resolution names an external library's file by its real path
+/// (`super::named`, findings 6189 and 6192).
 pub(super) fn resolve<Fs: FileSystem + 'static>(
     resolver: &ResolverGeneric<Fs>,
     dir: &Path,
     specifier: &str,
     json: bool,
     type_roots: Option<&[String]>,
+    preserve_symlinks: bool,
     texts: super::Texts,
 ) -> Option<String> {
     let tsconfig = classic::tsconfig_of(resolver).ok()?;
@@ -92,8 +96,14 @@ pub(super) fn resolve<Fs: FileSystem + 'static>(
     modules
         .nearest(dir, &name, TYPESCRIPT)
         .or_else(|| modules.nearest(dir, &name, javascript))
-        .or_else(|| in_type_roots(&esm, type_roots?, &name))
-        .map(|found| esm.files.real(found))
+        .or_else(|| {
+            let found = in_type_roots(&esm, type_roots?, &name)?;
+            Some(if preserve_symlinks {
+                found
+            } else {
+                classic::real(resolver, found)
+            })
+        })
 }
 
 /// The conditions a package's `exports` and `imports` are read under in ES module mode

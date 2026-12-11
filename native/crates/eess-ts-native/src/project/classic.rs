@@ -145,9 +145,29 @@ fn types_options() -> ResolveOptions {
         exports_fields: Vec::new(),
         imports_fields: Vec::new(),
         condition_names: Vec::new(),
+        // The path as found; the resolution takes the real path where the compiler does
+        // (`super::named`, findings 6189 and 6192).
+        symlinks: false,
         tsconfig: None,
         ..ResolveOptions::default()
     }
+}
+
+/// The real path of the file at `path`, through `resolver`'s file system and cache (`realPath`:
+/// what the compiler names an external library's file by, findings 6189 and 6192), the path itself
+/// where it has none.
+pub(super) fn real<Fs: FileSystem + 'static>(
+    resolver: &ResolverGeneric<Fs>,
+    path: String,
+) -> String {
+    resolver
+        .clone_with_options(ResolveOptions {
+            symlinks: true,
+            ..exact_options()
+        })
+        .resolve(Path::new("/"), &path)
+        .ok()
+        .map_or(path, |found| found.path().to_string_lossy().into_owned())
 }
 
 /// The paths of one resolution, probed through the resolver's file system.
@@ -161,19 +181,6 @@ impl<Fs: FileSystem + 'static> Files<Fs> {
         Files {
             exact: resolver.clone_with_options(exact_options()),
         }
-    }
-
-    /// The real path of the file at `path` (`realPath`: what the compiler names a file a package
-    /// search found by), the path itself where it has none.
-    pub(super) fn real(&self, path: String) -> String {
-        self.exact
-            .clone_with_options(ResolveOptions {
-                symlinks: true,
-                ..exact_options()
-            })
-            .resolve(Path::new("/"), &path)
-            .ok()
-            .map_or(path, |found| found.path().to_string_lossy().into_owned())
     }
 
     /// `tryFile`: the file at `path`, if there is one.

@@ -1,0 +1,564 @@
+{
+ "schema": "eess-ts-resolve-links/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "typescript": "5.9.3",
+ "fixtures": [
+  {
+   "name": "project-through-link",
+   "preserveSymlinks": false,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/src/a.ts": "import { b } from './b'\nimport { p } from 'pkg'\nexport const a = b + p\n",
+    "real/src/b.ts": "export const b = 1\n",
+    "real/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"types\":\"index.d.ts\"}\n",
+    "real/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "link": "real"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts",
+    "<root>/link/src/b.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "./b",
+     "resolvedFileName": "<root>/link/src/b.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "pkg",
+     "resolvedFileName": "<root>/real/node_modules/pkg/index.d.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/b.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/real/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "project-through-link",
+   "preserveSymlinks": true,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/src/a.ts": "import { b } from './b'\nimport { p } from 'pkg'\nexport const a = b + p\n",
+    "real/src/b.ts": "export const b = 1\n",
+    "real/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"types\":\"index.d.ts\"}\n",
+    "real/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "link": "real"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts",
+    "<root>/link/src/b.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "./b",
+     "resolvedFileName": "<root>/link/src/b.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "pkg",
+     "resolvedFileName": "<root>/link/node_modules/pkg/index.d.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/b.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "linked-workspace-package",
+   "preserveSymlinks": false,
+   "files": {
+    "app/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\",\n    \"../packages/lib/src\"\n  ]\n}\n",
+    "app/src/a.ts": "import { lib } from '@ws/lib'\nimport { util } from '@ws/lib/src/util'\nexport const a = lib + util\n",
+    "packages/lib/package.json": "{\"name\":\"@ws/lib\",\"types\":\"src/index.ts\"}\n",
+    "packages/lib/src/index.ts": "export const lib = 1\n",
+    "packages/lib/src/util.ts": "export const util = 2\n"
+   },
+   "links": {
+    "app/node_modules/@ws/lib": "../../../packages/lib"
+   },
+   "tsconfig": "app/tsconfig.json",
+   "fileNames": [
+    "<root>/app/src/a.ts",
+    "<root>/packages/lib/src/index.ts",
+    "<root>/packages/lib/src/util.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "app/src/a.ts",
+     "specifier": "@ws/lib",
+     "resolvedFileName": "<root>/packages/lib/src/index.ts"
+    },
+    {
+     "file": "app/src/a.ts",
+     "specifier": "@ws/lib/src/util",
+     "resolvedFileName": "<root>/packages/lib/src/util.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/app/src/a.ts",
+     "message": "a.ts imports \"<root>/packages/lib/src/index.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/app/src/a.ts",
+     "message": "a.ts imports \"<root>/packages/lib/src/util.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "linked-workspace-package",
+   "preserveSymlinks": true,
+   "files": {
+    "app/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\",\n    \"../packages/lib/src\"\n  ]\n}\n",
+    "app/src/a.ts": "import { lib } from '@ws/lib'\nimport { util } from '@ws/lib/src/util'\nexport const a = lib + util\n",
+    "packages/lib/package.json": "{\"name\":\"@ws/lib\",\"types\":\"src/index.ts\"}\n",
+    "packages/lib/src/index.ts": "export const lib = 1\n",
+    "packages/lib/src/util.ts": "export const util = 2\n"
+   },
+   "links": {
+    "app/node_modules/@ws/lib": "../../../packages/lib"
+   },
+   "tsconfig": "app/tsconfig.json",
+   "fileNames": [
+    "<root>/app/src/a.ts",
+    "<root>/packages/lib/src/index.ts",
+    "<root>/packages/lib/src/util.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "app/src/a.ts",
+     "specifier": "@ws/lib",
+     "resolvedFileName": "<root>/app/node_modules/@ws/lib/src/index.ts"
+    },
+    {
+     "file": "app/src/a.ts",
+     "specifier": "@ws/lib/src/util",
+     "resolvedFileName": "<root>/app/node_modules/@ws/lib/src/util.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/app/src/a.ts",
+     "message": "a.ts imports \"<root>/app/node_modules/@ws/lib/src/index.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/app/src/a.ts",
+     "message": "a.ts imports \"<root>/app/node_modules/@ws/lib/src/util.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "relative-across-link",
+   "preserveSymlinks": false,
+   "files": {
+    "p/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "p/src/a.ts": "import { x } from './shared/x'\nexport const a = x\n",
+    "shared/x.ts": "export const x = 1\n"
+   },
+   "links": {
+    "p/src/shared": "../../shared"
+   },
+   "tsconfig": "p/tsconfig.json",
+   "fileNames": [
+    "<root>/p/src/a.ts",
+    "<root>/p/src/shared/x.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "p/src/a.ts",
+     "specifier": "./shared/x",
+     "resolvedFileName": "<root>/p/src/shared/x.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/p/src/a.ts",
+     "message": "a.ts imports \"<root>/p/src/shared/x.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "relative-across-link",
+   "preserveSymlinks": true,
+   "files": {
+    "p/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "p/src/a.ts": "import { x } from './shared/x'\nexport const a = x\n",
+    "shared/x.ts": "export const x = 1\n"
+   },
+   "links": {
+    "p/src/shared": "../../shared"
+   },
+   "tsconfig": "p/tsconfig.json",
+   "fileNames": [
+    "<root>/p/src/a.ts",
+    "<root>/p/src/shared/x.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "p/src/a.ts",
+     "specifier": "./shared/x",
+     "resolvedFileName": "<root>/p/src/shared/x.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/p/src/a.ts",
+     "message": "a.ts imports \"<root>/p/src/shared/x.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "paths-through-link",
+   "preserveSymlinks": false,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"baseUrl\": \".\",\n    \"paths\": {\n      \"@app/*\": [\n        \"src/*\"\n      ]\n    },\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/src/a.ts": "import { b } from '@app/b'\nimport { c } from 'src/c'\nimport { p } from 'pkg'\nexport const a = b + c + p\n",
+    "real/src/b.ts": "export const b = 1\n",
+    "real/src/c.ts": "export const c = 1\n",
+    "real/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"types\":\"index.d.ts\"}\n",
+    "real/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "link": "real"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts",
+    "<root>/link/src/b.ts",
+    "<root>/link/src/c.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "@app/b",
+     "resolvedFileName": "<root>/link/src/b.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "src/c",
+     "resolvedFileName": "<root>/link/src/c.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "pkg",
+     "resolvedFileName": "<root>/real/node_modules/pkg/index.d.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/b.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/c.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/real/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "paths-through-link",
+   "preserveSymlinks": true,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"baseUrl\": \".\",\n    \"paths\": {\n      \"@app/*\": [\n        \"src/*\"\n      ]\n    },\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/src/a.ts": "import { b } from '@app/b'\nimport { c } from 'src/c'\nimport { p } from 'pkg'\nexport const a = b + c + p\n",
+    "real/src/b.ts": "export const b = 1\n",
+    "real/src/c.ts": "export const c = 1\n",
+    "real/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"types\":\"index.d.ts\"}\n",
+    "real/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "link": "real"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts",
+    "<root>/link/src/b.ts",
+    "<root>/link/src/c.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "@app/b",
+     "resolvedFileName": "<root>/link/src/b.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "src/c",
+     "resolvedFileName": "<root>/link/src/c.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "pkg",
+     "resolvedFileName": "<root>/link/node_modules/pkg/index.d.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/b.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/c.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "store-package-node16",
+   "preserveSymlinks": false,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"node16\",\n    \"moduleResolution\": \"node16\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/package.json": "{\"name\":\"app\",\"type\":\"module\"}\n",
+    "real/src/a.ts": "import { p } from 'pkg'\nimport { b } from './b.js'\nexport const a = p + b\n",
+    "real/src/b.ts": "export const b = 1\n",
+    "real/store/pkg@1.0.0/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"type\":\"module\",\"exports\":{\".\":{\"types\":\"./index.d.ts\",\"default\":\"./index.js\"}}}\n",
+    "real/store/pkg@1.0.0/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "link": "real",
+    "real/node_modules/pkg": "../store/pkg@1.0.0/node_modules/pkg"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts",
+    "<root>/link/src/b.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "pkg",
+     "resolvedFileName": "<root>/real/store/pkg@1.0.0/node_modules/pkg/index.d.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "./b.js",
+     "resolvedFileName": "<root>/link/src/b.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/real/store/pkg@1.0.0/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/b.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "store-package-node16",
+   "preserveSymlinks": true,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"node16\",\n    \"moduleResolution\": \"node16\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/package.json": "{\"name\":\"app\",\"type\":\"module\"}\n",
+    "real/src/a.ts": "import { p } from 'pkg'\nimport { b } from './b.js'\nexport const a = p + b\n",
+    "real/src/b.ts": "export const b = 1\n",
+    "real/store/pkg@1.0.0/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"type\":\"module\",\"exports\":{\".\":{\"types\":\"./index.d.ts\",\"default\":\"./index.js\"}}}\n",
+    "real/store/pkg@1.0.0/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "link": "real",
+    "real/node_modules/pkg": "../store/pkg@1.0.0/node_modules/pkg"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts",
+    "<root>/link/src/b.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "pkg",
+     "resolvedFileName": "<root>/link/node_modules/pkg/index.d.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "./b.js",
+     "resolvedFileName": "<root>/link/src/b.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/b.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "classic-through-link",
+   "preserveSymlinks": false,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"classic\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/src/a.ts": "import { b } from './b'\nimport { t } from 'typed'\nexport const a = b + t\n",
+    "real/src/b.ts": "export const b = 1\n",
+    "real/node_modules/@types/typed/index.d.ts": "export declare const t: number\n"
+   },
+   "links": {
+    "link": "real"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts",
+    "<root>/link/src/b.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "./b",
+     "resolvedFileName": "<root>/link/src/b.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "typed",
+     "resolvedFileName": "<root>/real/node_modules/@types/typed/index.d.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/b.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/real/node_modules/@types/typed/index.d.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "classic-through-link",
+   "preserveSymlinks": true,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"classic\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/src/a.ts": "import { b } from './b'\nimport { t } from 'typed'\nexport const a = b + t\n",
+    "real/src/b.ts": "export const b = 1\n",
+    "real/node_modules/@types/typed/index.d.ts": "export declare const t: number\n"
+   },
+   "links": {
+    "link": "real"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts",
+    "<root>/link/src/b.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "./b",
+     "resolvedFileName": "<root>/link/src/b.ts"
+    },
+    {
+     "file": "link/src/a.ts",
+     "specifier": "typed",
+     "resolvedFileName": "<root>/link/node_modules/@types/typed/index.d.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/src/b.ts\" which matches forbidden [**/*.ts]"
+    },
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/node_modules/@types/typed/index.d.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "type-root-through-link",
+   "preserveSymlinks": false,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"typeRoots\": [\n      \"./types\"\n    ],\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/src/a.ts": "import { r } from 'rooted'\nexport const a = r\n",
+    "real/types/rooted/index.d.ts": "export declare const r: number\n"
+   },
+   "links": {
+    "link": "real"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "rooted",
+     "resolvedFileName": "<root>/real/types/rooted/index.d.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/real/types/rooted/index.d.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  },
+  {
+   "name": "type-root-through-link",
+   "preserveSymlinks": true,
+   "files": {
+    "real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"typeRoots\": [\n      \"./types\"\n    ],\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "real/src/a.ts": "import { r } from 'rooted'\nexport const a = r\n",
+    "real/types/rooted/index.d.ts": "export declare const r: number\n"
+   },
+   "links": {
+    "link": "real"
+   },
+   "tsconfig": "link/tsconfig.json",
+   "fileNames": [
+    "<root>/link/src/a.ts"
+   ],
+   "resolutions": [
+    {
+     "file": "link/src/a.ts",
+     "specifier": "rooted",
+     "resolvedFileName": "<root>/link/types/rooted/index.d.ts"
+    }
+   ],
+   "findings": [
+    {
+     "file": "<root>/link/src/a.ts",
+     "message": "a.ts imports \"<root>/link/types/rooted/index.d.ts\" which matches forbidden [**/*.ts]"
+    }
+   ]
+  }
+ ]
+}
