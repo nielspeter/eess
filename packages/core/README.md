@@ -2,7 +2,7 @@
 
 The dialect-independent **kernel** of the [eess](https://github.com/nielspeter/eess/blob/main/README.md) family.
 
-This package is the engine every eess dialect runs on. It knows nothing about TypeScript, Mermaid, or any specific artifact format; it is generic over the element type being validated.
+This package is the kernel every eess dialect builds its rules on, and it hands them to eess's native engine to judge, through `@nielspeter/eess-binding`. It knows nothing about TypeScript, Mermaid, or any specific artifact format; it is generic over the element type being validated.
 
 ## What's in here
 
@@ -114,6 +114,12 @@ the five in this repo import from it. What the root alone gives you is the rule-
 vocabulary, not the engine. Nothing there is documented and it changes without migration
 notes, so treat it as a contract you re-check on each kernel bump; if you are building a
 dialect you intend to publish, open an issue and we will work out what belongs on the root.
+
+`@nielspeter/eess` depends on `@nielspeter/eess-binding`, which installs eess's native library as
+an optional dependency, for Linux on x64 or arm64 with glibc and for macOS on arm64: never install
+it by hand, and keep optional dependencies in the install. Anywhere else (Windows, macOS on Intel, Alpine or
+another musl Linux) every rule fails with `no-binary-for-this-platform`
+([The native library](https://github.com/nielspeter/eess/blob/main/docs/getting-started.md#the-native-library)).
 
 ## License
 

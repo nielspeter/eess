@@ -76,7 +76,7 @@ unit, a section answers to the name a reader sees, and slices whose globs share 
 | [`@nielspeter/eess-crossvalidate`](./packages/crossvalidate) | Cross-validation — diagram↔code, ADR↔test, story↔scenario, scenario↔test | 0.14.x |
 | [`@nielspeter/eess-binding`](./packages/binding)             | The native engine's Node library, which every package judges through     | 0.1.x  |
 
-Each dialect depends only on the kernel and its own parser (ts-morph for TS, Langium for Mermaid, mdast for Markdown, a line grammar for Gherkin). The Markdown dialect ([plan 0058](./work/plans/completed/0058-markdown-dialect-eess-md.md)) and cross-validation between dialects ([plan 0059](./work/plans/completed/0059-cross-validation-eess-crossvalidate.md)) are sibling packages on the same kernel — new dialects land without restructuring.
+Each dialect builds its rules on the kernel and is judged by its own engine in eess's native library, which parses its files (eess-ts asks TypeScript's own checker for types); the kernel loads the library through `@nielspeter/eess-binding`. The Markdown dialect ([plan 0058](./work/plans/completed/0058-markdown-dialect-eess-md.md)) and cross-validation between dialects ([plan 0059](./work/plans/completed/0059-cross-validation-eess-crossvalidate.md)) are sibling packages on the same kernel — new dialects land without restructuring.
 
 ## eess validates eess
 
@@ -104,7 +104,7 @@ This repo wires those two halves into an **enforced** loop: [`.claude/workflows/
 
 ## Development
 
-npm workspaces. Build order is kernel → dialects (a dialect typechecks against the kernel's built declarations).
+npm workspaces. Build order is native library → kernel → dialects (`npm run build` builds the library with Cargo first, so it needs the Rust toolchain pinned in `native/rust-toolchain.toml`; a dialect typechecks against the kernel's built declarations).
 
 ```bash
 npm install

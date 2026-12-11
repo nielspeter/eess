@@ -10,6 +10,12 @@ A repo's markdown (docs, ADRs, plans) should stay honest: cross-links resolve, c
 npm install -D @nielspeter/eess-md
 ```
 
+Every rule is judged by eess's native library, which `@nielspeter/eess-binding` installs as an
+optional dependency of the kernel (never by hand) for Linux on x64 or arm64 with glibc and for macOS
+on arm64. Anywhere else (Windows, macOS on Intel, Alpine or another musl Linux) every rule fails
+with `no-binary-for-this-platform`
+([The native library](https://github.com/nielspeter/eess/blob/main/docs/getting-started.md#the-native-library)).
+
 ## Example
 
 Neutral, universal conventions — a `docs/**` corpus, English headers, and the usual frozen folders
@@ -611,8 +617,8 @@ load (outside its `roots`, or excluded by its `ignore`); and a `\` written as a 
 `docs()` and `terms()` declare the globs of their own `resideInFolder`/`resideInFile`. On
 `codeBlocks()` only the glob's text is judged. `links()`, `pointers()`, `rows()` and `taskItems()`
 have no location method: a predicate you pass to `satisfy()` is judged only when it declares its
-glob (`globs: globNode({ glob, kind: 'file-path' })`); one that does not is never reported. A glob is matched with
-picomatch, which reads `\` as an escape: `guides\**` that selects nothing while `guides/**`
+glob (`globs: globNode({ glob, kind: 'file-path' })`); one that does not is never reported. A glob is matched by
+picomatch's rules, which read `\` as an escape: `guides\**` that selects nothing while `guides/**`
 selects files is reported as a separator. To name a literal `*` or `?` in a file name, write `[*]`
 or `[?]`.
 

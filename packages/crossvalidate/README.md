@@ -40,7 +40,7 @@ adrCitationsResolve(corpus({ roots: ['docs/**'] }), project('tsconfig.json'))
 ```
 
 AST-grounded: cited titles are resolved against actual `it()` call expressions
-(via eess-ts's public API — no ts-morph here, per ADR-007). It is the family's only
+(read by eess's native engine from the project eess-ts loads). It is the family's only
 title check: `eess-md`'s `adrEnforcement` checks cited file paths and leaves titles here.
 
 ## Markdown ↔ Gherkin
@@ -77,8 +77,8 @@ scenarioTestsResolve(project('tsconfig.json'), features({ roots: ['features/**/*
 ```
 
 The mirror image of md↔gherkin's story citations: here the citing side is the
-**test AST** (`it('…')` titles, read via eess-ts's public API — no ts-morph, per
-ADR-007). A scenario renamed or deleted out from under the test that cites it
+**test AST** (`it('…')` titles, read by eess's native engine from the project
+eess-ts loads). A scenario renamed or deleted out from under the test that cites it
 fails the build. It resolves the citation; it does not claim the test exercises
 the scenario's steps (Tier 2, still open).
 
@@ -175,6 +175,12 @@ than to a parsed dialect.
 The dialects are optional peer dependencies — install the ones your presets use
 (`@nielspeter/eess-ts`, `@nielspeter/eess-mermaid`, `@nielspeter/eess-md`,
 `@nielspeter/eess-gherkin`).
+
+Every preset is judged by eess's native library, which `@nielspeter/eess-binding` installs as an
+optional dependency of the kernel (never by hand) for Linux on x64 or arm64 with glibc and for macOS
+on arm64. Anywhere else (Windows, macOS on Intel, Alpine or another musl Linux) every rule fails
+with `no-binary-for-this-platform`
+([The native library](https://github.com/nielspeter/eess/blob/main/docs/getting-started.md#the-native-library)).
 
 ## License
 
