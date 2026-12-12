@@ -5,8 +5,12 @@
 //! Every text fact is the source exactly as written (what `ast.get_source_segment` gives); every
 //! line is 1-based and every column a byte offset into its line in UTF-8 (CPython's `col_offset`),
 //! so the CPython recorder (`conformance/record/py/facts.py`, task 12) gives the same facts. The
-//! walk recurses where the tree nests, which the depth guard bounds (spike 0687, bug 0688).
+//! positions, the text, the qualnames, `in_class` and the `type: ignore` comments are CPython's own
+//! reading; the import contexts, the kinds of change of `__all__` and the `eess-exclude` comments
+//! are eess-py's classification of CPython's tree (`conformance/SCHEMA.md`, `eess-py-facts/1`).
+//! The walk recurses where the tree nests, which the depth guard bounds (spike 0687, bug 0688).
 
+use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
@@ -16,20 +20,21 @@ use ruff_python_ast::{
 use ruff_python_parser::Parsed;
 use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextRange, TextSize};
-use serde_json::{Value, json};
+use serde::Serialize;
 
 /// `import a.b as c`, or `from .x import y as z`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum ImportKind {
     Import,
     From,
 }
 
 /// Where an import sits; each flag on its own.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 pub struct ImportContext {
-    /// In the body of `if TYPE_CHECKING:` or `if <anything>.TYPE_CHECKING:` (not its `elif` or
-    /// `else`).
+    /// In the body of an `if` or `elif` whose test is `TYPE_CHECKING` or `<anything>.TYPE_CHECKING`
+    /// (not of its `else`).
     pub type_checking: bool,
     /// In the body, or a handler, of a `try` with a handler for `ImportError` or
     /// `ModuleNotFoundError`.
@@ -39,8 +44,10 @@ pub struct ImportContext {
 }
 
 /// One name an import statement binds: `import a, b` is two.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Import {
+    /// The line of the name, as CPython's `alias.lineno`: an import over several lines gives each
+    /// name its own.
     pub line: usize,
     pub kind: ImportKind,
     /// `import a.b`: `a.b`; `from .x import y`: `x`; `None` for `from . import y`.
@@ -49,47 +56,43 @@ pub struct Import {
     /// `from x import y`: `y`, or `*`; `None` for `import a.b`.
     pub name: Option<String>,
     pub asname: Option<String>,
+    #[serde(flatten)]
     pub context: ImportContext,
 }
 
 /// The kind of a function's parameter, by the names CPython's `ast.arguments` gives its lists.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum ParamKind {
+    #[serde(rename = "posonly")]
     PositionalOnly,
+    #[serde(rename = "arg")]
     Positional,
+    #[serde(rename = "vararg")]
     VarArgs,
+    #[serde(rename = "kwonly")]
     KeywordOnly,
+    #[serde(rename = "kwarg")]
     VarKeywords,
 }
 
-impl ParamKind {
-    #[must_use]
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::PositionalOnly => "posonly",
-            Self::Positional => "arg",
-            Self::VarArgs => "vararg",
-            Self::KeywordOnly => "kwonly",
-            Self::VarKeywords => "kwarg",
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Param {
     pub name: String,
     pub kind: ParamKind,
     pub annotation: Option<String>,
+    #[serde(rename = "default")]
     pub has_default: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
 pub enum DefKind {
     Class {
         /// Bases and keywords as written, in source order: `Base`, `metaclass=ABCMeta`, `**kw`.
         bases: Vec<String>,
     },
     Function {
+        #[serde(rename = "async")]
         is_async: bool,
         params: Vec<Param>,
         returns: Option<String>,
@@ -97,20 +100,23 @@ pub enum DefKind {
 }
 
 /// A `def` or a `class`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Def {
     /// The line of `def`, `async` or `class`, not of a decorator, as CPython's `lineno`.
     pub line: usize,
     pub name: String,
-    /// CPython's `__qualname__`: `A.m`, `f.<locals>.g`.
+    /// CPython's `__qualname__`: `A.m`, `f.<locals>.g`, and `g` for a function a `global`
+    /// statement of the scope around it names.
     pub qualname: String,
     pub decorators: Vec<String>,
+    #[serde(flatten)]
     pub kind: DefKind,
-    /// Directly in a class's body: a method, or a nested class.
+    /// In a class's scope: a method, or a nested class, under an `if` or a `try` of the class's
+    /// body too.
     pub in_class: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Call {
     pub line: usize,
     pub col: usize,
@@ -118,30 +124,29 @@ pub struct Call {
     pub callee: String,
 }
 
-/// How a module-level statement changes `__all__`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// How a statement outside any function or class changes `__all__`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum AllOp {
+    #[serde(rename = "=")]
     Assign,
+    #[serde(rename = "+=")]
     AugAdd,
+    #[serde(rename = "extend")]
     Extend,
+    #[serde(rename = "append")]
     Append,
+    /// A change eess-py does not read: an item set or deleted, `__all__` deleted or imported, an
+    /// augmented assignment other than `+=`, a list method other than `extend` and `append`, or one
+    /// of those two called otherwise than with one value. Never dropped, so a rule over `__all__`
+    /// can say it cannot judge it.
+    #[serde(rename = "other")]
+    Other,
 }
 
-impl AllOp {
-    #[must_use]
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Assign => "=",
-            Self::AugAdd => "+=",
-            Self::Extend => "extend",
-            Self::Append => "append",
-        }
-    }
-}
-
-/// A module-level change of `__all__`. `names` is `None` when the value is not a literal of
-/// strings: a computed `__all__` is not guessed.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A change of `__all__` outside any function or class. `names` is `None` when they are not a
+/// literal of strings, or the change is one eess-py does not read: a computed `__all__` is not
+/// guessed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct AllChange {
     pub line: usize,
     pub op: AllOp,
@@ -149,7 +154,8 @@ pub struct AllChange {
 }
 
 /// The comments a rule reads.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum CommentKind {
     /// `# type: ignore` or `# type: ignore[code]`, perhaps with a reason after it.
     TypeIgnore,
@@ -157,7 +163,7 @@ pub enum CommentKind {
     EessExclude,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Comment {
     pub line: usize,
     pub kind: CommentKind,
@@ -165,7 +171,7 @@ pub struct Comment {
 }
 
 /// The facts of one module, each list in source order.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Facts {
     pub imports: Vec<Import>,
     pub defs: Vec<Def>,
@@ -174,9 +180,8 @@ pub struct Facts {
     pub comments: Vec<Comment>,
 }
 
-/// The facts of `source`, parsed as `parsed` without errors.
-#[must_use]
-pub fn read(source: &str, parsed: &Parsed<ModModule>) -> Facts {
+/// The facts of `source`, parsed as `parsed` without errors (`crate::facts`).
+pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>) -> Facts {
     let mut collector = Collector {
         source,
         index: LineIndex::from_source_text(source),
@@ -185,17 +190,16 @@ pub fn read(source: &str, parsed: &Parsed<ModModule>) -> Facts {
         type_checking: 0,
         try_import_error: 0,
         function: 0,
-        class_body: false,
-        scope: Vec::new(),
+        scopes: Vec::new(),
     };
     collector.visit_body(&parsed.syntax().body);
     collector.read_comments();
-    // Calls in source order: the walk meets a comprehension's clauses before its element; where
-    // two calls start at one place (`f()()`), the one around the other comes first.
+    // Calls in source order: the walk meets a comprehension's clauses before its element. Two
+    // calls that start at one place (`f()()`) stay as the walk met them, the one around first.
     collector
         .facts
         .calls
-        .sort_by_key(|call| (call.line, call.col, std::cmp::Reverse(call.callee.len())));
+        .sort_by_key(|call| (call.line, call.col));
     collector.facts
 }
 
@@ -207,10 +211,17 @@ struct Collector<'a> {
     type_checking: usize,
     try_import_error: usize,
     function: usize,
-    /// The statement being visited is directly in a class's body.
-    class_body: bool,
-    /// The qualname's prefix: `A`, `f`, `<locals>`.
-    scope: Vec<String>,
+    /// The functions and classes around the statement being visited, innermost last.
+    scopes: Vec<Scope>,
+}
+
+/// A function's or a class's scope.
+struct Scope {
+    /// What the qualname of a definition in it begins with: `A.`, `f.<locals>.`.
+    prefix: String,
+    class: bool,
+    /// The names its `global` statements declare.
+    globals: Vec<String>,
 }
 
 impl Collector<'_> {
@@ -230,12 +241,33 @@ impl Collector<'_> {
             .to_owned()
     }
 
+    /// CPython's qualname of a definition named `name` here: the module's, or a `global` one's,
+    /// is its name.
     fn qualname(&self, name: &str) -> String {
-        if self.scope.is_empty() {
-            name.to_owned()
-        } else {
-            format!("{}.{name}", self.scope.join("."))
+        match self.scopes.last() {
+            Some(scope) if !scope.globals.iter().any(|global| global == name) => {
+                format!("{}{name}", scope.prefix)
+            }
+            _ => name.to_owned(),
         }
+    }
+
+    fn in_class(&self) -> bool {
+        self.scopes.last().is_some_and(|scope| scope.class)
+    }
+
+    fn enter(&mut self, qualname: &str, class: bool, body: &[Stmt]) {
+        let mut globals = Globals(Vec::new());
+        globals.visit_body(body);
+        self.scopes.push(Scope {
+            prefix: if class {
+                format!("{qualname}.")
+            } else {
+                format!("{qualname}.<locals>.")
+            },
+            class,
+            globals: globals.0,
+        });
     }
 
     fn context(&self) -> ImportContext {
@@ -356,11 +388,12 @@ impl Collector<'_> {
         }
     }
 
-    fn function(&mut self, function: &StmtFunctionDef, in_class: bool) {
+    fn function(&mut self, function: &StmtFunctionDef) {
+        let qualname = self.qualname(function.name.id.as_str());
         let def = Def {
             line: self.keyword_line(function.range, &function.decorator_list),
             name: function.name.id.to_string(),
-            qualname: self.qualname(function.name.id.as_str()),
+            qualname: qualname.clone(),
             decorators: self.texts(&function.decorator_list),
             kind: DefKind::Function {
                 is_async: function.is_async,
@@ -370,7 +403,7 @@ impl Collector<'_> {
                     .as_deref()
                     .map(|returns| self.text(returns.range())),
             },
-            in_class,
+            in_class: self.in_class(),
         };
         self.facts.defs.push(def);
         for decorator in &function.decorator_list {
@@ -383,15 +416,15 @@ impl Collector<'_> {
         if let Some(returns) = &function.returns {
             self.visit_annotation(returns);
         }
-        self.scope.push(function.name.id.to_string());
-        self.scope.push("<locals>".to_owned());
+        self.enter(&qualname, false, &function.body);
         self.function += 1;
         self.visit_body(&function.body);
         self.function -= 1;
-        self.scope.truncate(self.scope.len().saturating_sub(2));
+        self.scopes.pop();
     }
 
-    fn class(&mut self, class: &StmtClassDef, in_class: bool) {
+    fn class(&mut self, class: &StmtClassDef) {
+        let qualname = self.qualname(class.name.id.as_str());
         let bases = class
             .arguments
             .as_deref()
@@ -415,10 +448,10 @@ impl Collector<'_> {
         let def = Def {
             line: self.keyword_line(class.range, &class.decorator_list),
             name: class.name.id.to_string(),
-            qualname: self.qualname(class.name.id.as_str()),
+            qualname: qualname.clone(),
             decorators: self.texts(&class.decorator_list),
             kind: DefKind::Class { bases },
-            in_class,
+            in_class: self.in_class(),
         };
         self.facts.defs.push(def);
         for decorator in &class.decorator_list {
@@ -430,13 +463,9 @@ impl Collector<'_> {
         if let Some(arguments) = &class.arguments {
             self.visit_arguments(arguments);
         }
-        self.scope.push(class.name.id.to_string());
-        for stmt in &class.body {
-            self.class_body = true;
-            self.visit_stmt(stmt);
-        }
-        self.class_body = false;
-        self.scope.pop();
+        self.enter(&qualname, true, &class.body);
+        self.visit_body(&class.body);
+        self.scopes.pop();
     }
 
     /// An `if` and its `elif` and `else` clauses: a body is type-checking where its own test is
@@ -470,47 +499,67 @@ impl Collector<'_> {
     }
 
     fn import(&mut self, import: &StmtImport) {
-        let (line, context) = (self.line(import.start()), self.context());
-        self.facts
-            .imports
-            .extend(import.names.iter().map(|alias| Import {
-                line,
+        let context = self.context();
+        let imports: Vec<Import> = import
+            .names
+            .iter()
+            .map(|alias| Import {
+                line: self.line(alias.start()),
                 kind: ImportKind::Import,
                 module: Some(alias.name.id.to_string()),
                 level: 0,
                 name: None,
                 asname: alias.asname.as_ref().map(|asname| asname.id.to_string()),
                 context,
-            }));
+            })
+            .collect();
+        self.facts.imports.extend(imports);
     }
 
     fn import_from(&mut self, from: &StmtImportFrom) {
-        let (line, context) = (self.line(from.start()), self.context());
-        self.facts
-            .imports
-            .extend(from.names.iter().map(|alias| Import {
-                line,
+        let context = self.context();
+        let imports: Vec<Import> = from
+            .names
+            .iter()
+            .map(|alias| Import {
+                line: self.line(alias.start()),
                 kind: ImportKind::From,
                 module: from.module.as_ref().map(|module| module.id.to_string()),
                 level: from.level,
                 name: Some(alias.name.id.to_string()),
                 asname: alias.asname.as_ref().map(|asname| asname.id.to_string()),
                 context,
-            }));
+            })
+            .collect();
+        self.facts.imports.extend(imports);
+    }
+}
+
+/// The names the `global` statements of a scope's body declare, its nested scopes left out.
+struct Globals(Vec<String>);
+
+impl<'a> StatementVisitor<'a> for Globals {
+    fn visit_stmt(&mut self, stmt: &'a Stmt) {
+        match stmt {
+            Stmt::Global(global) => self
+                .0
+                .extend(global.names.iter().map(|name| name.id.to_string())),
+            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {}
+            _ => walk_stmt(self, stmt),
+        }
     }
 }
 
 impl<'a> Visitor<'a> for Collector<'_> {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
-        let in_class = std::mem::replace(&mut self.class_body, false);
-        if self.function == 0 && !in_class && self.scope.is_empty() {
+        if self.scopes.is_empty() {
             self.record_all(stmt);
         }
         match stmt {
             Stmt::Import(import) => self.import(import),
             Stmt::ImportFrom(from) => self.import_from(from),
-            Stmt::FunctionDef(function) => self.function(function, in_class),
-            Stmt::ClassDef(class) => self.class(class, in_class),
+            Stmt::FunctionDef(function) => self.function(function),
+            Stmt::ClassDef(class) => self.class(class),
             Stmt::If(stmt) => self.if_clauses(stmt),
             Stmt::Try(stmt) if catches_import_error(&stmt.handlers) => self.import_error_try(stmt),
             _ => visitor::walk_stmt(self, stmt),
@@ -534,49 +583,80 @@ impl<'a> Visitor<'a> for Collector<'_> {
 /// How `stmt` changes `__all__`, if it does, and the names when they are a literal of strings.
 fn all_change(stmt: &Stmt) -> Option<(AllOp, Option<Vec<String>>)> {
     match stmt {
-        Stmt::Assign(assign) => match assign.targets.as_slice() {
-            [target] if is_name(target, "__all__") => {
-                Some((AllOp::Assign, string_list(&assign.value)))
-            }
-            _ => None,
-        },
-        Stmt::AnnAssign(assign) if is_name(&assign.target, "__all__") => assign
-            .value
-            .as_deref()
-            .map(|value| (AllOp::Assign, string_list(value))),
+        Stmt::Assign(assign) if assign.targets.iter().any(|t| is_name(t, "__all__")) => {
+            Some((AllOp::Assign, string_list(&assign.value)))
+        }
+        Stmt::Assign(assign) if assign.targets.iter().any(is_item_of_all) => {
+            Some((AllOp::Other, None))
+        }
+        Stmt::AnnAssign(assign) if assign.value.is_some() && is_name(&assign.target, "__all__") => {
+            Some((AllOp::Assign, assign.value.as_deref().and_then(string_list)))
+        }
+        Stmt::AnnAssign(assign) if assign.value.is_some() && is_item_of_all(&assign.target) => {
+            Some((AllOp::Other, None))
+        }
         Stmt::AugAssign(assign)
             if assign.op == Operator::Add && is_name(&assign.target, "__all__") =>
         {
             Some((AllOp::AugAdd, string_list(&assign.value)))
         }
-        Stmt::Expr(expr) => {
-            let Expr::Call(call) = &*expr.value else {
-                return None;
-            };
-            let (Expr::Attribute(method), [arg], []) = (
-                &*call.func,
-                &*call.arguments.args,
-                &*call.arguments.keywords,
-            ) else {
-                return None;
-            };
-            if !is_name(&method.value, "__all__") {
-                return None;
-            }
-            match method.attr.id.as_str() {
-                "extend" => Some((AllOp::Extend, string_list(arg))),
-                "append" => Some((
-                    AllOp::Append,
-                    match arg {
-                        Expr::StringLiteral(string) => Some(vec![string.value.to_str().to_owned()]),
-                        _ => None,
-                    },
-                )),
-                _ => None,
-            }
+        Stmt::AugAssign(assign)
+            if is_name(&assign.target, "__all__") || is_item_of_all(&assign.target) =>
+        {
+            Some((AllOp::Other, None))
+        }
+        Stmt::Delete(delete)
+            if delete
+                .targets
+                .iter()
+                .any(|t| is_name(t, "__all__") || is_item_of_all(t)) =>
+        {
+            Some((AllOp::Other, None))
+        }
+        Stmt::ImportFrom(from)
+            if from.names.iter().any(|alias| {
+                alias.asname.as_ref().unwrap_or(&alias.name).id.as_str() == "__all__"
+            }) =>
+        {
+            Some((AllOp::Other, None))
+        }
+        Stmt::Expr(expr) => method_change(&expr.value),
+        _ => None,
+    }
+}
+
+/// A list method called on `__all__` as a statement: `extend` and `append` with one value are
+/// read; they called otherwise, and the other methods that change a list, are a change not read.
+fn method_change(expr: &Expr) -> Option<(AllOp, Option<Vec<String>>)> {
+    let Expr::Call(call) = expr else {
+        return None;
+    };
+    let Expr::Attribute(method) = &*call.func else {
+        return None;
+    };
+    if !is_name(&method.value, "__all__") {
+        return None;
+    }
+    let one = match (&*call.arguments.args, &*call.arguments.keywords) {
+        ([arg], []) => Some(arg),
+        _ => None,
+    };
+    match (method.attr.id.as_str(), one) {
+        ("extend", Some(arg)) => Some((AllOp::Extend, string_list(arg))),
+        ("append", Some(Expr::StringLiteral(string))) => {
+            Some((AllOp::Append, Some(vec![string.value.to_str().to_owned()])))
+        }
+        ("append", Some(_)) => Some((AllOp::Append, None)),
+        ("extend" | "append" | "insert" | "remove" | "pop" | "clear" | "sort" | "reverse", _) => {
+            Some((AllOp::Other, None))
         }
         _ => None,
     }
+}
+
+/// `__all__[…]`: an item or a slice of `__all__`, as a target.
+fn is_item_of_all(expr: &Expr) -> bool {
+    matches!(expr, Expr::Subscript(item) if is_name(&item.value, "__all__"))
 }
 
 fn is_name(expr: &Expr, id: &str) -> bool {
@@ -625,99 +705,26 @@ fn catches_import_error(handlers: &[ExceptHandler]) -> bool {
     })
 }
 
-/// `# type: ignore`, `#type:ignore[x]`, `# type: ignore  # reason`: the comment starts with
-/// `type:` and then `ignore`, followed by its end, a `[`, whitespace or `#`.
-#[must_use]
-pub fn is_type_ignore(comment: &str) -> bool {
+/// A comment CPython reads as a type ignore (`ast.parse(..., type_comments=True).type_ignores`):
+/// `#`, spaces or tabs, `type:`, spaces or tabs, and `ignore`, not followed by an ASCII letter or
+/// digit or by a character outside ASCII; what follows is its tag (`[code]`, `  # reason`).
+fn is_type_ignore(comment: &str) -> bool {
+    let blanks = |text: &str| text.trim_start_matches([' ', '\t']).to_owned();
     comment
         .strip_prefix('#')
-        .and_then(|rest| rest.trim_start().strip_prefix("type:"))
-        .and_then(|rest| rest.trim_start().strip_prefix("ignore"))
-        .is_some_and(|rest| {
-            rest.chars()
+        .map(blanks)
+        .and_then(|rest| rest.strip_prefix("type:").map(blanks))
+        .and_then(|rest| rest.strip_prefix("ignore").map(str::to_owned))
+        .is_some_and(|tag| {
+            tag.chars()
                 .next()
-                .is_none_or(|c| c == '[' || c == '#' || c.is_whitespace())
+                .is_none_or(|c| c.is_ascii() && !c.is_ascii_alphanumeric())
         })
-}
-
-/// The facts of `file` as one JSON object, in the shape the CPython recorder writes.
-#[must_use]
-pub fn to_json(file: &str, facts: &Facts) -> Value {
-    json!({
-        "file": file,
-        "imports": facts.imports.iter().map(|import| json!({
-            "line": import.line,
-            "kind": match import.kind {
-                ImportKind::Import => "import",
-                ImportKind::From => "from",
-            },
-            "module": import.module,
-            "level": import.level,
-            "name": import.name,
-            "asname": import.asname,
-            "type_checking": import.context.type_checking,
-            "try_import_error": import.context.try_import_error,
-            "function": import.context.function,
-        })).collect::<Vec<_>>(),
-        "defs": facts.defs.iter().map(def_json).collect::<Vec<_>>(),
-        "calls": facts.calls.iter().map(|call| json!({
-            "line": call.line,
-            "col": call.col,
-            "callee": call.callee,
-        })).collect::<Vec<_>>(),
-        "all": facts.all.iter().map(|change| json!({
-            "line": change.line,
-            "op": change.op.as_str(),
-            "names": change.names,
-        })).collect::<Vec<_>>(),
-        "comments": facts.comments.iter().map(|comment| json!({
-            "line": comment.line,
-            "kind": match comment.kind {
-                CommentKind::TypeIgnore => "type_ignore",
-                CommentKind::EessExclude => "eess_exclude",
-            },
-            "text": comment.text,
-        })).collect::<Vec<_>>(),
-    })
-}
-
-fn def_json(def: &Def) -> Value {
-    match &def.kind {
-        DefKind::Class { bases } => json!({
-            "line": def.line,
-            "name": def.name,
-            "qualname": def.qualname,
-            "in_class": def.in_class,
-            "decorators": def.decorators,
-            "kind": "class",
-            "bases": bases,
-        }),
-        DefKind::Function {
-            is_async,
-            params,
-            returns,
-        } => json!({
-            "line": def.line,
-            "name": def.name,
-            "qualname": def.qualname,
-            "in_class": def.in_class,
-            "decorators": def.decorators,
-            "kind": "function",
-            "async": is_async,
-            "params": params.iter().map(|param| json!({
-                "name": param.name,
-                "kind": param.kind.as_str(),
-                "annotation": param.annotation,
-                "default": param.has_default,
-            })).collect::<Vec<_>>(),
-            "returns": returns,
-        }),
-    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{CommentKind, DefKind, Facts, ImportKind, ParamKind, is_type_ignore};
+    use super::{AllOp, CommentKind, DefKind, Facts, ImportKind, ParamKind, is_type_ignore};
     use crate::{Parse, PyVersion, facts};
 
     fn read(source: &str) -> Facts {
@@ -840,22 +847,23 @@ mod tests {
     #[test]
     fn all_changes_keep_literal_names_and_decline_computed_ones() {
         let facts = read(
-            "__all__ = ['a', 'b']\n__all__ += ('c',)\n__all__.extend(['d'])\n__all__.append('e')\n__all__ = names()\ndef f():\n    __all__ = ['x']\n",
+            "__all__ = ['a', 'b']\n__all__ += ('c',)\n__all__.extend(['d'])\n__all__.append('e')\n__all__ = names()\n__all__.remove('a')\ndef f():\n    __all__ = ['x']\n",
         );
         let changes: Vec<_> = facts
             .all
             .iter()
-            .map(|change| (change.line, change.op.as_str(), change.names.clone()))
+            .map(|change| (change.line, change.op, change.names.clone()))
             .collect();
         let names = |names: &[&str]| Some(names.iter().map(|&name| name.to_owned()).collect());
         assert_eq!(
             changes,
             [
-                (1, "=", names(&["a", "b"])),
-                (2, "+=", names(&["c"])),
-                (3, "extend", names(&["d"])),
-                (4, "append", names(&["e"])),
-                (5, "=", None),
+                (1, AllOp::Assign, names(&["a", "b"])),
+                (2, AllOp::AugAdd, names(&["c"])),
+                (3, AllOp::Extend, names(&["d"])),
+                (4, AllOp::Append, names(&["e"])),
+                (5, AllOp::Assign, None),
+                (6, AllOp::Other, None),
             ]
         );
     }
@@ -881,6 +889,11 @@ mod tests {
         assert!(is_type_ignore("#type:ignore[attr-defined]  # because"));
         assert!(!is_type_ignore("# type: ignored"));
         assert!(!is_type_ignore("# type: int"));
+        // As CPython 3.12 to 3.14 read them (`type_ignores`).
+        assert!(is_type_ignore("# type: ignore_foo"));
+        assert!(is_type_ignore("#\ttype:\tignore-x"));
+        assert!(!is_type_ignore("# type: ignoreé"));
+        assert!(!is_type_ignore("# type : ignore"));
     }
 
     #[test]

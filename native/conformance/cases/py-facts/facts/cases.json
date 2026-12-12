@@ -9,6 +9,331 @@
  },
  "cases": [
   {
+   "file": "all-chained.py",
+   "bytes": 246,
+   "sha256": "3100634c23069cf99d7c94e44c7ad869738d303fca0907843f83ead251e1fc27",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 10,
+       "kind": "from",
+       "module": "core",
+       "level": 1,
+       "name": "__all__",
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 11,
+       "kind": "from",
+       "module": "other",
+       "level": 1,
+       "name": "names",
+       "asname": "__all__",
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [
+      {
+       "line": 7,
+       "col": 0,
+       "callee": "__all__.insert"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "callee": "__all__.sort"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "callee": "__all__.count"
+      }
+     ],
+     "all": [
+      {
+       "line": 1,
+       "op": "=",
+       "names": [
+        "x"
+       ]
+      },
+      {
+       "line": 2,
+       "op": "=",
+       "names": [
+        "y"
+       ]
+      },
+      {
+       "line": 3,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 4,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 5,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 6,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 7,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 8,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 10,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 11,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 12,
+       "op": "other",
+       "names": null
+      }
+     ],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 10,
+       "kind": "from",
+       "module": "core",
+       "level": 1,
+       "name": "__all__",
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 11,
+       "kind": "from",
+       "module": "other",
+       "level": 1,
+       "name": "names",
+       "asname": "__all__",
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [
+      {
+       "line": 7,
+       "col": 0,
+       "callee": "__all__.insert"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "callee": "__all__.sort"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "callee": "__all__.count"
+      }
+     ],
+     "all": [
+      {
+       "line": 1,
+       "op": "=",
+       "names": [
+        "x"
+       ]
+      },
+      {
+       "line": 2,
+       "op": "=",
+       "names": [
+        "y"
+       ]
+      },
+      {
+       "line": 3,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 4,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 5,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 6,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 7,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 8,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 10,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 11,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 12,
+       "op": "other",
+       "names": null
+      }
+     ],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 10,
+       "kind": "from",
+       "module": "core",
+       "level": 1,
+       "name": "__all__",
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 11,
+       "kind": "from",
+       "module": "other",
+       "level": 1,
+       "name": "names",
+       "asname": "__all__",
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [
+      {
+       "line": 7,
+       "col": 0,
+       "callee": "__all__.insert"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "callee": "__all__.sort"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "callee": "__all__.count"
+      }
+     ],
+     "all": [
+      {
+       "line": 1,
+       "op": "=",
+       "names": [
+        "x"
+       ]
+      },
+      {
+       "line": 2,
+       "op": "=",
+       "names": [
+        "y"
+       ]
+      },
+      {
+       "line": 3,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 4,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 5,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 6,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 7,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 8,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 10,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 11,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 12,
+       "op": "other",
+       "names": null
+      }
+     ],
+     "comments": []
+    }
+   }
+  },
+  {
    "file": "all-forms.py",
    "bytes": 449,
    "sha256": "80a92a9ff373d6a808f421ca820292c86a19d410b689a130042fcb8460881eff",
@@ -114,6 +439,21 @@
        ]
       },
       {
+       "line": 8,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 9,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 10,
+       "op": "other",
+       "names": null
+      },
+      {
        "line": 12,
        "op": "append",
        "names": [
@@ -131,6 +471,13 @@
        "line": 17,
        "op": "=",
        "names": null
+      },
+      {
+       "line": 18,
+       "op": "=",
+       "names": [
+        "o"
+       ]
       }
      ],
      "comments": []
@@ -236,6 +583,21 @@
        ]
       },
       {
+       "line": 8,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 9,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 10,
+       "op": "other",
+       "names": null
+      },
+      {
        "line": 12,
        "op": "append",
        "names": [
@@ -253,6 +615,13 @@
        "line": 17,
        "op": "=",
        "names": null
+      },
+      {
+       "line": 18,
+       "op": "=",
+       "names": [
+        "o"
+       ]
       }
      ],
      "comments": []
@@ -358,6 +727,21 @@
        ]
       },
       {
+       "line": 8,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 9,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 10,
+       "op": "other",
+       "names": null
+      },
+      {
        "line": 12,
        "op": "append",
        "names": [
@@ -375,9 +759,222 @@
        "line": 17,
        "op": "=",
        "names": null
+      },
+      {
+       "line": 18,
+       "op": "=",
+       "names": [
+        "o"
+       ]
       }
      ],
      "comments": []
+    }
+   }
+  },
+  {
+   "file": "bases-order.py",
+   "bytes": 90,
+   "sha256": "b99b4366e8c185cb5ece62c2b78853bd648e8f319b2f5386697cbe1e7909974f",
+   "answers": {
+    "3.12": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "metaclass=Meta",
+        "*bases"
+       ]
+      },
+      {
+       "line": 5,
+       "name": "B",
+       "qualname": "B",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "Base",
+        "**options",
+        "flag=True"
+       ]
+      }
+     ],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "metaclass=Meta",
+        "*bases"
+       ]
+      },
+      {
+       "line": 5,
+       "name": "B",
+       "qualname": "B",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "Base",
+        "**options",
+        "flag=True"
+       ]
+      }
+     ],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "metaclass=Meta",
+        "*bases"
+       ]
+      },
+      {
+       "line": 5,
+       "name": "B",
+       "qualname": "B",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "Base",
+        "**options",
+        "flag=True"
+       ]
+      }
+     ],
+     "calls": [],
+     "all": [],
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "byte-order-mark.py",
+   "bytes": 38,
+   "sha256": "340370d9c52e4b97d6a3e433027bcac71d9080b6c9682e0f940b3f5ecd2ee8f6",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [
+      {
+       "line": 1,
+       "col": 4,
+       "callee": "f"
+      }
+     ],
+     "all": [],
+     "comments": [
+      {
+       "line": 1,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      }
+     ]
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [
+      {
+       "line": 1,
+       "col": 4,
+       "callee": "f"
+      }
+     ],
+     "all": [],
+     "comments": [
+      {
+       "line": 1,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      }
+     ]
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [
+      {
+       "line": 1,
+       "col": 4,
+       "callee": "f"
+      }
+     ],
+     "all": [],
+     "comments": [
+      {
+       "line": 1,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      }
+     ]
     }
    }
   },
@@ -533,6 +1130,421 @@
    }
   },
   {
+   "file": "class-scopes.py",
+   "bytes": 366,
+   "sha256": "0f61f90949de064c7dfb16fbb5209baf11a04518f0baf6991c7a55d0c4bb7246",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "sys",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 4,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 6,
+       "name": "new",
+       "qualname": "A.new",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 9,
+       "name": "old",
+       "qualname": "A.old",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 13,
+       "name": "Inner",
+       "qualname": "A.Inner",
+       "in_class": true,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 19,
+       "name": "looped",
+       "qualname": "A.looped",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 23,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 24,
+       "name": "Local",
+       "qualname": "f.<locals>.Local",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 25,
+       "name": "m",
+       "qualname": "f.<locals>.Local.m",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "calls": [
+      {
+       "line": 18,
+       "col": 13,
+       "callee": "range"
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "sys",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 4,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 6,
+       "name": "new",
+       "qualname": "A.new",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 9,
+       "name": "old",
+       "qualname": "A.old",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 13,
+       "name": "Inner",
+       "qualname": "A.Inner",
+       "in_class": true,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 19,
+       "name": "looped",
+       "qualname": "A.looped",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 23,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 24,
+       "name": "Local",
+       "qualname": "f.<locals>.Local",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 25,
+       "name": "m",
+       "qualname": "f.<locals>.Local.m",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "calls": [
+      {
+       "line": 18,
+       "col": 13,
+       "callee": "range"
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "sys",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 4,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 6,
+       "name": "new",
+       "qualname": "A.new",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 9,
+       "name": "old",
+       "qualname": "A.old",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 13,
+       "name": "Inner",
+       "qualname": "A.Inner",
+       "in_class": true,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 19,
+       "name": "looped",
+       "qualname": "A.looped",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 23,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 24,
+       "name": "Local",
+       "qualname": "f.<locals>.Local",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 25,
+       "name": "m",
+       "qualname": "f.<locals>.Local.m",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "calls": [
+      {
+       "line": 18,
+       "col": 13,
+       "callee": "range"
+      }
+     ],
+     "all": [],
+     "comments": []
+    }
+   }
+  },
+  {
    "file": "comments.py",
    "bytes": 253,
    "sha256": "76a1426b4412396e9c47121d42c15388d608e172d882bdb1a887f53a227cf2d0",
@@ -650,6 +1662,112 @@
        "text": "#   type:   ignore[a, b]"
       }
      ]
+    }
+   }
+  },
+  {
+   "file": "decorator-comments.py",
+   "bytes": 146,
+   "sha256": "9dba8f3844bde6db2ab94674d0ece672d716c04f1d50d1fd8a241aecdc1cf62d",
+   "answers": {
+    "3.12": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 3,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [
+        "first",
+        "last"
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 9,
+       "name": "C",
+       "qualname": "C",
+       "in_class": false,
+       "decorators": [
+        "solo"
+       ],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 3,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [
+        "first",
+        "last"
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 9,
+       "name": "C",
+       "qualname": "C",
+       "in_class": false,
+       "decorators": [
+        "solo"
+       ],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 3,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [
+        "first",
+        "last"
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 9,
+       "name": "C",
+       "qualname": "C",
+       "in_class": false,
+       "decorators": [
+        "solo"
+       ],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "calls": [],
+     "all": [],
+     "comments": []
     }
    }
   },
@@ -968,6 +2086,368 @@
        "callee": "line"
       }
      ],
+     "all": [],
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "global-qualnames.py",
+   "bytes": 216,
+   "sha256": "ea4418e9b6d57eea3d73b5cc3592c5c3d523a9353c1498268742c4306dd0e1ba",
+   "answers": {
+    "3.12": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 4,
+       "name": "helper",
+       "qualname": "helper",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 5,
+       "name": "inner",
+       "qualname": "helper.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 8,
+       "name": "local",
+       "qualname": "outer.<locals>.local",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 12,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 15,
+       "name": "free",
+       "qualname": "free",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 18,
+       "name": "method",
+       "qualname": "A.method",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 4,
+       "name": "helper",
+       "qualname": "helper",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 5,
+       "name": "inner",
+       "qualname": "helper.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 8,
+       "name": "local",
+       "qualname": "outer.<locals>.local",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 12,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 15,
+       "name": "free",
+       "qualname": "free",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 18,
+       "name": "method",
+       "qualname": "A.method",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 4,
+       "name": "helper",
+       "qualname": "helper",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 5,
+       "name": "inner",
+       "qualname": "helper.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 8,
+       "name": "local",
+       "qualname": "outer.<locals>.local",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 12,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 15,
+       "name": "free",
+       "qualname": "free",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 18,
+       "name": "method",
+       "qualname": "A.method",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "calls": [],
+     "all": [],
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "import-error-bare.py",
+   "bytes": 65,
+   "sha256": "b7a1907ec72fff78a56a3737c69e2b138ed178d20e859d3ab25ff783b0d64c16",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "fast",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "fast",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "fast",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [],
      "all": [],
      "comments": []
     }
@@ -1430,7 +2910,7 @@
        "function": false
       },
       {
-       "line": 4,
+       "line": 5,
        "kind": "from",
        "module": "pkg",
        "level": 3,
@@ -1441,7 +2921,7 @@
        "function": false
       },
       {
-       "line": 4,
+       "line": 6,
        "kind": "from",
        "module": "pkg",
        "level": 3,
@@ -1537,7 +3017,7 @@
        "function": false
       },
       {
-       "line": 4,
+       "line": 5,
        "kind": "from",
        "module": "pkg",
        "level": 3,
@@ -1548,7 +3028,7 @@
        "function": false
       },
       {
-       "line": 4,
+       "line": 6,
        "kind": "from",
        "module": "pkg",
        "level": 3,
@@ -1644,7 +3124,7 @@
        "function": false
       },
       {
-       "line": 4,
+       "line": 5,
        "kind": "from",
        "module": "pkg",
        "level": 3,
@@ -1655,7 +3135,7 @@
        "function": false
       },
       {
-       "line": 4,
+       "line": 6,
        "kind": "from",
        "module": "pkg",
        "level": 3,
@@ -1692,6 +3172,121 @@
      "calls": [],
      "all": [],
      "comments": []
+    }
+   }
+  },
+  {
+   "file": "lone-cr.py",
+   "bytes": 48,
+   "sha256": "ca709ab85dd836d7c4139b4f90f6ca260ea65f0ed2be92275832dfa8115542d8",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [
+      {
+       "line": 3,
+       "col": 4,
+       "callee": "f"
+      }
+     ],
+     "all": [],
+     "comments": [
+      {
+       "line": 2,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      },
+      {
+       "line": 3,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      }
+     ]
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [
+      {
+       "line": 3,
+       "col": 4,
+       "callee": "f"
+      }
+     ],
+     "all": [],
+     "comments": [
+      {
+       "line": 2,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      },
+      {
+       "line": 3,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      }
+     ]
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [
+      {
+       "line": 3,
+       "col": 4,
+       "callee": "f"
+      }
+     ],
+     "all": [],
+     "comments": [
+      {
+       "line": 2,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      },
+      {
+       "line": 3,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      }
+     ]
     }
    }
   },
@@ -1811,6 +3406,202 @@
        "callee": "use"
       }
      ],
+     "all": [],
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "multi-line-imports.py",
+   "bytes": 85,
+   "sha256": "4c1efe6a245a4cef5e518b9bd45ad5cb28cfa358b5a5efa178458dd2d16ef4f8",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "first",
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 3,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "second",
+       "asname": "alias",
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 4,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "third",
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 6,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 7,
+       "kind": "import",
+       "module": "b",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "first",
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 3,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "second",
+       "asname": "alias",
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 4,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "third",
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 6,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 7,
+       "kind": "import",
+       "module": "b",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [],
+     "all": [],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "first",
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 3,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "second",
+       "asname": "alias",
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 4,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "third",
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 6,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 7,
+       "kind": "import",
+       "module": "b",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "calls": [],
      "all": [],
      "comments": []
     }
@@ -2219,6 +4010,11 @@
        "names": null
       },
       {
+       "line": 17,
+       "op": "other",
+       "names": null
+      },
+      {
        "line": 18,
        "op": "extend",
        "names": null
@@ -2534,6 +4330,11 @@
        "names": null
       },
       {
+       "line": 17,
+       "op": "other",
+       "names": null
+      },
+      {
        "line": 18,
        "op": "extend",
        "names": null
@@ -2846,6 +4647,11 @@
       {
        "line": 16,
        "op": "append",
+       "names": null
+      },
+      {
+       "line": 17,
+       "op": "other",
        "names": null
       },
       {
@@ -3677,6 +5483,112 @@
      "calls": [],
      "all": [],
      "comments": []
+    }
+   }
+  },
+  {
+   "file": "type-ignore-forms.py",
+   "bytes": 189,
+   "sha256": "90fd64177ae1b09895aa64d1b100e0defc3b1ec602758c6aeac13414019bcf0a",
+   "answers": {
+    "3.12": {
+     "imports": [],
+     "defs": [],
+     "calls": [],
+     "all": [],
+     "comments": [
+      {
+       "line": 1,
+       "kind": "type_ignore",
+       "text": "# type: ignore_foo"
+      },
+      {
+       "line": 2,
+       "kind": "type_ignore",
+       "text": "# type: ignore-x"
+      },
+      {
+       "line": 3,
+       "kind": "type_ignore",
+       "text": "# type: ignore."
+      },
+      {
+       "line": 4,
+       "kind": "type_ignore",
+       "text": "#\ttype:\tignore"
+      },
+      {
+       "line": 7,
+       "kind": "type_ignore",
+       "text": "# type:ignore[a]x"
+      }
+     ]
+    },
+    "3.13": {
+     "imports": [],
+     "defs": [],
+     "calls": [],
+     "all": [],
+     "comments": [
+      {
+       "line": 1,
+       "kind": "type_ignore",
+       "text": "# type: ignore_foo"
+      },
+      {
+       "line": 2,
+       "kind": "type_ignore",
+       "text": "# type: ignore-x"
+      },
+      {
+       "line": 3,
+       "kind": "type_ignore",
+       "text": "# type: ignore."
+      },
+      {
+       "line": 4,
+       "kind": "type_ignore",
+       "text": "#\ttype:\tignore"
+      },
+      {
+       "line": 7,
+       "kind": "type_ignore",
+       "text": "# type:ignore[a]x"
+      }
+     ]
+    },
+    "3.14": {
+     "imports": [],
+     "defs": [],
+     "calls": [],
+     "all": [],
+     "comments": [
+      {
+       "line": 1,
+       "kind": "type_ignore",
+       "text": "# type: ignore_foo"
+      },
+      {
+       "line": 2,
+       "kind": "type_ignore",
+       "text": "# type: ignore-x"
+      },
+      {
+       "line": 3,
+       "kind": "type_ignore",
+       "text": "# type: ignore."
+      },
+      {
+       "line": 4,
+       "kind": "type_ignore",
+       "text": "#\ttype:\tignore"
+      },
+      {
+       "line": 7,
+       "kind": "type_ignore",
+       "text": "# type:ignore[a]x"
+      }
+     ]
     }
    }
   },

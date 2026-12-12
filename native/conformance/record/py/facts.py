@@ -4,11 +4,18 @@ process of its own.
 
     python3 facts.py <case set> <python> [<python> ...]
 
-`<case set>` holds `inputs/*.py`, each a valid module; the facts are written to its `cases.json`,
-keyed by each interpreter's `major.minor`, in the shape `eess_py_native::facts::to_json` gives:
-imports, definitions, calls, changes of `__all__` and the comments a rule reads. Text facts are
-`ast.get_source_segment`; a line is `lineno`, a column `col_offset` (bytes of UTF-8 into the line).
-The facts are CPython's: never edited, never written from native.
+`<case set>` holds `inputs/*.py`, each a module CPython compiles; the facts are written to its
+`cases.json`, keyed by each interpreter's `major.minor`, in the shape `eess_py_native::facts::Facts`
+serialises to: imports, definitions, calls, changes of `__all__` and the comments a rule reads.
+
+What CPython answers is asked of it: text is `ast.get_source_segment`, a line `lineno` (an
+import's, its name's `alias.lineno`), a column `col_offset` (bytes of UTF-8 into the line); a
+qualname is the compiled code's `co_qualname` (compiled, never run); `in_class` is whether
+`symtable` puts the definition in a class's scope; a `type: ignore` comment is one in
+`ast.parse(..., type_comments=True).type_ignores`. The rest is eess-py's classification of
+CPython's tree, written here as eess-py-native writes it: the import contexts (`TYPE_CHECKING`,
+a `try` catching `ImportError`, a function), the kinds of change of `__all__`, and the
+`eess-exclude` comments. The facts are never edited, never written from native.
 """
 
 import hashlib
@@ -19,13 +26,43 @@ import sys
 
 # Runs in the interpreter being recorded: the facts of one file, as one line of JSON.
 ORACLE = r"""
-import ast, io, json, sys, tokenize
+import ast, io, json, symtable, sys, tokenize
 
 path = sys.argv[1]
 with open(path, "rb") as f:
     data = f.read()
-source = data.decode("utf-8")
+# A byte-order mark is not part of the source CPython reads (`col_offset` counts after it).
+source = data.decode("utf-8-sig")
 tree = ast.parse(data, path)
+
+
+def codes(code):
+    yield code
+    for const in code.co_consts:
+        if hasattr(const, "co_code"):
+            yield from codes(const)
+
+
+# Each definition's qualname as CPython compiles it, by its name and first line (a decorated
+# definition's code starts at its first decorator).
+QUALNAMES = {(c.co_name, c.co_firstlineno): c.co_qualname for c in codes(compile(tree, path, "exec", dont_inherit=True))}
+
+
+def scopes(table, real):
+    for child in table.get_children():
+        kind = getattr(child.get_type(), "value", child.get_type())
+        if kind in ("function", "class"):
+            yield (child.get_name(), child.get_lineno()), real == "class"
+            yield from scopes(child, kind)
+        else:
+            # Type parameters, annotations, type aliases: the definitions in them are in the
+            # scope around them.
+            yield from scopes(child, real)
+
+
+# Whether each definition, by its name and its `def` or `class` line, is in a class's scope.
+IN_CLASS = dict(scopes(symtable.symtable(source, path, "exec"), "module"))
+TYPE_IGNORES = {ignore.lineno for ignore in ast.parse(data, path, type_comments=True).type_ignores}
 
 
 def segment(node):
@@ -63,40 +100,50 @@ def names_import_error(expr):
     return False
 
 
-def is_type_ignore(comment):
-    rest = comment[1:].lstrip()
-    if not rest.startswith("type:"):
-        return False
-    rest = rest[len("type:"):].lstrip()
-    if not rest.startswith("ignore"):
-        return False
-    rest = rest[len("ignore"):]
-    return rest == "" or rest[0] == "[" or rest[0] == "#" or rest[0].isspace()
+def item_of_all(expr):
+    return isinstance(expr, ast.Subscript) and is_name(expr.value, "__all__")
+
+
+def method_change(expr):
+    if not (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute)):
+        return None
+    if not is_name(expr.func.value, "__all__"):
+        return None
+    method = expr.func.attr
+    one = expr.args[0] if len(expr.args) == 1 and not expr.keywords else None
+    if method == "extend" and one is not None:
+        return "extend", string_list(one)
+    if method == "append" and one is not None:
+        if isinstance(one, ast.Constant) and isinstance(one.value, str):
+            return "append", [one.value]
+        return "append", None
+    if method in ("extend", "append", "insert", "remove", "pop", "clear", "sort", "reverse"):
+        return "other", None
+    return None
 
 
 def all_change(stmt):
-    if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and is_name(stmt.targets[0], "__all__"):
-        return "=", string_list(stmt.value)
-    if isinstance(stmt, ast.AnnAssign) and is_name(stmt.target, "__all__") and stmt.value is not None:
-        return "=", string_list(stmt.value)
-    if isinstance(stmt, ast.AugAssign) and isinstance(stmt.op, ast.Add) and is_name(stmt.target, "__all__"):
-        return "+=", string_list(stmt.value)
-    if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
-        call = stmt.value
-        method = call.func
-        if (
-            isinstance(method, ast.Attribute)
-            and is_name(method.value, "__all__")
-            and len(call.args) == 1
-            and not call.keywords
-        ):
-            arg = call.args[0]
-            if method.attr == "extend":
-                return "extend", string_list(arg)
-            if method.attr == "append":
-                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-                    return "append", [arg.value]
-                return "append", None
+    if isinstance(stmt, ast.Assign):
+        if any(is_name(t, "__all__") for t in stmt.targets):
+            return "=", string_list(stmt.value)
+        if any(item_of_all(t) for t in stmt.targets):
+            return "other", None
+    if isinstance(stmt, ast.AnnAssign) and stmt.value is not None:
+        if is_name(stmt.target, "__all__"):
+            return "=", string_list(stmt.value)
+        if item_of_all(stmt.target):
+            return "other", None
+    if isinstance(stmt, ast.AugAssign):
+        if isinstance(stmt.op, ast.Add) and is_name(stmt.target, "__all__"):
+            return "+=", string_list(stmt.value)
+        if is_name(stmt.target, "__all__") or item_of_all(stmt.target):
+            return "other", None
+    if isinstance(stmt, ast.Delete) and any(is_name(t, "__all__") or item_of_all(t) for t in stmt.targets):
+        return "other", None
+    if isinstance(stmt, ast.ImportFrom) and any((a.asname or a.name) == "__all__" for a in stmt.names):
+        return "other", None
+    if isinstance(stmt, ast.Expr):
+        return method_change(stmt.value)
     return None
 
 
@@ -113,34 +160,35 @@ class Facts:
             "function": self.function > 0,
         }
 
-    def qualname(self, name):
-        return ".".join(self.scope + [name])
+    def qualname(self, stmt):
+        first = min([d.lineno for d in stmt.decorator_list] + [stmt.lineno])
+        return QUALNAMES[(stmt.name, first)]
 
-    def body(self, stmts, in_class=False):
+    def body(self, stmts):
         for stmt in stmts:
-            self.stmt(stmt, in_class)
+            self.stmt(stmt)
 
-    def stmt(self, stmt, in_class):
-        if self.function == 0 and not in_class and not self.scope:
+    def stmt(self, stmt):
+        if self.function == 0 and not self.scope:
             change = all_change(stmt)
             if change is not None:
                 self.all.append({"line": stmt.lineno, "op": change[0], "names": change[1]})
         if isinstance(stmt, ast.Import):
             for alias in stmt.names:
                 self.imports.append({
-                    "line": stmt.lineno, "kind": "import", "module": alias.name, "level": 0,
+                    "line": alias.lineno, "kind": "import", "module": alias.name, "level": 0,
                     "name": None, "asname": alias.asname, **self.context(),
                 })
         elif isinstance(stmt, ast.ImportFrom):
             for alias in stmt.names:
                 self.imports.append({
-                    "line": stmt.lineno, "kind": "from", "module": stmt.module, "level": stmt.level,
+                    "line": alias.lineno, "kind": "from", "module": stmt.module, "level": stmt.level,
                     "name": alias.name, "asname": alias.asname, **self.context(),
                 })
         elif isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            self.function_def(stmt, in_class)
+            self.function_def(stmt)
         elif isinstance(stmt, ast.ClassDef):
-            self.class_def(stmt, in_class)
+            self.class_def(stmt)
         elif isinstance(stmt, ast.If) and is_type_checking(stmt.test):
             self.node(stmt.test)
             self.type_checking += 1
@@ -179,10 +227,10 @@ class Facts:
         annotation = segment(arg.annotation) if arg.annotation is not None else None
         return {"name": arg.arg, "kind": kind, "annotation": annotation, "default": default}
 
-    def function_def(self, stmt, in_class):
+    def function_def(self, stmt):
         self.defs.append({
-            "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt.name),
-            "in_class": in_class, "decorators": [segment(d) for d in stmt.decorator_list],
+            "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt),
+            "in_class": IN_CLASS[(stmt.name, stmt.lineno)], "decorators": [segment(d) for d in stmt.decorator_list],
             "kind": "function", "async": isinstance(stmt, ast.AsyncFunctionDef),
             "params": self.params(stmt.args),
             "returns": segment(stmt.returns) if stmt.returns is not None else None,
@@ -194,13 +242,13 @@ class Facts:
         self.node(stmt.args)
         if stmt.returns is not None:
             self.node(stmt.returns)
-        self.scope += [stmt.name, "<locals>"]
+        self.scope.append(stmt.name)
         self.function += 1
         self.body(stmt.body)
         self.function -= 1
-        del self.scope[-2:]
+        self.scope.pop()
 
-    def class_def(self, stmt, in_class):
+    def class_def(self, stmt):
         items = [((b.lineno, b.col_offset), segment(b)) for b in stmt.bases]
         for keyword in stmt.keywords:
             value = segment(keyword.value)
@@ -208,8 +256,8 @@ class Facts:
             items.append(((keyword.lineno, keyword.col_offset), text))
         items.sort(key=lambda item: item[0])
         self.defs.append({
-            "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt.name),
-            "in_class": in_class, "decorators": [segment(d) for d in stmt.decorator_list],
+            "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt),
+            "in_class": IN_CLASS[(stmt.name, stmt.lineno)], "decorators": [segment(d) for d in stmt.decorator_list],
             "kind": "class", "bases": [text for _, text in items],
         })
         for decorator in stmt.decorator_list:
@@ -221,12 +269,12 @@ class Facts:
         for keyword in stmt.keywords:
             self.node(keyword)
         self.scope.append(stmt.name)
-        self.body(stmt.body, in_class=True)
+        self.body(stmt.body)
         self.scope.pop()
 
     def node(self, node):
         if isinstance(node, ast.stmt):
-            self.stmt(node, False)
+            self.stmt(node)
             return
         if isinstance(node, ast.Call):
             self.calls.append({"line": node.lineno, "col": node.col_offset, "callee": segment(node.func)})
@@ -239,13 +287,15 @@ class Facts:
 
 facts = Facts()
 facts.body(tree.body)
-# Calls in source order; where two start at one place (`f()()`), the one around the other first.
-facts.calls.sort(key=lambda call: (call["line"], call["col"], -len(call["callee"])))
+# Calls in source order; two that start at one place (`f()()`) stay in the walk's order, the one
+# around the other first.
+facts.calls.sort(key=lambda call: (call["line"], call["col"]))
 comments = []
-for token in tokenize.generate_tokens(io.StringIO(source).readline):
+# `newline=""` keeps a lone carriage return a line end, as CPython's tokenizer reads the file.
+for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
     if token.type != tokenize.COMMENT:
         continue
-    if is_type_ignore(token.string):
+    if token.start[0] in TYPE_IGNORES:
         kind = "type_ignore"
     elif "eess-exclude" in token.string:
         kind = "eess_exclude"

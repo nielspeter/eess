@@ -9,7 +9,6 @@
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
 )]
 
-use eess_py_native::facts::to_json;
 use eess_py_native::{PyVersion, facts};
 use serde_json::{Value, json};
 
@@ -41,13 +40,7 @@ fn facts_on_small_stack(source: String, version: PyVersion) -> Value {
     std::thread::Builder::new()
         .stack_size(STACK)
         .spawn(move || match facts(&source, version) {
-            Ok(facts) => {
-                let mut read = to_json("", &facts);
-                if let Value::Object(lists) = &mut read {
-                    lists.shift_remove("file");
-                }
-                read
-            }
+            Ok(facts) => serde_json::to_value(facts).unwrap(),
             Err(answer) => json!({ "not read": format!("{answer:?}") }),
         })
         .unwrap()
@@ -76,6 +69,7 @@ fn replay(name: &str) {
     let dir = FACTS.set(name);
     let doc = json_file(&dir.join("cases.json"));
     FACTS.check_the_set_is_whole(name, &dir, &doc);
+    check_the_set_reaches_each_kind(name, &doc);
     let list = dir.join("known-differences.json");
     let known_list = if list.exists() {
         json_file(&list)
@@ -116,6 +110,88 @@ fn replay(name: &str) {
         failures.join("\n")
     );
     known.check(true);
+}
+
+/// What a set must reach, each at least once in CPython's recorded answers: each list, each
+/// context of an import, both kinds of definition and `in_class`, each kind of parameter, each
+/// kind of change of `__all__`, and both kinds of comment. A set that stops reaching one, by an
+/// input removed or re-recorded, fails, so "the facts agree" never covers a kind it compared none
+/// of.
+fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
+    let answers: Vec<&Value> = doc["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|case| case["answers"].as_object().unwrap().values())
+        .collect();
+    let facts = |list: &str| -> Vec<&Value> {
+        answers
+            .iter()
+            .flat_map(|answer| answer[list].as_array().unwrap())
+            .collect()
+    };
+    let mut missing = Vec::new();
+    for (what, list, field, value) in [
+        ("an import", "imports", "kind", json!("import")),
+        ("a from-import", "imports", "kind", json!("from")),
+        (
+            "a TYPE_CHECKING import",
+            "imports",
+            "type_checking",
+            json!(true),
+        ),
+        (
+            "an ImportError import",
+            "imports",
+            "try_import_error",
+            json!(true),
+        ),
+        (
+            "an import in a function",
+            "imports",
+            "function",
+            json!(true),
+        ),
+        ("a class", "defs", "kind", json!("class")),
+        ("a function", "defs", "kind", json!("function")),
+        ("a definition in a class", "defs", "in_class", json!(true)),
+        ("an async function", "defs", "async", json!(true)),
+        ("an `=` of __all__", "all", "op", json!("=")),
+        ("a `+=` of __all__", "all", "op", json!("+=")),
+        ("an extend of __all__", "all", "op", json!("extend")),
+        ("an append to __all__", "all", "op", json!("append")),
+        ("a change of __all__ not read", "all", "op", json!("other")),
+        ("a type: ignore", "comments", "kind", json!("type_ignore")),
+        (
+            "an eess-exclude comment",
+            "comments",
+            "kind",
+            json!("eess_exclude"),
+        ),
+    ] {
+        if !facts(list).iter().any(|fact| fact[field] == value) {
+            missing.push(what.to_owned());
+        }
+    }
+    for kind in ["posonly", "arg", "vararg", "kwonly", "kwarg"] {
+        let params = facts("defs");
+        let reached = params.iter().any(|def| {
+            def["params"]
+                .as_array()
+                .is_some_and(|params| params.iter().any(|param| param["kind"] == kind))
+        });
+        if !reached {
+            missing.push(format!("a {kind} parameter"));
+        }
+    }
+    if facts("calls").is_empty() {
+        missing.push("a call".to_owned());
+    }
+    assert!(
+        missing.is_empty(),
+        "py-facts/{name} reaches none of: {}",
+        missing.join(", ")
+    );
 }
 
 /// Every set recorded under `cases/py-facts` is one the tests replay.

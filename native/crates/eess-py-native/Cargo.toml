@@ -65,12 +65,14 @@ ruff_python_ast = { path = "vendor/ruff/ruff_python_ast" }
 ruff_text_size = { path = "vendor/ruff/ruff_text_size" }
 # Lines from offsets, for the facts (vendored with the parser, which brings it already).
 ruff_source_file = { path = "vendor/ruff/ruff_source_file" }
-# The facts as JSON, the shape the CPython recorder writes (already in the workspace's lock).
-serde_json = { workspace = true }
+# The facts serialised, in the shape the CPython recorder writes (already in the workspace's lock).
+serde = { workspace = true }
 # Finding a word in a source fast (SIMD), as Ruff's lexer does; the parser brings it already.
 memchr = { version = "2.7.1", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+# The recorded cases are JSON.
+serde_json = { workspace = true }
 # The hash that pins each recorded input to its recording.
 sha2 = { workspace = true }
 
