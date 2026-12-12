@@ -998,32 +998,42 @@ loop, whose links count toward the depth guard.
 
 # Python facts — schema `eess-py-facts/1`
 
-`cases/py-facts/<set>/` (plan 0686, task 12): Python modules (`inputs/*.py`, each one CPython
-compiles) and their facts (`cases.json`), recorded by `record/py/facts.py` with each interpreter it is
-given, each file in its own process. What CPython answers is asked of it: text is
-`ast.get_source_segment`, a line `lineno` (an import's, its name's `alias.lineno`), a column
-`col_offset`; a qualname is the compiled code's `co_qualname` (compiled, never run); `in_class` is
-whether `symtable` puts the definition in a class's scope; a `type: ignore` comment is one in
-`ast.parse(..., type_comments=True).type_ignores`; a byte-order mark and a lone carriage return are
-read as CPython reads them. The rest is eess-py's classification of CPython's tree, which the
-recorder writes as eess-py-native does, so the cases check the two agree, not that the
-classification is right: the import contexts, a handler's breadth and body, the kinds of change of `__all__` (`other` for a change
-eess-py does not read) and the `eess-exclude` comments. A case is the input's `file`, the `bytes` and
-`sha256` it was recorded on, and its `answers` by `major.minor`, each the five lists
-`eess_py_native::facts::to_json` gives: `imports` (`line`, `kind`, `module`, `level`, `name`,
-`asname`, and the context `type_checking`, `try_import_error`, `function`), `defs` (`line`, `name`,
-`qualname`, `in_class`, `decorators`, `type_params`, `kind`, and a class's `bases` or a function's
-`async`, `params` and `returns`), `type_aliases` (`line`, `col`, `name`, `type_params`, `value`: each
-`type` statement; task 16; a type parameter is `name`, `kind`, `bound`, `default`), `variables` (`line`, `col`, `name`, `qualname`, `annotation`,
-`has_value`, `in_class`: each name an `=` or an annotated assignment outside any function binds, a
-class field unless `symtable` declares it global in the class; task 14), `calls` (`line`, `col`, `callee`, in source order), `references` (`line`,
-`col`, `name`: each loaded `Name`, or loaded `Attribute` whose chain ends in a `Name`, taken whole,
-in source order; task 13), `handlers` (`line`, `col`, `type`, `name`, `star`, and eess-py's
-`broad`, `body`, `raises`, `calls`: each `except` clause in source order; task 15), `all` (`line`,
-`op`,
-`names`) and `comments` (`line`, `kind`, `text`). Text is the source as written
-(`ast.get_source_segment`); a line is `lineno`, a column `col_offset`, in bytes of UTF-8.
+`cases/py-facts/<set>/` (plan 0686, tasks 11 to 16): Python modules (`inputs/*.py`) and their facts
+(`cases.json`), recorded by `record/py/facts.py` with each interpreter it is given, each file in its
+own process. A case is the input's `file`, the `bytes` and `sha256` it was recorded on, and its
+`answers` by `major.minor`: for a version that cannot parse the source (a `lazy` import before
+3.15), its syntax error as `{ "error", "message", "lineno", "offset" }`; otherwise the lists
+`eess_py_native::facts::Facts` serialises to:
+
+- `imports`: `line`, `kind`, `module`, `level`, `name`, `asname`, `lazy` (PEP 810, Python 3.15),
+  and the contexts `type_checking`, `try_import_error`, `function`;
+- `defs`: `line`, `name`, `qualname`, `in_class`, `decorators`, `type_params`, `kind`, and a
+  class's `bases` or a function's `async`, `params` and `returns`;
+- `type_aliases`: `line`, `col`, `name`, `type_params`, `value`, each `type` statement (a type
+  parameter is `name`, `kind`, `bound`, `default`);
+- `variables`: `line`, `col`, `name`, `qualname`, `annotation`, `has_value`, `in_class`, each name an
+  `=` or an annotated assignment outside any function binds;
+- `calls`: `line`, `col`, `callee`, in source order;
+- `references`: `line`, `col`, `name`, each name or dotted name loaded, taken whole, in source order;
+- `handlers`: `line`, `col`, `type`, `name`, `star`, `broad`, `body`, `raises`, `calls`, each `except`
+  clause in source order;
+- `all`: `line`, `op`, `names`;
+- `comments`: `line`, `kind`, `text`.
+
+**What is CPython's answer**, asked of it: text (`ast.get_source_segment`), a line (`lineno`; an
+import's, its name's `alias.lineno`) and a column (`col_offset`, bytes of UTF-8), a definition's
+qualname (the compiled code's `co_qualname`, compiled, never run) and `in_class` (`symtable` puts it
+in a class's scope), a `type: ignore` comment (`type_ignores`), `lazy` (`is_lazy`), and a byte-order
+mark and a lone carriage return read as CPython reads them.
+
+**What is eess-py's classification** of CPython's tree, which the recorder writes as eess-py-native
+does, so the cases check that the two agree, not that the classification is right: the import
+contexts; which names are references and which assignments are variables; a variable's qualname
+and whether it is a class field (`symtable` is asked only whether the class declares it global); a
+handler's breadth, body shape, raising and calling; the kinds of change of `__all__` (`other` for
+one eess-py does not read); and the `eess-exclude` comments.
+
 `known-differences.json` beside it names by `<file> · <major.minor>` each answer eess-py-native is
 known to give otherwise, with its cause. The set `facts`, replayed by
-`crates/eess-py-native/tests/facts_cases.rs`, reaches each kind of fact, each context and each kind
-of change and comment, which the runner checks.
+`crates/eess-py-native/tests/facts_cases.rs`, reaches each kind of fact, context, change and
+comment, which the runner checks.

@@ -5,7 +5,8 @@
  "pythons": {
   "3.12": "3.12.15",
   "3.13": "3.13.16",
-  "3.14": "3.14.4"
+  "3.14": "3.14.8",
+  "3.15": "3.15.0"
  },
  "cases": [
   {
@@ -30,6 +31,14 @@
      "end_offset": 205
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "too many nested parentheses",
+     "lineno": 1,
+     "offset": 205,
+     "end_lineno": 1,
+     "end_offset": 205
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "too many nested parentheses",
      "lineno": 1,
@@ -67,6 +76,14 @@
      "offset": 205,
      "end_lineno": 1,
      "end_offset": 205
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "too many nested parentheses",
+     "lineno": 1,
+     "offset": 205,
+     "end_lineno": 1,
+     "end_offset": 205
     }
    }
   },
@@ -86,6 +103,10 @@
     "3.14": {
      "error": "MemoryError",
      "message": "Parser stack overflowed - Python source too complex to parse"
+    },
+    "3.15": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
     }
    }
   },
@@ -101,6 +122,9 @@
      "valid": true
     },
     "3.14": {
+     "valid": true
+    },
+    "3.15": {
      "valid": true
     }
    }
@@ -133,6 +157,14 @@
      "offset": 205,
      "end_lineno": 1,
      "end_offset": 205
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "too many nested parentheses",
+     "lineno": 1,
+     "offset": 205,
+     "end_lineno": 1,
+     "end_offset": 205
     }
    }
   },
@@ -150,6 +182,10 @@
      "message": "Parser stack overflowed - Python source too complex to parse"
     },
     "3.14": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
+    },
+    "3.15": {
      "error": "MemoryError",
      "message": "Parser stack overflowed - Python source too complex to parse"
     }
@@ -171,6 +207,10 @@
     "3.14": {
      "error": "MemoryError",
      "message": "Parser stack overflowed - Python source too complex to parse"
+    },
+    "3.15": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
     }
    }
   },
@@ -188,6 +228,10 @@
      "message": "Parser stack overflowed - Python source too complex to parse"
     },
     "3.14": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
+    },
+    "3.15": {
      "error": "MemoryError",
      "message": "Parser stack overflowed - Python source too complex to parse"
     }
@@ -221,6 +265,14 @@
      "offset": 5,
      "end_lineno": 2,
      "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 6
     }
    }
   },
@@ -237,6 +289,10 @@
     },
     "3.14": {
      "valid": true
+    },
+    "3.15": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
     }
    }
   },
@@ -256,6 +312,10 @@
     "3.14": {
      "error": "MemoryError",
      "message": "Parser stack overflowed - Python source too complex to parse"
+    },
+    "3.15": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
     }
    }
   },
@@ -271,6 +331,9 @@
      "valid": true
     },
     "3.14": {
+     "valid": true
+    },
+    "3.15": {
      "valid": true
     }
    }
@@ -297,6 +360,14 @@
      "end_offset": 453
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "too many nested f-strings or t-strings",
+     "lineno": 1,
+     "offset": 453,
+     "end_lineno": 1,
+     "end_offset": 453
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "too many nested f-strings or t-strings",
      "lineno": 1,
@@ -334,6 +405,14 @@
      "offset": 1,
      "end_lineno": 101,
      "end_offset": 0
+    },
+    "3.15": {
+     "error": "IndentationError",
+     "message": "too many levels of indentation",
+     "lineno": 101,
+     "offset": 1,
+     "end_lineno": 101,
+     "end_offset": 0
     }
    }
   },
@@ -349,6 +428,9 @@
      "valid": true
     },
     "3.14": {
+     "valid": true
+    },
+    "3.15": {
      "valid": true
     }
    }
@@ -375,6 +457,14 @@
      "end_offset": 2
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "cannot assign to literal here. Maybe you meant '==' instead of '='?",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "cannot assign to literal here. Maybe you meant '==' instead of '='?",
      "lineno": 1,
@@ -412,6 +502,14 @@
      "offset": 205,
      "end_lineno": 2,
      "end_offset": 205
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "too many nested parentheses",
+     "lineno": 2,
+     "offset": 205,
+     "end_lineno": 2,
+     "end_offset": 205
     }
    }
   },
@@ -443,6 +541,14 @@
      "offset": 205,
      "end_lineno": 2,
      "end_offset": 205
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "too many nested parentheses",
+     "lineno": 2,
+     "offset": 205,
+     "end_lineno": 2,
+     "end_offset": 205
     }
    }
   },
@@ -460,6 +566,10 @@
      "message": "Parser stack overflowed - Python source too complex to parse"
     },
     "3.14": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
+    },
+    "3.15": {
      "error": "MemoryError",
      "message": "Parser stack overflowed - Python source too complex to parse"
     }
@@ -493,6 +603,14 @@
      "offset": 5,
      "end_lineno": 1,
      "end_offset": 6
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
     }
    }
   },
@@ -510,6 +628,10 @@
      "message": "Parser stack overflowed - Python source too complex to parse"
     },
     "3.14": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
+    },
+    "3.15": {
      "error": "MemoryError",
      "message": "Parser stack overflowed - Python source too complex to parse"
     }

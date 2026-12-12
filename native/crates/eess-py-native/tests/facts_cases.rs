@@ -138,13 +138,15 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
     let facts = |list: &str| -> Vec<&Value> {
         answers
             .iter()
-            .flat_map(|answer| answer[list].as_array().unwrap())
+            // A version that cannot parse the source answers its syntax error, and has no facts.
+            .flat_map(|answer| answer[list].as_array().map_or(&[][..], Vec::as_slice))
             .collect()
     };
     let mut missing = Vec::new();
     for (what, list, field, value) in [
         ("an import", "imports", "kind", json!("import")),
         ("a from-import", "imports", "kind", json!("from")),
+        ("a lazy import", "imports", "lazy", json!(true)),
         (
             "a TYPE_CHECKING import",
             "imports",

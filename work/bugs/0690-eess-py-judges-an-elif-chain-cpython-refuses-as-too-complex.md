@@ -12,7 +12,8 @@
 ## Symptom
 
 `if a: pass` followed by 5,963 `elif a: pass` clauses is refused by CPython 3.12.15, 3.13.16 and 3.14.4
-as `MemoryError: Parser stack overflowed - Python source too complex to parse`; 5,962 are accepted.
+as `MemoryError: Parser stack overflowed - Python source too complex to parse`; 5,962 are accepted. CPython 3.15.0 refuses one fewer, 5,962 (recorded 2026-12-13): the limit moves between versions, a
+further reason no count of eess-py's can follow it.
 eess-py-native parses both as valid modules.
 
 ## Reproduction

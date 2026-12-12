@@ -58,6 +58,8 @@ pub struct Import {
     /// `from x import y`: `y`, or `*`; `None` for `import a.b`.
     pub name: Option<String>,
     pub asname: Option<String>,
+    /// `lazy import a` or `lazy from a import b` (PEP 810, Python 3.15): bound when first used.
+    pub lazy: bool,
     #[serde(flatten)]
     pub context: ImportContext,
 }
@@ -714,6 +716,7 @@ impl Collector<'_> {
                 level: 0,
                 name: None,
                 asname: alias.asname.as_ref().map(|asname| asname.id.to_string()),
+                lazy: import.is_lazy,
                 context,
             })
             .collect();
@@ -732,6 +735,7 @@ impl Collector<'_> {
                 level: from.level,
                 name: Some(alias.name.id.to_string()),
                 asname: alias.asname.as_ref().map(|asname| asname.id.to_string()),
+                lazy: from.is_lazy,
                 context,
             })
             .collect();
@@ -1234,7 +1238,7 @@ mod tests {
         assert!(is_type_ignore("#type:ignore[attr-defined]  # because"));
         assert!(!is_type_ignore("# type: ignored"));
         assert!(!is_type_ignore("# type: int"));
-        // As CPython 3.12 to 3.14 read them (`type_ignores`).
+        // As CPython 3.12 to 3.15 read them (`type_ignores`).
         assert!(is_type_ignore("# type: ignore_foo"));
         assert!(is_type_ignore("#\ttype:\tignore-x"));
         assert!(!is_type_ignore("# type: ignoreé"));

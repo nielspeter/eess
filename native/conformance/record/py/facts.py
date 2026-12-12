@@ -4,7 +4,9 @@ process of its own.
 
     python3 facts.py <case set> <python> [<python> ...]
 
-`<case set>` holds `inputs/*.py`, each a module CPython compiles; the facts are written to its
+`<case set>` holds `inputs/*.py`, each a module CPython compiles, or, where a version cannot parse
+it (a `lazy import` before 3.15), that version's `SyntaxError` as `{"error", "message", "lineno",
+"offset"}`; the facts are written to its
 `cases.json`, keyed by each interpreter's `major.minor`, in the shape `eess_py_native::facts::Facts`
 serialises to: imports, definitions with their type parameters, `type` aliases, variables (each name an `=` or an annotated assignment
 outside any function binds; a class field when `symtable` does not declare it global in the class),
@@ -38,7 +40,12 @@ with open(path, "rb") as f:
     data = f.read()
 # A byte-order mark is not part of the source CPython reads (`col_offset` counts after it).
 source = data.decode("utf-8-sig")
-tree = ast.parse(data, path)
+try:
+    tree = ast.parse(data, path)
+except SyntaxError as e:
+    # Syntax this version does not have (`lazy import` before 3.15): no facts, its answer.
+    print(json.dumps({"error": type(e).__name__, "message": e.msg, "lineno": e.lineno, "offset": e.offset}))
+    sys.exit(0)
 
 
 def codes(code):
@@ -303,13 +310,15 @@ class Facts:
             for alias in stmt.names:
                 self.imports.append({
                     "line": alias.lineno, "kind": "import", "module": alias.name, "level": 0,
-                    "name": None, "asname": alias.asname, **self.context(),
+                    "name": None, "asname": alias.asname,
+                    "lazy": bool(getattr(stmt, "is_lazy", False)), **self.context(),
                 })
         elif isinstance(stmt, ast.ImportFrom):
             for alias in stmt.names:
                 self.imports.append({
                     "line": alias.lineno, "kind": "from", "module": stmt.module, "level": stmt.level,
-                    "name": alias.name, "asname": alias.asname, **self.context(),
+                    "name": alias.name, "asname": alias.asname,
+                    "lazy": bool(getattr(stmt, "is_lazy", False)), **self.context(),
                 })
         elif isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
             self.function_def(stmt)

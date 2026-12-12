@@ -5,9 +5,44 @@
  "pythons": {
   "3.12": "3.12.15",
   "3.13": "3.13.16",
-  "3.14": "3.14.4"
+  "3.14": "3.14.8",
+  "3.15": "3.15.0"
  },
  "cases": [
+  {
+   "file": "ok-lazy-imports.py",
+   "bytes": 42,
+   "sha256": "5ba9ac35b315a83ca812edec168ec25434decd606a504be2d5515817d367ac52",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6,
+     "end_lineno": 1,
+     "end_offset": 12
+    },
+    "3.15": {
+     "valid": true
+    }
+   }
+  },
   {
    "file": "ok-patterns.py",
    "bytes": 356,
@@ -20,6 +55,9 @@
      "valid": true
     },
     "3.14": {
+     "valid": true
+    },
+    "3.15": {
      "valid": true
     }
    }
@@ -37,6 +75,9 @@
     },
     "3.14": {
      "valid": true
+    },
+    "3.15": {
+     "valid": true
     }
    }
   },
@@ -52,6 +93,9 @@
      "valid": true
     },
     "3.14": {
+     "valid": true
+    },
+    "3.15": {
      "valid": true
     }
    }
@@ -69,6 +113,9 @@
     },
     "3.14": {
      "valid": true
+    },
+    "3.15": {
+     "valid": true
     }
    }
   },
@@ -84,6 +131,9 @@
      "valid": true
     },
     "3.14": {
+     "valid": true
+    },
+    "3.15": {
      "valid": true
     }
    }
@@ -101,6 +151,9 @@
     },
     "3.14": {
      "valid": true
+    },
+    "3.15": {
+     "valid": true
     }
    }
   },
@@ -116,6 +169,9 @@
      "valid": true
     },
     "3.14": {
+     "valid": true
+    },
+    "3.15": {
      "valid": true
     }
    }
@@ -142,6 +198,14 @@
      "end_offset": 18
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "invalid syntax",
      "lineno": 2,
@@ -179,6 +243,14 @@
      "offset": 33,
      "end_lineno": 2,
      "end_offset": 34
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 33,
+     "end_lineno": 2,
+     "end_offset": 34
     }
    }
   },
@@ -204,6 +276,14 @@
      "end_offset": 19
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 18,
+     "end_lineno": 2,
+     "end_offset": 19
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "invalid syntax",
      "lineno": 2,
@@ -241,6 +321,14 @@
      "offset": 17,
      "end_lineno": 2,
      "end_offset": 18
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
     }
    }
   },
@@ -266,6 +354,14 @@
      "end_offset": 19
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 18,
+     "end_lineno": 2,
+     "end_offset": 19
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "invalid syntax",
      "lineno": 2,
@@ -303,6 +399,14 @@
      "offset": 17,
      "end_lineno": 2,
      "end_offset": 18
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
     }
    }
   },
@@ -328,6 +432,14 @@
      "end_offset": 6
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "invalid syntax",
      "lineno": 1,
@@ -365,6 +477,14 @@
      "offset": 1,
      "end_lineno": 3,
      "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 5
     }
    }
   },
@@ -390,6 +510,14 @@
      "end_offset": 13
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 5,
+     "offset": 9,
+     "end_lineno": 5,
+     "end_offset": 13
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "expected 'except' or 'finally' block",
      "lineno": 5,
@@ -427,6 +555,14 @@
      "offset": 1,
      "end_lineno": 3,
      "end_offset": 5
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 5
     }
    }
   },
@@ -452,6 +588,14 @@
      "end_offset": 5
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 5
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "expected 'except' or 'finally' block",
      "lineno": 3,
@@ -489,6 +633,14 @@
      "offset": 42,
      "end_lineno": 2,
      "end_offset": 43
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 42,
+     "end_lineno": 2,
+     "end_offset": 43
     }
    }
   },
@@ -514,6 +666,14 @@
      "end_offset": 22
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 21,
+     "end_lineno": 2,
+     "end_offset": 22
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "invalid syntax",
      "lineno": 2,
@@ -551,6 +711,14 @@
      "offset": 23,
      "end_lineno": 2,
      "end_offset": 24
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 23,
+     "end_lineno": 2,
+     "end_offset": 24
     }
    }
   },
@@ -576,6 +744,14 @@
      "end_offset": 15
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 14,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "invalid syntax",
      "lineno": 2,
@@ -613,6 +789,14 @@
      "offset": 20,
      "end_lineno": 2,
      "end_offset": 21
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 20,
+     "end_lineno": 2,
+     "end_offset": 21
     }
    }
   },
@@ -638,6 +822,14 @@
      "end_offset": 14
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 13,
+     "end_lineno": 2,
+     "end_offset": 14
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "f-string: expecting '=', or '!', or ':', or '}'",
      "lineno": 2,
@@ -675,6 +867,14 @@
      "offset": 12,
      "end_lineno": 2,
      "end_offset": 13
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting a valid expression after '{'",
+     "lineno": 2,
+     "offset": 12,
+     "end_lineno": 2,
+     "end_offset": 13
     }
    }
   },
@@ -700,6 +900,14 @@
      "end_offset": 18
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "f-string: expecting '=', or '!', or ':', or '}'",
      "lineno": 2,
@@ -737,6 +945,14 @@
      "offset": 20,
      "end_lineno": 2,
      "end_offset": 21
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 20,
+     "end_lineno": 2,
+     "end_offset": 21
     }
    }
   },
@@ -762,6 +978,14 @@
      "end_offset": 12
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "invalid syntax",
      "lineno": 2,
@@ -799,6 +1023,14 @@
      "offset": 20,
      "end_lineno": 2,
      "end_offset": 21
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 20,
+     "end_lineno": 2,
+     "end_offset": 21
     }
    }
   },
@@ -824,6 +1056,14 @@
      "end_offset": 22
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "t-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "t-string: expecting '=', or '!', or ':', or '}'",
      "lineno": 2,
@@ -861,6 +1101,14 @@
      "offset": 16,
      "end_lineno": 2,
      "end_offset": 17
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 16,
+     "end_lineno": 2,
+     "end_offset": 17
     }
    }
   },
@@ -892,6 +1140,14 @@
      "offset": 10,
      "end_lineno": 2,
      "end_offset": 11
+    },
+    "3.15": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
     }
    }
   },
@@ -917,6 +1173,14 @@
      "end_offset": 7
     },
     "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 3,
+     "offset": 6,
+     "end_lineno": 3,
+     "end_offset": 7
+    },
+    "3.15": {
      "error": "SyntaxError",
      "message": "invalid syntax",
      "lineno": 3,

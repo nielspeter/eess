@@ -3,6 +3,10 @@
  "cases": {
   "byte-order-mark.py · 3.12": "plan 0686, task 8: a byte-order mark is not part of the source CPython reads, so its columns on the first line start after it; eess-py-native reads the source as it is handed, until task 8 reads encodings and the mark",
   "byte-order-mark.py · 3.13": "plan 0686, task 8: a byte-order mark is not part of the source CPython reads, so its columns on the first line start after it; eess-py-native reads the source as it is handed, until task 8 reads encodings and the mark",
-  "byte-order-mark.py · 3.14": "plan 0686, task 8: a byte-order mark is not part of the source CPython reads, so its columns on the first line start after it; eess-py-native reads the source as it is handed, until task 8 reads encodings and the mark"
+  "byte-order-mark.py · 3.14": "plan 0686, task 8: a byte-order mark is not part of the source CPython reads, so its columns on the first line start after it; eess-py-native reads the source as it is handed, until task 8 reads encodings and the mark",
+  "byte-order-mark.py · 3.15": "plan 0686, task 8: a byte-order mark is not part of the source CPython reads, so its columns on the first line start after it; eess-py-native reads the source as it is handed, until task 8 reads encodings and the mark",
+  "lazy-imports.py · 3.12": "plan 0686, task 7: `lazy import` (PEP 810) is Python 3.15's; before it CPython refuses the `lazy` statement, and eess-py reads every version with one grammar until task 7 reads each version's",
+  "lazy-imports.py · 3.13": "plan 0686, task 7: `lazy import` (PEP 810) is Python 3.15's; before it CPython refuses the `lazy` statement, and eess-py reads every version with one grammar until task 7 reads each version's",
+  "lazy-imports.py · 3.14": "plan 0686, task 7: `lazy import` (PEP 810) is Python 3.15's; before it CPython refuses the `lazy` statement, and eess-py reads every version with one grammar until task 7 reads each version's"
  }
 }

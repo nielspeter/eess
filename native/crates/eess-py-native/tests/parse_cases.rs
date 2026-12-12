@@ -1,4 +1,4 @@
-//! The parse cases: Python sources valid or not as CPython 3.12, 3.13 and 3.14 answer
+//! The parse cases: Python sources valid or not as CPython 3.12 to 3.15 answer
 //! (`conformance/cases/py-parse/<set>/cases.json`, recorded by `conformance/record/py/parse.py`),
 //! replayed through `parse` for each version, each parse on a thread of 512 KiB. The sets:
 //! `nesting`, how deep a source may nest (plan 0686, task 4; its inputs written by

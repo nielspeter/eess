@@ -5,7 +5,8 @@
  "pythons": {
   "3.12": "3.12.15",
   "3.13": "3.13.16",
-  "3.14": "3.14.4"
+  "3.14": "3.14.8",
+  "3.15": "3.15.0"
  },
  "cases": [
   {
@@ -22,6 +23,7 @@
        "level": 1,
        "name": "__all__",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -33,6 +35,7 @@
        "level": 1,
        "name": "names",
        "asname": "__all__",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -210,6 +213,7 @@
        "level": 1,
        "name": "__all__",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -221,6 +225,7 @@
        "level": 1,
        "name": "names",
        "asname": "__all__",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -398,6 +403,7 @@
        "level": 1,
        "name": "__all__",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -409,6 +415,197 @@
        "level": 1,
        "name": "names",
        "asname": "__all__",
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 1,
+       "col": 10,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 7,
+       "col": 0,
+       "callee": "__all__.insert"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "callee": "__all__.sort"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "callee": "__all__.count"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 5,
+       "col": 4,
+       "name": "__all__"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "__all__.insert"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "__all__.sort"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "__all__.count"
+      },
+      {
+       "line": 12,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 12,
+       "col": 12,
+       "name": "str"
+      }
+     ],
+     "handlers": [],
+     "all": [
+      {
+       "line": 1,
+       "op": "=",
+       "names": [
+        "x"
+       ]
+      },
+      {
+       "line": 2,
+       "op": "=",
+       "names": [
+        "y"
+       ]
+      },
+      {
+       "line": 3,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 4,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 5,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 6,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 7,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 8,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 10,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 11,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 12,
+       "op": "other",
+       "names": null
+      }
+     ],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 10,
+       "kind": "from",
+       "module": "core",
+       "level": 1,
+       "name": "__all__",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 11,
+       "kind": "from",
+       "module": "other",
+       "level": 1,
+       "name": "names",
+       "asname": "__all__",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -1459,6 +1656,298 @@
       }
      ],
      "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 21,
+       "name": "C",
+       "qualname": "C",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 25,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 22,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "C.__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 6,
+       "col": 0,
+       "callee": "__all__.append"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "callee": "__all__.extend"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "callee": "__all__.append"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "callee": "__all__.extend"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "callee": "__all__.remove"
+      },
+      {
+       "line": 12,
+       "col": 4,
+       "callee": "__all__.append"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 9,
+       "name": "list"
+      },
+      {
+       "line": 2,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 3,
+       "col": 11,
+       "name": "extra"
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 6,
+       "col": 15,
+       "name": "name"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "__all__.remove"
+      },
+      {
+       "line": 11,
+       "col": 3,
+       "name": "condition"
+      },
+      {
+       "line": 12,
+       "col": 4,
+       "name": "__all__.append"
+      },
+      {
+       "line": 15,
+       "col": 7,
+       "name": "NameError"
+      },
+      {
+       "line": 17,
+       "col": 10,
+       "name": "__all__"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 15,
+       "col": 0,
+       "type": "NameError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      }
+     ],
+     "all": [
+      {
+       "line": 1,
+       "op": "=",
+       "names": [
+        "a",
+        "bc"
+       ]
+      },
+      {
+       "line": 2,
+       "op": "=",
+       "names": [
+        "d"
+       ]
+      },
+      {
+       "line": 3,
+       "op": "+=",
+       "names": null
+      },
+      {
+       "line": 4,
+       "op": "+=",
+       "names": null
+      },
+      {
+       "line": 5,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 6,
+       "op": "append",
+       "names": null
+      },
+      {
+       "line": 7,
+       "op": "extend",
+       "names": [
+        "g",
+        "h"
+       ]
+      },
+      {
+       "line": 8,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 9,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 10,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 12,
+       "op": "append",
+       "names": [
+        "l"
+       ]
+      },
+      {
+       "line": 14,
+       "op": "+=",
+       "names": [
+        "m"
+       ]
+      },
+      {
+       "line": 17,
+       "op": "=",
+       "names": null
+      },
+      {
+       "line": 18,
+       "op": "=",
+       "names": [
+        "o"
+       ]
+      }
+     ],
+     "comments": []
     }
    }
   },
@@ -1646,6 +2135,66 @@
      "handlers": [],
      "all": [],
      "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "metaclass=Meta",
+        "*bases"
+       ]
+      },
+      {
+       "line": 5,
+       "name": "B",
+       "qualname": "B",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Base",
+        "**options",
+        "flag=True"
+       ]
+      }
+     ],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 18,
+       "name": "Meta"
+      },
+      {
+       "line": 1,
+       "col": 25,
+       "name": "bases"
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "name": "Base"
+      },
+      {
+       "line": 5,
+       "col": 16,
+       "name": "options"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
     }
    }
   },
@@ -1663,6 +2212,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -1714,6 +2264,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -1765,6 +2316,59 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 1,
+       "col": 4,
+       "callee": "f"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 4,
+       "name": "f"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": [
+      {
+       "line": 1,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      }
+     ]
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -2191,6 +2795,132 @@
      "handlers": [],
      "all": [],
      "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "y",
+       "qualname": "y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "z",
+       "qualname": "z",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 1,
+       "col": 4,
+       "callee": "f()"
+      },
+      {
+       "line": 1,
+       "col": 4,
+       "callee": "f"
+      },
+      {
+       "line": 2,
+       "col": 5,
+       "callee": "g"
+      },
+      {
+       "line": 2,
+       "col": 19,
+       "callee": "b"
+      },
+      {
+       "line": 2,
+       "col": 27,
+       "callee": "h"
+      },
+      {
+       "line": 3,
+       "col": 4,
+       "callee": "outer(inner(1))"
+      },
+      {
+       "line": 3,
+       "col": 4,
+       "callee": "outer"
+      },
+      {
+       "line": 3,
+       "col": 10,
+       "callee": "inner"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 4,
+       "name": "f"
+      },
+      {
+       "line": 2,
+       "col": 5,
+       "name": "g"
+      },
+      {
+       "line": 2,
+       "col": 7,
+       "name": "a"
+      },
+      {
+       "line": 2,
+       "col": 19,
+       "name": "b"
+      },
+      {
+       "line": 2,
+       "col": 21,
+       "name": "c"
+      },
+      {
+       "line": 2,
+       "col": 27,
+       "name": "h"
+      },
+      {
+       "line": 2,
+       "col": 29,
+       "name": "a"
+      },
+      {
+       "line": 3,
+       "col": 4,
+       "name": "outer"
+      },
+      {
+       "line": 3,
+       "col": 10,
+       "name": "inner"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
     }
    }
   },
@@ -2208,6 +2938,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -2384,6 +3115,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -2560,6 +3292,184 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 4,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 6,
+       "name": "new",
+       "qualname": "A.new",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 9,
+       "name": "old",
+       "qualname": "A.old",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 13,
+       "name": "Inner",
+       "qualname": "A.Inner",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 19,
+       "name": "looped",
+       "qualname": "A.looped",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 23,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 24,
+       "name": "Local",
+       "qualname": "f.<locals>.Local",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 25,
+       "name": "m",
+       "qualname": "f.<locals>.Local.m",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [
+      {
+       "line": 18,
+       "col": 13,
+       "callee": "range"
+      }
+     ],
+     "references": [
+      {
+       "line": 5,
+       "col": 7,
+       "name": "sys.version_info"
+      },
+      {
+       "line": 15,
+       "col": 11,
+       "name": "ImportError"
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "name": "range"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 15,
+       "col": 4,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "sys",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -3078,6 +3988,121 @@
        "text": "#   type:   ignore[a, b]"
       }
      ]
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "y",
+       "qualname": "y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "z",
+       "qualname": "z",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "w",
+       "qualname": "w",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "v",
+       "qualname": "v",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "u",
+       "qualname": "u",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "t",
+       "qualname": "t",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [],
+     "handlers": [],
+     "all": [],
+     "comments": [
+      {
+       "line": 1,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      },
+      {
+       "line": 2,
+       "kind": "type_ignore",
+       "text": "#type:ignore[attr-defined]"
+      },
+      {
+       "line": 3,
+       "kind": "type_ignore",
+       "text": "# type: ignore # because"
+      },
+      {
+       "line": 7,
+       "kind": "eess_exclude",
+       "text": "# eess-exclude rule-a: a reason"
+      },
+      {
+       "line": 8,
+       "kind": "eess_exclude",
+       "text": "# eess-exclude-next-line rule-b"
+      },
+      {
+       "line": 10,
+       "kind": "type_ignore",
+       "text": "#   type:   ignore[a, b]"
+      }
+     ]
     }
    }
   },
@@ -3197,6 +4222,61 @@
      "comments": []
     },
     "3.14": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 3,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [
+        "first",
+        "last"
+       ],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 9,
+       "name": "C",
+       "qualname": "C",
+       "in_class": false,
+       "decorators": [
+        "solo"
+       ],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 1,
+       "name": "first"
+      },
+      {
+       "line": 2,
+       "col": 1,
+       "name": "last"
+      },
+      {
+       "line": 7,
+       "col": 1,
+       "name": "solo"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
      "imports": [],
      "defs": [
       {
@@ -3620,6 +4700,127 @@
        "text": "# eess-exclude no-op: kept for the test"
       }
      ]
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 6,
+       "name": "decorated",
+       "qualname": "decorated",
+       "in_class": false,
+       "decorators": [
+        "first",
+        "second.attr(arg=value())",
+        "third[0]"
+       ],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "a",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "b",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 14,
+       "name": "Point",
+       "qualname": "Point",
+       "in_class": false,
+       "decorators": [
+        "dataclass(frozen=True)"
+       ],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 15,
+       "col": 4,
+       "name": "x",
+       "qualname": "Point.x",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 4,
+       "col": 1,
+       "callee": "second.attr"
+      },
+      {
+       "line": 4,
+       "col": 17,
+       "callee": "value"
+      },
+      {
+       "line": 13,
+       "col": 1,
+       "callee": "dataclass"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 1,
+       "name": "first"
+      },
+      {
+       "line": 4,
+       "col": 1,
+       "name": "second.attr"
+      },
+      {
+       "line": 4,
+       "col": 17,
+       "name": "value"
+      },
+      {
+       "line": 5,
+       "col": 1,
+       "name": "third"
+      },
+      {
+       "line": 13,
+       "col": 1,
+       "name": "dataclass"
+      },
+      {
+       "line": 15,
+       "col": 7,
+       "name": "int"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": [
+      {
+       "line": 7,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      },
+      {
+       "line": 14,
+       "kind": "eess_exclude",
+       "text": "# eess-exclude no-op: kept for the test"
+      }
+     ]
     }
    }
   },
@@ -3801,6 +5002,92 @@
      "comments": []
     },
     "3.14": {
+     "imports": [],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "width",
+       "qualname": "width",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "t",
+       "qualname": "t",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 2,
+       "col": 7,
+       "callee": "name"
+      },
+      {
+       "line": 2,
+       "col": 18,
+       "callee": "size"
+      },
+      {
+       "line": 2,
+       "col": 35,
+       "callee": "nested"
+      },
+      {
+       "line": 4,
+       "col": 7,
+       "callee": "line"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 7,
+       "name": "name"
+      },
+      {
+       "line": 2,
+       "col": 18,
+       "name": "size"
+      },
+      {
+       "line": 2,
+       "col": 35,
+       "name": "nested"
+      },
+      {
+       "line": 2,
+       "col": 49,
+       "name": "width"
+      },
+      {
+       "line": 4,
+       "col": 7,
+       "name": "line"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
      "imports": [],
      "defs": [],
      "type_aliases": [],
@@ -4216,6 +5503,114 @@
      "handlers": [],
      "all": [],
      "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 4,
+       "name": "helper",
+       "qualname": "helper",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 5,
+       "name": "inner",
+       "qualname": "helper.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 8,
+       "name": "local",
+       "qualname": "outer.<locals>.local",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 12,
+       "name": "A",
+       "qualname": "A",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 15,
+       "name": "free",
+       "qualname": "free",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 18,
+       "name": "method",
+       "qualname": "A.method",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [],
+     "references": [],
+     "handlers": [],
+     "all": [],
+     "comments": []
     }
    }
   },
@@ -4233,6 +5628,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -4620,6 +6016,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5007,6 +6404,395 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 1,
+       "name": "work",
+       "qualname": "work",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "items",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 26,
+       "name": "later",
+       "qualname": "work.<locals>.later",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 46,
+       "col": 4,
+       "name": "optional",
+       "qualname": "optional",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 4,
+       "col": 12,
+       "callee": "item.run"
+      },
+      {
+       "line": 8,
+       "col": 12,
+       "callee": "log"
+      },
+      {
+       "line": 15,
+       "col": 8,
+       "callee": "risky"
+      },
+      {
+       "line": 27,
+       "col": 18,
+       "callee": "RuntimeError"
+      },
+      {
+       "line": 28,
+       "col": 26,
+       "callee": "notify"
+      },
+      {
+       "line": 30,
+       "col": 14,
+       "callee": "ValueError"
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "callee": "inner"
+      },
+      {
+       "line": 40,
+       "col": 8,
+       "callee": "report"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 16,
+       "name": "items"
+      },
+      {
+       "line": 4,
+       "col": 12,
+       "name": "item.run"
+      },
+      {
+       "line": 5,
+       "col": 15,
+       "name": "Exception"
+      },
+      {
+       "line": 7,
+       "col": 16,
+       "name": "ValueError"
+      },
+      {
+       "line": 7,
+       "col": 28,
+       "name": "BaseException"
+      },
+      {
+       "line": 8,
+       "col": 12,
+       "name": "log"
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "error"
+      },
+      {
+       "line": 9,
+       "col": 15,
+       "name": "errors.Exception"
+      },
+      {
+       "line": 15,
+       "col": 8,
+       "name": "risky"
+      },
+      {
+       "line": 16,
+       "col": 11,
+       "name": "KeyError"
+      },
+      {
+       "line": 19,
+       "col": 11,
+       "name": "LookupError"
+      },
+      {
+       "line": 21,
+       "col": 12,
+       "name": "TypeError"
+      },
+      {
+       "line": 21,
+       "col": 23,
+       "name": "AttributeError"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "OSError"
+      },
+      {
+       "line": 25,
+       "col": 11,
+       "name": "ArithmeticError"
+      },
+      {
+       "line": 27,
+       "col": 18,
+       "name": "RuntimeError"
+      },
+      {
+       "line": 28,
+       "col": 26,
+       "name": "notify"
+      },
+      {
+       "line": 29,
+       "col": 11,
+       "name": "RuntimeError"
+      },
+      {
+       "line": 30,
+       "col": 14,
+       "name": "ValueError"
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "name": "inner"
+      },
+      {
+       "line": 35,
+       "col": 15,
+       "name": "ImportError"
+      },
+      {
+       "line": 37,
+       "col": 12,
+       "name": "ExceptionGroup"
+      },
+      {
+       "line": 39,
+       "col": 12,
+       "name": "OSError"
+      },
+      {
+       "line": 40,
+       "col": 8,
+       "name": "report"
+      },
+      {
+       "line": 45,
+       "col": 7,
+       "name": "ModuleNotFoundError"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 5,
+       "col": 8,
+       "type": "Exception",
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": "continue",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "type": "(ValueError, BaseException)",
+       "name": "error",
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": false,
+       "calls": true
+      },
+      {
+       "line": 9,
+       "col": 8,
+       "type": "errors.Exception",
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": "break",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "type": null,
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": true,
+       "calls": false
+      },
+      {
+       "line": 16,
+       "col": 4,
+       "type": "KeyError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "type": "LookupError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 21,
+       "col": 4,
+       "type": "(TypeError, AttributeError)",
+       "name": "e",
+       "star": false,
+       "broad": false,
+       "body": "return_constant",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 23,
+       "col": 4,
+       "type": "OSError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 25,
+       "col": 4,
+       "type": "ArithmeticError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 29,
+       "col": 4,
+       "type": "RuntimeError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": true,
+       "calls": true
+      },
+      {
+       "line": 35,
+       "col": 8,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 37,
+       "col": 4,
+       "type": "ExceptionGroup",
+       "name": "group",
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 39,
+       "col": 4,
+       "type": "OSError",
+       "name": null,
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": true
+      },
+      {
+       "line": 45,
+       "col": 0,
+       "type": "ModuleNotFoundError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 44,
+       "kind": "import",
+       "module": "optional",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5401,6 +7187,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5452,6 +7239,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5503,6 +7291,59 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 4,
+       "col": 4,
+       "name": "fast",
+       "qualname": "fast",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "ModuleNotFoundError"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 3,
+       "col": 0,
+       "type": "ModuleNotFoundError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "fast",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5561,6 +7402,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5572,6 +7414,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5583,6 +7426,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5594,6 +7438,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5605,6 +7450,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -5616,6 +7462,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -5627,6 +7474,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -5638,6 +7486,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -5649,6 +7498,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5660,6 +7510,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5671,6 +7522,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5776,6 +7628,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5787,6 +7640,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5798,6 +7652,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5809,6 +7664,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5820,6 +7676,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -5831,6 +7688,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -5842,6 +7700,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -5853,6 +7712,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -5864,6 +7724,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5875,6 +7736,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5886,6 +7748,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -5991,6 +7854,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -6002,6 +7866,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -6013,6 +7878,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -6024,6 +7890,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -6035,6 +7902,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6046,6 +7914,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6057,6 +7926,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6068,6 +7938,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6079,6 +7950,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -6090,6 +7962,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -6101,6 +7974,233 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 8,
+       "name": "ImportError"
+      },
+      {
+       "line": 8,
+       "col": 8,
+       "name": "ValueError"
+      },
+      {
+       "line": 8,
+       "col": 20,
+       "name": "errors.ModuleNotFoundError"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "KeyError"
+      },
+      {
+       "line": 25,
+       "col": 7,
+       "name": "ImportError"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 3,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "type": "(ValueError, errors.ModuleNotFoundError)",
+       "name": "e",
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "type": null,
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 23,
+       "col": 4,
+       "type": "KeyError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 25,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      },
+      {
+       "line": 4,
+       "kind": "import",
+       "module": "b",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      },
+      {
+       "line": 7,
+       "kind": "import",
+       "module": "c",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      },
+      {
+       "line": 9,
+       "kind": "import",
+       "module": "d",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      },
+      {
+       "line": 11,
+       "kind": "import",
+       "module": "e",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 13,
+       "kind": "import",
+       "module": "f",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 16,
+       "kind": "import",
+       "module": "g",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 18,
+       "kind": "import",
+       "module": "h",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 22,
+       "kind": "import",
+       "module": "i",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      },
+      {
+       "line": 24,
+       "kind": "import",
+       "module": "j",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      },
+      {
+       "line": 26,
+       "kind": "import",
+       "module": "k",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -6213,6 +8313,7 @@
        "level": 0,
        "name": null,
        "asname": "d",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6224,6 +8325,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6235,6 +8337,7 @@
        "level": 1,
        "name": "x",
        "asname": "y",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6246,6 +8349,7 @@
        "level": 1,
        "name": "z",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6257,6 +8361,7 @@
        "level": 2,
        "name": "w",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6268,6 +8373,7 @@
        "level": 3,
        "name": "q",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6279,6 +8385,7 @@
        "level": 3,
        "name": "r",
        "asname": "s",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6290,6 +8397,7 @@
        "level": 1,
        "name": "*",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6301,6 +8409,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6324,6 +8433,7 @@
        "level": 0,
        "name": null,
        "asname": "d",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6335,6 +8445,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6346,6 +8457,7 @@
        "level": 1,
        "name": "x",
        "asname": "y",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6357,6 +8469,7 @@
        "level": 1,
        "name": "z",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6368,6 +8481,7 @@
        "level": 2,
        "name": "w",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6379,6 +8493,7 @@
        "level": 3,
        "name": "q",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6390,6 +8505,7 @@
        "level": 3,
        "name": "r",
        "asname": "s",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6401,6 +8517,7 @@
        "level": 1,
        "name": "*",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6412,6 +8529,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6435,6 +8553,7 @@
        "level": 0,
        "name": null,
        "asname": "d",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6446,6 +8565,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6457,6 +8577,7 @@
        "level": 1,
        "name": "x",
        "asname": "y",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6468,6 +8589,7 @@
        "level": 1,
        "name": "z",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6479,6 +8601,7 @@
        "level": 2,
        "name": "w",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6490,6 +8613,7 @@
        "level": 3,
        "name": "q",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6501,6 +8625,7 @@
        "level": 3,
        "name": "r",
        "asname": "s",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6512,6 +8637,7 @@
        "level": 1,
        "name": "*",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6523,6 +8649,224 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [],
+     "references": [],
+     "handlers": [],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "a.b.c",
+       "level": 0,
+       "name": null,
+       "asname": "d",
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "e",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 2,
+       "kind": "from",
+       "module": null,
+       "level": 1,
+       "name": "x",
+       "asname": "y",
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 2,
+       "kind": "from",
+       "module": null,
+       "level": 1,
+       "name": "z",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 3,
+       "kind": "from",
+       "module": null,
+       "level": 2,
+       "name": "w",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 5,
+       "kind": "from",
+       "module": "pkg",
+       "level": 3,
+       "name": "q",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 6,
+       "kind": "from",
+       "module": "pkg",
+       "level": 3,
+       "name": "r",
+       "asname": "s",
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 8,
+       "kind": "from",
+       "module": "mod",
+       "level": 1,
+       "name": "*",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 9,
+       "kind": "import",
+       "module": "os.path",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [],
+     "references": [],
+     "handlers": [],
+     "all": [],
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "lazy-imports.py",
+   "bytes": 111,
+   "sha256": "71f5e2cfbbbcb8ac8fc5e401d1eb9b7ee2965e1c5e96beb0b8140e3c84164d6f",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 6
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "json",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": true,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 2,
+       "kind": "from",
+       "module": "os",
+       "level": 0,
+       "name": "path",
+       "asname": null,
+       "lazy": true,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 2,
+       "kind": "from",
+       "module": "os",
+       "level": 0,
+       "name": "sep",
+       "asname": "separator",
+       "lazy": true,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 3,
+       "kind": "import",
+       "module": "eager",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 6,
+       "kind": "import",
+       "module": "conditional",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": true,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6553,6 +8897,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6609,6 +8954,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6665,6 +9011,64 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 3,
+       "col": 4,
+       "callee": "f"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 4,
+       "name": "f"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": [
+      {
+       "line": 2,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      },
+      {
+       "line": 3,
+       "kind": "type_ignore",
+       "text": "# type: ignore"
+      }
+     ]
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -6997,6 +9401,99 @@
      "handlers": [],
      "all": [],
      "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [
+      {
+       "line": 1,
+       "col": 6,
+       "callee": "command"
+      },
+      {
+       "line": 2,
+       "col": 23,
+       "callee": "check"
+      },
+      {
+       "line": 3,
+       "col": 8,
+       "callee": "act"
+      },
+      {
+       "line": 4,
+       "col": 27,
+       "callee": "len"
+      },
+      {
+       "line": 4,
+       "col": 39,
+       "callee": "limit"
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "callee": "use"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 6,
+       "name": "command"
+      },
+      {
+       "line": 2,
+       "col": 9,
+       "name": "Point"
+      },
+      {
+       "line": 2,
+       "col": 23,
+       "name": "check"
+      },
+      {
+       "line": 2,
+       "col": 29,
+       "name": "x"
+      },
+      {
+       "line": 3,
+       "col": 8,
+       "name": "act"
+      },
+      {
+       "line": 4,
+       "col": 27,
+       "name": "len"
+      },
+      {
+       "line": 4,
+       "col": 31,
+       "name": "rest"
+      },
+      {
+       "line": 4,
+       "col": 39,
+       "name": "limit"
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "use"
+      },
+      {
+       "line": 7,
+       "col": 12,
+       "name": "value"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
     }
    }
   },
@@ -7014,6 +9511,7 @@
        "level": 0,
        "name": "first",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7025,6 +9523,7 @@
        "level": 0,
        "name": "second",
        "asname": "alias",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7036,6 +9535,7 @@
        "level": 0,
        "name": "third",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7047,6 +9547,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7058,6 +9559,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7081,6 +9583,7 @@
        "level": 0,
        "name": "first",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7092,6 +9595,7 @@
        "level": 0,
        "name": "second",
        "asname": "alias",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7103,6 +9607,7 @@
        "level": 0,
        "name": "third",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7114,6 +9619,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7125,6 +9631,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7148,6 +9655,7 @@
        "level": 0,
        "name": "first",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7159,6 +9667,7 @@
        "level": 0,
        "name": "second",
        "asname": "alias",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7170,6 +9679,7 @@
        "level": 0,
        "name": "third",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7181,6 +9691,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7192,6 +9703,79 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [],
+     "references": [],
+     "handlers": [],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 2,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "first",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 3,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "second",
+       "asname": "alias",
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 4,
+       "kind": "from",
+       "module": "package",
+       "level": 0,
+       "name": "third",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 6,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 7,
+       "kind": "import",
+       "module": "b",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7560,6 +10144,122 @@
      "handlers": [],
      "all": [],
      "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "name",
+       "qualname": "name",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "emoji",
+       "qualname": "emoji",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 1,
+       "col": 22,
+       "callee": "print"
+      },
+      {
+       "line": 1,
+       "col": 31,
+       "callee": "len"
+      },
+      {
+       "line": 2,
+       "col": 17,
+       "callee": "call_after"
+      },
+      {
+       "line": 3,
+       "col": 16,
+       "callee": "f"
+      },
+      {
+       "line": 3,
+       "col": 26,
+       "callee": "g"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 22,
+       "name": "print"
+      },
+      {
+       "line": 1,
+       "col": 28,
+       "name": "s"
+      },
+      {
+       "line": 1,
+       "col": 31,
+       "name": "len"
+      },
+      {
+       "line": 1,
+       "col": 35,
+       "name": "s"
+      },
+      {
+       "line": 2,
+       "col": 17,
+       "name": "call_after"
+      },
+      {
+       "line": 2,
+       "col": 28,
+       "name": "name"
+      },
+      {
+       "line": 3,
+       "col": 16,
+       "name": "f"
+      },
+      {
+       "line": 3,
+       "col": 18,
+       "name": "emoji"
+      },
+      {
+       "line": 3,
+       "col": 26,
+       "name": "g"
+      },
+      {
+       "line": 3,
+       "col": 28,
+       "name": "emoji"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
     }
    }
   },
@@ -7577,6 +10277,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -7924,6 +10625,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -8271,6 +10973,355 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 15,
+       "name": "handler",
+       "qualname": "handler",
+       "in_class": false,
+       "decorators": [
+        "registry.register"
+       ],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "event",
+         "kind": "arg",
+         "annotation": "events.Event",
+         "default": false
+        },
+        {
+         "name": "limit",
+         "kind": "kwonly",
+         "annotation": "int",
+         "default": true
+        }
+       ],
+       "returns": "results.Result"
+      },
+      {
+       "line": 21,
+       "name": "Model",
+       "qualname": "Model",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "base.Base",
+        "metaclass=meta.Meta"
+       ]
+      },
+      {
+       "line": 24,
+       "name": "method",
+       "qualname": "Model.method",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 36,
+       "col": 0,
+       "name": "Alias",
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": "bounds.Bound",
+         "default": null
+        }
+       ],
+       "value": "list[T]"
+      }
+     ],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "home",
+       "qualname": "home",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "path",
+       "qualname": "path",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "total",
+       "qualname": "total",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 22,
+       "col": 4,
+       "name": "field",
+       "qualname": "Model.field",
+       "annotation": "types.Field",
+       "has_value": true,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 4,
+       "col": 7,
+       "callee": "os.environ.get"
+      },
+      {
+       "line": 4,
+       "col": 30,
+       "callee": "default"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "callee": "factory"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "callee": "print"
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "callee": "sum"
+      },
+      {
+       "line": 18,
+       "col": 21,
+       "callee": "compute"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "os.environ"
+      },
+      {
+       "line": 4,
+       "col": 7,
+       "name": "os.environ.get"
+      },
+      {
+       "line": 4,
+       "col": 30,
+       "name": "default"
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "os.environ"
+      },
+      {
+       "line": 6,
+       "col": 4,
+       "name": "os.environ"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "config.section"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "factory"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "items"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "print"
+      },
+      {
+       "line": 10,
+       "col": 9,
+       "name": "user.name"
+      },
+      {
+       "line": 10,
+       "col": 23,
+       "name": "width"
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "name": "sum"
+      },
+      {
+       "line": 11,
+       "col": 12,
+       "name": "x.size"
+      },
+      {
+       "line": 11,
+       "col": 28,
+       "name": "files"
+      },
+      {
+       "line": 11,
+       "col": 37,
+       "name": "x.ok"
+      },
+      {
+       "line": 14,
+       "col": 1,
+       "name": "registry.register"
+      },
+      {
+       "line": 15,
+       "col": 19,
+       "name": "events.Event"
+      },
+      {
+       "line": 15,
+       "col": 43,
+       "name": "int"
+      },
+      {
+       "line": 15,
+       "col": 49,
+       "name": "defaults.LIMIT"
+      },
+      {
+       "line": 15,
+       "col": 68,
+       "name": "results.Result"
+      },
+      {
+       "line": 16,
+       "col": 20,
+       "name": "event"
+      },
+      {
+       "line": 18,
+       "col": 21,
+       "name": "compute"
+      },
+      {
+       "line": 18,
+       "col": 29,
+       "name": "event"
+      },
+      {
+       "line": 21,
+       "col": 12,
+       "name": "base.Base"
+      },
+      {
+       "line": 21,
+       "col": 33,
+       "name": "meta.Meta"
+      },
+      {
+       "line": 22,
+       "col": 11,
+       "name": "types.Field"
+      },
+      {
+       "line": 22,
+       "col": 25,
+       "name": "types.default"
+      },
+      {
+       "line": 25,
+       "col": 15,
+       "name": "self.attr.inner"
+      },
+      {
+       "line": 28,
+       "col": 6,
+       "name": "command"
+      },
+      {
+       "line": 29,
+       "col": 9,
+       "name": "Color.RED"
+      },
+      {
+       "line": 31,
+       "col": 9,
+       "name": "shapes.Point"
+      },
+      {
+       "line": 33,
+       "col": 10,
+       "name": "constants.KEY"
+      },
+      {
+       "line": 36,
+       "col": 14,
+       "name": "bounds.Bound"
+      },
+      {
+       "line": 36,
+       "col": 30,
+       "name": "list"
+      },
+      {
+       "line": 36,
+       "col": 35,
+       "name": "T"
+      },
+      {
+       "line": 37,
+       "col": 12,
+       "name": "arg.attr"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -8625,6 +11676,7 @@
        "level": 0,
        "name": null,
        "asname": "p",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -8636,6 +11688,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -8647,6 +11700,7 @@
        "level": 1,
        "name": "sibling",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -8658,6 +11712,7 @@
        "level": 2,
        "name": "*",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -8669,6 +11724,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -8680,6 +11736,7 @@
        "level": 0,
        "name": "B",
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -8691,6 +11748,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -8702,6 +11760,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -8713,6 +11772,7 @@
        "level": 0,
        "name": null,
        "asname": "json",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -8724,6 +11784,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -8735,6 +11796,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9132,6 +12194,7 @@
        "level": 0,
        "name": null,
        "asname": "p",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9143,6 +12206,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9154,6 +12218,7 @@
        "level": 1,
        "name": "sibling",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9165,6 +12230,7 @@
        "level": 2,
        "name": "*",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9176,6 +12242,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9187,6 +12254,7 @@
        "level": 0,
        "name": "B",
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -9198,6 +12266,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9209,6 +12278,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9220,6 +12290,7 @@
        "level": 0,
        "name": null,
        "asname": "json",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -9231,6 +12302,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -9242,6 +12314,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9639,6 +12712,7 @@
        "level": 0,
        "name": null,
        "asname": "p",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9650,6 +12724,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9661,6 +12736,7 @@
        "level": 1,
        "name": "sibling",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9672,6 +12748,7 @@
        "level": 2,
        "name": "*",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9683,6 +12760,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9694,6 +12772,7 @@
        "level": 0,
        "name": "B",
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -9705,6 +12784,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9716,6 +12796,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -9727,6 +12808,7 @@
        "level": 0,
        "name": null,
        "asname": "json",
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -9738,6 +12820,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -9749,6 +12832,525 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 23,
+       "name": "C",
+       "qualname": "C",
+       "in_class": false,
+       "decorators": [
+        "decorate(1)"
+       ],
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "class",
+       "bases": [
+        "Base[T]",
+        "metaclass=Meta",
+        "**options"
+       ]
+      },
+      {
+       "line": 24,
+       "name": "m",
+       "qualname": "C.m",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "U",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "posonly",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "x",
+         "kind": "posonly",
+         "annotation": "U",
+         "default": false
+        },
+        {
+         "name": "args",
+         "kind": "vararg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "y",
+         "kind": "kwonly",
+         "annotation": "int",
+         "default": true
+        },
+        {
+         "name": "kw",
+         "kind": "kwarg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": "list[U]"
+      },
+      {
+       "line": 25,
+       "name": "inner",
+       "qualname": "C.m.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": true,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 29,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 32,
+       "name": "g",
+       "qualname": "g",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "a",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "b",
+         "kind": "arg",
+         "annotation": null,
+         "default": true
+        },
+        {
+         "name": "c",
+         "kind": "kwonly",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 15,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 16,
+       "col": 0,
+       "callee": "__all__.append"
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "callee": "__all__.remove"
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "callee": "__all__.extend"
+      },
+      {
+       "line": 19,
+       "col": 0,
+       "callee": "print"
+      },
+      {
+       "line": 19,
+       "col": 12,
+       "callee": "p.join"
+      },
+      {
+       "line": 22,
+       "col": 1,
+       "callee": "decorate"
+      },
+      {
+       "line": 26,
+       "col": 16,
+       "callee": "inner"
+      },
+      {
+       "line": 35,
+       "col": 0,
+       "callee": "p.extend"
+      }
+     ],
+     "references": [
+      {
+       "line": 5,
+       "col": 3,
+       "name": "typing.TYPE_CHECKING"
+      },
+      {
+       "line": 7,
+       "col": 5,
+       "name": "sys.version_info"
+      },
+      {
+       "line": 13,
+       "col": 8,
+       "name": "OSError"
+      },
+      {
+       "line": 13,
+       "col": 17,
+       "name": "x.ModuleNotFoundError"
+      },
+      {
+       "line": 15,
+       "col": 9,
+       "name": "list"
+      },
+      {
+       "line": 15,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 16,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 16,
+       "col": 15,
+       "name": "name"
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "__all__.remove"
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 18,
+       "col": 15,
+       "name": "names"
+      },
+      {
+       "line": 19,
+       "col": 0,
+       "name": "print"
+      },
+      {
+       "line": 19,
+       "col": 12,
+       "name": "p.join"
+      },
+      {
+       "line": 22,
+       "col": 1,
+       "name": "decorate"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "Base"
+      },
+      {
+       "line": 23,
+       "col": 16,
+       "name": "T"
+      },
+      {
+       "line": 23,
+       "col": 30,
+       "name": "Meta"
+      },
+      {
+       "line": 23,
+       "col": 38,
+       "name": "options"
+      },
+      {
+       "line": 24,
+       "col": 22,
+       "name": "U"
+      },
+      {
+       "line": 24,
+       "col": 38,
+       "name": "int"
+      },
+      {
+       "line": 24,
+       "col": 56,
+       "name": "list"
+      },
+      {
+       "line": 24,
+       "col": 61,
+       "name": "U"
+      },
+      {
+       "line": 26,
+       "col": 16,
+       "name": "inner"
+      },
+      {
+       "line": 35,
+       "col": 0,
+       "name": "p.extend"
+      },
+      {
+       "line": 36,
+       "col": 17,
+       "name": "g.__name__"
+      },
+      {
+       "line": 39,
+       "col": 7,
+       "name": "errors"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 13,
+       "col": 0,
+       "type": "(OSError, x.ModuleNotFoundError)",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "type": "errors[0]",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      }
+     ],
+     "all": [
+      {
+       "line": 15,
+       "op": "=",
+       "names": [
+        "f",
+        "C"
+       ]
+      },
+      {
+       "line": 16,
+       "op": "append",
+       "names": null
+      },
+      {
+       "line": 17,
+       "op": "other",
+       "names": null
+      },
+      {
+       "line": 18,
+       "op": "extend",
+       "names": null
+      },
+      {
+       "line": 36,
+       "op": "+=",
+       "names": null
+      }
+     ],
+     "comments": [
+      {
+       "line": 12,
+       "kind": "type_ignore",
+       "text": "# type: ignore[import-not-found]"
+      },
+      {
+       "line": 29,
+       "kind": "eess_exclude",
+       "text": "# eess-exclude no-op: a reason"
+      }
+     ]
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "os.path",
+       "level": 0,
+       "name": null,
+       "asname": "p",
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "sys",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 2,
+       "kind": "from",
+       "module": null,
+       "level": 1,
+       "name": "sibling",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 3,
+       "kind": "from",
+       "module": "pkg.mod",
+       "level": 2,
+       "name": "*",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 4,
+       "kind": "import",
+       "module": "typing",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 6,
+       "kind": "from",
+       "module": "a",
+       "level": 0,
+       "name": "B",
+       "asname": null,
+       "lazy": false,
+       "type_checking": true,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 8,
+       "kind": "import",
+       "module": "c",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 10,
+       "kind": "import",
+       "module": "d",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 12,
+       "kind": "import",
+       "module": "ujson",
+       "level": 0,
+       "name": null,
+       "asname": "json",
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      },
+      {
+       "line": 14,
+       "kind": "import",
+       "module": "json",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      },
+      {
+       "line": 38,
+       "kind": "import",
+       "module": "z",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -10860,6 +14462,245 @@
      "handlers": [],
      "all": [],
      "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "a",
+         "kind": "arg",
+         "annotation": null,
+         "default": true
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 2,
+       "name": "Inner",
+       "qualname": "outer.<locals>.Inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "Base"
+       ]
+      },
+      {
+       "line": 5,
+       "name": "method",
+       "qualname": "outer.<locals>.Inner.method",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 9,
+       "name": "other",
+       "qualname": "outer.<locals>.Inner.other",
+       "in_class": true,
+       "decorators": [
+        "staticmethod"
+       ],
+       "type_params": [],
+       "kind": "function",
+       "async": true,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 15,
+       "name": "Top",
+       "qualname": "Top",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 16,
+       "name": "Nested",
+       "qualname": "Top.Nested",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 17,
+       "name": "deep",
+       "qualname": "Top.Nested.deep",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 18,
+       "name": "inner",
+       "qualname": "Top.Nested.deep.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [
+      {
+       "line": 1,
+       "col": 12,
+       "callee": "make"
+      },
+      {
+       "line": 3,
+       "col": 15,
+       "callee": "compute"
+      },
+      {
+       "line": 6,
+       "col": 20,
+       "callee": "g"
+      },
+      {
+       "line": 6,
+       "col": 43,
+       "callee": "p"
+      },
+      {
+       "line": 10,
+       "col": 18,
+       "callee": "run"
+      },
+      {
+       "line": 12,
+       "col": 20,
+       "callee": "default"
+      },
+      {
+       "line": 12,
+       "col": 31,
+       "callee": "call"
+      },
+      {
+       "line": 20,
+       "col": 19,
+       "callee": "inner"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 12,
+       "name": "make"
+      },
+      {
+       "line": 2,
+       "col": 16,
+       "name": "Base"
+      },
+      {
+       "line": 3,
+       "col": 15,
+       "name": "compute"
+      },
+      {
+       "line": 6,
+       "col": 20,
+       "name": "g"
+      },
+      {
+       "line": 6,
+       "col": 22,
+       "name": "x"
+      },
+      {
+       "line": 6,
+       "col": 34,
+       "name": "items"
+      },
+      {
+       "line": 6,
+       "col": 43,
+       "name": "p"
+      },
+      {
+       "line": 6,
+       "col": 45,
+       "name": "x"
+      },
+      {
+       "line": 8,
+       "col": 9,
+       "name": "staticmethod"
+      },
+      {
+       "line": 10,
+       "col": 18,
+       "name": "run"
+      },
+      {
+       "line": 12,
+       "col": 20,
+       "name": "default"
+      },
+      {
+       "line": 12,
+       "col": 31,
+       "name": "call"
+      },
+      {
+       "line": 12,
+       "col": 36,
+       "name": "y"
+      },
+      {
+       "line": 20,
+       "col": 19,
+       "name": "inner"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
     }
    }
   },
@@ -10877,6 +14718,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -10888,6 +14730,7 @@
        "level": 0,
        "name": "TYPE_CHECKING",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -10899,6 +14742,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -10910,6 +14754,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -10921,6 +14766,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -10932,6 +14778,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -10943,6 +14790,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -10954,6 +14802,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": true
@@ -11016,6 +14865,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -11027,6 +14877,7 @@
        "level": 0,
        "name": "TYPE_CHECKING",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -11038,6 +14889,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -11049,6 +14901,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -11060,6 +14913,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -11071,6 +14925,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -11082,6 +14937,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -11093,6 +14949,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": true
@@ -11155,6 +15012,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -11166,6 +15024,7 @@
        "level": 0,
        "name": "TYPE_CHECKING",
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -11177,6 +15036,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -11188,6 +15048,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -11199,6 +15060,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -11210,6 +15072,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -11221,6 +15084,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": false
@@ -11232,6 +15096,154 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": true,
+       "try_import_error": false,
+       "function": true
+      }
+     ],
+     "defs": [
+      {
+       "line": 16,
+       "name": "f",
+       "qualname": "f",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [],
+     "calls": [],
+     "references": [
+      {
+       "line": 4,
+       "col": 3,
+       "name": "x"
+      },
+      {
+       "line": 6,
+       "col": 5,
+       "name": "TYPE_CHECKING"
+      },
+      {
+       "line": 8,
+       "col": 5,
+       "name": "typing.TYPE_CHECKING"
+      },
+      {
+       "line": 13,
+       "col": 3,
+       "name": "TYPE_CHECKING"
+      },
+      {
+       "line": 14,
+       "col": 7,
+       "name": "other"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "typing",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 2,
+       "kind": "from",
+       "module": "typing",
+       "level": 0,
+       "name": "TYPE_CHECKING",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 5,
+       "kind": "import",
+       "module": "a",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 7,
+       "kind": "import",
+       "module": "b",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": true,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 9,
+       "kind": "import",
+       "module": "c",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": true,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 11,
+       "kind": "import",
+       "module": "d",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 15,
+       "kind": "import",
+       "module": "e",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": true,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 17,
+       "kind": "import",
+       "module": "g",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": true,
        "try_import_error": false,
        "function": true
@@ -11513,6 +15525,116 @@
      ]
     },
     "3.14": {
+     "imports": [],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "c",
+       "qualname": "c",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "d",
+       "qualname": "d",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "e",
+       "qualname": "e",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "f",
+       "qualname": "f",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "g",
+       "qualname": "g",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "h",
+       "qualname": "h",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [],
+     "handlers": [],
+     "all": [],
+     "comments": [
+      {
+       "line": 1,
+       "kind": "type_ignore",
+       "text": "# type: ignore_foo"
+      },
+      {
+       "line": 2,
+       "kind": "type_ignore",
+       "text": "# type: ignore-x"
+      },
+      {
+       "line": 3,
+       "kind": "type_ignore",
+       "text": "# type: ignore."
+      },
+      {
+       "line": 4,
+       "kind": "type_ignore",
+       "text": "#\ttype:\tignore"
+      },
+      {
+       "line": 7,
+       "kind": "type_ignore",
+       "text": "# type:ignore[a]x"
+      }
+     ]
+    },
+    "3.15": {
      "imports": [],
      "defs": [],
      "type_aliases": [],
@@ -12897,6 +17019,429 @@
      "handlers": [],
      "all": [],
      "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 4,
+       "name": "first",
+       "qualname": "first",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": "(int, str)",
+         "default": null
+        },
+        {
+         "name": "Ts",
+         "kind": "typevartuple",
+         "bound": null,
+         "default": null
+        },
+        {
+         "name": "P",
+         "kind": "paramspec",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "items",
+         "kind": "arg",
+         "annotation": "list[T]",
+         "default": false
+        },
+        {
+         "name": "args",
+         "kind": "vararg",
+         "annotation": "*Ts",
+         "default": false
+        }
+       ],
+       "returns": "T"
+      },
+      {
+       "line": 8,
+       "name": "Box",
+       "qualname": "Box",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "class",
+       "bases": [
+        "Generic[T]",
+        "metaclass=Meta"
+       ]
+      },
+      {
+       "line": 9,
+       "name": "get",
+       "qualname": "Box.get",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "U",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "other",
+         "kind": "arg",
+         "annotation": "U",
+         "default": false
+        }
+       ],
+       "returns": "tuple[T, U]"
+      },
+      {
+       "line": 16,
+       "name": "wrap",
+       "qualname": "wrap",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "P",
+         "kind": "paramspec",
+         "bound": null,
+         "default": null
+        },
+        {
+         "name": "R",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "fn",
+         "kind": "arg",
+         "annotation": "Callable[P, R]",
+         "default": false
+        }
+       ],
+       "returns": "Callable[P, R]"
+      },
+      {
+       "line": 21,
+       "name": "Registry",
+       "qualname": "Registry",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": "Hashable",
+         "default": null
+        },
+        {
+         "name": "Ts",
+         "kind": "typevartuple",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "Alias",
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "value": "list[T]"
+      },
+      {
+       "line": 12,
+       "col": 0,
+       "name": "Pair",
+       "type_params": [
+        {
+         "name": "K",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        },
+        {
+         "name": "V",
+         "kind": "typevar",
+         "bound": "(int, str)",
+         "default": null
+        }
+       ],
+       "value": "tuple[K, V]"
+      },
+      {
+       "line": 13,
+       "col": 0,
+       "name": "Callback",
+       "type_params": [
+        {
+         "name": "Args",
+         "kind": "paramspec",
+         "bound": null,
+         "default": null
+        },
+        {
+         "name": "Rest",
+         "kind": "typevartuple",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "value": "Callable[Args, tuple[*Rest]]"
+      },
+      {
+       "line": 17,
+       "col": 4,
+       "name": "Local",
+       "type_params": [],
+       "value": "list[R]"
+      },
+      {
+       "line": 22,
+       "col": 4,
+       "name": "Entry",
+       "type_params": [],
+       "value": "dict[str, T]"
+      }
+     ],
+     "variables": [],
+     "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 16,
+       "name": "list"
+      },
+      {
+       "line": 1,
+       "col": 21,
+       "name": "T"
+      },
+      {
+       "line": 4,
+       "col": 14,
+       "name": "int"
+      },
+      {
+       "line": 4,
+       "col": 19,
+       "name": "str"
+      },
+      {
+       "line": 4,
+       "col": 42,
+       "name": "list"
+      },
+      {
+       "line": 4,
+       "col": 47,
+       "name": "T"
+      },
+      {
+       "line": 4,
+       "col": 59,
+       "name": "Ts"
+      },
+      {
+       "line": 4,
+       "col": 66,
+       "name": "T"
+      },
+      {
+       "line": 5,
+       "col": 11,
+       "name": "items"
+      },
+      {
+       "line": 8,
+       "col": 13,
+       "name": "Generic"
+      },
+      {
+       "line": 8,
+       "col": 21,
+       "name": "T"
+      },
+      {
+       "line": 8,
+       "col": 35,
+       "name": "Meta"
+      },
+      {
+       "line": 9,
+       "col": 28,
+       "name": "U"
+      },
+      {
+       "line": 9,
+       "col": 34,
+       "name": "tuple"
+      },
+      {
+       "line": 9,
+       "col": 40,
+       "name": "T"
+      },
+      {
+       "line": 9,
+       "col": 43,
+       "name": "U"
+      },
+      {
+       "line": 12,
+       "col": 17,
+       "name": "int"
+      },
+      {
+       "line": 12,
+       "col": 22,
+       "name": "str"
+      },
+      {
+       "line": 12,
+       "col": 30,
+       "name": "tuple"
+      },
+      {
+       "line": 12,
+       "col": 36,
+       "name": "K"
+      },
+      {
+       "line": 12,
+       "col": 39,
+       "name": "V"
+      },
+      {
+       "line": 13,
+       "col": 31,
+       "name": "Callable"
+      },
+      {
+       "line": 13,
+       "col": 40,
+       "name": "Args"
+      },
+      {
+       "line": 13,
+       "col": 46,
+       "name": "tuple"
+      },
+      {
+       "line": 13,
+       "col": 53,
+       "name": "Rest"
+      },
+      {
+       "line": 16,
+       "col": 21,
+       "name": "Callable"
+      },
+      {
+       "line": 16,
+       "col": 30,
+       "name": "P"
+      },
+      {
+       "line": 16,
+       "col": 33,
+       "name": "R"
+      },
+      {
+       "line": 16,
+       "col": 40,
+       "name": "Callable"
+      },
+      {
+       "line": 16,
+       "col": 49,
+       "name": "P"
+      },
+      {
+       "line": 16,
+       "col": 52,
+       "name": "R"
+      },
+      {
+       "line": 17,
+       "col": 17,
+       "name": "list"
+      },
+      {
+       "line": 17,
+       "col": 22,
+       "name": "R"
+      },
+      {
+       "line": 18,
+       "col": 11,
+       "name": "fn"
+      },
+      {
+       "line": 21,
+       "col": 18,
+       "name": "Hashable"
+      },
+      {
+       "line": 22,
+       "col": 17,
+       "name": "dict"
+      },
+      {
+       "line": 22,
+       "col": 22,
+       "name": "str"
+      },
+      {
+       "line": 22,
+       "col": 27,
+       "name": "T"
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "comments": []
     }
    }
   },
@@ -12914,6 +17459,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -12925,6 +17471,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -13364,6 +17911,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -13375,6 +17923,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false
@@ -13814,6 +18363,7 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": false,
        "function": false
@@ -13825,6 +18375,459 @@
        "level": 0,
        "name": null,
        "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 29,
+       "name": "Settings",
+       "qualname": "Settings",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": [
+        "BaseSettings"
+       ]
+      },
+      {
+       "line": 42,
+       "name": "Inner",
+       "qualname": "Settings.Inner",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 45,
+       "name": "method",
+       "qualname": "Settings.method",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 50,
+       "name": "function",
+       "qualname": "function",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 53,
+       "name": "Local",
+       "qualname": "function.<locals>.Local",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "LIMIT",
+       "qualname": "LIMIT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "TIMEOUT",
+       "qualname": "TIMEOUT",
+       "annotation": "float",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "NAME",
+       "qualname": "NAME",
+       "annotation": "str",
+       "has_value": false,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 4,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "first",
+       "qualname": "first",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "second",
+       "qualname": "second",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 17,
+       "name": "rest",
+       "qualname": "rest",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 1,
+       "name": "left",
+       "qualname": "left",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 7,
+       "name": "right",
+       "qualname": "right",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "PLATFORM",
+       "qualname": "PLATFORM",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 20,
+       "col": 4,
+       "name": "PLATFORM",
+       "qualname": "PLATFORM",
+       "annotation": "str",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 24,
+       "col": 4,
+       "name": "SPEED",
+       "qualname": "SPEED",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 26,
+       "col": 4,
+       "name": "SPEED",
+       "qualname": "SPEED",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 30,
+       "col": 4,
+       "name": "model_config",
+       "qualname": "Settings.model_config",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 31,
+       "col": 4,
+       "name": "database_url",
+       "qualname": "Settings.database_url",
+       "annotation": "str",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 32,
+       "col": 4,
+       "name": "pool_size",
+       "qualname": "Settings.pool_size",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "name": "parenthesized",
+       "qualname": "Settings.parenthesized",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 34,
+       "col": 4,
+       "name": "x",
+       "qualname": "Settings.x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 34,
+       "col": 7,
+       "name": "y",
+       "qualname": "Settings.y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 37,
+       "col": 8,
+       "name": "extra",
+       "qualname": "Settings.extra",
+       "annotation": "bool",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 40,
+       "col": 4,
+       "name": "REGISTRY",
+       "qualname": "REGISTRY",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 43,
+       "col": 8,
+       "name": "depth",
+       "qualname": "Settings.Inner.depth",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 7,
+       "col": 25,
+       "callee": "values"
+      },
+      {
+       "line": 14,
+       "col": 14,
+       "callee": "compute"
+      },
+      {
+       "line": 30,
+       "col": 19,
+       "callee": "SettingsConfigDict"
+      }
+     ],
+     "references": [
+      {
+       "line": 4,
+       "col": 9,
+       "name": "float"
+      },
+      {
+       "line": 5,
+       "col": 6,
+       "name": "str"
+      },
+      {
+       "line": 7,
+       "col": 25,
+       "name": "values"
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "pair"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "os.environ"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "config"
+      },
+      {
+       "line": 12,
+       "col": 17,
+       "name": "items"
+      },
+      {
+       "line": 14,
+       "col": 14,
+       "name": "compute"
+      },
+      {
+       "line": 17,
+       "col": 3,
+       "name": "os.name"
+      },
+      {
+       "line": 20,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 25,
+       "col": 7,
+       "name": "ImportError"
+      },
+      {
+       "line": 29,
+       "col": 15,
+       "name": "BaseSettings"
+      },
+      {
+       "line": 30,
+       "col": 19,
+       "name": "SettingsConfigDict"
+      },
+      {
+       "line": 31,
+       "col": 18,
+       "name": "str"
+      },
+      {
+       "line": 32,
+       "col": 15,
+       "name": "int"
+      },
+      {
+       "line": 33,
+       "col": 21,
+       "name": "int"
+      },
+      {
+       "line": 36,
+       "col": 7,
+       "name": "feature"
+      },
+      {
+       "line": 37,
+       "col": 15,
+       "name": "bool"
+      },
+      {
+       "line": 43,
+       "col": 15,
+       "name": "int"
+      },
+      {
+       "line": 47,
+       "col": 8,
+       "name": "self"
+      },
+      {
+       "line": 47,
+       "col": 19,
+       "name": "int"
+      },
+      {
+       "line": 47,
+       "col": 25,
+       "name": "local"
+      },
+      {
+       "line": 54,
+       "col": 16,
+       "name": "int"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 25,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 23,
+       "kind": "import",
+       "module": "fast",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
        "type_checking": false,
        "try_import_error": true,
        "function": false

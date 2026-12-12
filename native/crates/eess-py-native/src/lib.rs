@@ -24,10 +24,16 @@ pub enum PyVersion {
     Py312,
     Py313,
     Py314,
+    Py315,
 }
 
 impl PyVersion {
-    pub const ALL: [PyVersion; 3] = [PyVersion::Py312, PyVersion::Py313, PyVersion::Py314];
+    pub const ALL: [PyVersion; 4] = [
+        PyVersion::Py312,
+        PyVersion::Py313,
+        PyVersion::Py314,
+        PyVersion::Py315,
+    ];
 
     /// `major.minor`, as `platform.python_version()` begins.
     #[must_use]
@@ -36,6 +42,7 @@ impl PyVersion {
             PyVersion::Py312 => "3.12",
             PyVersion::Py313 => "3.13",
             PyVersion::Py314 => "3.14",
+            PyVersion::Py315 => "3.15",
         }
     }
 }
@@ -153,7 +160,7 @@ fn tokenizer_limit(error: &ParseError, version: PyVersion) -> Option<String> {
         // CPython 3.14 added t-strings to the limit's words.
         LexicalErrorType::TooManyNestedInterpolatedStrings => Some(match version {
             PyVersion::Py312 | PyVersion::Py313 => "too many nested f-strings".to_owned(),
-            PyVersion::Py314 => lexical.to_string(),
+            PyVersion::Py314 | PyVersion::Py315 => lexical.to_string(),
         }),
         _ => None,
     }
@@ -183,7 +190,7 @@ mod tests {
     fn each_claimed_version_is_named_as_python_names_it() {
         assert_eq!(
             PyVersion::ALL.map(PyVersion::name),
-            ["3.12", "3.13", "3.14"]
+            ["3.12", "3.13", "3.14", "3.15"]
         );
     }
 }
