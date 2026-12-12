@@ -45,6 +45,32 @@ for CI, Claude Code hooks, and the AGENTS.md workflow, and the
 [`eess-ts` guide](./packages/ts/README.md) for the full DSL (imports, layers,
 function bodies, types, metrics, smells).
 
+## How it works
+
+You write rules in TypeScript, as a fluent DSL:
+`modules(p).that().resideInFolder('**/domain/**').should().notImportFrom('**/infra/**')`. Running
+them does not interpret them in Node. Each rule becomes a plan, and eess's **native engine** judges
+it in-process, through [`@nielspeter/eess-binding`](./packages/binding/README.md):
+
+```text
+ your rule files, in TypeScript              eess's native engine, in Rust
+ ──────────────────────────────               ─────────────────────────────────────────────
+ eess-ts · eess-md · eess-mermaid    plan →   one engine per dialect: parses your code, docs,
+ eess-gherkin · eess-crossvalidate            diagrams and features, and judges the plan
+                                     ← call   your own predicates and conditions, run in Node
+                                              the kernel: exclusions, waivers, baselines,
+ findings: what, why, how to fix  ← answer    the report
+```
+
+- **One engine per dialect, on one native kernel**: TypeScript (parsed with oxc; types come from
+  TypeScript's own checker, loaded only when a rule reads one), Markdown, Mermaid class diagrams,
+  Gherkin features, and the cross-validation between them.
+- **Your own code still runs where it lives.** A predicate, condition or matcher you write as a
+  function is called back from the engine, with a view of the node shaped like ts-morph's.
+- **A rule is judged or refused, never guessed.** What the engine cannot judge fails the run and
+  names why; there is no fallback engine and no silent pass
+  ([ADR-025](./adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)).
+
 ## Native in 1.0
 
 From 1.0, eess's native engine judges every rule. You still write the rules in TypeScript, whether
@@ -85,9 +111,11 @@ the [worked example](./docs/eess-walkthrough-calculator.md) builds it up step
 by step.
 
 Artifacts are **siblings, not hierarchical**: TypeScript, Mermaid diagrams, and
-Markdown specs all sit on equal footing, validated by one shared kernel. This
-monorepo is built the same way — a dialect-independent kernel with dialects as
-sibling packages around it.
+Markdown specs all sit on equal footing, judged on one native kernel. This
+monorepo is built the same way, on both sides of the seam: the packages that
+write the rules (`packages/`, TypeScript) and the engines that judge them
+(`native/`, a Rust workspace), each a dialect-independent kernel with dialects
+as siblings around it.
 
 ## Packages
 
@@ -115,11 +143,17 @@ rules —
 - `check:family` — eess-ts validates that each sibling dialect re-exports every kernel symbol its own source imports, so installing one dialect never requires a second, direct `@nielspeter/eess` install ([family.rules.ts](./family.rules.ts))
 - `check:diagram` — eess-mermaid validates [docs/architecture.mmd](./docs/architecture.mmd), the kernel's class diagram
 - `check:crossval` — eess-crossvalidate keeps that diagram and the kernel's code in agreement (both directions), resolves every test an ADR cites against the real AST, and binds each Gherkin scenario to the test that proves it (both directions) — a renamed or uncited scenario fails the build
-- `check:corpus` — eess-md validates 100 markdown docs: cross-links, live `path:line` code pointers, and the tiered `## Enforcement` table in every [ADR](./adr)
+- `check:corpus` — eess-md validates the repository's markdown docs: cross-links, live `path:line` code pointers, and the tiered `## Enforcement` table in every [ADR](./adr)
 - `check:spec` — eess-md + `correspondence()` bind markdown _specs_ to code: this Packages table stays in sync with the workspace, and the [CLAUDE.md](./CLAUDE.md) ADR index stays in sync with [`adr/`](./adr) — drift either way fails the build ([spec.rules.ts](./spec.rules.ts))
 - `check:nonvacuity` — every gate above is proven to fail on committed violating fixtures: no green-but-empty gates
 
 The full audit surface — every adopted rule, every exclusion with its written reason — is [work/dogfood-coverage.md](./work/dogfood-coverage.md).
+
+The engine is held to the same bar. eess's own test suite, recorded from 0.22 as data, is
+replayed against it ([`native/conformance`](./native/README.md)): every answer equals 0.22's or
+is a decided change that names the record deciding it. Its tests and those recordings run in CI
+on Linux x64, Linux arm64 and macOS; clippy denies `unwrap`, `panic` and `unsafe`; coverage and
+code-quality ratchets fail on any regression; and the kernel is mutation-tested before a release.
 
 ## AI integration layer
 
@@ -129,14 +163,26 @@ This repo wires those two halves into an **enforced** loop: [`.claude/workflows/
 
 ## Development
 
-npm workspaces. Build order is native library → kernel → dialects (`npm run build` builds the library with Cargo first, so it needs the Rust toolchain pinned in `native/rust-toolchain.toml`; a dialect typechecks against the kernel's built declarations).
+Two toolchains: Node 24 with npm workspaces for the packages, and Rust for the engine, pinned in
+`native/rust-toolchain.toml`. Build order is native library → kernel → dialects: `npm run build`
+builds the library with Cargo first, and a dialect typechecks against the kernel's built
+declarations.
 
 ```bash
 npm install
-npm run build        # all packages, in dependency order
+npm run build        # the native library, then all packages, in dependency order
 npm run test         # all workspaces
 npm run typecheck
 npm run lint
+npm run validate     # every gate, as CI runs it
+```
+
+The engine, from `native/` ([native/README.md](./native/README.md) says what lives where, and how
+to link the 0.22 checkout its recorded cases are replayed against):
+
+```bash
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 ```
 
 Releases use [changesets](https://github.com/changesets/changesets) with independent per-package versioning (`npm run changeset` to record a change, `npm run version-packages` to apply bumps).
