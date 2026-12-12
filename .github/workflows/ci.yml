@@ -330,13 +330,17 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      # The py group replays CPython's recorded answers only: no Node, no Python, no stock eess.
       - uses: actions/setup-node@v6
+        if: matrix.name != 'py'
         with:
           node-version: 24
       - uses: actions/setup-python@v6
+        if: matrix.name != 'py'
         with:
           python-version: '3.12'
       - uses: ./.github/actions/stock
+        if: matrix.name != 'py'
       - uses: ./.github/actions/rust
         with:
           cache-key: native-test
