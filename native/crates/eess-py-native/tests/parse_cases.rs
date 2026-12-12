@@ -116,10 +116,67 @@ fn native(answer: &Parse, source: &str) -> Value {
     }
 }
 
+/// The set's inputs and its cases name the same files, each once, and there is at least one; every
+/// case is answered on exactly the CPythons the set was recorded on (`pythons`), which are the ones
+/// eess-py claims. So a case dropped, an input left unrecorded, or a set emptied fails the replay
+/// rather than shrink it.
+fn check_the_set_is_whole(name: &str, dir: &Path, doc: &Value) {
+    let mut inputs: Vec<String> = fs::read_dir(dir.join("inputs"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    inputs.sort();
+    let mut files: Vec<String> = doc["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|case| case["file"].as_str().unwrap().to_owned())
+        .collect();
+    files.sort();
+    let mut once = files.clone();
+    once.dedup();
+    assert_eq!(
+        files, once,
+        "py-parse/{name}: a file has more than one case"
+    );
+    assert!(!files.is_empty(), "py-parse/{name}: the set has no cases");
+    assert_eq!(
+        inputs, files,
+        "py-parse/{name}: the inputs and the cases name different files: record the set again (record/py/parse.py)"
+    );
+    let mut pythons: Vec<&str> = doc["pythons"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    pythons.sort_unstable();
+    assert_eq!(
+        pythons,
+        PyVersion::ALL.map(PyVersion::name),
+        "py-parse/{name}: not recorded on each CPython eess-py claims"
+    );
+    for case in doc["cases"].as_array().unwrap() {
+        let mut answered: Vec<&str> = case["answers"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        answered.sort_unstable();
+        assert_eq!(
+            answered, pythons,
+            "{}: not answered on each CPython the set was recorded on",
+            case["file"]
+        );
+    }
+}
+
 /// Replays the set `name`; a set with no `known-differences.json` lists none.
 fn replay(name: &str) {
     let dir = set(name);
     let doc = json_file(&dir.join("cases.json"));
+    check_the_set_is_whole(name, &dir, &doc);
     let list = dir.join("known-differences.json");
     let known_list = if list.exists() {
         json_file(&list)
@@ -138,13 +195,7 @@ fn replay(name: &str) {
     for case in doc["cases"].as_array().unwrap() {
         let file = case["file"].as_str().unwrap();
         let source = input(&dir, case);
-        let answers = case["answers"].as_object().unwrap();
-        assert_eq!(
-            answers.len(),
-            PyVersion::ALL.len(),
-            "{file}: not recorded on each CPython eess-py claims"
-        );
-        for (name, answer) in answers {
+        for (name, answer) in case["answers"].as_object().unwrap() {
             let parsed = parse_on_small_stack(source.clone(), version(name));
             let (want, got) = (expected(answer), native(&parsed, &source));
             let key = format!("{file} · {name}");
