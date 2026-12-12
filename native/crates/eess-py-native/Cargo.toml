@@ -3,7 +3,7 @@
 # `ruff_unicode_names2` and its generator are MIT OR Apache-2.0, and the generator's Unicode data
 # Unicode-3.0, each with its licence files. Only the sources are copied (`src/`, and for
 # `ruff_unicode_names2` its `build.rs` and `data/`), as they are at that commit, with these changes,
-# each marked `eess-py-native patch N` where it is made (plan 0686, tasks 1 and 2):
+# each marked `eess-py-native patch N` where it is made (plan 0686, tasks 1, 2 and 4):
 #
 # 1. Every `Cargo.toml` is a standalone manifest: concrete versions instead of Ruff's workspace
 #    inheritance, no dev-dependencies, no Ruff lints, the features eess does not use left out and
@@ -16,6 +16,21 @@
 #    `src/error.rs`, `src/lib.rs` and `src/semantic_errors.rs`, each derive marked); the `get-size`
 #    feature of `ruff_python_ast`, `ruff_source_file` and `ruff_text_size` is gone with it (their
 #    `cfg_attr(feature = "get-size", …)` gates stay, off, and known to `check-cfg`).
+# 3. The stack guard (finding 4126 of the eess-rust lab; decided in its finding 6224): Ruff's parser
+#    recursed as deep as the source nests, and a deep source aborted the process. Ruff's own answer,
+#    the `stacker` feature, grows the parse's stack but not the drop of the tree or any walk over it,
+#    so instead `with_recursion` (`src/parser/mod.rs`), at the seven places the parser recurses,
+#    counts the depth without `stacker` too: past `MAX_RECURSION_DEPTH` (100) it records one
+#    `ParseErrorType::NestedTooDeeply`, skips to the end of the source and returns, which bounds the
+#    stack a nested source takes, to parse and to drop, to about 300 KiB. It does not count the
+#    chains the parser builds in a loop (left-associative operators, calls, attributes,
+#    subscripts): a long enough chain still overflows the stack when its tree is dropped (finding
+#    6225 of the eess-rust lab). CPython's three tokenizer limits are
+#    counted where the lexer (`src/lexer.rs`) already changes each, and end the token stream there
+#    with CPython's message (`LexicalErrorType::TooManyNestedParentheses`, past 200 open brackets;
+#    `TooManyIndentationLevels`, at 100 levels; `TooManyNestedInterpolatedStrings`, at 150 nested
+#    f-strings or t-strings; `src/error.rs`); `Indentations` and `InterpolatedStrings` (`src/lexer/`)
+#    say how many are open, and `src/lib.rs` exports the limit.
 [package]
 name = "eess-py-native"
 version.workspace = true
@@ -32,6 +47,13 @@ path = "src/lib.rs"
 [dependencies]
 # Ruff 0.17.6's parser, vendored and patched (the list above); it brings the other six crates.
 ruff_python_parser = { path = "vendor/ruff/ruff_python_parser" }
+# The tree's types (Ruff's, vendored with the parser).
+ruff_python_ast = { path = "vendor/ruff/ruff_python_ast" }
+
+[dev-dependencies]
+# The recorded cases: JSON, and the hash that pins each input to its recording.
+serde_json = { workspace = true }
+sha2 = { workspace = true }
 
 [lints]
 workspace = true

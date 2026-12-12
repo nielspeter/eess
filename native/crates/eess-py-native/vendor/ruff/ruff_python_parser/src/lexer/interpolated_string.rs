@@ -136,6 +136,11 @@ impl InterpolatedStrings {
         self.stack.pop()
     }
 
+    /// eess-py-native patch 3: how many f-strings and t-strings are open.
+    pub(crate) fn len(&self) -> usize {
+        self.stack.len()
+    }
+
     pub(crate) fn current(&self) -> Option<&InterpolatedStringContext> {
         self.stack.last()
     }

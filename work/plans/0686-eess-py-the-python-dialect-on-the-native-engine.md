@@ -437,7 +437,7 @@ before task 58.
 | 1   | `eess-py-native` with Ruff's seven crates vendored (patch 1, standalone manifests), licences shipped, `Cargo.lock`, notices; parse one file                 | builds `--offline --locked`; `cargo deny` licences pass (the spike's lock, resolved against today's kernel, 85 packages, passed against `deny.toml` on 2026-12-12); the library's size before and after |
 | 2   | patch 2: `get-size2` out of the vendored crates (finding 4133)                                                                                              | the lock's crate count and the cold build time, before and after                                                                                                                                        |
 | 3   | **spike, 2 hours:** the stack guard, Ruff's `stacker` feature (three crates) against a depth guard patched into the parser (none), on the seam pool's stack | a design brought back: the three inputs of finding 4126, the deepest input each survives, crates and build time                                                                                         |
-| 4   | build the chosen guard; CPython's limits (200 open brackets, 100 indentation levels) as syntax findings; deeper input declined by name                      | finding 4126's inputs answer as CPython's recorded cases say, with no abort                                                                                                                             |
+| 4   | build the chosen guard; CPython's limits (200 brackets, 100 indentation levels, 150 nested f-strings) as syntax findings; deeper input declined by name     | finding 4126's inputs answer as CPython's recorded cases say, with no abort                                                                                                                             |
 | 5   | the three forms Ruff accepts and CPython refuses (finding 4127) as checks after the parse                                                                   | cases recorded on CPython 3.12, 3.13 and 3.14                                                                                                                                                           |
 | 6   | `\N{…}` names checked against the host's Unicode version, from a table recorded from each interpreter's `unicodedata`                                       | a name newer than the host's Unicode is the syntax error CPython reports                                                                                                                                |
 | 7   | the grammar of the host's version (3.12 to 3.14, through Ruff's target version); any other version declined by name                                         | validity cases recorded on each of the three interpreters agree                                                                                                                                         |
@@ -673,6 +673,11 @@ Every expected answer is recorded from Python (The proof). By kind:
 - [x] The amendment accepted by the owner, with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) (2026-12-12, "merge #363").
 - [ ] The seven pending publishers set up on pypi.org (the owner).
 - [ ] A. The engine crate and its parser (tasks 1 to 10).
+  - [x] Tasks 1 and 2: the crate, Ruff's parser crates vendored (patches 1 and 2; #361).
+  - [x] Task 3, the spike: a depth guard of 100 levels, not `stacker`, decided by the coordinator
+        (lab finding 6224).
+  - [x] Task 4: the guard (patch 3), CPython's three tokenizer limits, the decline
+        `nested-too-deeply`, the nesting cases recorded on CPython 3.12, 3.13 and 3.14 (#364).
 - [ ] B. The facts (tasks 11 to 21).
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).

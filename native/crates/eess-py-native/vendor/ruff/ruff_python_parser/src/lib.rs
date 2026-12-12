@@ -67,7 +67,8 @@ pub use crate::error::{
     InterpolatedStringErrorType, LexicalErrorType, ParseError, ParseErrorType,
     UnsupportedSyntaxError, UnsupportedSyntaxErrorKind,
 };
-pub use crate::parser::ParseOptions;
+// eess-py-native patch 3: the depth guard's limit, for the decline's message.
+pub use crate::parser::{MAX_RECURSION_DEPTH, ParseOptions};
 
 use crate::parser::Parser;
 

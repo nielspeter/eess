@@ -93,7 +93,7 @@ pub(crate) struct Parser<'src> {
     start_offset: TextSize,
 
     /// Number of active recursive statement, expression, and pattern parsing operations.
-    #[cfg(feature = "stacker")]
+    // eess-py-native patch 3: counted without `stacker` too, for the depth guard.
     recursion_depth: usize,
 
     /// Reusable, nesting-safe scratch storage for expression lists.
@@ -140,7 +140,7 @@ impl<'src> Parser<'src> {
             recovery_context: RecoveryContext::empty(),
             prev_token_end: TextSize::new(0),
             start_offset,
-            #[cfg(feature = "stacker")]
+            // eess-py-native patch 3: counted without `stacker` too.
             recursion_depth: 0,
             current_token_id: TokenId::default(),
             expr_scratch: ScratchBuffer::with_capacity(16),
@@ -981,6 +981,18 @@ impl Parser<'_> {
     }
 }
 
+/// eess-py-native patch 3: how deep the parser recurses before its guard stops it. Above the
+/// deepest real source the eess-rust lab measured (78 levels, in a fixture that nests parentheses on
+/// purpose) and below the shallowest source CPython refuses as too complex to parse (186 levels);
+/// a nested source then takes about 300 KiB of stack, to parse and to drop (finding 6224 of the
+/// eess-rust lab). Chains built in a loop (`a + b + …`, `f()()…`, `a.b.…`) are not counted: a long
+/// enough one still overflows the stack when its tree is dropped (finding 6225).
+pub const MAX_RECURSION_DEPTH: usize = 100;
+
+// eess-py-native patch 3: the depth guard. Without `stacker`, Ruff's parser recursed as deep as
+// the source nests, and a deep enough source overflowed the stack and aborted the process (finding
+// 4126 of the eess-rust lab). `with_recursion` wraps each of the seven places it recurses, so every
+// recursive path crosses it.
 #[cfg(not(feature = "stacker"))]
 impl Parser<'_> {
     #[inline]
@@ -988,9 +1000,38 @@ impl Parser<'_> {
         f(self)
     }
 
+    /// Past [`MAX_RECURSION_DEPTH`], the guard records one error, skips the tokens to the end of
+    /// the source and lets `f` parse there, where no recursive form can start; the levels already
+    /// open then close with errors at the end of the source, so the parse returns. `f` is called
+    /// at one place, so it is inlined once (calling it on the guard's path too cost 1.5% of the
+    /// parse time, measured).
     #[inline]
     fn with_recursion<T>(&mut self, f: impl FnOnce(&mut Self) -> T) -> T {
-        f(self)
+        if self.recursion_depth >= MAX_RECURSION_DEPTH {
+            self.nested_too_deeply();
+        }
+        self.recursion_depth += 1;
+        let result = f(self);
+        self.recursion_depth -= 1;
+        result
+    }
+
+    /// The guard's error, at the token where the nesting went too deep, and the skip. Nothing is
+    /// skipped at the end of the source, so nothing is recorded there.
+    #[cold]
+    fn nested_too_deeply(&mut self) {
+        if self.at(TokenKind::EndOfFile) {
+            return;
+        }
+        // Pushed, not `add_error`ed: the guard's error is kept even where another error starts at
+        // the same token, so a skipped source is always told apart.
+        self.errors.push(ParseError {
+            error: ParseErrorType::NestedTooDeeply,
+            location: self.current_token_range(),
+        });
+        while !self.at(TokenKind::EndOfFile) {
+            self.bump_any();
+        }
     }
 }
 

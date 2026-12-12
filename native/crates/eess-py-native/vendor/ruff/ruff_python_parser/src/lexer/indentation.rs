@@ -122,6 +122,11 @@ impl Indentations {
         self.stack.pop()
     }
 
+    /// eess-py-native patch 3: how many levels of indentation are open.
+    pub(super) fn len(&self) -> usize {
+        self.stack.len()
+    }
+
     pub(super) fn current(&self) -> &Indentation {
         static ROOT: Indentation = Indentation::root();
         self.stack.last().unwrap_or(&ROOT)

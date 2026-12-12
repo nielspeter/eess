@@ -110,6 +110,10 @@ pub enum ParseErrorType {
     /// An unexpected error occurred.
     OtherError(String),
 
+    /// eess-py-native patch 3: the parser's recursion passed its depth guard
+    /// (`MAX_RECURSION_DEPTH`); the rest of the source was skipped, not parsed.
+    NestedTooDeeply,
+
     /// An error specific to stringified annotations occurred.
     StringAnnotationError(&'static str),
 
@@ -225,6 +229,12 @@ impl std::fmt::Display for ParseErrorType {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             ParseErrorType::OtherError(msg) => f.write_str(msg),
+            // eess-py-native patch 3.
+            ParseErrorType::NestedTooDeeply => write!(
+                f,
+                "nested more than {} levels deep",
+                crate::parser::MAX_RECURSION_DEPTH
+            ),
             ParseErrorType::StringAnnotationError(msg) => f.write_str(msg),
             ParseErrorType::ExpectedToken { found, expected } => {
                 write!(f, "Expected {expected}, found {found}")
@@ -426,6 +436,14 @@ pub enum LexicalErrorType {
     Eof,
     /// An unexpected error occurred.
     OtherError(Box<str>),
+    /// eess-py-native patch 3: CPython's tokenizer limits, after which the lexer ends the token
+    /// stream. More than 200 brackets open (CPython's `MAXLEVEL`).
+    TooManyNestedParentheses,
+    /// eess-py-native patch 3: 100 levels of indentation (CPython's `MAXINDENT`).
+    TooManyIndentationLevels,
+    /// eess-py-native patch 3: 150 nested f-strings or t-strings (CPython's `MAXFSTRINGLEVEL`).
+    /// The message is CPython 3.14's; CPython 3.12 and 3.13 say "too many nested f-strings".
+    TooManyNestedInterpolatedStrings,
 }
 
 impl std::error::Error for LexicalErrorType {}
@@ -463,6 +481,12 @@ impl std::fmt::Display for LexicalErrorType {
             }
             Self::Eof => write!(f, "unexpected EOF while parsing"),
             Self::OtherError(msg) => write!(f, "{msg}"),
+            // eess-py-native patch 3: CPython's messages.
+            Self::TooManyNestedParentheses => write!(f, "too many nested parentheses"),
+            Self::TooManyIndentationLevels => write!(f, "too many levels of indentation"),
+            Self::TooManyNestedInterpolatedStrings => {
+                write!(f, "too many nested f-strings or t-strings")
+            }
             Self::UnclosedStringError => {
                 write!(f, "missing closing quote in string literal")
             }

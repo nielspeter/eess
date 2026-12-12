@@ -964,3 +964,20 @@ that record's effect, comparison by comparison. Recording the pins again from na
 refuses a key already pinned. A run with `DECIDE_FROM_NATIVE=<file>` writes native's answer to every
 differing comparison a known list holds; `node proto/conformance/decide.mjs <file>` then moves the
 intended ones into `decided.json`.
+
+# Python validity — schema `eess-py-parse/1`
+
+`cases/py-parse/<set>/` (plan 0686): the Python sources (`inputs/*.py`) and CPython's answer for
+each (`cases.json`), recorded by `record/py/parse.py` with each interpreter it is given:
+`ast.parse` on the source's bytes, each file in its own process. The oracle is CPython at the
+versions `pythons` names (`major.minor`: the full version). A case is the input's `file`, the
+`bytes` and `sha256` it was recorded on (a runner refuses an input that changed since), and its
+`answers` by `major.minor`: `{ "valid": true }`; a syntax error, `{ "error", "message", "lineno",
+"offset", "end_lineno", "end_offset" }` as CPython's exception gives them (`error` its class, the
+column 1-based and in characters); or `{ "error": "MemoryError", "message" }`, CPython's "too
+complex to parse", which eess-py declines as `nested-too-deeply`. `known-differences.json` beside
+it names by `<file> · <major.minor>` each answer eess-py-native is known to give otherwise, with
+its cause.
+
+The sets: `nesting` (task 4; `record/py/nesting_inputs.py` writes its inputs), how deeply a source
+may nest, replayed by `crates/eess-py-native/tests/nesting_cases.rs`.
