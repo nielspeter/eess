@@ -67,7 +67,7 @@ impl Declined {
     pub fn message(self) -> String {
         match self {
             Declined::NestedTooDeeply => format!(
-                "nested {MAX_RECURSION_DEPTH} levels deep or more, which eess-py does not judge: split the expression, or leave the file out of the project's files"
+                "nested {MAX_RECURSION_DEPTH} levels deep or more, which eess-py does not judge: simplify the nesting, or leave the file out of the project's files"
             ),
         }
     }
@@ -175,7 +175,7 @@ mod tests {
         assert_eq!(Declined::NestedTooDeeply.code(), "nested-too-deeply");
         assert_eq!(
             Declined::NestedTooDeeply.message(),
-            "nested 100 levels deep or more, which eess-py does not judge: split the expression, or leave the file out of the project's files"
+            "nested 100 levels deep or more, which eess-py does not judge: simplify the nesting, or leave the file out of the project's files"
         );
     }
 

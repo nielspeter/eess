@@ -16,7 +16,9 @@ fn no_vendored_manifest_is_private_to_cargo_deny() {
         };
         manifests += 1;
         assert!(
-            !text.lines().any(|line| line.trim_start().starts_with("publish")),
+            !text
+                .lines()
+                .any(|line| line.trim_start().starts_with("publish")),
             "{}: names `publish`, so cargo-deny would not judge its licence",
             manifest.display()
         );
