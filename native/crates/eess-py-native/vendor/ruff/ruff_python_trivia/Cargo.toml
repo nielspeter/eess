@@ -1,0 +1,20 @@
+# eess-py-native patch 1: a standalone manifest for this crate of Ruff 0.17.6 (commit
+# a7ba68b4919e56b6af949a42b2da38fe4eec67a9): concrete versions instead of Ruff's workspace
+# inheritance, no dev-dependencies, no Ruff lints, the features eess does not use left out. Ruff's
+# manifest is kept beside it as Cargo.toml.upstream. The patch list: ../../../Cargo.toml.
+[package]
+name = "ruff_python_trivia"
+version = "0.0.23"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+ruff_source_file = { path = "../ruff_source_file" }
+ruff_text_size = { path = "../ruff_text_size" }
+bstr = { version = "1.9.1", default-features = false, features = ["std"] }
+itertools = { version = "0.15.0", default-features = false, features = ["use_std"] }
+memchr = { version = "2.7.1", default-features = false, features = ["std"] }
+rustc-hash = { version = "2.0.0", default-features = false, features = ["std"] }
+unicode-ident = { version = "1.0.12", default-features = false }
+unicode-normalization = { version = "0.1.23", default-features = false, features = ["std"] }

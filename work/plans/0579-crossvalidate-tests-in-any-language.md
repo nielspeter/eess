@@ -113,5 +113,5 @@ is closed when the proposal says it, not when this plan does.
   (Important 8): recorded as [bug 0584](../bugs/fixed/0584-scenario-tests-resolve-with-expect-empty-is-green-on-a-zero-file-project.md).
 - Folding md-gherkin's twin resolve loop into the core (Important 6): recorded as a note, not
   bundled.
-- [Proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s Ask D disposition, which that
+- [Proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s Ask D disposition, which that
   record updates when this proposal is ruled.

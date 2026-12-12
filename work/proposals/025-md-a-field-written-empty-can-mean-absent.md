@@ -203,7 +203,7 @@ Made by this review. Each can be overruled, and each names its basis.
      `— reason` or on a bare `—`. The bare `—` would also contradict the submission's own Out of
      scope, which keeps `—` a value;
    - a bold label followed by a list. This repository has that shape in
-     [proposal 016](./016-eess-py-a-python-dialect.md) at line 16, and 22 files here carry a bold
+     [proposal 016](./promoted/016-eess-py-a-python-dialect.md) at line 16, and 22 files here carry a bold
      lead-in above a block.
 
    **Basis.** The submission's wording keys on "an occurrence whose values are all empty", which is
