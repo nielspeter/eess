@@ -1,0 +1,159 @@
+# ADR-026: eess-py reads its environment from the interpreter, and declines what it cannot read
+
+- **Status:** Proposed (2026-12-12), drafted with [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
+  for the owner's review. Nothing below binds until it is accepted.
+- **Extends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+  (clause 6, what a host may answer, and clause 10's target, what a host may hold) to eess-py.
+- **Applies:** [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md) and
+  [ADR-009](./009-agent-first-failure-surfaces.md), to what a Python engine cannot read. The relation
+  is prose, since the corpus gate reads only `**Extends:**`.
+- **Context:** the eess-py spike, lab finding 4125 (the eess-rust lab, where the native engines are
+  built: its records are cited as "finding NNNN", as [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+  cites them), and the three records it left for decision: findings 4128 (encodings), 4129 (the
+  standard library) and 4130 (source roots); also 4136 (meta-path finders). The Python adopter it
+  measured is not named here.
+
+## The question
+
+eess-py is the Python dialect: rules written in Python about Python code, judged by a native engine,
+`eess-py-native`, on the native kernel
+([ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)). Reading a Python
+file and resolving its imports need things no source file says:
+
+- **The interpreter's environment.** `import x` means what `sys.path` and the import system of one
+  interpreter make of it: its standard library, its installed packages, its `.pth` files, its
+  version (which grammar and which Unicode names it reads).
+- **The runner.** The same file means different modules under different runners. Under pytest's
+  default import mode `tests/unit/world.py` is `world`; under `python -m` it is `tests.unit.world`;
+  a script run as `python scripts/x.py` has `scripts/` first on its path.
+- **The encoding.** A PEP 263 coding cookie can name any codec Python has.
+
+[ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) puts reading and
+judging in the engine and lets a host hold only the rule language, the calls to the caller's own
+functions, and the outside tools whose exact answers eess promises ("anything else left in a host is
+a defect", clause 10). So the question is where each of these is answered, and what eess-py does
+where nothing can answer it.
+
+## What was measured
+
+All in lab finding 4125, on CPython 3.14.4, over six corpora: a Python adopter's backend (a FastAPI
+service, 68 files at the time), FastAPI 0.165.0, pydantic 2.14.4, Django 6.1.3, attrs 26.1.0 and
+Ruff 0.17.6's test fixtures, 8,636 files in all.
+
+- **Resolution against importlib.** The native resolver is importlib's path-based search run over
+  data: `BuiltinImporter`, `FrozenImporter`, then `PathFinder` with `FileFinder`'s order. Two
+  oracles ran in each project's own virtual environment: importlib's finders without executing
+  anything, and `importlib.util.find_spec`, which imports every parent package. Of 33,151 imports,
+  every disagreement had one of three named causes, listed below.
+- **Roots (finding 4130).** With the project folder as the only root, 32 of the adopter's 525
+  imports did not resolve: pytest's prepend mode puts `tests/unit` on the path, and scripts import
+  their neighbours. With the roots read from the project (the folder; a `src` layout its build
+  backend names; pytest's `pythonpath` and prepend rule; the script folders it names), only the 13
+  imports of optional dependency groups that were not installed stayed unresolved, and native
+  agreed with both oracles on all 525. On the five public projects, the derived roots gave the same
+  agreement as roots set by hand.
+- **The standard library (finding 4129).** `os.path` exists because `os` puts it in `sys.modules`,
+  and in 3.14 `collections.abc` because `collections` does; Windows-only modules (`msvcrt`,
+  `winreg`) have no file on Linux. No folder holds them, so a resolver that runs nothing finds no
+  file, and importlib's own non-executing finders do not either. 337 imports of the first two and 2
+  of the last in the corpus. Classified by the interpreter's `sys.stdlib_module_names`, they agree
+  with `find_spec` except the 2 Windows-only ones, which no Linux interpreter can import. Applying
+  the same fallback to whether `from m import x` names a submodule made over 1,000 wrong answers in
+  a first try; that question stays a file question.
+- **Encodings (finding 4128).** Of the 8,636 files, one is not UTF-8: a Ruff fixture written to test
+  a `latin` cookie. Counted again for this ADR on 2026-12-12 over the five projects' installed
+  packages and the CPython 3.14 standard library of the lab's machine: 9,791 files, 138 with a UTF-8
+  cookie, none with another cookie, none whose bytes are not UTF-8.
+- **What the environment cannot show (finding 4136).** Code that changes importing at start-up: a
+  `.pth` line that starts with `import`, a meta-path finder (setuptools' strict editable mode
+  installs one per project), a package that rewrites its `__path__`. None of the six projects'
+  imports depended on one, but an adopter with a strict editable install would see its own package
+  as not found.
+
+## Decision
+
+**What only the interpreter and the runner know, the host reads and hands over as data; the engine
+resolves over that data and reads nothing else. Where the data cannot answer, the engine declines by
+name, and a decline is never a pass.**
+
+1. **The host reads the interpreter.** At plan time, eess-py's Python builder reads from the
+   interpreter that runs the rules, and sends in the request: `sys.path` as `python -I` gives it
+   (no `PYTHONPATH`, no script folder, no user site, so a request never depends on the caller's
+   shell), `sys.builtin_module_names`, the frozen module names, `sys.stdlib_module_names`,
+   `importlib.machinery.EXTENSION_SUFFIXES`, `sys.version_info`, `unicodedata.unidata_version`, the
+   finders on `sys.meta_path` that are not importlib's own (by class name), and the `.pth` lines
+   that run code. These are the interpreter's answers, as a type is TypeScript's checker's for
+   eess-ts ([ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause
+   6). The engine never starts an interpreter and never guesses one.
+2. **The roots come from the host, each with its reason.** The builder derives the source roots
+   from the project's own configuration and the runners' documented rules: the project folder; a
+   `src` layout its build backend names (setuptools, hatch); pytest's `pythonpath` and its prepend
+   rule (the first folder up from a test file without `__init__.py`); and folders the caller names,
+   such as the folders scripts are run from, which no file can show. It reads `pyproject.toml` with
+   `tomllib` and pytest's ini files as pytest reads them. Each root carries its reason, and a run
+   that explains itself prints them. The engine takes the roots as given: it reads no
+   `pyproject.toml`, `setup.cfg`, `pytest.ini` or `tox.ini`. A file under two roots is named by the
+   longest root that holds it, which is pytest's reading, and the run says so.
+3. **Resolution is importlib's search, run over that data, running nothing.** The engine finds
+   modules as importlib's path-based finders would, in their order, over the roots and the
+   interpreter's path. What that data cannot answer is declined by name, never reported as "not
+   found": an import resolution finds no file for while a meta-path finder or a `.pth` import line
+   is present (the decline names it); an import by `importlib.import_module` or `__import__`; a
+   package that assigns its own `__path__`; `__main__`.
+4. **A standard-library module no folder holds is known by name.** An import whose top-level name
+   is in the interpreter's `sys.stdlib_module_names`, and which no folder holds, is a standard-library
+   module. It is never "not found". The name decides only which module an import names; whether
+   `from m import x` names a submodule is decided by the files, as importlib decides it.
+5. **eess-py reads UTF-8 sources and declines the rest by name.** A file in UTF-8 (with or without a
+   byte-order mark, with or without a cookie naming UTF-8), or with an ASCII cookie over a body that
+   is ASCII, is read. A cookie naming any other codec declines the file with that codec's name and
+   the remedy (convert the file to UTF-8, or leave it out of the project's files). A declined file
+   is a cause of every rule whose verdict it could change
+   ([ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md)): never examined as a pass,
+   never read by a guess.
+
+## Why this, and not the alternatives
+
+- **The engine reads the project's configuration.** It would need a TOML reader and an INI reader
+  that read as pytest does, both new crates to prove against the readers pytest and the build
+  backends use, and it would still need the host for `sys.path`, which only the interpreter has.
+  The builder runs in that interpreter already, with `tomllib` in its standard library.
+- **Run pytest's own collection, or `find_spec`, to learn the path.** Both import the project's
+  code (`conftest.py`, every parent package). eess-py never runs the code it judges; the executing
+  oracle is a test oracle only, and on Django it could not answer 446 of 19,402 imports, because
+  importing their parent packages raised (finding 4135).
+- **Roots from configuration alone, with no caller-named folders.** A script cannot be told from a
+  module by reading it; the adopter's README says which folders hold scripts.
+- **Report the standard-library modules no folder holds as unresolved.** 339 findings on correct
+  code in six projects, and the non-executing oracle is no better: it is the limit of not running
+  code, and the interpreter already names its standard library.
+- **Decode every codec.** In the host, decoding is reading, which
+  [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) puts in the
+  engine; in the engine, each codec is a table to prove against CPython's. No real file in 18,427
+  counted needs one. Latin-1 is the cheapest to add, exactly (one byte, one code point), the day a
+  file needs it.
+
+## Consequences
+
+- The Python builder holds three readers beside the rule language: the environment, the roots and
+  their reasons. They are [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s outside answers, named here so a fourth needs its own decision.
+- A request carries the environment, so a recorded case replays without an interpreter, and the
+  engine's answers are the same on any machine for the same request.
+- An adopter whose imports depend on a meta-path finder, a `.pth` import line or dynamic imports
+  gets declines where they matter, each naming its cause, instead of a pass or a false "not found".
+- An adopter with a source in another encoding gets one named decline per file and a one-line
+  remedy.
+
+## Enforcement
+
+Built by [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md); every
+row waits for its task, so every row is `pending`.
+
+| Clause                                                                                                     | Tier | Mechanism                                                                                                                                                                                                                     | Status  |
+| ---------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **1** — the request carries the interpreter's environment, read with `python -I`; the engine starts none   | 2    | the Python package's tests compare what the builder sends with the running interpreter's own values, on Python 3.12 and 3.14 in CI; a check over the engine crate's sources that it spawns no process                         | pending |
+| **2** — the roots come from the builder, each with its reason; the engine reads no configuration file      | 2    | recorded roots cases: for fixture projects, the roots the builder derives equal the paths pytest itself puts on `sys.path` at collection; a check over the engine crate's sources that it opens no configuration file by name | pending |
+| **3** — resolution is importlib's; what the data cannot answer is declined by name                         | 2    | the resolution cases recorded from importlib's non-executing finders and from `find_spec`, replayed by the engine's runner; fixtures for a meta-path finder, a `.pth` import line, a dynamic import and `__main__`            | pending |
+| **4** — a standard-library module no folder holds is known by name, and never decides a submodule question | 2    | resolution cases for `os.path`, `collections.abc` and a Windows-only module, and for `from collections import abc` beside `from os import path`                                                                               | pending |
+| **5** — UTF-8 is read; any other codec declines the file by name; a decline is never a pass                | 2    | parse cases recorded from CPython for each cookie form; a rule over a declined file reports the cause                                                                                                                         | pending |
+| Rationale: why not native configuration readers, executing the project, or more codecs                     | 5    | Context; the measurements are lab finding 4125's                                                                                                                                                                              | n/a     |
