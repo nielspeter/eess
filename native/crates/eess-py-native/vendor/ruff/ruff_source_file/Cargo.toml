@@ -11,12 +11,12 @@ publish = false
 
 [dependencies]
 ruff_text_size = { path = "../ruff_text_size" }
-get-size2 = { version = "0.11.0", default-features = false, features = ["compact-str", "derive", "hashbrown", "ordermap", "smallvec", "std", "thin-vec"], optional = true }
 memchr = { version = "2.7.1", default-features = false, features = ["std"] }
 
-[features]
-get-size = ["dep:get-size2", "ruff_text_size/get-size"]
+# eess-py-native patch 2: no `get-size` feature and no `get-size2` (Ruff's memory accounting;
+# finding 4133 of the eess-rust lab).
 
-# eess-py-native patch 1: Ruff features left out of this manifest stay known to `cfg` checks.
+# eess-py-native patch 1: Ruff features left out of this manifest stay known to `cfg` checks;
+# eess-py-native patch 2: `get-size` too.
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("cache", "serde", "schemars", "salsa", "stacker"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("cache", "serde", "schemars", "salsa", "stacker", "get-size"))'] }

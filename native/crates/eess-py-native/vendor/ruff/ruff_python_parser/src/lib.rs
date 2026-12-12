@@ -391,7 +391,8 @@ pub fn parse_cells_unchecked(
 }
 
 /// Represents the parsed source code.
-#[derive(Debug, PartialEq, Clone, get_size2::GetSize)]
+// eess-py-native patch 2: no `get_size2::GetSize` derive (Ruff's memory accounting).
+#[derive(Debug, PartialEq, Clone)]
 pub struct Parsed<T> {
     syntax: T,
     tokens: Tokens,

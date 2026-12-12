@@ -11,6 +11,11 @@
 #    `Cargo.toml.upstream`. `ruff_unicode_names2` names its data's licence as its
 #    `data/LICENSE-UNICODE` reads (Unicode-3.0; Ruff's manifest says Unicode-DFS-2016), and that
 #    text is copied beside its manifest so the third-party notices carry it.
+# 2. No `get-size2` (finding 4133 of the eess-rust lab): Ruff derives `GetSize` to account for
+#    memory, which eess does not do. `ruff_python_parser` derived it unconditionally (21 types in
+#    `src/error.rs`, `src/lib.rs` and `src/semantic_errors.rs`, each derive marked); the `get-size`
+#    feature of `ruff_python_ast`, `ruff_source_file` and `ruff_text_size` is gone with it (their
+#    `cfg_attr(feature = "get-size", …)` gates stay, off, and known to `check-cfg`).
 [package]
 name = "eess-py-native"
 version.workspace = true

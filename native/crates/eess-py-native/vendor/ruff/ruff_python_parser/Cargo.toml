@@ -10,14 +10,15 @@ license = "MIT"
 publish = false
 
 [dependencies]
-ruff_python_ast = { path = "../ruff_python_ast", features = ["get-size"] }
+# eess-py-native patch 2: no `get-size` feature of ruff_python_ast and ruff_text_size, and no
+# `get-size2` (Ruff's memory accounting; finding 4133 of the eess-rust lab).
+ruff_python_ast = { path = "../ruff_python_ast" }
 ruff_python_trivia = { path = "../ruff_python_trivia" }
-ruff_text_size = { path = "../ruff_text_size", features = ["get-size"] }
+ruff_text_size = { path = "../ruff_text_size" }
 ruff_unicode_names2 = { path = "../ruff_unicode_names2" }
 bitflags = { version = "2.5.0", default-features = false }
 bstr = { version = "1.9.1", default-features = false, features = ["std"] }
 drop_bomb = { version = "0.1.5", default-features = false }
-get-size2 = { version = "0.11.0", default-features = false, features = ["compact-str", "derive", "hashbrown", "ordermap", "smallvec", "std", "thin-vec"] }
 hashbrown = { version = "0.17.0", default-features = false, features = ["inline-more"] }
 memchr = { version = "2.7.1", default-features = false, features = ["std"] }
 rustc-hash = { version = "2.0.0", default-features = false, features = ["std"] }
