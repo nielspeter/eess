@@ -517,7 +517,10 @@ does not.
 - **eess:** `@nielspeter/eess/internal` no longer exports 14 names nothing in the family imports:
   `commentSuppressionNotice`, `suppressionNotice`, `SharedCliConfig`, `assertHomogeneous`,
   `kleene`, `negatedTest`, `negatedTwoValued`, `combinedTest`, `matcherOf`, `Door`,
-  `nativeFiltered`, `nativeExecuted`, `NativeRunState` and `NativeFilterContext`.
+  `nativeFiltered`, `nativeExecuted`, `NativeRunState` and `NativeFilterContext`. Nor does it export
+  the 41 helpers the TypeScript engine shared through it, whose work the native kernel now
+  does: `activeNotice`, `assertionLessViolation`, `bold`, `commentSuppressions`, `countDeclaredGlobs`, `cyan`, `dim`, `disambiguateIdentities`, `discoverIdentityRoot`, `discoverNamedRepository`, `escapeGitHub`, `evaluateConditions`, `globTextFault`, `gray`, `hashViolation`, `identityCollisions`, `isAnchored`, `isFaultPosition`, `isProjectRelative`, `isSilent`, `marksAssertsCardinality`, `normalizeIdentityText`, `notExistCondition`, `pathSuffixIndex`, `portableSubjectOf`, `portableTokens`, `recordCommentSuppression`, `recordEdgeCoverage`, `red`, `remedyRepeatsMessage`, `repoRelativeCorrection`, `resetDiffDisclosureForTests`, `resetIdentityCollisions`, `severityFor`, `toPortablePath`, `toPosix`, `undecidedViolations`, `uniqueByCondition`, `UNSUPPRESSABLE_MECHANISMS`, `walkFiles` and `yellow`. `/internal` is the family's plumbing, not API ([ADR-011](../adr/011-the-kernels-public-api-is-explicit.md)),
+  but it was published, so its removals are named here too.
 
 **What you see.** TypeScript says `has no exported member 'TableRowContext'`, and Node
 `does not provide an export named` with the name. A run of `eess-mermaid` that only had the old
