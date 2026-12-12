@@ -50,7 +50,6 @@ inspect() {
       local want arch minos
       case $platform in
         darwin-arm64) want=arm64 ;;
-        darwin-x64) want=x86_64 ;;
         *) want=unknown ;;
       esac
       arch=$(lipo -archs "$file")

@@ -66,8 +66,7 @@ jobs:
       - run: npm run format:check
       - run: npm run test
 
-      # The claimed platforms' libraries, as native-platforms built and checked them; darwin-x64 is
-      # built and checked, never published.
+      # The claimed platforms' libraries, as native-platforms built and checked them.
       - uses: actions/download-artifact@v5
         with:
           pattern: native-*
