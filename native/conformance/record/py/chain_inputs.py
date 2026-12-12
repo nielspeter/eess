@@ -22,6 +22,9 @@ INPUTS = {}
 for kind, (start, link) in KINDS.items():
     for links in (99, 100, 101):
         INPUTS[f"{kind}-{links}"] = "x = " + start + link * links + "\n"
+# An attribute chain in a `match` pattern, built in a loop of the pattern parser.
+for links in (99, 100, 101):
+    INPUTS[f"case-attributes-{links}"] = "match x:\n    case a" + ".b" * links + ":\n        pass\n"
 # The same depth nested by recursion, for comparison: 99 and 100 unary minus signs.
 for signs in (99, 100):
     INPUTS[f"minus-{signs}"] = "x = " + "-" * signs + "1\n"

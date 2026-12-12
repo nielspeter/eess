@@ -663,6 +663,8 @@ impl Parser<'_> {
                 start,
                 ExpressionContext::default(),
             ));
+            // eess-py-native patch 4: each attribute nests the last, as in an expression.
+            self.chain_link();
         }
 
         lhs

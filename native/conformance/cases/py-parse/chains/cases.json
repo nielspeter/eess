@@ -105,6 +105,54 @@
    }
   },
   {
+   "file": "case-attributes-100.py",
+   "bytes": 234,
+   "sha256": "8d08b9b84de20b424b447e503453424ddeb9782ab7f9605c7cdeb2ffc47d7b39",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "case-attributes-101.py",
+   "bytes": 236,
+   "sha256": "f4bf91a262eee2bda402ea527ac8b6001880113d98c6105083690a0698092ee1",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "case-attributes-99.py",
+   "bytes": 232,
+   "sha256": "2f0e71e5e66ef66894eb3d6b35d919499edac927ccced992797d135323bc4fc0",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
    "file": "minus-100.py",
    "bytes": 106,
    "sha256": "36de6ca13747041789bf3f3177f09005330222386d2c7988dda12671967e56f4",

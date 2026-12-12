@@ -183,30 +183,31 @@ pub(super) fn pattern_to_expr(pattern: Pattern) -> Expr {
             node_index,
             ..
         }) => {
-            let to_bin_expr = |left: Pattern, right: Pattern| ast::ExprBinOp {
-                range: TextRange::new(left.start(), right.end()),
-                left: Box::new(pattern_to_expr(left)),
-                op: ast::Operator::BitOr,
-                right: Box::new(pattern_to_expr(right)),
-                node_index: node_index.clone(),
-            };
-
-            let mut iter = patterns.into_iter();
-
-            match (iter.next(), iter.next()) {
-                (Some(left), Some(right)) => {
-                    Expr::BinOp(iter.fold(to_bin_expr(left, right), |expr_bin_op, pattern| {
-                        ast::ExprBinOp {
-                            range: TextRange::new(expr_bin_op.start(), pattern.end()),
-                            left: Box::new(Expr::BinOp(expr_bin_op)),
-                            op: ast::Operator::BitOr,
-                            right: Box::new(pattern_to_expr(pattern)),
-                            node_index: node_index.clone(),
-                        }
-                    }))
-                }
-                _ => unreachable!("Or patterns can only be formed with at least two patterns."),
-            }
+            // eess-py-native patch 4: folded into a balanced tree, not a left-deep chain, so an
+            // or-pattern of any length recovers as a tree as deep as the logarithm of its length
+            // (bug 0688). Only an invalid pattern is recovered, and its tree is never judged, so
+            // how its `|` are grouped does not show.
+            or_to_expr(patterns, &node_index)
         }
     }
+}
+
+// eess-py-native patch 4: the or-pattern `patterns`, of at least one pattern, as `|` operations
+// split in halves.
+fn or_to_expr(mut patterns: Vec<Pattern>, node_index: &ast::AtomicNodeIndex) -> Expr {
+    if patterns.len() <= 1 {
+        return match patterns.pop() {
+            Some(pattern) => pattern_to_expr(pattern),
+            None => unreachable!("Or patterns can only be formed with at least two patterns."),
+        };
+    }
+    let right = patterns.split_off(patterns.len() / 2);
+    let (left, right) = (or_to_expr(patterns, node_index), or_to_expr(right, node_index));
+    Expr::BinOp(ast::ExprBinOp {
+        range: TextRange::new(left.start(), right.end()),
+        left: Box::new(left),
+        op: ast::Operator::BitOr,
+        right: Box::new(right),
+        node_index: node_index.clone(),
+    })
 }
