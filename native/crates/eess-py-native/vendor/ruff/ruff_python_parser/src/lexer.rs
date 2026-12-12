@@ -531,6 +531,7 @@ impl<'src> Lexer<'src> {
             '~' => TokenKind::Tilde,
             '(' => {
                 self.nesting += 1;
+                // eess-py-native patch 3: CPython's `MAXLEVEL` of open brackets.
                 if self.nesting > MAX_NESTING {
                     return self.end_at_limit(LexicalErrorType::TooManyNestedParentheses);
                 }
@@ -542,6 +543,7 @@ impl<'src> Lexer<'src> {
             }
             '[' => {
                 self.nesting += 1;
+                // eess-py-native patch 3: CPython's `MAXLEVEL` of open brackets.
                 if self.nesting > MAX_NESTING {
                     return self.end_at_limit(LexicalErrorType::TooManyNestedParentheses);
                 }
@@ -553,6 +555,7 @@ impl<'src> Lexer<'src> {
             }
             '{' => {
                 self.nesting += 1;
+                // eess-py-native patch 3: CPython's `MAXLEVEL` of open brackets.
                 if self.nesting > MAX_NESTING {
                     return self.end_at_limit(LexicalErrorType::TooManyNestedParentheses);
                 }
