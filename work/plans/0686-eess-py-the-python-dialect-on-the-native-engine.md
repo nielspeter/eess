@@ -463,16 +463,16 @@ before task 58.
 
 ### C. Resolution (8 tasks; finding 4125 estimated 3 to 4 days)
 
-| #   | task                                                                                                                                                                               | proves                                                                                     |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 22  | the request: `environment` and `roots` ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clauses 1 and 2) and `eess-py` in `eess-plan-1.schema.json` | the seam's schema tests accept it; an older library declines `dialect-not-in-this-binding` |
-| 23  | the seam's `py` feature, the dispatch, `version()` naming `eess-py`                                                                                                                | a request reaches the engine through `judge`, from Node's and Python's libraries           |
-| 24  | the resolver, ported: the three finders in importlib's order, namespace portions, submodules in the parent's locations, cached listings                                            | unit tests on the fixture tree                                                             |
-| 25  | standard-library modules by name (decision 1)                                                                                                                                      | `os.path`, `collections.abc`, `msvcrt`; `from os import path` stays a file question        |
-| 26  | the resolution recorders (`resolve.py`, `resolve_exec.py`) and runner, on the fixture tree                                                                                         | 20 of 20 fixture imports as both oracles answer                                            |
-| 27  | meta-path finders and `.pth` import lines declined (finding 4136); dynamic imports and `__main__` declined                                                                         | a fixture with a strict editable finder declines by its name, never "not found"            |
-| 28  | resolution in the wide job, both oracles                                                                                                                                           | 33,151 imports agree up to the named causes                                                |
-| 29  | Django's executing oracle with its settings and optional drivers (finding 4135)                                                                                                    | the 446 imports it could not answer are answered                                           |
+| #   | task                                                                                                                                                                                                                                                                                                   | proves                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| 22  | the request: `environment` and `roots` ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clauses 1 and 2) and `eess-py` in `eess-plan-1.schema.json`                                                                                                                     | the seam's schema tests accept it; an older library declines `dialect-not-in-this-binding` |
+| 23  | the seam's `py` feature, the dispatch, `version()` naming `eess-py`; eess-py's requests judged in the seam's pool, built with an explicit `stack_size` so `RUST_MIN_STACK` cannot shrink it below the depth guard's budget ([spike 0687](../spikes/0687-how-eess-py-survives-deeply-nested-python.md)) | a request reaches the engine through `judge`, from Node's and Python's libraries           |
+| 24  | the resolver, ported: the three finders in importlib's order, namespace portions, submodules in the parent's locations, cached listings                                                                                                                                                                | unit tests on the fixture tree                                                             |
+| 25  | standard-library modules by name (decision 1)                                                                                                                                                                                                                                                          | `os.path`, `collections.abc`, `msvcrt`; `from os import path` stays a file question        |
+| 26  | the resolution recorders (`resolve.py`, `resolve_exec.py`) and runner, on the fixture tree                                                                                                                                                                                                             | 20 of 20 fixture imports as both oracles answer                                            |
+| 27  | meta-path finders and `.pth` import lines declined (finding 4136); dynamic imports and `__main__` declined                                                                                                                                                                                             | a fixture with a strict editable finder declines by its name, never "not found"            |
+| 28  | resolution in the wide job, both oracles                                                                                                                                                                                                                                                               | 33,151 imports agree up to the named causes                                                |
+| 29  | Django's executing oracle with its settings and optional drivers (finding 4135)                                                                                                                                                                                                                        | the 446 imports it could not answer are answered                                           |
 
 ### D. Rules on the facts (16 tasks; finding 4125 estimated 1 week)
 
@@ -672,14 +672,35 @@ Every expected answer is recorded from Python (The proof). By kind:
 - [x] Accepted by the owner, with [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md); [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md) moved to `promoted/`, naming this plan.
 - [x] The amendment accepted by the owner, with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) (2026-12-12, "merge #363").
 - [ ] The seven pending publishers set up on pypi.org (the owner).
-- [ ] A. The engine crate and its parser (tasks 1 to 10).
-  - [x] Tasks 1 and 2: the crate, Ruff's parser crates vendored (patches 1 and 2; #361).
-  - [x] Task 3, the spike: a depth guard of 100 levels, not `stacker`, decided by the coordinator
-        (lab finding 6224).
+- [ ] A. The engine crate and its parser (tasks 1 to 10). Built on the branch `eess-py`, not on
+      `main`: the code was merged unreviewed as #361 and #364 and taken back out by #366
+      (2026-12-12); it lands with this section's pull request, after review.
+  - [x] Task 1: the crate, Ruff 0.17.6's seven parser crates vendored (patch 1), licences shipped,
+        `Cargo.lock`. Builds `--offline --locked`; `cargo deny` judges the seven crates' licences
+        and passes (it skipped them while their manifests said `publish = false`, fixed with the
+        review of 2026-12-12). The library's size before and after is not measured: no library
+        links the crate until task 23.
+  - [x] Task 2: patch 2, `get-size2` out. The crate's graph has 41 third-party crates, against the
+        spike's 60 with `get-size2` (lab finding 4133), and the lock holds no `get-size` crate. The
+        cold build time before and after is not measured on like terms: one cold debug build of the
+        crate took 18 s at a load of 16 on 12 cores.
+  - [x] Task 3, the spike: a depth guard of 100 levels, not `stacker`
+        ([spike 0687](../spikes/0687-how-eess-py-survives-deeply-nested-python.md)).
   - [x] Task 4: the guard (patch 3), CPython's three tokenizer limits, the decline
-        `nested-too-deeply`, the nesting cases recorded on CPython 3.12, 3.13 and 3.14 (#364).
+        `nested-too-deeply`, the nesting cases recorded on CPython 3.12, 3.13 and 3.14; the chains
+        the parser builds in a loop count toward the guard (patch 4,
+        [bug 0688](../bugs/fixed/0688-a-long-python-chain-aborts-eess-py-native.md)), with the
+        chains cases.
   - [x] Task 5: the three forms of lab finding 4127 refused after the parse, as CPython words and
-        places them, the forms cases recorded on CPython 3.12, 3.13 and 3.14 (#PRNUM).
+        places them, the forms cases recorded on CPython 3.12, 3.13 and 3.14.
+  - [ ] Tasks 6 to 8: `\N{…}` names, the grammar of each version, encodings.
+  - [ ] Task 9, partly built ahead: `record/py/parse.py` records the nesting, forms and chains
+        sets; the corpus of Ruff's parser resources is not recorded yet.
+  - [ ] Task 10, partly built ahead: the runner is `tests/parse_cases.rs` (not
+        `tests/py_parse_cases.rs`), with the known-differences ratchet and a check that a set's
+        inputs and cases match one to one; it replays the corpus once task 9 records it.
+  - Built ahead of section F: task 63's `native-test (py)` group (no `py` path filter yet) and
+    task 70's baselines for the new crate.
 - [ ] B. The facts (tasks 11 to 21).
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
