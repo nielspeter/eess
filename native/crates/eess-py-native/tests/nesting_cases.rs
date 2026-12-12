@@ -169,12 +169,3 @@ fn the_deepest_recorded_input_parses_on_a_512_kib_thread() {
         }
     );
 }
-
-#[test]
-fn the_decline_names_its_reason_and_the_guards_depth() {
-    assert_eq!(Declined::NestedTooDeeply.code(), "nested-too-deeply");
-    assert_eq!(
-        Declined::NestedTooDeeply.message(),
-        "nested more than 100 levels deep; eess-py does not judge it"
-    );
-}

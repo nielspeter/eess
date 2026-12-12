@@ -133,3 +133,25 @@ fn syntax_error(message: String, error: &ParseError) -> Parse {
         offset: u32::from(error.location.start()),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Declined, PyVersion};
+
+    #[test]
+    fn the_decline_names_its_reason_and_the_guards_depth() {
+        assert_eq!(Declined::NestedTooDeeply.code(), "nested-too-deeply");
+        assert_eq!(
+            Declined::NestedTooDeeply.message(),
+            "nested more than 100 levels deep; eess-py does not judge it"
+        );
+    }
+
+    #[test]
+    fn each_claimed_version_is_named_as_python_names_it() {
+        assert_eq!(
+            PyVersion::ALL.map(PyVersion::name),
+            ["3.12", "3.13", "3.14"]
+        );
+    }
+}
