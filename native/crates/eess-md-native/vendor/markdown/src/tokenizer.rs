@@ -342,6 +342,7 @@ impl<'a> Tokenizer<'a> {
             line_start: point.clone(),
             consumed: true,
             attempts: vec![],
+            // eess-md-native patch 8: no bytes fed yet.
             run_to: 0,
             point,
             stack: vec![],
@@ -597,6 +598,7 @@ impl<'a> Tokenizer<'a> {
             previous: self.previous,
             current: self.current,
             point: self.point.clone(),
+            // eess-md-native patch 9: kept with the rest of the tokenizer's place.
             line_start: self.line_start.clone(),
             events_len: self.events.len(),
             stack_len: self.stack.len(),

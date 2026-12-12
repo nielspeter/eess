@@ -168,6 +168,7 @@ pub use crate::api::*;
 mod util;
 
 mod api;
+// eess-native patch 1: the module of JavaScript's Canonicalize.
 mod js_canon;
 mod bytesearch;
 mod charclasses;
