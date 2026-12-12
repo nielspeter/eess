@@ -21,7 +21,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use eess_py_native::{Declined, Parse, PyVersion, parse};
+use eess_py_native::{Declined, Parse, PyVersion, facts, parse};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -75,11 +75,22 @@ fn version(name: &str) -> PyVersion {
         .unwrap_or_else(|| panic!("recorded on CPython {name}, which eess-py does not claim"))
 }
 
-/// `source` parsed on a thread of [`STACK`].
+/// `source` parsed on a thread of [`STACK`]; where it parses, its facts are read on that thread
+/// too, so the walk over the tree is held to the same stack as the parse and the drop (plan 0686,
+/// task 11), and give the same answer.
 fn parse_on_small_stack(source: String, version: PyVersion) -> Parse {
     std::thread::Builder::new()
         .stack_size(STACK)
-        .spawn(move || parse(&source, version))
+        .spawn(move || {
+            let answer = parse(&source, version);
+            if matches!(answer, Parse::Module { .. }) {
+                assert!(
+                    facts(&source, version).is_ok(),
+                    "parsed, and its facts were not read"
+                );
+            }
+            answer
+        })
         .unwrap()
         .join()
         .unwrap()

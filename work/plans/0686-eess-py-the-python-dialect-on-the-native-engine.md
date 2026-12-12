@@ -702,6 +702,12 @@ Every expected answer is recorded from Python (The proof). By kind:
   - Built ahead of section F: task 63's `native-test (py)` group (no `py` path filter yet) and
     task 70's baselines for the new crate.
 - [ ] B. The facts (tasks 11 to 21).
+  - [x] Task 11: the five facts of the spike (imports with their context, definitions, calls,
+        changes of `__all__`, the comments a rule reads), ported to `src/facts.rs` with the spike's
+        shapes; `facts()` beside `parse()`. Unit tests, and a sample reaching every branch whose
+        facts equal what the spike's CPython recorder wrote for it (`tests/facts.rs`). Every
+        recorded input that parses has its facts read on the 512 KiB thread. The spike's `decode`
+        is task 8's, and its check of `__future__` features is a parse check, not ported here.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

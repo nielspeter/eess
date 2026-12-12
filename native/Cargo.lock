@@ -305,6 +305,7 @@ dependencies = [
  "memchr",
  "ruff_python_ast",
  "ruff_python_parser",
+ "ruff_source_file",
  "ruff_text_size",
  "serde_json",
  "sha2",

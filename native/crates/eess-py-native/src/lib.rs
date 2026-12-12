@@ -8,10 +8,12 @@
 //! are read come in the tasks after (plan 0686, phase A).
 
 mod checks;
+pub mod facts;
 
-use ruff_python_ast::PySourceType;
+use ruff_python_ast::{ModModule, PySourceType};
 use ruff_python_parser::{
-    LexicalErrorType, MAX_RECURSION_DEPTH, ParseError, ParseErrorType, parse_unchecked_source,
+    LexicalErrorType, MAX_RECURSION_DEPTH, ParseError, ParseErrorType, Parsed,
+    parse_unchecked_source,
 };
 
 /// The CPython a source is read as: the versions eess-py claims (plan 0686). So far the version
@@ -92,13 +94,30 @@ pub enum Parse {
 /// guard's stopping the parser is the decline; else the module.
 #[must_use]
 pub fn parse(source: &str, version: PyVersion) -> Parse {
+    match module(source, version) {
+        Ok(parsed) => Parse::Module {
+            statements: parsed.syntax().body.len(),
+        },
+        Err(answer) => answer,
+    }
+}
+
+/// The facts of `source` (`facts`), when it parses as a module as `version` reads it; else the
+/// answer `parse` gives, a syntax error or a decline, and no facts.
+pub fn facts(source: &str, version: PyVersion) -> Result<facts::Facts, Parse> {
+    module(source, version).map(|parsed| facts::read(source, &parsed))
+}
+
+/// `source` parsed as a module, in the order `parse` describes: the tree when it parsed, else the
+/// answer.
+fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> {
     let parsed = parse_unchecked_source(source, PySourceType::Python);
     let errors = parsed.errors();
     if let Some((error, message)) = errors
         .iter()
         .find_map(|error| tokenizer_limit(error, version).map(|message| (error, message)))
     {
-        return syntax_error(message, error);
+        return Err(syntax_error(message, error));
     }
     // The parser's first error, the guard's among them, and the first refused form: the one
     // earliest in the source is the answer, as CPython reports the first error it meets. The tree
@@ -106,7 +125,7 @@ pub fn parse(source: &str, version: PyVersion) -> Parse {
     let first_error = errors.first();
     let refused = checks::first_refused(source, parsed.syntax(), parsed.tokens())
         .filter(|refused| first_error.is_none_or(|error| refused.offset < error.location.start()));
-    match (refused, first_error) {
+    let answer = match (refused, first_error) {
         (Some(refused), _) => Parse::SyntaxError {
             message: refused.message.to_owned(),
             offset: u32::from(refused.offset),
@@ -115,10 +134,9 @@ pub fn parse(source: &str, version: PyVersion) -> Parse {
             reason: Declined::NestedTooDeeply,
         },
         (None, Some(error)) => syntax_error(error.error.to_string(), error),
-        (None, None) => Parse::Module {
-            statements: parsed.syntax().body.len(),
-        },
-    }
+        (None, None) => return Ok(parsed),
+    };
+    Err(answer)
 }
 
 /// CPython's message for `error` when it is one of the tokenizer limits, as `version` words it.
