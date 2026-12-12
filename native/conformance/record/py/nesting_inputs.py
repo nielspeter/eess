@@ -56,6 +56,11 @@ INPUTS = {
     "limit-after-syntax-error": "x = = 1\n" + "y = " + "(" * 201 + "1" + ")" * 201 + "\n",
     "limit-after-deep-line": "x = " + "-" * 150 + "1\n" + "y = " + "(" * 201 + "1" + ")" * 201 + "\n",
     "limit-after-too-complex-line": "x = " + "-" * 7_000 + "1\n" + "y = " + "(" * 201 + "1" + ")" * 201 + "\n",
+    # Which answer wins between a syntax error and a line nested past eess-py's guard that CPython
+    # parses: the first in the source. A syntax error first is reported; the deep line first is
+    # declined, where CPython parses it and reports the syntax error after it.
+    "syntax-error-then-deep-line": "x = = 1\n" + "y = " + "-" * 150 + "1\n",
+    "deep-line-then-syntax-error": "x = " + "-" * 150 + "1\n" + "y = = 1\n",
     # The input that needs the most stack of the spike's (149 f-strings around 5,000 unary minus
     # signs): the stack test parses it on a 512 KiB thread.
     "worst-stack": "x = " + fstrings(149, "-" * 5_000 + "1") + "\n",

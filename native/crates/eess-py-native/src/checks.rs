@@ -45,10 +45,76 @@ fn yield_before_a_comma(source: &str, tokens: &Tokens) -> Option<Refused> {
         }
         let comma = next(tokens, token.end())?;
         (comma.kind() == TokenKind::Comma).then(|| Refused {
-            message: INVALID_SYNTAX,
+            message: match field_around(tokens, token.start()) {
+                Some(Interpolated::F) => F_STRING_FIELD,
+                Some(Interpolated::T) => T_STRING_FIELD,
+                None => INVALID_SYNTAX,
+            },
             offset: comma.start(),
         })
     })
+}
+
+/// In an f-string's replacement field CPython words the error after a bare `yield` as the field's
+/// (`f'{yield, 1}'`), at the same comma; in a t-string's, Python 3.14's t-string words.
+const F_STRING_FIELD: &str = "f-string: expecting '=', or '!', or ':', or '}'";
+const T_STRING_FIELD: &str = "t-string: expecting '=', or '!', or ':', or '}'";
+
+/// The kind of string a replacement field belongs to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Interpolated {
+    F,
+    T,
+}
+
+/// What the tokens before a point have opened.
+#[derive(Clone, Copy)]
+enum Open {
+    /// An f-string or a t-string.
+    String(Interpolated),
+    /// A replacement field of one, and whether its format spec (after a `:`) has begun.
+    Field(Interpolated, bool),
+    /// A bracket, of an expression or of a field's expression.
+    Bracket,
+}
+
+/// The kind of string whose replacement field holds `offset` directly, not in a bracket the
+/// field's expression opened; `None` outside a field, or inside such a bracket. There, CPython
+/// words the error after the longest expression the field could still begin (`f'{g(yield, 1)}'`
+/// at the `(`), which no scan of tokens decides (bug 0689). Read only where a form is refused, so
+/// a source without one costs nothing.
+fn field_around(tokens: &Tokens, offset: TextSize) -> Option<Interpolated> {
+    let mut open: Vec<Open> = Vec::new();
+    for token in tokens.iter().take_while(|token| token.start() < offset) {
+        match token.kind() {
+            TokenKind::FStringStart => open.push(Open::String(Interpolated::F)),
+            TokenKind::TStringStart => open.push(Open::String(Interpolated::T)),
+            // Balanced before the parser's first error, the only place an answer is taken from.
+            TokenKind::FStringEnd | TokenKind::TStringEnd => open.truncate(
+                open.iter()
+                    .rposition(|open| matches!(open, Open::String(_)))
+                    .unwrap_or_default(),
+            ),
+            TokenKind::Lbrace => open.push(match open.last() {
+                Some(Open::String(kind) | Open::Field(kind, true)) => Open::Field(*kind, false),
+                _ => Open::Bracket,
+            }),
+            TokenKind::Lpar | TokenKind::Lsqb => open.push(Open::Bracket),
+            TokenKind::Rpar | TokenKind::Rsqb | TokenKind::Rbrace => {
+                open.pop_if(|open| !matches!(open, Open::String(_)));
+            }
+            TokenKind::Colon => {
+                if let Some(Open::Field(_, spec)) = open.last_mut() {
+                    *spec = true;
+                }
+            }
+            _ => {}
+        }
+    }
+    match open.last() {
+        Some(Open::Field(kind, false)) => Some(*kind),
+        _ => None,
+    }
 }
 
 struct Checks<'t> {

@@ -194,6 +194,37 @@
    }
   },
   {
+   "file": "deep-line-then-syntax-error.py",
+   "bytes": 164,
+   "sha256": "2696c197231b79ce7a3dc9b7d0134c72e95589ae60346d5532ded3f21e1816be",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 5,
+     "end_lineno": 2,
+     "end_offset": 6
+    }
+   }
+  },
+  {
    "file": "fstrings-149.py",
    "bytes": 751,
    "sha256": "d80500cf8517bf16dddadeff6bfdc16bbf50f9c584551217b2e8991815470bb8",
@@ -365,6 +396,37 @@
     "3.14": {
      "error": "MemoryError",
      "message": "Parser stack overflowed - Python source too complex to parse"
+    }
+   }
+  },
+  {
+   "file": "syntax-error-then-deep-line.py",
+   "bytes": 164,
+   "sha256": "9784fb9c4e15f0a2e012badedb3c560d01bd59413b612b7504ba27d336bc5079",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 1,
+     "offset": 5,
+     "end_lineno": 1,
+     "end_offset": 6
     }
    }
   },

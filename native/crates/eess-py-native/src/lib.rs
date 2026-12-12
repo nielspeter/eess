@@ -85,9 +85,9 @@ pub enum Parse {
 ///
 /// The answer, in CPython's order: a tokenizer limit CPython reports (200 open brackets, 100
 /// levels of indentation, 150 nested f-strings), which ends the source where it is met, as
-/// CPython's tokenizer errors win over its parser's; else, when the guard stopped the parser, the
-/// decline; else the parser's first syntax error; else the first form Ruff's parser accepts and
-/// CPython refuses (`checks`); else the module.
+/// CPython's tokenizer errors win over its parser's; else the first in the source of the parser's
+/// first error and the first form Ruff's parser accepts and CPython refuses (`checks`), where the
+/// guard's stopping the parser is the decline; else the module.
 #[must_use]
 pub fn parse(source: &str, version: PyVersion) -> Parse {
     let parsed = parse_unchecked_source(source, PySourceType::Python);
@@ -98,23 +98,22 @@ pub fn parse(source: &str, version: PyVersion) -> Parse {
     {
         return syntax_error(message, error);
     }
-    if errors
-        .iter()
-        .any(|error| error.error == ParseErrorType::NestedTooDeeply)
-    {
-        return Parse::Declined {
-            reason: Declined::NestedTooDeeply,
-        };
-    }
-    if let Some(error) = errors.first() {
-        return syntax_error(error.error.to_string(), error);
-    }
-    match checks::first_refused(source, parsed.syntax(), parsed.tokens()) {
-        Some(refused) => Parse::SyntaxError {
+    // The parser's first error, the guard's among them, and the first refused form: the one
+    // earliest in the source is the answer, as CPython reports the first error it meets. The tree
+    // the parser recovered is read only before its first error, where it is the source's own.
+    let first_error = errors.first();
+    let refused = checks::first_refused(source, parsed.syntax(), parsed.tokens())
+        .filter(|refused| first_error.is_none_or(|error| refused.offset < error.location.start()));
+    match (refused, first_error) {
+        (Some(refused), _) => Parse::SyntaxError {
             message: refused.message.to_owned(),
             offset: u32::from(refused.offset),
         },
-        None => Parse::Module {
+        (None, Some(error)) if error.error == ParseErrorType::NestedTooDeeply => Parse::Declined {
+            reason: Declined::NestedTooDeeply,
+        },
+        (None, Some(error)) => syntax_error(error.error.to_string(), error),
+        (None, None) => Parse::Module {
             statements: parsed.syntax().body.len(),
         },
     }
