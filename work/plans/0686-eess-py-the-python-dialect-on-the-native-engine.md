@@ -673,11 +673,8 @@ Every expected answer is recorded from Python (The proof). By kind:
 - [x] The amendment accepted by the owner, with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) (2026-12-12, "merge #363").
 - [ ] The seven pending publishers set up on pypi.org (the owner).
 - [ ] A. The engine crate and its parser (tasks 1 to 10).
-  - [x] Tasks 1 and 2: the crate, Ruff's parser crates vendored (patches 1 and 2; #361).
-  - [x] Task 3, the spike: a depth guard of 100 levels, not `stacker`, decided by the coordinator
-        (lab finding 6224).
-  - [x] Task 4: the guard (patch 3), CPython's three tokenizer limits, the decline
-        `nested-too-deeply`, the nesting cases recorded on CPython 3.12, 3.13 and 3.14 (#364).
+  - Tasks 1 to 5 are built on the branch `py/build`, not on `main`: eess-py lands as one pull
+    request when the owner says so (the code of #361 and #364 was taken back out of `main`).
 - [ ] B. The facts (tasks 11 to 21).
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
