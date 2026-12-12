@@ -998,10 +998,17 @@ loop, whose links count toward the depth guard.
 
 # Python facts — schema `eess-py-facts/1`
 
-`cases/py-facts/<set>/` (plan 0686, task 12): Python modules (`inputs/*.py`, each valid) and the
-facts CPython gives each (`cases.json`), recorded by `record/py/facts.py` with each interpreter it is
-given: `ast.parse` and `tokenize.generate_tokens` of the source, each file in its own process. The
-oracle is CPython at the versions `pythons` names. A case is the input's `file`, the `bytes` and
+`cases/py-facts/<set>/` (plan 0686, task 12): Python modules (`inputs/*.py`, each one CPython
+compiles) and their facts (`cases.json`), recorded by `record/py/facts.py` with each interpreter it is
+given, each file in its own process. What CPython answers is asked of it: text is
+`ast.get_source_segment`, a line `lineno` (an import's, its name's `alias.lineno`), a column
+`col_offset`; a qualname is the compiled code's `co_qualname` (compiled, never run); `in_class` is
+whether `symtable` puts the definition in a class's scope; a `type: ignore` comment is one in
+`ast.parse(..., type_comments=True).type_ignores`; a byte-order mark and a lone carriage return are
+read as CPython reads them. The rest is eess-py's classification of CPython's tree, which the
+recorder writes as eess-py-native does, so the cases check the two agree, not that the
+classification is right: the import contexts, the kinds of change of `__all__` (`other` for a change
+eess-py does not read) and the `eess-exclude` comments. A case is the input's `file`, the `bytes` and
 `sha256` it was recorded on, and its `answers` by `major.minor`, each the five lists
 `eess_py_native::facts::to_json` gives: `imports` (`line`, `kind`, `module`, `level`, `name`,
 `asname`, and the context `type_checking`, `try_import_error`, `function`), `defs` (`line`, `name`,
@@ -1011,4 +1018,5 @@ oracle is CPython at the versions `pythons` names. A case is the input's `file`,
 (`ast.get_source_segment`); a line is `lineno`, a column `col_offset`, in bytes of UTF-8.
 `known-differences.json` beside it names by `<file> · <major.minor>` each answer eess-py-native is
 known to give otherwise, with its cause. The set `facts`, replayed by
-`crates/eess-py-native/tests/facts_cases.rs`, reaches each kind of fact and each context.
+`crates/eess-py-native/tests/facts_cases.rs`, reaches each kind of fact, each context and each kind
+of change and comment, which the runner checks.

@@ -12,7 +12,7 @@
   release shipped it.
 - **Origin:** self-found · [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 5, before building its walks (lab finding
   6225, 2026-12-12); confirmed by the testing review of tasks 1–5 (2026-12-12).
-- **Reported:** 2026-12-12 · **Fixed:** 2026-12-12 (on `eess-py`; the pull request that lands it)
+- **Reported:** 2026-12-12 · **Fixed:** 2026-12-12 (on `eess-py`)
 
 ## Symptom
 
