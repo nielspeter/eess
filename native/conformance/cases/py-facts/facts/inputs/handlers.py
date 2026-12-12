@@ -44,3 +44,23 @@ try:
     import optional
 except ModuleNotFoundError:
     optional = None
+
+
+def more():
+    try:
+        risky()
+    except Exception:
+        f"an f-string is no reason {code}"
+    except ValueError:
+        class Local:
+            raise RuntimeError(call())
+    except KeyError:
+        return 0
+    except TypeError:
+        return
+    except LookupError:
+        return (None, None)
+    except errors[0]:
+        pass
+    except NameError:
+        return fallback

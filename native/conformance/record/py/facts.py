@@ -1,28 +1,15 @@
-"""Records CPython's facts for each Python source of a case set (plan 0686, task 12; "The proof":
-the oracle of the facts is `ast` and `tokenize`). Each source is read by each interpreter in a
-process of its own.
+"""Records CPython's facts for each Python source of a case set (plan 0686, tasks 11 to 16; "The
+proof": the oracle of the facts is CPython's `ast`, `symtable`, `compile` and `tokenize`). Each
+source is read by each interpreter in a process of its own.
 
     python3 facts.py <case set> <python> [<python> ...]
 
-`<case set>` holds `inputs/*.py`, each a module CPython compiles, or, where a version cannot parse
-it (a `lazy import` before 3.15), that version's `SyntaxError` as `{"error", "message", "lineno",
-"offset"}`; the facts are written to its
-`cases.json`, keyed by each interpreter's `major.minor`, in the shape `eess_py_native::facts::Facts`
-serialises to: imports, definitions with their type parameters, `type` aliases, variables (each name an `=` or an annotated assignment
-outside any function binds; a class field when `symtable` does not declare it global in the class),
-calls, the names it reads, `except` handlers (where `except` is, the type as written, the `as`
-name, `except*`) (a loaded `Name`, or a loaded
-`Attribute` whose chain ends in a `Name`, taken whole), changes of `__all__` and the comments a rule
-reads.
-
-What CPython answers is asked of it: text is `ast.get_source_segment`, a line `lineno` (an
-import's, its name's `alias.lineno`), a column `col_offset` (bytes of UTF-8 into the line); a
-qualname is the compiled code's `co_qualname` (compiled, never run); `in_class` is whether
-`symtable` puts the definition in a class's scope; a `type: ignore` comment is one in
-`ast.parse(..., type_comments=True).type_ignores`. The rest is eess-py's classification of
-CPython's tree, written here as eess-py-native writes it: the import contexts (`TYPE_CHECKING`,
-a `try` catching `ImportError`, a function), a handler's breadth and its body's shape, the kinds of change of `__all__`, and the
-`eess-exclude` comments. The facts are never edited, never written from native.
+`<case set>` holds `inputs/*.py`; the facts are written to its `cases.json`, keyed by each
+interpreter's `major.minor`, in the shape `eess_py_native::facts::Facts` serialises to, or, where a
+version cannot parse a source (a `lazy` import before 3.15), that version's syntax error. The lists,
+and which of their fields are CPython's answer and which eess-py's classification written here as
+eess-py-native writes it, are in `native/conformance/SCHEMA.md` (`eess-py-facts/1`). The facts are
+never edited, never written from native.
 """
 
 import hashlib
@@ -151,13 +138,23 @@ def loaded_name(expr):
     return isinstance(expr, ast.Attribute) and isinstance(expr.ctx, ast.Load) and dotted(expr.value)
 
 
-def names_a_broad_exception(expr):
+def dotted_parts(expr):
     if isinstance(expr, ast.Name):
-        return expr.id in ("Exception", "BaseException")
+        return [expr.id]
     if isinstance(expr, ast.Attribute):
-        return expr.attr in ("Exception", "BaseException")
+        inner = dotted_parts(expr.value)
+        return None if inner is None else inner + [expr.attr]
+    return None
+
+
+def is_constant(expr):
+    if isinstance(expr, ast.Constant):
+        return True
+    if isinstance(expr, ast.UnaryOp) and isinstance(expr.op, (ast.USub, ast.UAdd)):
+        operand = expr.operand
+        return isinstance(operand, ast.Constant) and type(operand.value) in (int, float, complex)
     if isinstance(expr, ast.Tuple):
-        return any(names_a_broad_exception(elt) for elt in expr.elts)
+        return all(is_constant(elt) for elt in expr.elts)
     return False
 
 
@@ -176,7 +173,7 @@ def body_shape(body):
             return "continue"
         if isinstance(only, ast.Break):
             return "break"
-        if isinstance(only, ast.Return) and (only.value is None or isinstance(only.value, ast.Constant)):
+        if isinstance(only, ast.Return) and (only.value is None or is_constant(only.value)):
             return "return_constant"
     return None
 
@@ -247,6 +244,8 @@ class Facts:
         self.variables, self.handlers, self.type_aliases = [], [], []
         # The classes around the statement, innermost last: each one's qualname and symbol table.
         self.classes = []
+        # The kinds of the scopes around the statement, innermost last.
+        self.kinds = []
         self.type_checking = self.import_error = self.function = 0
         self.scope = []
 
@@ -268,8 +267,11 @@ class Facts:
     def variables_of(self, stmt):
         if isinstance(stmt, ast.Assign):
             targets, annotation, value = stmt.targets, None, True
-        elif isinstance(stmt, ast.AnnAssign):
+        elif isinstance(stmt, ast.AnnAssign) and stmt.simple:
             targets, annotation, value = [stmt.target], segment(stmt.annotation), stmt.value is not None
+        elif isinstance(stmt, ast.AnnAssign) and stmt.value is not None:
+            # CPython keeps no annotation for a target in parentheses (`simple` 0).
+            targets, annotation, value = [stmt.target], None, True
         else:
             return
         for target in targets:
@@ -288,12 +290,14 @@ class Facts:
                 "line": handler.lineno, "col": handler.col_offset,
                 "type": segment(handler.type) if handler.type is not None else None,
                 "name": handler.name, "star": not isinstance(stmt, ast.Try),
-                "broad": handler.type is None or names_a_broad_exception(handler.type),
+                "catches": [] if handler.type is None else [
+                    dotted_parts(t) for t in (handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type])
+                ],
                 "body": body_shape(handler.body), "raises": raises, "calls": calls,
             })
 
     def stmt(self, stmt):
-        if self.function == 0:
+        if not self.kinds or self.kinds[-1] == "class":
             self.variables_of(stmt)
         if isinstance(stmt, (ast.Try, getattr(ast, "TryStar", ast.Try))):
             self.handlers_of(stmt)
@@ -340,8 +344,17 @@ class Facts:
             self.import_error -= 1
             self.body(stmt.orelse)
             self.body(stmt.finalbody)
+        elif isinstance(stmt, ast.AugAssign) and dotted(stmt.target):
+            # An augmented assignment reads its target.
+            self.reference(stmt.target)
+            self.node(stmt.value)
         else:
             self.children(stmt)
+
+    def reference(self, node):
+        self.references.append({
+            "line": node.lineno, "col": node.col_offset, "name": segment(node), "parts": dotted_parts(node),
+        })
 
     def params(self, args):
         positional = args.posonlyargs + args.args
@@ -378,9 +391,11 @@ class Facts:
         if stmt.returns is not None:
             self.node(stmt.returns)
         self.scope.append(stmt.name)
+        self.kinds.append("function")
         self.function += 1
         self.body(stmt.body)
         self.function -= 1
+        self.kinds.pop()
         self.scope.pop()
 
     def class_def(self, stmt):
@@ -405,7 +420,9 @@ class Facts:
             self.node(keyword)
         self.scope.append(stmt.name)
         self.classes.append((self.qualname(stmt), CLASS_TABLES[(stmt.name, stmt.lineno)]))
+        self.kinds.append("class")
         self.body(stmt.body)
+        self.kinds.pop()
         self.classes.pop()
         self.scope.pop()
 
@@ -417,7 +434,7 @@ class Facts:
             self.calls.append({"line": node.lineno, "col": node.col_offset, "callee": segment(node.func)})
         if loaded_name(node):
             # A dotted name holds nothing else to read.
-            self.references.append({"line": node.lineno, "col": node.col_offset, "name": segment(node)})
+            self.reference(node)
             return
         self.children(node)
 

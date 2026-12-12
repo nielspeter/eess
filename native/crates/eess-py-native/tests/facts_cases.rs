@@ -61,6 +61,12 @@ fn facts_on_small_stack(source: String, version: PyVersion) -> Value {
 
 /// Where native's facts first differ from CPython's: the list and the fact.
 fn first_difference(want: &Value, got: &Value) -> String {
+    if want["error"].is_string() {
+        return format!(
+            "CPython's {} ({}), native {}",
+            want["error"], want["message"], got
+        );
+    }
     for list in LISTS {
         let (Some(want), Some(got)) = (want[list].as_array(), got[list].as_array()) else {
             return format!("{list}: native {}", got.get(list).unwrap_or(got));
@@ -177,8 +183,7 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
             "has_value",
             json!(false),
         ),
-        ("a broad handler", "handlers", "broad", json!(true)),
-        ("a narrow handler", "handlers", "broad", json!(false)),
+        ("a bare handler", "handlers", "type", Value::Null),
         ("an except* handler", "handlers", "star", json!(true)),
         ("a handler that raises", "handlers", "raises", json!(true)),
         ("a handler that calls", "handlers", "calls", json!(true)),
@@ -222,6 +227,38 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
         });
         if !reached {
             missing.push(format!("a {kind} parameter"));
+        }
+    }
+    let any = |list: &str, test: &dyn Fn(&Value) -> bool| facts(list).into_iter().any(test);
+    let params = |fact: &Value| fact["type_params"].as_array().cloned().unwrap_or_default();
+    for (what, reached) in [
+        (
+            "a dotted reference",
+            any("references", &|r| {
+                r["parts"].as_array().is_some_and(|p| p.len() > 1)
+            }),
+        ),
+        (
+            "a handler catching no dotted name",
+            any("handlers", &|h| {
+                h["catches"]
+                    .as_array()
+                    .is_some_and(|c| c.contains(&Value::Null))
+            }),
+        ),
+        (
+            "a type parameter's bound",
+            any("defs", &|d| params(d).iter().any(|p| !p["bound"].is_null())),
+        ),
+        (
+            "a type parameter's default",
+            any("defs", &|d| {
+                params(d).iter().any(|p| !p["default"].is_null())
+            }),
+        ),
+    ] {
+        if !reached {
+            missing.push(what.to_owned());
         }
     }
     for kind in ["typevar", "typevartuple", "paramspec"] {

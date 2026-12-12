@@ -52,3 +52,4 @@ def function():
 
     class Local:
         hidden: int = 3
+(no_value): int

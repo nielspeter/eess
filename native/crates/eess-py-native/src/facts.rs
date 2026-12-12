@@ -180,13 +180,16 @@ pub struct Variable {
 /// A name the module reads (plan 0686, task 13): a name, or a dotted name (`os.environ`), loaded,
 /// taken whole and not as its parts. `os.environ["HOME"]` reads `os.environ`; `os.environ.get(k)`
 /// reads `os.environ.get`; `a.b.c = 1` reads `a.b`; `f().x` reads `f`, and `.x` of what `f()`
-/// gives is no name.
+/// gives is no name. An augmented assignment reads its target: `os.environ |= extra` reads
+/// `os.environ`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Reference {
     pub line: usize,
     pub col: usize,
     /// The name as written (`os.environ`, or `os . environ`).
     pub name: String,
+    /// Its names, outermost first: `["os", "environ"]`, however it is written.
+    pub parts: Vec<String>,
 }
 
 /// An `except` clause (plan 0686, task 15), wherever it is.
@@ -202,9 +205,11 @@ pub struct Handler {
     pub name: Option<String>,
     /// An `except*` clause.
     pub star: bool,
-    /// Bare, or naming `Exception` or `BaseException` (as a name or an attribute's last name, alone
-    /// or in a tuple).
-    pub broad: bool,
+    /// Each type the clause names, a tuple's one by one, as a dotted name's parts
+    /// (`["errors", "Exception"]`), or `None` for a type that is no dotted name (`errors[0]`);
+    /// empty for a bare `except:`. Which are broad is the rule's to judge, through the bindings
+    /// in scope (plan 0686, tasks 19 and 40).
+    pub catches: Vec<Option<Vec<String>>>,
     /// The body's shape once string statements, `pass` and `...` are left out: nothing left
     /// (`pass`), one `continue`, one `break`, or one `return` of nothing or a constant
     /// (`return_constant`); `None` for any other body.
@@ -370,15 +375,20 @@ impl Collector<'_> {
         self.scopes.last().is_some_and(|scope| scope.class)
     }
 
-    /// The names `stmt` binds, when it is an assignment outside any function.
+    /// The names `stmt` binds, when it is an assignment at module level or in a class's scope (a
+    /// class inside a function too).
     fn variables(&mut self, stmt: &Stmt) {
         let (targets, annotation, has_value): (Vec<&Expr>, Option<&Expr>, bool) = match stmt {
             Stmt::Assign(assign) => (assign.targets.iter().collect(), None, true),
-            Stmt::AnnAssign(assign) => (
+            // CPython keeps no annotation for a target in parentheses (`(x): int = 1`, `simple` 0).
+            Stmt::AnnAssign(assign) if assign.simple => (
                 vec![&*assign.target],
                 Some(&*assign.annotation),
                 assign.value.is_some(),
             ),
+            Stmt::AnnAssign(assign) if assign.value.is_some() => {
+                (vec![&*assign.target], None, true)
+            }
             _ => return,
         };
         let mut names = Vec::new();
@@ -695,7 +705,10 @@ impl Collector<'_> {
                 type_: type_.map(|type_| self.text(type_.range())),
                 name: handler.name.as_ref().map(|name| name.id.to_string()),
                 star: stmt.is_star,
-                broad: type_.is_none_or(names_a_broad_exception),
+                catches: type_.map_or_else(Vec::new, |type_| match type_ {
+                    Expr::Tuple(tuple) => tuple.elts.iter().map(dotted_parts).collect(),
+                    _ => vec![dotted_parts(type_)],
+                }),
                 body: body_shape(&handler.body),
                 raises: effects.raises,
                 calls: effects.calls,
@@ -763,7 +776,7 @@ impl<'a> Visitor<'a> for Collector<'_> {
         if self.scopes.is_empty() {
             self.record_all(stmt);
         }
-        if self.function == 0 {
+        if self.scopes.is_empty() || self.in_class() {
             self.variables(stmt);
         }
         if let Stmt::Try(stmt) = stmt {
@@ -779,6 +792,10 @@ impl<'a> Visitor<'a> for Collector<'_> {
             Stmt::ClassDef(class) => self.class(class),
             Stmt::If(stmt) => self.if_clauses(stmt),
             Stmt::Try(stmt) if catches_import_error(&stmt.handlers) => self.import_error_try(stmt),
+            Stmt::AugAssign(assign) if is_dotted(&assign.target) => {
+                self.reference(&assign.target);
+                self.visit_expr(&assign.value);
+            }
             _ => visitor::walk_stmt(self, stmt),
         }
     }
@@ -794,17 +811,38 @@ impl<'a> Visitor<'a> for Collector<'_> {
             self.facts.calls.push(call);
         }
         if is_loaded_name(expr) {
-            let start = expr.start();
-            let reference = Reference {
-                line: self.line(start),
-                col: self.col(start),
-                name: self.text(expr.range()),
-            };
-            self.facts.references.push(reference);
+            self.reference(expr);
             // A dotted name holds nothing else to read.
             return;
         }
         visitor::walk_expr(self, expr);
+    }
+}
+
+impl Collector<'_> {
+    /// `expr`, a dotted name, as a name the module reads.
+    fn reference(&mut self, expr: &Expr) {
+        let start = expr.start();
+        let reference = Reference {
+            line: self.line(start),
+            col: self.col(start),
+            name: self.text(expr.range()),
+            parts: dotted_parts(expr).unwrap_or_default(),
+        };
+        self.facts.references.push(reference);
+    }
+}
+
+/// A dotted name's names, outermost first; `None` for an expression that is no dotted name.
+fn dotted_parts(expr: &Expr) -> Option<Vec<String>> {
+    match expr {
+        Expr::Name(name) => Some(vec![name.id.to_string()]),
+        Expr::Attribute(attribute) => {
+            let mut parts = dotted_parts(&attribute.value)?;
+            parts.push(attribute.attr.id.to_string());
+            Some(parts)
+        }
+        _ => None,
     }
 }
 
@@ -918,18 +956,6 @@ impl<'a> Visitor<'a> for Effects {
     }
 }
 
-/// `Exception` or `BaseException`, as a name or an attribute's last name, alone or in a tuple.
-fn names_a_broad_exception(expr: &Expr) -> bool {
-    match expr {
-        Expr::Name(name) => matches!(name.id.as_str(), "Exception" | "BaseException"),
-        Expr::Attribute(attribute) => {
-            matches!(attribute.attr.id.as_str(), "Exception" | "BaseException")
-        }
-        Expr::Tuple(tuple) => tuple.elts.iter().any(names_a_broad_exception),
-        _ => false,
-    }
-}
-
 /// A handler's body, as `Handler::body` reads it.
 fn body_shape(body: &[Stmt]) -> Option<BodyShape> {
     let rest: Vec<&Stmt> = body
@@ -954,17 +980,25 @@ fn body_shape(body: &[Stmt]) -> Option<BodyShape> {
     }
 }
 
-/// A literal: a number, a string, bytes, `True`, `False`, `None` or `...`.
+/// A constant, as CPython's compiler folds one: a literal (a number, a string, bytes, `True`,
+/// `False`, `None`, `...`), a number with a sign (`-1`), or a tuple of constants.
 fn is_constant(expr: &Expr) -> bool {
-    matches!(
-        expr,
+    match expr {
         Expr::NumberLiteral(_)
-            | Expr::StringLiteral(_)
-            | Expr::BytesLiteral(_)
-            | Expr::BooleanLiteral(_)
-            | Expr::NoneLiteral(_)
-            | Expr::EllipsisLiteral(_)
-    )
+        | Expr::StringLiteral(_)
+        | Expr::BytesLiteral(_)
+        | Expr::BooleanLiteral(_)
+        | Expr::NoneLiteral(_)
+        | Expr::EllipsisLiteral(_) => true,
+        Expr::UnaryOp(unary) => {
+            matches!(
+                unary.op,
+                ruff_python_ast::UnaryOp::USub | ruff_python_ast::UnaryOp::UAdd
+            ) && matches!(&*unary.operand, Expr::NumberLiteral(_))
+        }
+        Expr::Tuple(tuple) => tuple.elts.iter().all(is_constant),
+        _ => false,
+    }
 }
 
 /// The names a target binds: a name, or the names of a tuple or list target, starred or not. An

@@ -35,3 +35,10 @@ match command:
 
 type Alias[T: bounds.Bound] = list[T]
 lambda arg: arg.attr
+del name
+del config.section
+factory().a.b
+os.environ |= {"A": "1"}
+total += 1
+(os).environ["Z"]
+os . environ
