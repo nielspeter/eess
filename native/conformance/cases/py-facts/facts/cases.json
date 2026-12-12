@@ -39,6 +39,44 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 1,
+       "col": 10,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 7,
@@ -187,6 +225,44 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 1,
+       "col": 10,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 7,
@@ -335,6 +411,44 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 1,
+       "col": 10,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 7,
@@ -488,6 +602,71 @@
        "returns": null
       }
      ],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 22,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "C.__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      }
+     ],
      "calls": [
       {
        "line": 6,
@@ -699,6 +878,71 @@
        "returns": null
       }
      ],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 22,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "C.__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      }
+     ],
      "calls": [
       {
        "line": 6,
@@ -908,6 +1152,71 @@
        "async": false,
        "params": [],
        "returns": null
+      }
+     ],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 22,
+       "col": 4,
+       "name": "__all__",
+       "qualname": "C.__all__",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
       }
      ],
      "calls": [
@@ -1133,6 +1442,7 @@
        ]
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -1188,6 +1498,7 @@
        ]
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -1243,6 +1554,7 @@
        ]
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -1291,6 +1603,17 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 1,
@@ -1329,6 +1652,17 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 1,
@@ -1367,6 +1701,17 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 1,
@@ -1400,6 +1745,35 @@
     "3.12": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "y",
+       "qualname": "y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "z",
+       "qualname": "z",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 1,
@@ -1495,6 +1869,35 @@
     "3.13": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "y",
+       "qualname": "y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "z",
+       "qualname": "z",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 1,
@@ -1590,6 +1993,35 @@
     "3.14": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "y",
+       "qualname": "y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "z",
+       "qualname": "z",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 1,
@@ -1815,6 +2247,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [
       {
        "line": 18,
@@ -1968,6 +2401,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [
       {
        "line": 18,
@@ -2121,6 +2555,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [
       {
        "line": 18,
@@ -2158,6 +2593,80 @@
     "3.12": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "y",
+       "qualname": "y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "z",
+       "qualname": "z",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "w",
+       "qualname": "w",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "v",
+       "qualname": "v",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "u",
+       "qualname": "u",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "t",
+       "qualname": "t",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [],
      "references": [],
      "all": [],
@@ -2197,6 +2706,80 @@
     "3.13": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "y",
+       "qualname": "y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "z",
+       "qualname": "z",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "w",
+       "qualname": "w",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "v",
+       "qualname": "v",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "u",
+       "qualname": "u",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "t",
+       "qualname": "t",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [],
      "references": [],
      "all": [],
@@ -2236,6 +2819,80 @@
     "3.14": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "y",
+       "qualname": "y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "z",
+       "qualname": "z",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "w",
+       "qualname": "w",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "v",
+       "qualname": "v",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "u",
+       "qualname": "u",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "t",
+       "qualname": "t",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [],
      "references": [],
      "all": [],
@@ -2308,6 +2965,7 @@
        "bases": []
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -2358,6 +3016,7 @@
        "bases": []
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -2408,6 +3067,7 @@
        "bases": []
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -2479,6 +3139,17 @@
        "bases": []
       }
      ],
+     "variables": [
+      {
+       "line": 15,
+       "col": 4,
+       "name": "x",
+       "qualname": "Point.x",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
      "calls": [
       {
        "line": 4,
@@ -2585,6 +3256,17 @@
        "bases": []
       }
      ],
+     "variables": [
+      {
+       "line": 15,
+       "col": 4,
+       "name": "x",
+       "qualname": "Point.x",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
      "calls": [
       {
        "line": 4,
@@ -2689,6 +3371,17 @@
        ],
        "kind": "class",
        "bases": []
+      }
+     ],
+     "variables": [
+      {
+       "line": 15,
+       "col": 4,
+       "name": "x",
+       "qualname": "Point.x",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
       }
      ],
      "calls": [
@@ -2764,6 +3457,35 @@
     "3.12": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "width",
+       "qualname": "width",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "t",
+       "qualname": "t",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 2,
@@ -2819,6 +3541,35 @@
     "3.13": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "width",
+       "qualname": "width",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "t",
+       "qualname": "t",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 2,
@@ -2874,6 +3625,35 @@
     "3.14": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "width",
+       "qualname": "width",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "t",
+       "qualname": "t",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 2,
@@ -3026,6 +3806,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [],
      "all": [],
@@ -3124,6 +3905,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [],
      "all": [],
@@ -3222,6 +4004,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [],
      "all": [],
@@ -3249,6 +4032,17 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 4,
+       "col": 4,
+       "name": "fast",
+       "qualname": "fast",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [],
      "references": [
       {
@@ -3275,6 +4069,17 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 4,
+       "col": 4,
+       "name": "fast",
+       "qualname": "fast",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [],
      "references": [
       {
@@ -3301,6 +4106,17 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 4,
+       "col": 4,
+       "name": "fast",
+       "qualname": "fast",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [],
      "references": [
       {
@@ -3444,6 +4260,7 @@
       }
      ],
      "defs": [],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -3600,6 +4417,7 @@
       }
      ],
      "defs": [],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -3756,6 +4574,7 @@
       }
      ],
      "defs": [],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -3897,6 +4716,7 @@
       }
      ],
      "defs": [],
+     "variables": [],
      "calls": [],
      "references": [],
      "all": [],
@@ -4005,6 +4825,7 @@
       }
      ],
      "defs": [],
+     "variables": [],
      "calls": [],
      "references": [],
      "all": [],
@@ -4113,6 +4934,7 @@
       }
      ],
      "defs": [],
+     "variables": [],
      "calls": [],
      "references": [],
      "all": [],
@@ -4140,6 +4962,17 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 3,
@@ -4183,6 +5016,17 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 3,
@@ -4226,6 +5070,17 @@
       }
      ],
      "defs": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "x",
+       "qualname": "x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 3,
@@ -4264,6 +5119,7 @@
     "3.12": {
      "imports": [],
      "defs": [],
+     "variables": [],
      "calls": [
       {
        "line": 1,
@@ -4354,6 +5210,7 @@
     "3.13": {
      "imports": [],
      "defs": [],
+     "variables": [],
      "calls": [
       {
        "line": 1,
@@ -4444,6 +5301,7 @@
     "3.14": {
      "imports": [],
      "defs": [],
+     "variables": [],
      "calls": [
       {
        "line": 1,
@@ -4597,6 +5455,7 @@
       }
      ],
      "defs": [],
+     "variables": [],
      "calls": [],
      "references": [],
      "all": [],
@@ -4661,6 +5520,7 @@
       }
      ],
      "defs": [],
+     "variables": [],
      "calls": [],
      "references": [],
      "all": [],
@@ -4725,6 +5585,7 @@
       }
      ],
      "defs": [],
+     "variables": [],
      "calls": [],
      "references": [],
      "all": [],
@@ -4740,6 +5601,35 @@
     "3.12": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "name",
+       "qualname": "name",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "emoji",
+       "qualname": "emoji",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 1,
@@ -4825,6 +5715,35 @@
     "3.13": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "name",
+       "qualname": "name",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "emoji",
+       "qualname": "emoji",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 1,
@@ -4910,6 +5829,35 @@
     "3.14": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "s",
+       "qualname": "s",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "name",
+       "qualname": "name",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "emoji",
+       "qualname": "emoji",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 1,
@@ -5071,6 +6019,44 @@
        "returns": null
       }
      ],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "home",
+       "qualname": "home",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "path",
+       "qualname": "path",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "total",
+       "qualname": "total",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 22,
+       "col": 4,
+       "name": "field",
+       "qualname": "Model.field",
+       "annotation": "types.Field",
+       "has_value": true,
+       "in_class": true
+      }
+     ],
      "calls": [
       {
        "line": 4,
@@ -5360,6 +6346,44 @@
        "returns": null
       }
      ],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "home",
+       "qualname": "home",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "path",
+       "qualname": "path",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "total",
+       "qualname": "total",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 22,
+       "col": 4,
+       "name": "field",
+       "qualname": "Model.field",
+       "annotation": "types.Field",
+       "has_value": true,
+       "in_class": true
+      }
+     ],
      "calls": [
       {
        "line": 4,
@@ -5647,6 +6671,44 @@
         }
        ],
        "returns": null
+      }
+     ],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "home",
+       "qualname": "home",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "path",
+       "qualname": "path",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 11,
+       "col": 0,
+       "name": "total",
+       "qualname": "total",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 22,
+       "col": 4,
+       "name": "field",
+       "qualname": "Model.field",
+       "annotation": "types.Field",
+       "has_value": true,
+       "in_class": true
       }
      ],
      "calls": [
@@ -6108,6 +7170,17 @@
        "returns": null
       }
      ],
+     "variables": [
+      {
+       "line": 15,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 16,
@@ -6560,6 +7633,17 @@
        "returns": null
       }
      ],
+     "variables": [
+      {
+       "line": 15,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [
       {
        "line": 16,
@@ -7010,6 +8094,17 @@
         }
        ],
        "returns": null
+      }
+     ],
+     "variables": [
+      {
+       "line": 15,
+       "col": 0,
+       "name": "__all__",
+       "qualname": "__all__",
+       "annotation": "list[str]",
+       "has_value": true,
+       "in_class": false
       }
      ],
      "calls": [
@@ -7347,6 +8442,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [
       {
        "line": 1,
@@ -7575,6 +8671,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [
       {
        "line": 1,
@@ -7803,6 +8900,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [
       {
        "line": 1,
@@ -8031,6 +9129,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -8166,6 +9265,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -8301,6 +9401,7 @@
        "returns": null
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -8342,6 +9443,80 @@
     "3.12": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "c",
+       "qualname": "c",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "d",
+       "qualname": "d",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "e",
+       "qualname": "e",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "f",
+       "qualname": "f",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "g",
+       "qualname": "g",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "h",
+       "qualname": "h",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [],
      "references": [],
      "all": [],
@@ -8376,6 +9551,80 @@
     "3.13": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "c",
+       "qualname": "c",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "d",
+       "qualname": "d",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "e",
+       "qualname": "e",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "f",
+       "qualname": "f",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "g",
+       "qualname": "g",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "h",
+       "qualname": "h",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [],
      "references": [],
      "all": [],
@@ -8410,6 +9659,80 @@
     "3.14": {
      "imports": [],
      "defs": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "c",
+       "qualname": "c",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "d",
+       "qualname": "d",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "e",
+       "qualname": "e",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "f",
+       "qualname": "f",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "g",
+       "qualname": "g",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "h",
+       "qualname": "h",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
      "calls": [],
      "references": [],
      "all": [],
@@ -8512,6 +9835,7 @@
        "returns": "tuple[T, U]"
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -8662,6 +9986,7 @@
        "returns": "tuple[T, U]"
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -8812,6 +10137,7 @@
        "returns": "tuple[T, U]"
       }
      ],
+     "variables": [],
      "calls": [],
      "references": [
       {
@@ -8893,6 +10219,1306 @@
        "line": 9,
        "col": 43,
        "name": "U"
+      }
+     ],
+     "all": [],
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "variables.py",
+   "bytes": 851,
+   "sha256": "a146fa9db90d06703afe77522e64dd305e5996b7d38e172745dce21b98d6094f",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 23,
+       "kind": "import",
+       "module": "fast",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 29,
+       "name": "Settings",
+       "qualname": "Settings",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "BaseSettings"
+       ]
+      },
+      {
+       "line": 42,
+       "name": "Inner",
+       "qualname": "Settings.Inner",
+       "in_class": true,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 45,
+       "name": "method",
+       "qualname": "Settings.method",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 50,
+       "name": "function",
+       "qualname": "function",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 53,
+       "name": "Local",
+       "qualname": "function.<locals>.Local",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "LIMIT",
+       "qualname": "LIMIT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "TIMEOUT",
+       "qualname": "TIMEOUT",
+       "annotation": "float",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "NAME",
+       "qualname": "NAME",
+       "annotation": "str",
+       "has_value": false,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 4,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "first",
+       "qualname": "first",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "second",
+       "qualname": "second",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 17,
+       "name": "rest",
+       "qualname": "rest",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 1,
+       "name": "left",
+       "qualname": "left",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 7,
+       "name": "right",
+       "qualname": "right",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "PLATFORM",
+       "qualname": "PLATFORM",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 20,
+       "col": 4,
+       "name": "PLATFORM",
+       "qualname": "PLATFORM",
+       "annotation": "str",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 24,
+       "col": 4,
+       "name": "SPEED",
+       "qualname": "SPEED",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 26,
+       "col": 4,
+       "name": "SPEED",
+       "qualname": "SPEED",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 30,
+       "col": 4,
+       "name": "model_config",
+       "qualname": "Settings.model_config",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 31,
+       "col": 4,
+       "name": "database_url",
+       "qualname": "Settings.database_url",
+       "annotation": "str",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 32,
+       "col": 4,
+       "name": "pool_size",
+       "qualname": "Settings.pool_size",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "name": "parenthesized",
+       "qualname": "Settings.parenthesized",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 34,
+       "col": 4,
+       "name": "x",
+       "qualname": "Settings.x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 34,
+       "col": 7,
+       "name": "y",
+       "qualname": "Settings.y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 37,
+       "col": 8,
+       "name": "extra",
+       "qualname": "Settings.extra",
+       "annotation": "bool",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 40,
+       "col": 4,
+       "name": "REGISTRY",
+       "qualname": "REGISTRY",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 43,
+       "col": 8,
+       "name": "depth",
+       "qualname": "Settings.Inner.depth",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 7,
+       "col": 25,
+       "callee": "values"
+      },
+      {
+       "line": 14,
+       "col": 14,
+       "callee": "compute"
+      },
+      {
+       "line": 30,
+       "col": 19,
+       "callee": "SettingsConfigDict"
+      }
+     ],
+     "references": [
+      {
+       "line": 4,
+       "col": 9,
+       "name": "float"
+      },
+      {
+       "line": 5,
+       "col": 6,
+       "name": "str"
+      },
+      {
+       "line": 7,
+       "col": 25,
+       "name": "values"
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "pair"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "os.environ"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "config"
+      },
+      {
+       "line": 12,
+       "col": 17,
+       "name": "items"
+      },
+      {
+       "line": 14,
+       "col": 14,
+       "name": "compute"
+      },
+      {
+       "line": 17,
+       "col": 3,
+       "name": "os.name"
+      },
+      {
+       "line": 20,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 25,
+       "col": 7,
+       "name": "ImportError"
+      },
+      {
+       "line": 29,
+       "col": 15,
+       "name": "BaseSettings"
+      },
+      {
+       "line": 30,
+       "col": 19,
+       "name": "SettingsConfigDict"
+      },
+      {
+       "line": 31,
+       "col": 18,
+       "name": "str"
+      },
+      {
+       "line": 32,
+       "col": 15,
+       "name": "int"
+      },
+      {
+       "line": 33,
+       "col": 21,
+       "name": "int"
+      },
+      {
+       "line": 36,
+       "col": 7,
+       "name": "feature"
+      },
+      {
+       "line": 37,
+       "col": 15,
+       "name": "bool"
+      },
+      {
+       "line": 43,
+       "col": 15,
+       "name": "int"
+      },
+      {
+       "line": 47,
+       "col": 8,
+       "name": "self"
+      },
+      {
+       "line": 47,
+       "col": 19,
+       "name": "int"
+      },
+      {
+       "line": 47,
+       "col": 25,
+       "name": "local"
+      },
+      {
+       "line": 54,
+       "col": 16,
+       "name": "int"
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 23,
+       "kind": "import",
+       "module": "fast",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 29,
+       "name": "Settings",
+       "qualname": "Settings",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "BaseSettings"
+       ]
+      },
+      {
+       "line": 42,
+       "name": "Inner",
+       "qualname": "Settings.Inner",
+       "in_class": true,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 45,
+       "name": "method",
+       "qualname": "Settings.method",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 50,
+       "name": "function",
+       "qualname": "function",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 53,
+       "name": "Local",
+       "qualname": "function.<locals>.Local",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "LIMIT",
+       "qualname": "LIMIT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "TIMEOUT",
+       "qualname": "TIMEOUT",
+       "annotation": "float",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "NAME",
+       "qualname": "NAME",
+       "annotation": "str",
+       "has_value": false,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 4,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "first",
+       "qualname": "first",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "second",
+       "qualname": "second",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 17,
+       "name": "rest",
+       "qualname": "rest",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 1,
+       "name": "left",
+       "qualname": "left",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 7,
+       "name": "right",
+       "qualname": "right",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "PLATFORM",
+       "qualname": "PLATFORM",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 20,
+       "col": 4,
+       "name": "PLATFORM",
+       "qualname": "PLATFORM",
+       "annotation": "str",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 24,
+       "col": 4,
+       "name": "SPEED",
+       "qualname": "SPEED",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 26,
+       "col": 4,
+       "name": "SPEED",
+       "qualname": "SPEED",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 30,
+       "col": 4,
+       "name": "model_config",
+       "qualname": "Settings.model_config",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 31,
+       "col": 4,
+       "name": "database_url",
+       "qualname": "Settings.database_url",
+       "annotation": "str",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 32,
+       "col": 4,
+       "name": "pool_size",
+       "qualname": "Settings.pool_size",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "name": "parenthesized",
+       "qualname": "Settings.parenthesized",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 34,
+       "col": 4,
+       "name": "x",
+       "qualname": "Settings.x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 34,
+       "col": 7,
+       "name": "y",
+       "qualname": "Settings.y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 37,
+       "col": 8,
+       "name": "extra",
+       "qualname": "Settings.extra",
+       "annotation": "bool",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 40,
+       "col": 4,
+       "name": "REGISTRY",
+       "qualname": "REGISTRY",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 43,
+       "col": 8,
+       "name": "depth",
+       "qualname": "Settings.Inner.depth",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 7,
+       "col": 25,
+       "callee": "values"
+      },
+      {
+       "line": 14,
+       "col": 14,
+       "callee": "compute"
+      },
+      {
+       "line": 30,
+       "col": 19,
+       "callee": "SettingsConfigDict"
+      }
+     ],
+     "references": [
+      {
+       "line": 4,
+       "col": 9,
+       "name": "float"
+      },
+      {
+       "line": 5,
+       "col": 6,
+       "name": "str"
+      },
+      {
+       "line": 7,
+       "col": 25,
+       "name": "values"
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "pair"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "os.environ"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "config"
+      },
+      {
+       "line": 12,
+       "col": 17,
+       "name": "items"
+      },
+      {
+       "line": 14,
+       "col": 14,
+       "name": "compute"
+      },
+      {
+       "line": 17,
+       "col": 3,
+       "name": "os.name"
+      },
+      {
+       "line": 20,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 25,
+       "col": 7,
+       "name": "ImportError"
+      },
+      {
+       "line": 29,
+       "col": 15,
+       "name": "BaseSettings"
+      },
+      {
+       "line": 30,
+       "col": 19,
+       "name": "SettingsConfigDict"
+      },
+      {
+       "line": 31,
+       "col": 18,
+       "name": "str"
+      },
+      {
+       "line": 32,
+       "col": 15,
+       "name": "int"
+      },
+      {
+       "line": 33,
+       "col": 21,
+       "name": "int"
+      },
+      {
+       "line": 36,
+       "col": 7,
+       "name": "feature"
+      },
+      {
+       "line": 37,
+       "col": 15,
+       "name": "bool"
+      },
+      {
+       "line": 43,
+       "col": 15,
+       "name": "int"
+      },
+      {
+       "line": 47,
+       "col": 8,
+       "name": "self"
+      },
+      {
+       "line": 47,
+       "col": 19,
+       "name": "int"
+      },
+      {
+       "line": 47,
+       "col": 25,
+       "name": "local"
+      },
+      {
+       "line": 54,
+       "col": 16,
+       "name": "int"
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      },
+      {
+       "line": 23,
+       "kind": "import",
+       "module": "fast",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 29,
+       "name": "Settings",
+       "qualname": "Settings",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "BaseSettings"
+       ]
+      },
+      {
+       "line": 42,
+       "name": "Inner",
+       "qualname": "Settings.Inner",
+       "in_class": true,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 45,
+       "name": "method",
+       "qualname": "Settings.method",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 50,
+       "name": "function",
+       "qualname": "function",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 53,
+       "name": "Local",
+       "qualname": "function.<locals>.Local",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "LIMIT",
+       "qualname": "LIMIT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "TIMEOUT",
+       "qualname": "TIMEOUT",
+       "annotation": "float",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "NAME",
+       "qualname": "NAME",
+       "annotation": "str",
+       "has_value": false,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "a",
+       "qualname": "a",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 6,
+       "col": 4,
+       "name": "b",
+       "qualname": "b",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "first",
+       "qualname": "first",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "second",
+       "qualname": "second",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 7,
+       "col": 17,
+       "name": "rest",
+       "qualname": "rest",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 1,
+       "name": "left",
+       "qualname": "left",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 8,
+       "col": 7,
+       "name": "right",
+       "qualname": "right",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "PLATFORM",
+       "qualname": "PLATFORM",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 20,
+       "col": 4,
+       "name": "PLATFORM",
+       "qualname": "PLATFORM",
+       "annotation": "str",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 24,
+       "col": 4,
+       "name": "SPEED",
+       "qualname": "SPEED",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 26,
+       "col": 4,
+       "name": "SPEED",
+       "qualname": "SPEED",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 30,
+       "col": 4,
+       "name": "model_config",
+       "qualname": "Settings.model_config",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 31,
+       "col": 4,
+       "name": "database_url",
+       "qualname": "Settings.database_url",
+       "annotation": "str",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 32,
+       "col": 4,
+       "name": "pool_size",
+       "qualname": "Settings.pool_size",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 33,
+       "col": 5,
+       "name": "parenthesized",
+       "qualname": "Settings.parenthesized",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 34,
+       "col": 4,
+       "name": "x",
+       "qualname": "Settings.x",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 34,
+       "col": 7,
+       "name": "y",
+       "qualname": "Settings.y",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 37,
+       "col": 8,
+       "name": "extra",
+       "qualname": "Settings.extra",
+       "annotation": "bool",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 40,
+       "col": 4,
+       "name": "REGISTRY",
+       "qualname": "REGISTRY",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 43,
+       "col": 8,
+       "name": "depth",
+       "qualname": "Settings.Inner.depth",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 7,
+       "col": 25,
+       "callee": "values"
+      },
+      {
+       "line": 14,
+       "col": 14,
+       "callee": "compute"
+      },
+      {
+       "line": 30,
+       "col": 19,
+       "callee": "SettingsConfigDict"
+      }
+     ],
+     "references": [
+      {
+       "line": 4,
+       "col": 9,
+       "name": "float"
+      },
+      {
+       "line": 5,
+       "col": 6,
+       "name": "str"
+      },
+      {
+       "line": 7,
+       "col": 25,
+       "name": "values"
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "pair"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "os.environ"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "config"
+      },
+      {
+       "line": 12,
+       "col": 17,
+       "name": "items"
+      },
+      {
+       "line": 14,
+       "col": 14,
+       "name": "compute"
+      },
+      {
+       "line": 17,
+       "col": 3,
+       "name": "os.name"
+      },
+      {
+       "line": 20,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 25,
+       "col": 7,
+       "name": "ImportError"
+      },
+      {
+       "line": 29,
+       "col": 15,
+       "name": "BaseSettings"
+      },
+      {
+       "line": 30,
+       "col": 19,
+       "name": "SettingsConfigDict"
+      },
+      {
+       "line": 31,
+       "col": 18,
+       "name": "str"
+      },
+      {
+       "line": 32,
+       "col": 15,
+       "name": "int"
+      },
+      {
+       "line": 33,
+       "col": 21,
+       "name": "int"
+      },
+      {
+       "line": 36,
+       "col": 7,
+       "name": "feature"
+      },
+      {
+       "line": 37,
+       "col": 15,
+       "name": "bool"
+      },
+      {
+       "line": 43,
+       "col": 15,
+       "name": "int"
+      },
+      {
+       "line": 47,
+       "col": 8,
+       "name": "self"
+      },
+      {
+       "line": 47,
+       "col": 19,
+       "name": "int"
+      },
+      {
+       "line": 47,
+       "col": 25,
+       "name": "local"
+      },
+      {
+       "line": 54,
+       "col": 16,
+       "name": "int"
       }
      ],
      "all": [],

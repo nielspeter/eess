@@ -1,8 +1,8 @@
-//! The facts cases (plan 0686, tasks 12 and 13): Python modules and the facts CPython 3.12, 3.13 and 3.14
+//! The facts cases (plan 0686, tasks 12 to 14): Python modules and the facts CPython 3.12, 3.13 and 3.14
 //! give them (`conformance/cases/py-facts/<set>/cases.json`, recorded by
 //! `conformance/record/py/facts.py` from `ast` and `tokenize`), replayed through `facts` for each
-//! version, each on a thread of 512 KiB. The lists (imports, definitions, calls, references,
-//! changes of `__all__`, comments) are compared fact for fact, in order; a case that differs fails unless
+//! version, each on a thread of 512 KiB. The lists (imports, definitions, variables, calls,
+//! references, changes of `__all__`, comments) are compared fact for fact, in order; a case that differs fails unless
 //! `known-differences.json` names it, with its cause.
 #![expect(
     clippy::unwrap_used,
@@ -32,7 +32,15 @@ const FACTS: Kind = Kind {
 const SETS: [&str; 1] = ["facts"];
 
 /// The lists, as CPython's recorder names them.
-const LISTS: [&str; 6] = ["imports", "defs", "calls", "references", "all", "comments"];
+const LISTS: [&str; 7] = [
+    "imports",
+    "defs",
+    "variables",
+    "calls",
+    "references",
+    "all",
+    "comments",
+];
 
 /// The facts of `source`, read on a thread of [`STACK`], as compared: the five lists, or why there
 /// are none.
@@ -156,6 +164,14 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
         ("a function", "defs", "kind", json!("function")),
         ("a definition in a class", "defs", "in_class", json!(true)),
         ("an async function", "defs", "async", json!(true)),
+        ("a class field", "variables", "in_class", json!(true)),
+        ("a module variable", "variables", "in_class", json!(false)),
+        (
+            "a variable annotated alone",
+            "variables",
+            "has_value",
+            json!(false),
+        ),
         ("an `=` of __all__", "all", "op", json!("=")),
         ("a `+=` of __all__", "all", "op", json!("+=")),
         ("an extend of __all__", "all", "op", json!("extend")),

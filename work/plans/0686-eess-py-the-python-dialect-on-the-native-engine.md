@@ -725,6 +725,12 @@ Every expected answer is recorded from Python (The proof). By kind:
         `os.environ["HOME"]` reads `os.environ`, and `f().x` reads only `f`), as written, with its
         line and column; recorded from `ast` (a loaded `Name`, or a loaded `Attribute` whose chain
         ends in a `Name`) on the three versions: 72 comparisons of 1,134 facts, the same 3 known.
+  - [x] Task 14: `variables`, each name an `=` or annotated assignment outside any function binds
+        (each target, and the names of tuple and list targets), with its qualname
+        (`Settings.model_config`), annotation as written, whether it has a value, and whether it
+        is a class field (in a class's scope, not declared `global` there, asked of `symtable`):
+        75 comparisons of 1,437 facts, the same 3 known. A class's fields inside a function, and
+        attributes set on `self`, are not variables here.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

@@ -6,7 +6,9 @@ process of its own.
 
 `<case set>` holds `inputs/*.py`, each a module CPython compiles; the facts are written to its
 `cases.json`, keyed by each interpreter's `major.minor`, in the shape `eess_py_native::facts::Facts`
-serialises to: imports, definitions, calls, the names it reads (a loaded `Name`, or a loaded
+serialises to: imports, definitions, variables (each name an `=` or an annotated assignment
+outside any function binds; a class field when `symtable` does not declare it global in the class),
+calls, the names it reads (a loaded `Name`, or a loaded
 `Attribute` whose chain ends in a `Name`, taken whole), changes of `__all__` and the comments a rule
 reads.
 
@@ -50,10 +52,15 @@ def codes(code):
 QUALNAMES = {(c.co_name, c.co_firstlineno): c.co_qualname for c in codes(compile(tree, path, "exec", dont_inherit=True))}
 
 
+CLASS_TABLES = {}
+
+
 def scopes(table, real):
     for child in table.get_children():
         kind = getattr(child.get_type(), "value", child.get_type())
         if kind in ("function", "class"):
+            if kind == "class":
+                CLASS_TABLES[(child.get_name(), child.get_lineno())] = child
             yield (child.get_name(), child.get_lineno()), real == "class"
             yield from scopes(child, kind)
         else:
@@ -100,6 +107,16 @@ def names_import_error(expr):
     if isinstance(expr, ast.Tuple):
         return any(names_import_error(elt) for elt in expr.elts)
     return False
+
+
+def bound_names(target):
+    if isinstance(target, ast.Name):
+        return [target]
+    if isinstance(target, (ast.Tuple, ast.List)):
+        return [name for elt in target.elts for name in bound_names(elt)]
+    if isinstance(target, ast.Starred):
+        return bound_names(target.value)
+    return []
 
 
 def dotted(expr):
@@ -162,6 +179,9 @@ def all_change(stmt):
 class Facts:
     def __init__(self):
         self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
+        self.variables = []
+        # The classes around the statement, innermost last: each one's qualname and symbol table.
+        self.classes = []
         self.type_checking = self.import_error = self.function = 0
         self.scope = []
 
@@ -180,7 +200,25 @@ class Facts:
         for stmt in stmts:
             self.stmt(stmt)
 
+    def variables_of(self, stmt):
+        if isinstance(stmt, ast.Assign):
+            targets, annotation, value = stmt.targets, None, True
+        elif isinstance(stmt, ast.AnnAssign):
+            targets, annotation, value = [stmt.target], segment(stmt.annotation), stmt.value is not None
+        else:
+            return
+        for target in targets:
+            for name in bound_names(target):
+                field = bool(self.classes) and not self.classes[-1][1].lookup(name.id).is_declared_global()
+                self.variables.append({
+                    "line": name.lineno, "col": name.col_offset, "name": name.id,
+                    "qualname": f"{self.classes[-1][0]}.{name.id}" if field else name.id,
+                    "annotation": annotation, "has_value": value, "in_class": field,
+                })
+
     def stmt(self, stmt):
+        if self.function == 0:
+            self.variables_of(stmt)
         if self.function == 0 and not self.scope:
             change = all_change(stmt)
             if change is not None:
@@ -281,7 +319,9 @@ class Facts:
         for keyword in stmt.keywords:
             self.node(keyword)
         self.scope.append(stmt.name)
+        self.classes.append((self.qualname(stmt), CLASS_TABLES[(stmt.name, stmt.lineno)]))
         self.body(stmt.body)
+        self.classes.pop()
         self.scope.pop()
 
     def node(self, node):
@@ -320,7 +360,7 @@ for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
         continue
     comments.append({"line": token.start[0], "kind": kind, "text": token.string})
 print(json.dumps({
-    "imports": facts.imports, "defs": facts.defs, "calls": facts.calls,
+    "imports": facts.imports, "defs": facts.defs, "variables": facts.variables, "calls": facts.calls,
     "references": facts.references, "all": facts.all,
     "comments": comments,
 }))

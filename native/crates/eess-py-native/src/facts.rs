@@ -1,5 +1,5 @@
-//! The facts of one Python module (plan 0686, tasks 11 and 13): its imports, definitions, calls,
-//! the names it reads, changes of `__all__` and the comments a rule reads, ported from the eess-py spike (lab finding
+//! The facts of one Python module (plan 0686, tasks 11, 13 and 14): its imports, definitions,
+//! variables, calls, the names it reads, changes of `__all__` and the comments a rule reads, ported from the eess-py spike (lab finding
 //! 4125) with its shapes kept.
 //!
 //! Every text fact is the source exactly as written (what `ast.get_source_segment` gives); every
@@ -124,6 +124,23 @@ pub struct Call {
     pub callee: String,
 }
 
+/// A name an assignment outside any function binds (plan 0686, task 14): at module level or in a
+/// class's scope, by `=` (each target, and each name of a tuple or list target) or by an
+/// annotation. A class field is one in a class's scope that no `global` statement there names.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Variable {
+    pub line: usize,
+    pub col: usize,
+    pub name: String,
+    /// `Settings.model_config` for a class field; the name for a module's variable.
+    pub qualname: String,
+    /// The annotation as written: `int`, `list[str]`; `None` for a plain assignment.
+    pub annotation: Option<String>,
+    /// Assigned a value: an annotation alone (`x: int`) has none.
+    pub has_value: bool,
+    pub in_class: bool,
+}
+
 /// A name the module reads (plan 0686, task 13): a name, or a dotted name (`os.environ`), loaded,
 /// taken whole and not as its parts. `os.environ["HOME"]` reads `os.environ`; `os.environ.get(k)`
 /// reads `os.environ.get`; `a.b.c = 1` reads `a.b`; `f().x` reads `f`, and `.x` of what `f()`
@@ -187,6 +204,7 @@ pub struct Comment {
 pub struct Facts {
     pub imports: Vec<Import>,
     pub defs: Vec<Def>,
+    pub variables: Vec<Variable>,
     pub calls: Vec<Call>,
     pub references: Vec<Reference>,
     pub all: Vec<AllChange>,
@@ -271,6 +289,37 @@ impl Collector<'_> {
 
     fn in_class(&self) -> bool {
         self.scopes.last().is_some_and(|scope| scope.class)
+    }
+
+    /// The names `stmt` binds, when it is an assignment outside any function.
+    fn variables(&mut self, stmt: &Stmt) {
+        let (targets, annotation, has_value): (Vec<&Expr>, Option<&Expr>, bool) = match stmt {
+            Stmt::Assign(assign) => (assign.targets.iter().collect(), None, true),
+            Stmt::AnnAssign(assign) => (
+                vec![&*assign.target],
+                Some(&*assign.annotation),
+                assign.value.is_some(),
+            ),
+            _ => return,
+        };
+        let mut names = Vec::new();
+        for target in targets {
+            bound_names(target, &mut names);
+        }
+        for name in names {
+            let id = name.id.as_str();
+            let field = self.in_class() && self.qualname(id) != id;
+            let variable = Variable {
+                line: self.line(name.start()),
+                col: self.col(name.start()),
+                name: id.to_owned(),
+                qualname: self.qualname(id),
+                annotation: annotation.map(|annotation| self.text(annotation.range())),
+                has_value,
+                in_class: field,
+            };
+            self.facts.variables.push(variable);
+        }
     }
 
     fn enter(&mut self, qualname: &str, class: bool, body: &[Stmt]) {
@@ -572,6 +621,9 @@ impl<'a> Visitor<'a> for Collector<'_> {
         if self.scopes.is_empty() {
             self.record_all(stmt);
         }
+        if self.function == 0 {
+            self.variables(stmt);
+        }
         match stmt {
             Stmt::Import(import) => self.import(import),
             Stmt::ImportFrom(from) => self.import_from(from),
@@ -685,6 +737,26 @@ fn method_change(expr: &Expr) -> Option<(AllOp, Option<Vec<String>>)> {
 /// `__all__[…]`: an item or a slice of `__all__`, as a target.
 fn is_item_of_all(expr: &Expr) -> bool {
     matches!(expr, Expr::Subscript(item) if is_name(&item.value, "__all__"))
+}
+
+/// The names a target binds: a name, or the names of a tuple or list target, starred or not. An
+/// attribute or an item is no name.
+fn bound_names<'a>(target: &'a Expr, names: &mut Vec<&'a ruff_python_ast::ExprName>) {
+    match target {
+        Expr::Name(name) => names.push(name),
+        Expr::Tuple(tuple) => {
+            for elt in &tuple.elts {
+                bound_names(elt, names);
+            }
+        }
+        Expr::List(list) => {
+            for elt in &list.elts {
+                bound_names(elt, names);
+            }
+        }
+        Expr::Starred(starred) => bound_names(&starred.value, names),
+        _ => {}
+    }
 }
 
 /// A name or a dotted name, loaded: a reference (`Reference`).
