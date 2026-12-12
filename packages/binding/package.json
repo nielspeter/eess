@@ -1,6 +1,6 @@
 {
   "name": "@nielspeter/eess-binding",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "eess's native engines for Node: one prebuilt library per platform, which every eess package judges through.",
   "main": "src/load.cjs",
   "types": "src/index.d.ts",

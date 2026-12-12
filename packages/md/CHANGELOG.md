@@ -1,5 +1,161 @@
 # @nielspeter/eess-md
 
+## 1.0.0
+
+### Major Changes
+
+- 9a7a16a: `mentions(…).should().appearInTheCitedFile()` (plan 0648): a named code reference, as
+  `` `pathSuffixIndex` (`src/index.ts:1`) ``, is red when its cited file no longer holds the name as a
+  whole token. It needs `keepBackticks` and a pattern with `name` and `path` groups, each matched inside
+  a code span, and no code facts. It claims the file holds the name, not that a cited line does.
+  - A reference it cannot judge (a group that did not capture, a name or path outside one code span, a
+    name that is not an identifier of two or more characters, a path matching several files, a
+    reference to its own document) is a finding that fails even under `.warn()` and cannot be excluded.
+  - A token is a run of ASCII letters, digits, `_` and `$`: a keyword, or a name inside a non-ASCII
+    word, holds.
+  - A broken path is reported by this rule and, if you run one, by a `pointers().resolve()` rule, each
+    under its own id; that rule's waivers do not cover this one.
+  - `pointers().resolve()` now resolves its in-repo step through the same classifier; its findings,
+    its external roots and its fix are unchanged.
+  - The unread-mention finding no longer names `beLinked`'s verdict: it reads "so this rule cannot
+    judge it", and the image alt and title remedies no longer end "as a link".
+
+- cbc8eed: **Breaking:** a document's `root` is now read-only. It is the parsed tree, deep-frozen, and documents of the same text may share it. Before, each document got its own mutable copy.
+  - A write to `doc.root`, including an mdast utility that transforms a tree in place (`mdast-util-find-and-replace`, removing nodes during `unist-util-visit`, setting `node.data`), throws a `TypeError` such as `Cannot add property data, object is not extensible` (in strict-mode code; sloppy-mode code loses the write silently). Reading it, `mdast-util-to-string`, `mdast-util-to-markdown` and `mdast-util-to-hast` work as before. To transform a tree, copy it first: `structuredClone(doc.root)`.
+  - Two documents of the same text may now share one `root` object, and may not: the sharing ends when the parse cache drops the tree. Key a per-document cache by the document, never by its `root`.
+  - Code that only reads documents is unaffected and gets faster: copying every tree was the largest part of eess-md's own time. Building several corpora over the same files is about 21% faster; a single corpus about 6% (bug 0657).
+
+- 2aa4585: `mentions(corpus, { pattern, keepBackticks: true })` reads inline code with its backticks kept, as a
+  link's `text` already does, and gives each mention `codeGroups`: the names of the pattern's groups
+  whose whole capture lies inside one inline-code span (plan 0647). A rule can then require a name to
+  be written as code by checking `codeGroups`: a backtick escaped in prose can still make a pattern
+  match a prose word, and `codeGroups` is what tells the two apart. Text the reading cannot see is
+  searched with the backticks kept too, so a mention there is still reported as unread.
+  `collectMentions(root, pattern, { keepBackticks: true })` takes the same opt-in, and the type
+  `MentionReading` names it. Off by default: every existing rule reads as before.
+- 6486ba9: The parse memo holds a corpus larger than 2^24 characters (bug 0666). A corpus read its documents in one order every time, and the memo dropped the least recently used entry, so once a corpus outgrew the memo a second corpus over the same files parsed every document again: 13.3 s again for a 25 M-character corpus, where it should cost almost nothing. `corpus()` and `corpusFromText()` now tell the memo how much text they are about to read; the memo grows to hold it, up to 2^25 characters (about 470 MB of trees at the 14 bytes a character measured). A corpus larger than that keeps what fits and parses only the rest again. Measured on a synthetic 25.1 M-character corpus: the second and third builds parse 0 documents, 0.8 s each, against 13.3 s before, and peak memory falls from 1.18 GB to 0.76 GB. Nothing a rule reports changes. `@nielspeter/eess-md/internal` gains `parseMemoStats()` and `parseMemoNotice()` for gates that rely on the memo staying warm.
+- 6decf3e: A corpus or a file set whose `cwd` is an empty text is refused by name: `corpus({ cwd: '' })` (eess-md),
+  and `files({ cwd: '' })` and the corpus eess-crossvalidate loads, now throw `… cwd is an empty text, which
+names no folder: give the folder, or leave it out for the working directory`. An empty text names no
+  folder; before, the walk read nothing there and the rules over it judged nothing, or refused a root that
+  matched no file (finding 5993). A folder whose name is not UTF-8 is now read by its bytes, where it was
+  passed over without a word.
+- 6decf3e: **Breaking (@nielspeter/eess):** every rule of every dialect is judged by eess's native engine, a
+  compiled library the kernel loads from its new dependency `@nielspeter/eess-binding` (0.1.0). No
+  JavaScript engine is left to judge in its place. Verdicts, findings and reports are the same as
+  before.
+  - `@nielspeter/eess-binding` installs the library for your platform through its optional
+    dependencies. This release ships it for Linux on x64 and arm64 with glibc, and for macOS on arm64.
+    An install that leaves optional dependencies out (`npm ci --omit=optional`, `--no-optional`)
+    leaves the library out too.
+  - Where no library loads (another platform, such as Windows, macOS on Intel or Linux with musl, or
+    an install without optional dependencies), every rule fails with an `ArchConfigError`,
+    `eess-native found no native library it can use (no-binary-for-this-platform)`, naming the platform found, the
+    platforms the release ships and what to do. No rule passes without being judged.
+  - The library is loaded at the first rule a process runs, not when eess is imported.
+
+  To migrate: run eess, locally and in CI, on one of those platforms with optional dependencies
+  installed; in CI, a glibc image (`node:24`, `node:24-slim`) in place of an Alpine one. Getting
+  Started's "The native library" says how to check an install.
+
+- 6decf3e: **Breaking (@nielspeter/eess-md):** documents are parsed, and rules judged, by eess's native engine,
+  which `@nielspeter/eess` loads from `@nielspeter/eess-binding`; eess-md's remark and micromark
+  parser is deleted. Verdicts, findings and reports are the same as before, and a document's `root` is
+  the same mdast tree.
+  - On a platform the release ships no library for, every rule fails with
+    `eess-native found no native library it can use (no-binary-for-this-platform)`, naming the platform found and the
+    platforms the release ships.
+  - How often, and in what order, your own functions (predicates, `satisfy()`) are called is not
+    promised: the engine may ask one function over every element before the next. A pure function
+    sees no difference; one that logs or counts its calls does.
+  - Nine dependencies are dropped: `decode-named-character-reference`, `github-slugger`,
+    `mdast-util-from-markdown`, `mdast-util-frontmatter`, `mdast-util-gfm`,
+    `micromark-extension-frontmatter`, `micromark-extension-gfm`, `picomatch` and `yaml`. If your own
+    code imports one of them without declaring it, add it to your own `dependencies`. `@types/mdast`
+    is now a dependency, for the mdast types eess-md's declarations name.
+
+- 6decf3e: **Breaking:** a rule whose `.excluding()` suppresses every violation it found now fails, with an
+  unsuppressable configuration finding, unless the rule declares it with the new
+  `.expectAllExcluded()` (bug 0233). Before, such a rule passed and said nothing, and a catch-all
+  exclusion (`.excluding(/.+/)`) passed whatever the code did. Every builder of the family has the
+  declaration (`TerminalBuilder` in `@nielspeter/eess`, and eess-ts's builders), so the change reaches
+  eess-md, eess-mermaid, eess-gherkin and eess-crossvalidate rules too.
+
+  ```text
+  this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass
+  reports nothing it found; an exclusion that matches everything would keep it passing whatever the
+  code does. If each excluded finding is an exception you accept, declare it with
+  .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept.
+  ```
+
+  What to do: on an allow-list rule (`modules(p)….should().notContain(…).excluding('the one file
+allowed to')`) whose every current finding is an accepted exception, add `.expectAllExcluded()`
+  after `.excluding(…)`; a finding no exclusion matches still fails the rule. A rule that finds
+  nothing, or whose exclusions leave a finding, is not affected. `silent()` does not stand in for
+  the declaration.
+
+- 6decf3e: `adrEnforcement`'s `adr/citations-resolve` no longer reads a dotted name in a Mechanism cell as a cited file (bug 0447). A backticked name is a file when it has a `/`, starts with a dot, or ends in a file's extension (`vitest.config.ts`, `package.json`); `` `it.skip` ``, `` `describe.each` ``, `` `process.env` `` and `` `1.2` `` were reported as missing files. A missing path is still reported. A caller that turned `verifyCitations` off for these false reports can turn it back on.
+- 6decf3e: In a Markdown document that opens with a byte order mark, every offset counts the mark (bug 0669), so what eess-md reads at an offset is the node it names: an escaped `\[x]` is text, not a task box, and a link's text and the place a fix is written are the link's. Offsets were one character early in such a document. A column on line 1 still does not count the mark.
+- 6decf3e: `CorpusOptions.ignore`'s documentation says what it does (bug 0673): an ignored path is not loaded as a document and stays in `fileIndex`, so a link into it resolves and a fragment on it is reported as not judged. The only folders never walked are the built-in ones (`node_modules`, `.git`, `dist`, `coverage`, `.output`, `.nuxt`, `.vercel`). It said the folders were never walked. The README's example no longer lists built-in folders under `ignore`.
+- 6decf3e: A table inside a list item or a blockquote is one of the document's tables (bug 0292): `doc.tables`, `rows()`, `matchTableRows`, `haveTable`, `haveTableRowsSatisfying`, `adrEnforcement` and eess-crossvalidate's ADR table lookup now read it, under the headings open where its container is. Before, its rows reached no rule, so a broken citation in a quoted Enforcement table passed. The top-level tables come first, so a reader that takes the first matching table takes a top-level one where one matches. Expect findings on rows of such tables, and an ADR whose only Enforcement table is quoted no longer reported as having none.
+- 6decf3e: **Breaking:** `corpus()` and `corpusFromText()` freeze no document unless you name its folder in `frozen` (bug 0497, ADR-022 clause 1). Built without `frozen`, a corpus froze every document under `**/completed/**` or `**/archived/**`, two folder names of one working method; a caller whose history lives elsewhere got nothing frozen, and one whose `completed/` is not history got it frozen anyway.
+
+  What changes for a corpus built without `frozen` over such a folder: its documents are live, so `pointers().areLive()` and every rule over live documents examine their code pointers (a stale pointer there is now a finding), `links().haveLiveTargets()` keeps a link into one, `beLinkedBack()` asks one to link back, and `areFrozen()` selects none. To keep the old reading, name the folders: `frozen: ['**/completed/**', '**/archived/**']`. A named glob is judged, as before (bug 0499): one that marks none of the corpus's documents is refused unless it is named in `expectEmptyFrozen`, so name only the folders your corpus holds.
+
+- 6decf3e: **Breaking:** `corpus()` and `corpusFromText()` refuse a root that matches files but no Markdown document, beside a root that loads, as they refuse a root that matches no file (bug 0478). Such a root contributed nothing and nothing said so: `corpus({ roots: ['docs/**', 'adr/*.txt'] })` loaded `docs/` alone. The `ArchConfigError` names it: `corpus root 'adr/*.txt' matches files but no Markdown document`.
+
+  To migrate, correct the glob, or, where the root holds no Markdown on purpose (a code glob such as `src/**` listed beside the documents), name it in `expectEmptyRoots`: `corpus({ roots: ['docs/**', 'src/**'], expectEmptyRoots: ['src/**'] })`. The declaration expires as before: once the root loads a document, it is refused until the name is removed. A corpus whose every root loads nothing is not refused.
+
+- 6decf3e: **Breaking:** a section answers to the name a reader sees as well as to its name as written (bug 0681). `` ## `Context` ``, `## <a id="ctx"></a>Context` and `## Context <!-- note -->` are each the section `Context` for `haveSection`, `areNamed`, `areInSection`, `haveSubsection`, a field or a table read in a named section (`haveTable`, `matchTableRows`, `inSections`), and the ADR preset's Enforcement table: the heading's text with inline code read by its value, and raw HTML, images, breaks and footnote references left out, the reading link fragments already take. Only the name as written matched: `haveSection('Context')` reported `missing section "Context"` for a section the reader sees, and `sections(c).that().areNamed('Context').should().notExist()` examined nothing and passed.
+
+  What changes: a rule that names a section now finds the ones written with markup, so a `notExist()` rule can report a section it passed over, and a missing-section finding for such a heading goes away. A section's `name`, its `sectionPath` and every name a finding or a view carries are unchanged, still the text as written; a name written with the markup (``areNamed('`Context`')``) still matches.
+
+- 6decf3e: `honestyAtClose` reports `ledger/state-outside-header` for a document whose header (its preamble and first section, where the state is read) holds no `State:` line while a later line does (bug 0120). Such a record read no state, so its state/folder check never ran, and nothing said so. The finding names the line. Move it into the header, above the second `##` heading; if it is not the record's state (an option's or an example's), add the record's own `State:` line to the header; list a document that is not a record in `boardFiles`.
+- 6decf3e: Under `mentions(corpus, { pattern, keepBackticks: true })`, a mention eess-md cannot read is shown to a predicate with its `codeGroups` unknown, as its `inCode`, `link` and `span` already are (bug 0679). A predicate that reads `codeGroups` on such a mention cannot judge it, so the rule reports the mention as unread, whichever way the predicate selects. It read `undefined` there: a predicate requiring a group in code decided the mention out, and the rule examined nothing and passed. Without `keepBackticks` no mention has `codeGroups`, and nothing changes.
+- 6decf3e: **Breaking:** legacy names and compatibility copies are removed. None of them did anything the form
+  named below does not:
+  - **@nielspeter/eess-ts:** `/presets` no longer re-exports the kernel's preset seam. Import
+    `dispatchRule`, `finishPreset`, `validateOverrides` and the types `PresetReportOptions`,
+    `ReportMode`, `CollectResult`, `RuleSeverity`, `PresetBaseOptions` and `PresetDelivery` from
+    `@nielspeter/eess-ts`; the presets themselves stay on `@nielspeter/eess-ts/presets`.
+  - **@nielspeter/eess-md:** the type `TableRowContext` is removed; write `MdRow`, which it was.
+    `/internal` no longer exports `unterminatedFence`, `SetAside` or `ParseMemoStats`.
+  - **@nielspeter/eess-mermaid:**
+    - `fromDiagram()` and its types `BridgeOptions`, `BridgeOutput`, `BridgeRule`,
+      `BridgeRuleAllowedEdge`, `BridgeRuleForbiddenEdge` and `BridgeRuleInheritance` are removed. Bind
+      a diagram to code with eess-crossvalidate's `diagramMatchesCode`.
+    - `MermaidUnitParseError` is `MermaidParseError`, and its message starts
+      `eess-mermaid parse failed:` where it started `MermaidUnit parse failed:` (so do the findings
+      that quote it, in eess-mermaid and eess-crossvalidate). It is exported from the root only.
+    - The command line no longer looks for `mermaidunit.config.ts` or `mermaidunit.config.js`; name
+      the file `eess-mermaid.config.ts` or `eess-mermaid.config.js`.
+  - **@nielspeter/eess:** `/internal` no longer exports 14 names nothing in the family imports
+    (`commentSuppressionNotice`, `suppressionNotice`, `SharedCliConfig`, `assertHomogeneous`, `kleene`,
+    `negatedTest`, `negatedTwoValued`, `combinedTest`, `matcherOf`, `Door`, `nativeFiltered`,
+    `nativeExecuted`, `NativeRunState`, `NativeFilterContext`), nor the 41 helpers the TypeScript
+    engine shared through it, whose work the native kernel now does: `activeNotice`, `assertionLessViolation`, `bold`, `commentSuppressions`, `countDeclaredGlobs`, `cyan`, `dim`, `disambiguateIdentities`, `discoverIdentityRoot`, `discoverNamedRepository`, `escapeGitHub`, `evaluateConditions`, `globTextFault`, `gray`, `hashViolation`, `identityCollisions`, `isAnchored`, `isFaultPosition`, `isProjectRelative`, `isSilent`, `marksAssertsCardinality`, `normalizeIdentityText`, `notExistCondition`, `pathSuffixIndex`, `portableSubjectOf`, `portableTokens`, `recordCommentSuppression`, `recordEdgeCoverage`, `red`, `remedyRepeatsMessage`, `repoRelativeCorrection`, `resetDiffDisclosureForTests`, `resetIdentityCollisions`, `severityFor`, `toPortablePath`, `toPosix`, `undecidedViolations`, `uniqueByCondition`, `UNSUPPRESSABLE_MECHANISMS`, `walkFiles` and `yellow`.
+  - **@nielspeter/eess-crossvalidate:** a diagram that does not parse is reported with the new
+    message above.
+  - **@nielspeter/eess-crossvalidate** and **@nielspeter/eess-gherkin** ship these breaks to whoever
+    installs them, through their dependencies on the packages above.
+
+  To migrate: a rule file or tool that imports one of them fails to load or compile, naming it;
+  change the import or the name as above. Verdicts do not change.
+
+### Patch Changes
+
+- Updated dependencies [092c257]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+  - @nielspeter/eess@1.0.0
+
 ## 0.19.0
 
 ### Minor Changes

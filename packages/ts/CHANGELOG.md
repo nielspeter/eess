@@ -1,5 +1,189 @@
 # @nielspeter/eess-ts
 
+## 1.0.0
+
+### Major Changes
+
+- 6decf3e: **Breaking (@nielspeter/eess):** every rule of every dialect is judged by eess's native engine, a
+  compiled library the kernel loads from its new dependency `@nielspeter/eess-binding` (0.1.0). No
+  JavaScript engine is left to judge in its place. Verdicts, findings and reports are the same as
+  before.
+  - `@nielspeter/eess-binding` installs the library for your platform through its optional
+    dependencies. This release ships it for Linux on x64 and arm64 with glibc, and for macOS on arm64.
+    An install that leaves optional dependencies out (`npm ci --omit=optional`, `--no-optional`)
+    leaves the library out too.
+  - Where no library loads (another platform, such as Windows, macOS on Intel or Linux with musl, or
+    an install without optional dependencies), every rule fails with an `ArchConfigError`,
+    `eess-native found no native library it can use (no-binary-for-this-platform)`, naming the platform found, the
+    platforms the release ships and what to do. No rule passes without being judged.
+  - The library is loaded at the first rule a process runs, not when eess is imported.
+
+  To migrate: run eess, locally and in CI, on one of those platforms with optional dependencies
+  installed; in CI, a glibc image (`node:24`, `node:24-slim`) in place of an Alpine one. Getting
+  Started's "The native library" says how to check an install.
+
+- 6decf3e: **Breaking (@nielspeter/eess-ts):** rules are judged by eess's native engine, which
+  `@nielspeter/eess` loads from `@nielspeter/eess-binding`; the ts-morph engine is deleted. Verdicts,
+  findings and reports are the same as before.
+  - On a platform the release ships no library for, every rule fails with
+    `eess-native found no native library it can use (no-binary-for-this-platform)`, naming the platform found and the
+    platforms the release ships.
+  - A rule kind, option or view method the engine does not judge is refused by name, with what to do
+    instead; nothing is judged another way.
+  - How often, and in what order, your own functions (predicates, matchers, `satisfy()`, `mapping()`)
+    are called is not promised: the engine may ask one function over every element before the next,
+    or call it once per distinct value. A pure function sees no difference; one that logs or counts its
+    calls does. When several of them throw, the error reported may be another one.
+  - ts-morph stays a dependency, to hand you your own nodes and for TypeScript's checker, which
+    answers the type reads. `picomatch` is no longer a dependency.
+
+- 6decf3e: **Breaking:** a rule whose `.excluding()` suppresses every violation it found now fails, with an
+  unsuppressable configuration finding, unless the rule declares it with the new
+  `.expectAllExcluded()` (bug 0233). Before, such a rule passed and said nothing, and a catch-all
+  exclusion (`.excluding(/.+/)`) passed whatever the code did. Every builder of the family has the
+  declaration (`TerminalBuilder` in `@nielspeter/eess`, and eess-ts's builders), so the change reaches
+  eess-md, eess-mermaid, eess-gherkin and eess-crossvalidate rules too.
+
+  ```text
+  this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass
+  reports nothing it found; an exclusion that matches everything would keep it passing whatever the
+  code does. If each excluded finding is an exception you accept, declare it with
+  .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept.
+  ```
+
+  What to do: on an allow-list rule (`modules(p)….should().notContain(…).excluding('the one file
+allowed to')`) whose every current finding is an accepted exception, add `.expectAllExcluded()`
+  after `.excluding(…)`; a finding no exclusion matches still fails the rule. A rule that finds
+  nothing, or whose exclusions leave a finding, is not affected. `silent()` does not stand in for
+  the declaration.
+
+- 6decf3e: **Breaking (@nielspeter/eess-ts):** six answers eess-ts gave wrongly are fixed. Each can change a
+  finding a rule reports:
+  - **A class or function body finding is anchored at the offending code** (bug 0304). The finding of
+    `notContain`, `useInsteadOf` and the `no…` body conditions on `classes()` and `functions()` now
+    carries the line its message names (`… at line 9`), as the `modules()` variant always did; it
+    carried the class's or the function's own line. An inline `// eess-exclude <rule-id>: <reason>`
+    covers the line after it, so a single-line waiver written above the class or function no longer
+    covers such a finding: move it above the offending line, or fence the body with
+    `eess-exclude-start` / `eess-exclude-end`. A baseline is not affected (it keys body findings by
+    their identity, not their line).
+  - **`export * as ns from`, and `export { ns }` of `import * as ns`, are judged by uses of `ns`**
+    (bug 0671). `noUnusedExports()` reported such an export used or unused by the first statement of
+    the module it names; it is now used where another file imports, re-exports or reads `ns`. Expect
+    findings on exports of whole modules nothing imports, and none on ones that are.
+  - **An ES module's imports resolve as TypeScript resolves them** under `node16` and `nodenext`: an
+    `.mts` file, or a `.ts` file whose `package.json` says `"type": "module"`, resolves its imports in
+    ES module mode (no extension added, no folder `index`, a package's `exports` read under `import`),
+    and a `.cts` file or one of a CommonJS package in CommonJS mode, also under `bundler` in
+    `node_modules`. A module edge, the files of a project and every rule over imports follow.
+  - **A CommonJS module's exports are judged whatever comes first**: the first module a rule asked
+    had none when the type checker did not exist yet, so findings came and went with rule order.
+  - **A `.json` module of several values is searched**, value by value: an `expression()` or
+    `comment()` search of one failed the rule file with `Debug Failure. False expression.`.
+  - **A structural condition handed to `functions()`, `calls()` or `jsxElements()` is refused by name**
+    (`notExist`, `beExported`, `conditionHaveNameMatching`, `conditionResideInFile`,
+    `conditionResideInFolder` from the package root): an `ArchConfigError` that names the condition and
+    the function's own one to use (`functionNotExist()`, …), whatever the rule selects. It threw
+    `node?.getKind is not a function` over a matching element and passed over none.
+
+  `@nielspeter/eess`: its host reads the engine's refusal as the `ArchConfigError` it names.
+
+- 6decf3e: A rule with more violations than one function call takes arguments is reported, not a crash (bug 0667's audit). On Node 24 a call can take about 120,000 arguments, fewer the deeper it is made, and the host appended a rule's violations with a spread (`push(...violations)`), one argument each: `check()`, `violations()`, `checkAll()`, `collectViolations()` and `eess-ts check` over a rule that found more threw `RangeError: Maximum call stack size exceeded`. They are appended one at a time now, and so are the rules a rule file exports in `eess-ts doctor`, the declarations of one exported name, and the rules `strictBoundaries()` makes per boundary folder found on disk.
+- 6decf3e: **Breaking (@nielspeter/eess-ts, @nielspeter/eess-crossvalidate):** a path glob reads a path by its names from its roots, never by the folders the checkout sits under, and a leading `!` negates over all of them.
+  - **A `!` negates over every name of a path.** `'!g'` holds for a path where `g` matches none of its names. Each name was negated alone, so `'!src/**'` held for every path (no absolute path starts with `src/`) and excluded nothing, and `'!**/deep/**'` excluded `deep/` only where no folder above the project began with a dot. `resideInFolder('!src/**')` now selects no file in or under `src/`, and eess-crossvalidate's `scope: '!**/deep/**'` leaves `deep/` out wherever the project is checked out.
+  - **A path is named from its roots:** the tsconfig's directory; the repository root, for a `'**/'`-led glob; and each root's own folder name, for a `'**/'`-led glob (`'**/clean/**'` selects `/clean/src/ok.ts` of a project loaded from `/clean/tsconfig.json`). A file's absolute path is one of its names only outside every root the glob reads, or for an absolute glob (`'/abs/**'`). In a checkout at `~/src/app`, `resideInFile('**/src/**')` selected every file; it now selects the files of a `src/` folder inside the repository. This holds for every path glob (`resideInFile`, `resideInFolder`, `havePathMatching`, the presets' `include`, slices, the smells' `inFolder` and `ignorePaths`, eess-crossvalidate's `scope`) and for import targets alike (`importFrom`, `notImportFrom`, `onlyImportFrom`, `dependOn`, `onlyHaveTypeImportsFrom`: the resolved file by these names, and a bare specifier as written).
+  - **A dead negated folder glob is diagnosed as one that matches nothing**, as `'!**/src/**'` is: `resideInFolder('!src/**')` over a project whose code all lives in `src/` is told why it selects nothing, not that it "matches a FILE".
+
+  A rule that leaned on a folder above the repository names the folder from the repository instead (`'**/apps/api/**'`), or uses an absolute glob. See "How a path glob is matched" in `docs/core-concepts.md` and the migration page.
+
+- 6decf3e: **Breaking (@nielspeter/eess-ts):** the eleven deprecated aliases are removed. Each was another name
+  for a form that stays; write the form instead:
+
+  | removed                                                        | write instead                                         |
+  | -------------------------------------------------------------- | ----------------------------------------------------- |
+  | `classes(p)….should().shouldResideInFile(glob)`                | `….should().resideInFile(glob)`                       |
+  | `classes(p)….should().shouldResideInFolder(glob)`              | `….should().resideInFolder(glob)`                     |
+  | `classes(p)….should().conditionHaveNameMatching(re)`           | `….should().haveNameMatching(re)`                     |
+  | `classes(p)….should().shouldExtend(name)`                      | `….should().extend(name)`                             |
+  | `classes(p)….should().shouldImplement(name)`                   | `….should().implement(name)`                          |
+  | `classes(p)….should().shouldHaveMethodNamed(name)`             | `….should().haveMethodNamed(name)`                    |
+  | `types(p)….should().conditionHaveNameMatching(re)`             | `….should().haveNameMatching(re)`                     |
+  | `functions(p)….should().conditionHaveNameMatching(re)`         | `….should().haveNameMatching(re)`                     |
+  | `modules(p)….should().notImportFromCondition(...globs)`        | `….should().notImportFrom(...globs)`                  |
+  | `modules(p)….should().notImportFromConditionWithOptions(g, o)` | `….should().notImportFromWithOptions(g, o)`           |
+  | `fromArrowVariableDeclaration(node)`                           | `fromFunctionInitializerDeclaration(node)` (bug 0224) |
+
+  Only the builder methods go. The standalone conditions of the same names stay, as before:
+  `shouldExtend()`, `shouldImplement()`, `shouldHaveMethodNamed()` and `conditionHaveNameMatching()`
+  handed to `.should(…)` or `satisfy(…)`.
+
+  To migrate: a rule file that still calls one of them fails to load with
+  `… is not a function`; rename the call as above. Each replacement asserts exactly what its alias did,
+  so verdicts and findings do not change.
+
+  `crossLayer()` is no longer marked deprecated: use `crossProject()` for pairings that are key
+  equality, and `crossLayer()` for the rest (a mapping that is not key equality,
+  `satisfyPairCondition`, or 3+ layers in one rule).
+
+- 6decf3e: **Breaking:** legacy names and compatibility copies are removed. None of them did anything the form
+  named below does not:
+  - **@nielspeter/eess-ts:** `/presets` no longer re-exports the kernel's preset seam. Import
+    `dispatchRule`, `finishPreset`, `validateOverrides` and the types `PresetReportOptions`,
+    `ReportMode`, `CollectResult`, `RuleSeverity`, `PresetBaseOptions` and `PresetDelivery` from
+    `@nielspeter/eess-ts`; the presets themselves stay on `@nielspeter/eess-ts/presets`.
+  - **@nielspeter/eess-md:** the type `TableRowContext` is removed; write `MdRow`, which it was.
+    `/internal` no longer exports `unterminatedFence`, `SetAside` or `ParseMemoStats`.
+  - **@nielspeter/eess-mermaid:**
+    - `fromDiagram()` and its types `BridgeOptions`, `BridgeOutput`, `BridgeRule`,
+      `BridgeRuleAllowedEdge`, `BridgeRuleForbiddenEdge` and `BridgeRuleInheritance` are removed. Bind
+      a diagram to code with eess-crossvalidate's `diagramMatchesCode`.
+    - `MermaidUnitParseError` is `MermaidParseError`, and its message starts
+      `eess-mermaid parse failed:` where it started `MermaidUnit parse failed:` (so do the findings
+      that quote it, in eess-mermaid and eess-crossvalidate). It is exported from the root only.
+    - The command line no longer looks for `mermaidunit.config.ts` or `mermaidunit.config.js`; name
+      the file `eess-mermaid.config.ts` or `eess-mermaid.config.js`.
+  - **@nielspeter/eess:** `/internal` no longer exports 14 names nothing in the family imports
+    (`commentSuppressionNotice`, `suppressionNotice`, `SharedCliConfig`, `assertHomogeneous`, `kleene`,
+    `negatedTest`, `negatedTwoValued`, `combinedTest`, `matcherOf`, `Door`, `nativeFiltered`,
+    `nativeExecuted`, `NativeRunState`, `NativeFilterContext`), nor the 41 helpers the TypeScript
+    engine shared through it, whose work the native kernel now does: `activeNotice`, `assertionLessViolation`, `bold`, `commentSuppressions`, `countDeclaredGlobs`, `cyan`, `dim`, `disambiguateIdentities`, `discoverIdentityRoot`, `discoverNamedRepository`, `escapeGitHub`, `evaluateConditions`, `globTextFault`, `gray`, `hashViolation`, `identityCollisions`, `isAnchored`, `isFaultPosition`, `isProjectRelative`, `isSilent`, `marksAssertsCardinality`, `normalizeIdentityText`, `notExistCondition`, `pathSuffixIndex`, `portableSubjectOf`, `portableTokens`, `recordCommentSuppression`, `recordEdgeCoverage`, `red`, `remedyRepeatsMessage`, `repoRelativeCorrection`, `resetDiffDisclosureForTests`, `resetIdentityCollisions`, `severityFor`, `toPortablePath`, `toPosix`, `undecidedViolations`, `uniqueByCondition`, `UNSUPPRESSABLE_MECHANISMS`, `walkFiles` and `yellow`.
+  - **@nielspeter/eess-crossvalidate:** a diagram that does not parse is reported with the new
+    message above.
+  - **@nielspeter/eess-crossvalidate** and **@nielspeter/eess-gherkin** ship these breaks to whoever
+    installs them, through their dependencies on the packages above.
+
+  To migrate: a rule file or tool that imports one of them fails to load or compile, naming it;
+  change the import or the name as above. Verdicts do not change.
+
+- 6decf3e: `smells.duplicateBodies()` no longer reports call sites of one shared helper as copies when all they share is the helper's interface (bug 0229). Where two bodies are each a single call of the same function (`{ return f(…) }`), what that function fixes for every caller is not shared vocabulary: its name, the property names of the object literals passed to it, the parameter names of the functions passed to it, the callers' own parameters they pass on, and the language's globals (`String`, `undefined`, …). Two such bodies that share nothing else are not reported. Call sites whose arguments also share other names (the same calls, the same guard) are still reported, and `minDistinctVocabulary()` is unchanged.
+- 6decf3e: **Breaking:** a slice rule whose `assignedFrom()` globs give one file to two slices fails with a configuration finding (bug 0685), as do `layeredArchitecture()` and `boundaries()` over such layers. A file belongs to the first slice whose glob matches it, so a later slice whose glob matches it too never holds it, and a rule over that slice passed over its dependencies: `{ all: 'src/**', inner: 'src/a/b/**' }` left `inner` empty and `respectLayerOrder('inner', 'all')` passed, where the same globs in the other order reported the violation. The finding names each pair of slices, their globs, how many files both match and one of them, in either key order, so the order of the keys no longer decides the verdict; the rule's other findings are reported beside it.
+
+  To fix it, make the globs disjoint: narrow the broader glob (an extglob such as `src/!(a)/**` leaves a folder out) or merge the two slices. A definition whose globs match disjoint files reads as before.
+
+- 6decf3e: **Breaking:** `smells.duplicateBodies()` orders the varying axes its message lists, and `smells.inconsistentSiblings().groupByFolder()` orders its folders, by UTF-16 code unit (`<`), the comparator eess already requires wherever a sort reaches a message or a baseline identity (`byCodepoint`). Both sorted with `localeCompare` under the machine's default locale and ICU build, so the same project gave a different message on another machine (`LANG`, `LC_ALL`), or under another Node. Where two axes vary as often, an upper-case text now comes before a lower-case one and a letter with an accent after the plain letters. A baseline entry keyed on such a message (`element::message`) can stop matching: run `eess-ts baseline` again to record the new message.
+- 6decf3e: A `.ts`, `.mts` or `.cts` file's `// eess-exclude` waivers are read behind a parse of the file as TypeScript (bug 0668). The literals were masked from a parse of every file as TSX, so in a `.ts` file a generic arrow (`<T>(x: T) => x`) or a type assertion (`<T>value`) opened JSX text that swallowed every waiver after it, and a nested `eess-exclude-start` could lose its end. Those waivers now apply. A `.tsx` or JavaScript file is still read with JSX. A file whose parse made TypeScript's own walk throw (`super<T>` with no call after it, a merge-conflict marker in JSX text) failed the check; its waivers are read now.
+- 6decf3e: `check --watch` re-runs when a folder is moved or renamed into, out of or within a watched directory, and after a watched file (a rule file) is saved by renaming a new file over it, as many editors save (bug 0676). A moved folder was reported by its own name, which no file pattern matches, and on Linux the events of the files a moved-in folder brings were dropped; a watched file was watched by its inode, so after such a save no later edit was seen until the watch was restarted.
+
+### Patch Changes
+
+- 6decf3e: eess-ts loads ts-morph, and the TypeScript it carries, on its first use rather than when it is
+  imported, and a project's `getSourceFiles()` asks the native engine for its files' views when the
+  caller first reads more of a file than its path (findings 6149, 6150). A run whose rules the engine
+  judges whole no longer spends some 150 ms loading ts-morph, and a rule file that lists its
+  project's files by path no longer builds a view of each. Nothing a rule reports changes: each file
+  of the list is its `SourceFile` as before, the same object its nodes' `getSourceFile()` hands.
+- Updated dependencies [092c257]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+  - @nielspeter/eess@1.0.0
+
 ## 0.16.0
 
 ### Minor Changes

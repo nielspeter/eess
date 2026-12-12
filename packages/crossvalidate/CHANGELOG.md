@@ -1,5 +1,120 @@
 # @nielspeter/eess-crossvalidate
 
+## 1.0.0
+
+### Major Changes
+
+- 092c257: `withSourceEmpty(loadedNothing, receipt)` on `@nielspeter/eess/internal` (plan 0652): the one owner of
+  the rule that an input which loaded nothing is reported once. `correspondence()` and
+  eess-crossvalidate's presets now use it in place of their own copies, which are removed; no finding
+  or receipt changes for them. Over nothing examined it keeps the receipt's own evidence (`undecided`,
+  `declaredEmpty`, `notRun`); beside a non-zero `examined` it returns the merge's result.
+  eess-crossvalidate needs this kernel version for the new internal import.
+- 6decf3e: A corpus or a file set whose `cwd` is an empty text is refused by name: `corpus({ cwd: '' })` (eess-md),
+  and `files({ cwd: '' })` and the corpus eess-crossvalidate loads, now throw `… cwd is an empty text, which
+names no folder: give the folder, or leave it out for the working directory`. An empty text names no
+  folder; before, the walk read nothing there and the rules over it judged nothing, or refused a root that
+  matched no file (finding 5993). A folder whose name is not UTF-8 is now read by its bytes, where it was
+  passed over without a word.
+- 6decf3e: **Breaking (@nielspeter/eess-crossvalidate):** presets and correspondences are judged by eess's
+  native engine, which `@nielspeter/eess` loads from `@nielspeter/eess-binding`, over the projects,
+  corpora, diagrams and feature sets the dialects load. Verdicts, findings and reports are the same
+  as before; `picomatch` is no longer a dependency.
+  - On a platform the release ships no library for, every preset fails with
+    `eess-native found no native library it can use (no-binary-for-this-platform)`, naming the platform found and the
+    platforms the release ships.
+  - How often, and in what order, a function of yours that a preset calls (a selection's `identify`,
+    a predicate) is called is not promised. A pure function sees no difference.
+
+- 6decf3e: **Breaking (@nielspeter/eess):** every rule of every dialect is judged by eess's native engine, a
+  compiled library the kernel loads from its new dependency `@nielspeter/eess-binding` (0.1.0). No
+  JavaScript engine is left to judge in its place. Verdicts, findings and reports are the same as
+  before.
+  - `@nielspeter/eess-binding` installs the library for your platform through its optional
+    dependencies. This release ships it for Linux on x64 and arm64 with glibc, and for macOS on arm64.
+    An install that leaves optional dependencies out (`npm ci --omit=optional`, `--no-optional`)
+    leaves the library out too.
+  - Where no library loads (another platform, such as Windows, macOS on Intel or Linux with musl, or
+    an install without optional dependencies), every rule fails with an `ArchConfigError`,
+    `eess-native found no native library it can use (no-binary-for-this-platform)`, naming the platform found, the
+    platforms the release ships and what to do. No rule passes without being judged.
+  - The library is loaded at the first rule a process runs, not when eess is imported.
+
+  To migrate: run eess, locally and in CI, on one of those platforms with optional dependencies
+  installed; in CI, a glibc image (`node:24`, `node:24-slim`) in place of an Alpine one. Getting
+  Started's "The native library" says how to check an install.
+
+- 6decf3e: **Breaking:** a rule whose `.excluding()` suppresses every violation it found now fails, with an
+  unsuppressable configuration finding, unless the rule declares it with the new
+  `.expectAllExcluded()` (bug 0233). Before, such a rule passed and said nothing, and a catch-all
+  exclusion (`.excluding(/.+/)`) passed whatever the code did. Every builder of the family has the
+  declaration (`TerminalBuilder` in `@nielspeter/eess`, and eess-ts's builders), so the change reaches
+  eess-md, eess-mermaid, eess-gherkin and eess-crossvalidate rules too.
+
+  ```text
+  this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass
+  reports nothing it found; an exclusion that matches everything would keep it passing whatever the
+  code does. If each excluded finding is an exception you accept, declare it with
+  .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept.
+  ```
+
+  What to do: on an allow-list rule (`modules(p)….should().notContain(…).excluding('the one file
+allowed to')`) whose every current finding is an accepted exception, add `.expectAllExcluded()`
+  after `.excluding(…)`; a finding no exclusion matches still fails the rule. A rule that finds
+  nothing, or whose exclusions leave a finding, is not affected. `silent()` does not stand in for
+  the declaration.
+
+- 6decf3e: **Breaking (@nielspeter/eess-ts, @nielspeter/eess-crossvalidate):** a path glob reads a path by its names from its roots, never by the folders the checkout sits under, and a leading `!` negates over all of them.
+  - **A `!` negates over every name of a path.** `'!g'` holds for a path where `g` matches none of its names. Each name was negated alone, so `'!src/**'` held for every path (no absolute path starts with `src/`) and excluded nothing, and `'!**/deep/**'` excluded `deep/` only where no folder above the project began with a dot. `resideInFolder('!src/**')` now selects no file in or under `src/`, and eess-crossvalidate's `scope: '!**/deep/**'` leaves `deep/` out wherever the project is checked out.
+  - **A path is named from its roots:** the tsconfig's directory; the repository root, for a `'**/'`-led glob; and each root's own folder name, for a `'**/'`-led glob (`'**/clean/**'` selects `/clean/src/ok.ts` of a project loaded from `/clean/tsconfig.json`). A file's absolute path is one of its names only outside every root the glob reads, or for an absolute glob (`'/abs/**'`). In a checkout at `~/src/app`, `resideInFile('**/src/**')` selected every file; it now selects the files of a `src/` folder inside the repository. This holds for every path glob (`resideInFile`, `resideInFolder`, `havePathMatching`, the presets' `include`, slices, the smells' `inFolder` and `ignorePaths`, eess-crossvalidate's `scope`) and for import targets alike (`importFrom`, `notImportFrom`, `onlyImportFrom`, `dependOn`, `onlyHaveTypeImportsFrom`: the resolved file by these names, and a bare specifier as written).
+  - **A dead negated folder glob is diagnosed as one that matches nothing**, as `'!**/src/**'` is: `resideInFolder('!src/**')` over a project whose code all lives in `src/` is told why it selects nothing, not that it "matches a FILE".
+
+  A rule that leaned on a folder above the repository names the folder from the repository instead (`'**/apps/api/**'`), or uses an absolute glob. See "How a path glob is matched" in `docs/core-concepts.md` and the migration page.
+
+- 6decf3e: **Breaking:** legacy names and compatibility copies are removed. None of them did anything the form
+  named below does not:
+  - **@nielspeter/eess-ts:** `/presets` no longer re-exports the kernel's preset seam. Import
+    `dispatchRule`, `finishPreset`, `validateOverrides` and the types `PresetReportOptions`,
+    `ReportMode`, `CollectResult`, `RuleSeverity`, `PresetBaseOptions` and `PresetDelivery` from
+    `@nielspeter/eess-ts`; the presets themselves stay on `@nielspeter/eess-ts/presets`.
+  - **@nielspeter/eess-md:** the type `TableRowContext` is removed; write `MdRow`, which it was.
+    `/internal` no longer exports `unterminatedFence`, `SetAside` or `ParseMemoStats`.
+  - **@nielspeter/eess-mermaid:**
+    - `fromDiagram()` and its types `BridgeOptions`, `BridgeOutput`, `BridgeRule`,
+      `BridgeRuleAllowedEdge`, `BridgeRuleForbiddenEdge` and `BridgeRuleInheritance` are removed. Bind
+      a diagram to code with eess-crossvalidate's `diagramMatchesCode`.
+    - `MermaidUnitParseError` is `MermaidParseError`, and its message starts
+      `eess-mermaid parse failed:` where it started `MermaidUnit parse failed:` (so do the findings
+      that quote it, in eess-mermaid and eess-crossvalidate). It is exported from the root only.
+    - The command line no longer looks for `mermaidunit.config.ts` or `mermaidunit.config.js`; name
+      the file `eess-mermaid.config.ts` or `eess-mermaid.config.js`.
+  - **@nielspeter/eess:** `/internal` no longer exports 14 names nothing in the family imports
+    (`commentSuppressionNotice`, `suppressionNotice`, `SharedCliConfig`, `assertHomogeneous`, `kleene`,
+    `negatedTest`, `negatedTwoValued`, `combinedTest`, `matcherOf`, `Door`, `nativeFiltered`,
+    `nativeExecuted`, `NativeRunState`, `NativeFilterContext`), nor the 41 helpers the TypeScript
+    engine shared through it, whose work the native kernel now does: `activeNotice`, `assertionLessViolation`, `bold`, `commentSuppressions`, `countDeclaredGlobs`, `cyan`, `dim`, `disambiguateIdentities`, `discoverIdentityRoot`, `discoverNamedRepository`, `escapeGitHub`, `evaluateConditions`, `globTextFault`, `gray`, `hashViolation`, `identityCollisions`, `isAnchored`, `isFaultPosition`, `isProjectRelative`, `isSilent`, `marksAssertsCardinality`, `normalizeIdentityText`, `notExistCondition`, `pathSuffixIndex`, `portableSubjectOf`, `portableTokens`, `recordCommentSuppression`, `recordEdgeCoverage`, `red`, `remedyRepeatsMessage`, `repoRelativeCorrection`, `resetDiffDisclosureForTests`, `resetIdentityCollisions`, `severityFor`, `toPortablePath`, `toPosix`, `undecidedViolations`, `uniqueByCondition`, `UNSUPPRESSABLE_MECHANISMS`, `walkFiles` and `yellow`.
+  - **@nielspeter/eess-crossvalidate:** a diagram that does not parse is reported with the new
+    message above.
+  - **@nielspeter/eess-crossvalidate** and **@nielspeter/eess-gherkin** ship these breaks to whoever
+    installs them, through their dependencies on the packages above.
+
+  To migrate: a rule file or tool that imports one of them fails to load or compile, naming it;
+  change the import or the name as above. Verdicts do not change.
+
+### Patch Changes
+
+- Updated dependencies [092c257]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+- Updated dependencies [6decf3e]
+  - @nielspeter/eess@1.0.0
+
 ## 0.14.0
 
 ### Minor Changes
