@@ -14,11 +14,17 @@
 // (by the case's label), or pinned in `decided.json` beside it (by the case's label, its answer the
 // pinned one, finding 6127), or the replay fails (exit 1); a listed run that is identical is stale
 // and fails it too.
+//
+// A version answer is compared as the package's own (`SCHEMA.md`, "Decided answers"): a recorded stdout
+// that is exactly stock's `packages/mermaid/package.json` version (read from stock's clone at the
+// recorded commit: `EESS_ROOT`, else `native/eess-stock`) is `<VERSION>\n`, and so is a stdout that
+// is exactly the version of the tree's own `packages/mermaid/package.json`; any other answer as it is.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { decided } from './decided.mjs'
+import { eessRoot } from '../eess-root.mjs'
 
 const [treeArg, scratchArg] = process.argv.slice(2)
 if (treeArg === undefined) {
@@ -36,6 +42,18 @@ const scratch = scratchArg === undefined ? mkdtempSync(join(tmpdir(), 'mermaid-c
 // The variables a report reads from the caller's terminal are the recorder's: none (`cleanEnv`).
 const env = { ...process.env }
 for (const k of ['CI', 'GITHUB_ACTIONS', 'FORCE_COLOR', 'NO_COLOR', 'TERM']) delete env[k]
+
+// The package's version on each side: stock's at the recorded commit, and the tree's own.
+const versionOf = (text) => {
+  const version = JSON.parse(text).version
+  if (typeof version !== 'string') throw new Error('packages/mermaid/package.json names no version')
+  return version
+}
+const stockVersion = versionOf(
+  execFileSync('git', ['-C', eessRoot(), 'show', `${doc.eess.commit}:packages/mermaid/package.json`], { encoding: 'utf8' }),
+)
+const treeVersion = versionOf(readFileSync(join(TREE, 'packages/mermaid/package.json'), 'utf8'))
+const asVersion = (stdout, version) => (stdout === `${version}\n` ? '<VERSION>\n' : stdout)
 
 const knownPath = join(import.meta.dirname, '../cases/mermaid-cli-tests/known-differences.json')
 const listed = existsSync(knownPath) ? JSON.parse(readFileSync(knownPath, 'utf8')) : {}
@@ -69,8 +87,8 @@ for (const [n, c] of doc.cases.entries()) {
     }
     const r = spawnSync(CLI, args, { cwd: join(root, run.cwd), env, encoding: 'utf8', maxBuffer: 1 << 28 })
     const said = (s) => (s ?? '').split(root).join(TOKEN).replace(blank, doc.blank.replacement)
-    const got = { exit: r.status, stdout: said(r.stdout), stderr: said(r.stderr) }
-    const want = { exit: run.exit, stdout: run.stdout, stderr: run.stderr }
+    const got = { exit: r.status, stdout: asVersion(said(r.stdout), treeVersion), stderr: said(r.stderr) }
+    const want = { exit: run.exit, stdout: asVersion(run.stdout, stockVersion), stderr: run.stderr }
     const same = JSON.stringify(got) === JSON.stringify(want)
     pinned.judge(c.label, !same, listed[c.label] !== undefined, () => got)
     if (same && listed[c.label] !== undefined) stale.push(c.label)

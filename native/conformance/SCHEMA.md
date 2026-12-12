@@ -880,6 +880,12 @@ Every expected answer a runner compares names its oracle:
   otherwise than stock on purpose (a stock bug fixed, a renamed error, a refusal by name), the new
   answer is pinned beside the stock case, with the record that decided it.
 
+A version answer (`--version`) means the package's own version: where a recorded stdout is exactly
+stock's version of the package, the host replay (`replay/mermaid-cli-tests.mjs`) compares it as
+`<VERSION>`, and the tree's stdout as `<VERSION>` only where it is exactly the tree's own
+`packages/<pkg>/package.json` version; the Rust command lines answer as stock 8595143 with its
+version (their `const VERSION`), so `replay/runs.rs` compares it as recorded.
+
 `known-differences.json` holds only the limits of the replay: a decline, a recording artefact, an
 open gap, each with its record. It holds no intended change, and an entry it shares with
 `decided.json` fails the runner.
