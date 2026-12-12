@@ -136,6 +136,7 @@
        "name": "str"
       }
      ],
+     "handlers": [],
      "all": [
       {
        "line": 1,
@@ -322,6 +323,7 @@
        "name": "str"
       }
      ],
+     "handlers": [],
      "all": [
       {
        "line": 1,
@@ -508,6 +510,7 @@
        "name": "str"
       }
      ],
+     "handlers": [],
      "all": [
       {
        "line": 1,
@@ -766,6 +769,19 @@
        "name": "__all__"
       }
      ],
+     "handlers": [
+      {
+       "line": 15,
+       "col": 0,
+       "type": "NameError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [
       {
        "line": 1,
@@ -1042,6 +1058,19 @@
        "name": "__all__"
       }
      ],
+     "handlers": [
+      {
+       "line": 15,
+       "col": 0,
+       "type": "NameError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [
       {
        "line": 1,
@@ -1316,6 +1345,19 @@
        "line": 17,
        "col": 10,
        "name": "__all__"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 15,
+       "col": 0,
+       "type": "NameError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
       }
      ],
      "all": [
@@ -1466,6 +1508,7 @@
        "name": "options"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -1522,6 +1565,7 @@
        "name": "options"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -1578,6 +1622,7 @@
        "name": "options"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -1628,6 +1673,7 @@
        "name": "f"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -1677,6 +1723,7 @@
        "name": "f"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -1726,6 +1773,7 @@
        "name": "f"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -1863,6 +1911,7 @@
        "name": "inner"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -1987,6 +2036,7 @@
        "name": "inner"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -2111,6 +2161,7 @@
        "name": "inner"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -2272,6 +2323,19 @@
        "name": "range"
       }
      ],
+     "handlers": [
+      {
+       "line": 15,
+       "col": 4,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -2426,6 +2490,19 @@
        "name": "range"
       }
      ],
+     "handlers": [
+      {
+       "line": 15,
+       "col": 4,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -2578,6 +2655,19 @@
        "line": 18,
        "col": 13,
        "name": "range"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 15,
+       "col": 4,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
       }
      ],
      "all": [],
@@ -2669,6 +2759,7 @@
      ],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -2782,6 +2873,7 @@
      ],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -2895,6 +2987,7 @@
      ],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -2984,6 +3077,7 @@
        "name": "solo"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -3035,6 +3129,7 @@
        "name": "solo"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -3086,6 +3181,7 @@
        "name": "solo"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -3199,6 +3295,7 @@
        "name": "int"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -3316,6 +3413,7 @@
        "name": "int"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -3433,6 +3531,7 @@
        "name": "int"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -3535,6 +3634,7 @@
        "name": "line"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -3619,6 +3719,7 @@
        "name": "line"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -3703,6 +3804,7 @@
        "name": "line"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -3809,6 +3911,7 @@
      "variables": [],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -3908,6 +4011,7 @@
      "variables": [],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -4007,6 +4111,1166 @@
      "variables": [],
      "calls": [],
      "references": [],
+     "handlers": [],
+     "all": [],
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "handlers.py",
+   "bytes": 976,
+   "sha256": "7d85777ee211d79f5cc4d940b649f1ee3bced3e9b4b7d741962b69039e6c3883",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 44,
+       "kind": "import",
+       "module": "optional",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 1,
+       "name": "work",
+       "qualname": "work",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "items",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 26,
+       "name": "later",
+       "qualname": "work.<locals>.later",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "variables": [
+      {
+       "line": 46,
+       "col": 4,
+       "name": "optional",
+       "qualname": "optional",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 4,
+       "col": 12,
+       "callee": "item.run"
+      },
+      {
+       "line": 8,
+       "col": 12,
+       "callee": "log"
+      },
+      {
+       "line": 15,
+       "col": 8,
+       "callee": "risky"
+      },
+      {
+       "line": 27,
+       "col": 18,
+       "callee": "RuntimeError"
+      },
+      {
+       "line": 28,
+       "col": 26,
+       "callee": "notify"
+      },
+      {
+       "line": 30,
+       "col": 14,
+       "callee": "ValueError"
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "callee": "inner"
+      },
+      {
+       "line": 40,
+       "col": 8,
+       "callee": "report"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 16,
+       "name": "items"
+      },
+      {
+       "line": 4,
+       "col": 12,
+       "name": "item.run"
+      },
+      {
+       "line": 5,
+       "col": 15,
+       "name": "Exception"
+      },
+      {
+       "line": 7,
+       "col": 16,
+       "name": "ValueError"
+      },
+      {
+       "line": 7,
+       "col": 28,
+       "name": "BaseException"
+      },
+      {
+       "line": 8,
+       "col": 12,
+       "name": "log"
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "error"
+      },
+      {
+       "line": 9,
+       "col": 15,
+       "name": "errors.Exception"
+      },
+      {
+       "line": 15,
+       "col": 8,
+       "name": "risky"
+      },
+      {
+       "line": 16,
+       "col": 11,
+       "name": "KeyError"
+      },
+      {
+       "line": 19,
+       "col": 11,
+       "name": "LookupError"
+      },
+      {
+       "line": 21,
+       "col": 12,
+       "name": "TypeError"
+      },
+      {
+       "line": 21,
+       "col": 23,
+       "name": "AttributeError"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "OSError"
+      },
+      {
+       "line": 25,
+       "col": 11,
+       "name": "ArithmeticError"
+      },
+      {
+       "line": 27,
+       "col": 18,
+       "name": "RuntimeError"
+      },
+      {
+       "line": 28,
+       "col": 26,
+       "name": "notify"
+      },
+      {
+       "line": 29,
+       "col": 11,
+       "name": "RuntimeError"
+      },
+      {
+       "line": 30,
+       "col": 14,
+       "name": "ValueError"
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "name": "inner"
+      },
+      {
+       "line": 35,
+       "col": 15,
+       "name": "ImportError"
+      },
+      {
+       "line": 37,
+       "col": 12,
+       "name": "ExceptionGroup"
+      },
+      {
+       "line": 39,
+       "col": 12,
+       "name": "OSError"
+      },
+      {
+       "line": 40,
+       "col": 8,
+       "name": "report"
+      },
+      {
+       "line": 45,
+       "col": 7,
+       "name": "ModuleNotFoundError"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 5,
+       "col": 8,
+       "type": "Exception",
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": "continue",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "type": "(ValueError, BaseException)",
+       "name": "error",
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": false,
+       "calls": true
+      },
+      {
+       "line": 9,
+       "col": 8,
+       "type": "errors.Exception",
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": "break",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "type": null,
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": true,
+       "calls": false
+      },
+      {
+       "line": 16,
+       "col": 4,
+       "type": "KeyError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "type": "LookupError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 21,
+       "col": 4,
+       "type": "(TypeError, AttributeError)",
+       "name": "e",
+       "star": false,
+       "broad": false,
+       "body": "return_constant",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 23,
+       "col": 4,
+       "type": "OSError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 25,
+       "col": 4,
+       "type": "ArithmeticError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 29,
+       "col": 4,
+       "type": "RuntimeError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": true,
+       "calls": true
+      },
+      {
+       "line": 35,
+       "col": 8,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 37,
+       "col": 4,
+       "type": "ExceptionGroup",
+       "name": "group",
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 39,
+       "col": 4,
+       "type": "OSError",
+       "name": null,
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": true
+      },
+      {
+       "line": 45,
+       "col": 0,
+       "type": "ModuleNotFoundError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 44,
+       "kind": "import",
+       "module": "optional",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 1,
+       "name": "work",
+       "qualname": "work",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "items",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 26,
+       "name": "later",
+       "qualname": "work.<locals>.later",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "variables": [
+      {
+       "line": 46,
+       "col": 4,
+       "name": "optional",
+       "qualname": "optional",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 4,
+       "col": 12,
+       "callee": "item.run"
+      },
+      {
+       "line": 8,
+       "col": 12,
+       "callee": "log"
+      },
+      {
+       "line": 15,
+       "col": 8,
+       "callee": "risky"
+      },
+      {
+       "line": 27,
+       "col": 18,
+       "callee": "RuntimeError"
+      },
+      {
+       "line": 28,
+       "col": 26,
+       "callee": "notify"
+      },
+      {
+       "line": 30,
+       "col": 14,
+       "callee": "ValueError"
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "callee": "inner"
+      },
+      {
+       "line": 40,
+       "col": 8,
+       "callee": "report"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 16,
+       "name": "items"
+      },
+      {
+       "line": 4,
+       "col": 12,
+       "name": "item.run"
+      },
+      {
+       "line": 5,
+       "col": 15,
+       "name": "Exception"
+      },
+      {
+       "line": 7,
+       "col": 16,
+       "name": "ValueError"
+      },
+      {
+       "line": 7,
+       "col": 28,
+       "name": "BaseException"
+      },
+      {
+       "line": 8,
+       "col": 12,
+       "name": "log"
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "error"
+      },
+      {
+       "line": 9,
+       "col": 15,
+       "name": "errors.Exception"
+      },
+      {
+       "line": 15,
+       "col": 8,
+       "name": "risky"
+      },
+      {
+       "line": 16,
+       "col": 11,
+       "name": "KeyError"
+      },
+      {
+       "line": 19,
+       "col": 11,
+       "name": "LookupError"
+      },
+      {
+       "line": 21,
+       "col": 12,
+       "name": "TypeError"
+      },
+      {
+       "line": 21,
+       "col": 23,
+       "name": "AttributeError"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "OSError"
+      },
+      {
+       "line": 25,
+       "col": 11,
+       "name": "ArithmeticError"
+      },
+      {
+       "line": 27,
+       "col": 18,
+       "name": "RuntimeError"
+      },
+      {
+       "line": 28,
+       "col": 26,
+       "name": "notify"
+      },
+      {
+       "line": 29,
+       "col": 11,
+       "name": "RuntimeError"
+      },
+      {
+       "line": 30,
+       "col": 14,
+       "name": "ValueError"
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "name": "inner"
+      },
+      {
+       "line": 35,
+       "col": 15,
+       "name": "ImportError"
+      },
+      {
+       "line": 37,
+       "col": 12,
+       "name": "ExceptionGroup"
+      },
+      {
+       "line": 39,
+       "col": 12,
+       "name": "OSError"
+      },
+      {
+       "line": 40,
+       "col": 8,
+       "name": "report"
+      },
+      {
+       "line": 45,
+       "col": 7,
+       "name": "ModuleNotFoundError"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 5,
+       "col": 8,
+       "type": "Exception",
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": "continue",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "type": "(ValueError, BaseException)",
+       "name": "error",
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": false,
+       "calls": true
+      },
+      {
+       "line": 9,
+       "col": 8,
+       "type": "errors.Exception",
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": "break",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "type": null,
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": true,
+       "calls": false
+      },
+      {
+       "line": 16,
+       "col": 4,
+       "type": "KeyError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "type": "LookupError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 21,
+       "col": 4,
+       "type": "(TypeError, AttributeError)",
+       "name": "e",
+       "star": false,
+       "broad": false,
+       "body": "return_constant",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 23,
+       "col": 4,
+       "type": "OSError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 25,
+       "col": 4,
+       "type": "ArithmeticError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 29,
+       "col": 4,
+       "type": "RuntimeError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": true,
+       "calls": true
+      },
+      {
+       "line": 35,
+       "col": 8,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 37,
+       "col": 4,
+       "type": "ExceptionGroup",
+       "name": "group",
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 39,
+       "col": 4,
+       "type": "OSError",
+       "name": null,
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": true
+      },
+      {
+       "line": 45,
+       "col": 0,
+       "type": "ModuleNotFoundError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 44,
+       "kind": "import",
+       "module": "optional",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 1,
+       "name": "work",
+       "qualname": "work",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "items",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 26,
+       "name": "later",
+       "qualname": "work.<locals>.later",
+       "in_class": false,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      }
+     ],
+     "variables": [
+      {
+       "line": 46,
+       "col": 4,
+       "name": "optional",
+       "qualname": "optional",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 4,
+       "col": 12,
+       "callee": "item.run"
+      },
+      {
+       "line": 8,
+       "col": 12,
+       "callee": "log"
+      },
+      {
+       "line": 15,
+       "col": 8,
+       "callee": "risky"
+      },
+      {
+       "line": 27,
+       "col": 18,
+       "callee": "RuntimeError"
+      },
+      {
+       "line": 28,
+       "col": 26,
+       "callee": "notify"
+      },
+      {
+       "line": 30,
+       "col": 14,
+       "callee": "ValueError"
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "callee": "inner"
+      },
+      {
+       "line": 40,
+       "col": 8,
+       "callee": "report"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 16,
+       "name": "items"
+      },
+      {
+       "line": 4,
+       "col": 12,
+       "name": "item.run"
+      },
+      {
+       "line": 5,
+       "col": 15,
+       "name": "Exception"
+      },
+      {
+       "line": 7,
+       "col": 16,
+       "name": "ValueError"
+      },
+      {
+       "line": 7,
+       "col": 28,
+       "name": "BaseException"
+      },
+      {
+       "line": 8,
+       "col": 12,
+       "name": "log"
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "error"
+      },
+      {
+       "line": 9,
+       "col": 15,
+       "name": "errors.Exception"
+      },
+      {
+       "line": 15,
+       "col": 8,
+       "name": "risky"
+      },
+      {
+       "line": 16,
+       "col": 11,
+       "name": "KeyError"
+      },
+      {
+       "line": 19,
+       "col": 11,
+       "name": "LookupError"
+      },
+      {
+       "line": 21,
+       "col": 12,
+       "name": "TypeError"
+      },
+      {
+       "line": 21,
+       "col": 23,
+       "name": "AttributeError"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "OSError"
+      },
+      {
+       "line": 25,
+       "col": 11,
+       "name": "ArithmeticError"
+      },
+      {
+       "line": 27,
+       "col": 18,
+       "name": "RuntimeError"
+      },
+      {
+       "line": 28,
+       "col": 26,
+       "name": "notify"
+      },
+      {
+       "line": 29,
+       "col": 11,
+       "name": "RuntimeError"
+      },
+      {
+       "line": 30,
+       "col": 14,
+       "name": "ValueError"
+      },
+      {
+       "line": 34,
+       "col": 12,
+       "name": "inner"
+      },
+      {
+       "line": 35,
+       "col": 15,
+       "name": "ImportError"
+      },
+      {
+       "line": 37,
+       "col": 12,
+       "name": "ExceptionGroup"
+      },
+      {
+       "line": 39,
+       "col": 12,
+       "name": "OSError"
+      },
+      {
+       "line": 40,
+       "col": 8,
+       "name": "report"
+      },
+      {
+       "line": 45,
+       "col": 7,
+       "name": "ModuleNotFoundError"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 5,
+       "col": 8,
+       "type": "Exception",
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": "continue",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "type": "(ValueError, BaseException)",
+       "name": "error",
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": false,
+       "calls": true
+      },
+      {
+       "line": 9,
+       "col": 8,
+       "type": "errors.Exception",
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": "break",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "type": null,
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": true,
+       "calls": false
+      },
+      {
+       "line": 16,
+       "col": 4,
+       "type": "KeyError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "type": "LookupError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 21,
+       "col": 4,
+       "type": "(TypeError, AttributeError)",
+       "name": "e",
+       "star": false,
+       "broad": false,
+       "body": "return_constant",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 23,
+       "col": 4,
+       "type": "OSError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 25,
+       "col": 4,
+       "type": "ArithmeticError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 29,
+       "col": 4,
+       "type": "RuntimeError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": true,
+       "calls": true
+      },
+      {
+       "line": 35,
+       "col": 8,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 37,
+       "col": 4,
+       "type": "ExceptionGroup",
+       "name": "group",
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 39,
+       "col": 4,
+       "type": "OSError",
+       "name": null,
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": true
+      },
+      {
+       "line": 45,
+       "col": 0,
+       "type": "ModuleNotFoundError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "comments": []
     }
@@ -4051,6 +5315,19 @@
        "name": "ModuleNotFoundError"
       }
      ],
+     "handlers": [
+      {
+       "line": 3,
+       "col": 0,
+       "type": "ModuleNotFoundError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -4088,6 +5365,19 @@
        "name": "ModuleNotFoundError"
       }
      ],
+     "handlers": [
+      {
+       "line": 3,
+       "col": 0,
+       "type": "ModuleNotFoundError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -4123,6 +5413,19 @@
        "line": 3,
        "col": 7,
        "name": "ModuleNotFoundError"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 3,
+       "col": 0,
+       "type": "ModuleNotFoundError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
       }
      ],
      "all": [],
@@ -4289,6 +5592,63 @@
        "name": "ImportError"
       }
      ],
+     "handlers": [
+      {
+       "line": 3,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "type": "(ValueError, errors.ModuleNotFoundError)",
+       "name": "e",
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "type": null,
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 23,
+       "col": 4,
+       "type": "KeyError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 25,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -4446,6 +5806,63 @@
        "name": "ImportError"
       }
      ],
+     "handlers": [
+      {
+       "line": 3,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "type": "(ValueError, errors.ModuleNotFoundError)",
+       "name": "e",
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "type": null,
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 23,
+       "col": 4,
+       "type": "KeyError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 25,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -4601,6 +6018,63 @@
        "line": 25,
        "col": 7,
        "name": "ImportError"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 3,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": true,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "type": "(ValueError, errors.ModuleNotFoundError)",
+       "name": "e",
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "type": null,
+       "name": null,
+       "star": false,
+       "broad": true,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 23,
+       "col": 4,
+       "type": "KeyError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 25,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
       }
      ],
      "all": [],
@@ -4719,6 +6193,7 @@
      "variables": [],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -4828,6 +6303,7 @@
      "variables": [],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -4937,6 +6413,7 @@
      "variables": [],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -4987,6 +6464,7 @@
        "name": "f"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -5041,6 +6519,7 @@
        "name": "f"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -5095,6 +6574,7 @@
        "name": "f"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -5204,6 +6684,7 @@
        "name": "value"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -5295,6 +6776,7 @@
        "name": "value"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -5386,6 +6868,7 @@
        "name": "value"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -5458,6 +6941,7 @@
      "variables": [],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -5523,6 +7007,7 @@
      "variables": [],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -5588,6 +7073,7 @@
      "variables": [],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -5709,6 +7195,7 @@
        "name": "emoji"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -5823,6 +7310,7 @@
        "name": "emoji"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -5937,6 +7425,7 @@
        "name": "emoji"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -6271,6 +7760,7 @@
        "name": "arg.attr"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -6598,6 +8088,7 @@
        "name": "arg.attr"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -6925,6 +8416,7 @@
        "name": "arg.attr"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -7355,6 +8847,30 @@
        "name": "errors"
       }
      ],
+     "handlers": [
+      {
+       "line": 13,
+       "col": 0,
+       "type": "(OSError, x.ModuleNotFoundError)",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "type": "errors[0]",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [
       {
        "line": 15,
@@ -7818,6 +9334,30 @@
        "name": "errors"
       }
      ],
+     "handlers": [
+      {
+       "line": 13,
+       "col": 0,
+       "type": "(OSError, x.ModuleNotFoundError)",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "type": "errors[0]",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [
       {
        "line": 15,
@@ -8279,6 +9819,30 @@
        "line": 39,
        "col": 7,
        "name": "errors"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 13,
+       "col": 0,
+       "type": "(OSError, x.ModuleNotFoundError)",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      },
+      {
+       "line": 39,
+       "col": 0,
+       "type": "errors[0]",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": "pass",
+       "raises": false,
+       "calls": false
       }
      ],
      "all": [
@@ -8557,6 +10121,7 @@
        "name": "inner"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -8786,6 +10351,7 @@
        "name": "inner"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -9015,6 +10581,7 @@
        "name": "inner"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -9158,6 +10725,7 @@
        "name": "other"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -9294,6 +10862,7 @@
        "name": "other"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -9430,6 +10999,7 @@
        "name": "other"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -9519,6 +11089,7 @@
      ],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -9627,6 +11198,7 @@
      ],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -9735,6 +11307,7 @@
      ],
      "calls": [],
      "references": [],
+     "handlers": [],
      "all": [],
      "comments": [
       {
@@ -9919,6 +11492,7 @@
        "name": "U"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -10070,6 +11644,7 @@
        "name": "U"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     },
@@ -10221,6 +11796,7 @@
        "name": "U"
       }
      ],
+     "handlers": [],
      "all": [],
      "comments": []
     }
@@ -10659,6 +12235,19 @@
        "name": "int"
       }
      ],
+     "handlers": [
+      {
+       "line": 25,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -11090,6 +12679,19 @@
        "name": "int"
       }
      ],
+     "handlers": [
+      {
+       "line": 25,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -11519,6 +13121,19 @@
        "line": 54,
        "col": 16,
        "name": "int"
+      }
+     ],
+     "handlers": [
+      {
+       "line": 25,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "broad": false,
+       "body": null,
+       "raises": false,
+       "calls": false
       }
      ],
      "all": [],

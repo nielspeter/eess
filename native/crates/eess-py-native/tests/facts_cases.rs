@@ -1,8 +1,8 @@
-//! The facts cases (plan 0686, tasks 12 to 14): Python modules and the facts CPython 3.12, 3.13 and 3.14
+//! The facts cases (plan 0686, tasks 12 to 15): Python modules and the facts CPython 3.12, 3.13 and 3.14
 //! give them (`conformance/cases/py-facts/<set>/cases.json`, recorded by
 //! `conformance/record/py/facts.py` from `ast` and `tokenize`), replayed through `facts` for each
 //! version, each on a thread of 512 KiB. The lists (imports, definitions, variables, calls,
-//! references, changes of `__all__`, comments) are compared fact for fact, in order; a case that differs fails unless
+//! references, `except` handlers, changes of `__all__`, comments) are compared fact for fact, in order; a case that differs fails unless
 //! `known-differences.json` names it, with its cause.
 #![expect(
     clippy::unwrap_used,
@@ -32,12 +32,13 @@ const FACTS: Kind = Kind {
 const SETS: [&str; 1] = ["facts"];
 
 /// The lists, as CPython's recorder names them.
-const LISTS: [&str; 7] = [
+const LISTS: [&str; 8] = [
     "imports",
     "defs",
     "variables",
     "calls",
     "references",
+    "handlers",
     "all",
     "comments",
 ];
@@ -171,6 +172,25 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
             "variables",
             "has_value",
             json!(false),
+        ),
+        ("a broad handler", "handlers", "broad", json!(true)),
+        ("a narrow handler", "handlers", "broad", json!(false)),
+        ("an except* handler", "handlers", "star", json!(true)),
+        ("a handler that raises", "handlers", "raises", json!(true)),
+        ("a handler that calls", "handlers", "calls", json!(true)),
+        ("a handler that passes", "handlers", "body", json!("pass")),
+        (
+            "a handler that continues",
+            "handlers",
+            "body",
+            json!("continue"),
+        ),
+        ("a handler that breaks", "handlers", "body", json!("break")),
+        (
+            "a handler that returns a constant",
+            "handlers",
+            "body",
+            json!("return_constant"),
         ),
         ("an `=` of __all__", "all", "op", json!("=")),
         ("a `+=` of __all__", "all", "op", json!("+=")),

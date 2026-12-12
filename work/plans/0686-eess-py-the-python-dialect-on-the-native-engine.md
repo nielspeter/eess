@@ -731,6 +731,11 @@ Every expected answer is recorded from Python (The proof). By kind:
         is a class field (in a class's scope, not declared `global` there, asked of `symtable`):
         75 comparisons of 1,437 facts, the same 3 known. A class's fields inside a function, and
         attributes set on `self`, are not variables here.
+  - [x] Task 15: `except` handlers, each clause with where `except` is, its type as written, its
+        `as` name and whether it is `except*` (from `ast`), and eess-py's reading of it: broad
+        (bare, or naming `Exception` or `BaseException`), the body's trivial shape (`pass` once
+        strings and `...` are left out, `continue`, `break`, a constant `return`), and whether it
+        raises or calls outside what it defines: 78 comparisons of 1,623 facts, the same 3 known.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

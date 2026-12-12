@@ -1007,7 +1007,7 @@ whether `symtable` puts the definition in a class's scope; a `type: ignore` comm
 `ast.parse(..., type_comments=True).type_ignores`; a byte-order mark and a lone carriage return are
 read as CPython reads them. The rest is eess-py's classification of CPython's tree, which the
 recorder writes as eess-py-native does, so the cases check the two agree, not that the
-classification is right: the import contexts, the kinds of change of `__all__` (`other` for a change
+classification is right: the import contexts, a handler's breadth and body, the kinds of change of `__all__` (`other` for a change
 eess-py does not read) and the `eess-exclude` comments. A case is the input's `file`, the `bytes` and
 `sha256` it was recorded on, and its `answers` by `major.minor`, each the five lists
 `eess_py_native::facts::to_json` gives: `imports` (`line`, `kind`, `module`, `level`, `name`,
@@ -1017,7 +1017,9 @@ eess-py does not read) and the `eess-exclude` comments. A case is the input's `f
 `has_value`, `in_class`: each name an `=` or an annotated assignment outside any function binds, a
 class field unless `symtable` declares it global in the class; task 14), `calls` (`line`, `col`, `callee`, in source order), `references` (`line`,
 `col`, `name`: each loaded `Name`, or loaded `Attribute` whose chain ends in a `Name`, taken whole,
-in source order; task 13), `all` (`line`, `op`,
+in source order; task 13), `handlers` (`line`, `col`, `type`, `name`, `star`, and eess-py's
+`broad`, `body`, `raises`, `calls`: each `except` clause in source order; task 15), `all` (`line`,
+`op`,
 `names`) and `comments` (`line`, `kind`, `text`). Text is the source as written
 (`ast.get_source_segment`); a line is `lineno`, a column `col_offset`, in bytes of UTF-8.
 `known-differences.json` beside it names by `<file> · <major.minor>` each answer eess-py-native is

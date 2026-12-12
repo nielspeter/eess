@@ -1,13 +1,14 @@
-//! The facts of one Python module (plan 0686, tasks 11, 13 and 14): its imports, definitions,
-//! variables, calls, the names it reads, changes of `__all__` and the comments a rule reads, ported from the eess-py spike (lab finding
+//! The facts of one Python module (plan 0686, tasks 11 and 13 to 15): its imports, definitions,
+//! variables, calls, the names it reads, `except` handlers, changes of `__all__` and the comments a
+//! rule reads, ported from the eess-py spike (lab finding
 //! 4125) with its shapes kept.
 //!
 //! Every text fact is the source exactly as written (what `ast.get_source_segment` gives); every
 //! line is 1-based and every column a byte offset into its line in UTF-8 (CPython's `col_offset`),
 //! so the CPython recorder (`conformance/record/py/facts.py`, task 12) gives the same facts. The
 //! positions, the text, the qualnames, `in_class` and the `type: ignore` comments are CPython's own
-//! reading; the import contexts, the kinds of change of `__all__` and the `eess-exclude` comments
-//! are eess-py's classification of CPython's tree (`conformance/SCHEMA.md`, `eess-py-facts/1`).
+//! reading; the import contexts, a handler's breadth and its body's shape, the kinds of change of
+//! `__all__` and the `eess-exclude` comments are eess-py's classification of CPython's tree (`conformance/SCHEMA.md`, `eess-py-facts/1`).
 //! The walk recurses where the tree nests, which the depth guard bounds (spike 0687, bug 0688).
 
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
@@ -153,6 +154,42 @@ pub struct Reference {
     pub name: String,
 }
 
+/// An `except` clause (plan 0686, task 15), wherever it is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Handler {
+    /// Where `except` is.
+    pub line: usize,
+    pub col: usize,
+    /// The type as written: `ValueError`, `(OSError, KeyError)`; `None` for a bare `except:`.
+    #[serde(rename = "type")]
+    pub type_: Option<String>,
+    /// The name after `as`.
+    pub name: Option<String>,
+    /// An `except*` clause.
+    pub star: bool,
+    /// Bare, or naming `Exception` or `BaseException` (as a name or an attribute's last name, alone
+    /// or in a tuple).
+    pub broad: bool,
+    /// The body's shape once string statements, `pass` and `...` are left out: nothing left
+    /// (`pass`), one `continue`, one `break`, or one `return` of nothing or a constant
+    /// (`return_constant`); `None` for any other body.
+    pub body: Option<BodyShape>,
+    /// A `raise` in the body, outside the functions and classes it defines.
+    pub raises: bool,
+    /// A call in the body, outside the functions, classes and lambdas it defines.
+    pub calls: bool,
+}
+
+/// What a handler's body does, when it does one trivial thing (`Handler::body`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BodyShape {
+    Pass,
+    Continue,
+    Break,
+    ReturnConstant,
+}
+
 /// How a statement outside any function or class changes `__all__`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum AllOp {
@@ -207,6 +244,7 @@ pub struct Facts {
     pub variables: Vec<Variable>,
     pub calls: Vec<Call>,
     pub references: Vec<Reference>,
+    pub handlers: Vec<Handler>,
     pub all: Vec<AllChange>,
     pub comments: Vec<Comment>,
 }
@@ -235,6 +273,11 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>) -> Facts {
         .facts
         .references
         .sort_by_key(|reference| (reference.line, reference.col));
+    // A `try`'s handlers are met before a `try` in its body.
+    collector
+        .facts
+        .handlers
+        .sort_by_key(|handler| (handler.line, handler.col));
     collector.facts
 }
 
@@ -564,6 +607,26 @@ impl Collector<'_> {
         self.visit_body(&stmt.finalbody);
     }
 
+    fn handlers(&mut self, stmt: &StmtTry) {
+        for ExceptHandler::ExceptHandler(handler) in &stmt.handlers {
+            let type_ = handler.type_.as_deref();
+            let mut effects = Effects::default();
+            effects.visit_body(&handler.body);
+            let fact = Handler {
+                line: self.line(handler.start()),
+                col: self.col(handler.start()),
+                type_: type_.map(|type_| self.text(type_.range())),
+                name: handler.name.as_ref().map(|name| name.id.to_string()),
+                star: stmt.is_star,
+                broad: type_.is_none_or(names_a_broad_exception),
+                body: body_shape(&handler.body),
+                raises: effects.raises,
+                calls: effects.calls,
+            };
+            self.facts.handlers.push(fact);
+        }
+    }
+
     fn import(&mut self, import: &StmtImport) {
         let context = self.context();
         let imports: Vec<Import> = import
@@ -623,6 +686,9 @@ impl<'a> Visitor<'a> for Collector<'_> {
         }
         if self.function == 0 {
             self.variables(stmt);
+        }
+        if let Stmt::Try(stmt) = stmt {
+            self.handlers(stmt);
         }
         match stmt {
             Stmt::Import(import) => self.import(import),
@@ -737,6 +803,86 @@ fn method_change(expr: &Expr) -> Option<(AllOp, Option<Vec<String>>)> {
 /// `__all__[…]`: an item or a slice of `__all__`, as a target.
 fn is_item_of_all(expr: &Expr) -> bool {
     matches!(expr, Expr::Subscript(item) if is_name(&item.value, "__all__"))
+}
+
+/// Whether a handler's body raises or calls, outside what it defines (`Handler`).
+#[derive(Default)]
+struct Effects {
+    raises: bool,
+    calls: bool,
+}
+
+impl<'a> Visitor<'a> for Effects {
+    fn visit_stmt(&mut self, stmt: &'a Stmt) {
+        match stmt {
+            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {}
+            Stmt::Raise(_) => {
+                self.raises = true;
+                visitor::walk_stmt(self, stmt);
+            }
+            _ => visitor::walk_stmt(self, stmt),
+        }
+    }
+
+    fn visit_expr(&mut self, expr: &'a Expr) {
+        match expr {
+            Expr::Lambda(_) => {}
+            Expr::Call(_) => {
+                self.calls = true;
+                visitor::walk_expr(self, expr);
+            }
+            _ => visitor::walk_expr(self, expr),
+        }
+    }
+}
+
+/// `Exception` or `BaseException`, as a name or an attribute's last name, alone or in a tuple.
+fn names_a_broad_exception(expr: &Expr) -> bool {
+    match expr {
+        Expr::Name(name) => matches!(name.id.as_str(), "Exception" | "BaseException"),
+        Expr::Attribute(attribute) => {
+            matches!(attribute.attr.id.as_str(), "Exception" | "BaseException")
+        }
+        Expr::Tuple(tuple) => tuple.elts.iter().any(names_a_broad_exception),
+        _ => false,
+    }
+}
+
+/// A handler's body, as `Handler::body` reads it.
+fn body_shape(body: &[Stmt]) -> Option<BodyShape> {
+    let rest: Vec<&Stmt> = body
+        .iter()
+        .filter(|stmt| match stmt {
+            Stmt::Pass(_) => false,
+            Stmt::Expr(expr) => !matches!(
+                &*expr.value,
+                Expr::StringLiteral(_) | Expr::EllipsisLiteral(_)
+            ),
+            _ => true,
+        })
+        .collect();
+    match rest.as_slice() {
+        [] => Some(BodyShape::Pass),
+        [Stmt::Continue(_)] => Some(BodyShape::Continue),
+        [Stmt::Break(_)] => Some(BodyShape::Break),
+        [Stmt::Return(ret)] if ret.value.as_deref().is_none_or(is_constant) => {
+            Some(BodyShape::ReturnConstant)
+        }
+        _ => None,
+    }
+}
+
+/// A literal: a number, a string, bytes, `True`, `False`, `None` or `...`.
+fn is_constant(expr: &Expr) -> bool {
+    matches!(
+        expr,
+        Expr::NumberLiteral(_)
+            | Expr::StringLiteral(_)
+            | Expr::BytesLiteral(_)
+            | Expr::BooleanLiteral(_)
+            | Expr::NoneLiteral(_)
+            | Expr::EllipsisLiteral(_)
+    )
 }
 
 /// The names a target binds: a name, or the names of a tuple or list target, starred or not. An

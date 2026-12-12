@@ -8,7 +8,8 @@ process of its own.
 `cases.json`, keyed by each interpreter's `major.minor`, in the shape `eess_py_native::facts::Facts`
 serialises to: imports, definitions, variables (each name an `=` or an annotated assignment
 outside any function binds; a class field when `symtable` does not declare it global in the class),
-calls, the names it reads (a loaded `Name`, or a loaded
+calls, the names it reads, `except` handlers (where `except` is, the type as written, the `as`
+name, `except*`) (a loaded `Name`, or a loaded
 `Attribute` whose chain ends in a `Name`, taken whole), changes of `__all__` and the comments a rule
 reads.
 
@@ -18,7 +19,7 @@ qualname is the compiled code's `co_qualname` (compiled, never run); `in_class` 
 `symtable` puts the definition in a class's scope; a `type: ignore` comment is one in
 `ast.parse(..., type_comments=True).type_ignores`. The rest is eess-py's classification of
 CPython's tree, written here as eess-py-native writes it: the import contexts (`TYPE_CHECKING`,
-a `try` catching `ImportError`, a function), the kinds of change of `__all__`, and the
+a `try` catching `ImportError`, a function), a handler's breadth and its body's shape, the kinds of change of `__all__`, and the
 `eess-exclude` comments. The facts are never edited, never written from native.
 """
 
@@ -129,6 +130,49 @@ def loaded_name(expr):
     return isinstance(expr, ast.Attribute) and isinstance(expr.ctx, ast.Load) and dotted(expr.value)
 
 
+def names_a_broad_exception(expr):
+    if isinstance(expr, ast.Name):
+        return expr.id in ("Exception", "BaseException")
+    if isinstance(expr, ast.Attribute):
+        return expr.attr in ("Exception", "BaseException")
+    if isinstance(expr, ast.Tuple):
+        return any(names_a_broad_exception(elt) for elt in expr.elts)
+    return False
+
+
+def body_shape(body):
+    rest = [
+        stmt for stmt in body
+        if not isinstance(stmt, ast.Pass)
+        and not (isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant)
+                 and (isinstance(stmt.value.value, str) or stmt.value.value is Ellipsis))
+    ]
+    if not rest:
+        return "pass"
+    if len(rest) == 1:
+        only = rest[0]
+        if isinstance(only, ast.Continue):
+            return "continue"
+        if isinstance(only, ast.Break):
+            return "break"
+        if isinstance(only, ast.Return) and (only.value is None or isinstance(only.value, ast.Constant)):
+            return "return_constant"
+    return None
+
+
+def effects(nodes):
+    raises = calls = False
+    stack = list(nodes)
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            continue
+        raises = raises or isinstance(node, ast.Raise)
+        calls = calls or isinstance(node, ast.Call)
+        stack.extend(ast.iter_child_nodes(node))
+    return raises, calls
+
+
 def item_of_all(expr):
     return isinstance(expr, ast.Subscript) and is_name(expr.value, "__all__")
 
@@ -179,7 +223,7 @@ def all_change(stmt):
 class Facts:
     def __init__(self):
         self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
-        self.variables = []
+        self.variables, self.handlers = [], []
         # The classes around the statement, innermost last: each one's qualname and symbol table.
         self.classes = []
         self.type_checking = self.import_error = self.function = 0
@@ -216,9 +260,22 @@ class Facts:
                     "annotation": annotation, "has_value": value, "in_class": field,
                 })
 
+    def handlers_of(self, stmt):
+        for handler in stmt.handlers:
+            raises, calls = effects(handler.body)
+            self.handlers.append({
+                "line": handler.lineno, "col": handler.col_offset,
+                "type": segment(handler.type) if handler.type is not None else None,
+                "name": handler.name, "star": not isinstance(stmt, ast.Try),
+                "broad": handler.type is None or names_a_broad_exception(handler.type),
+                "body": body_shape(handler.body), "raises": raises, "calls": calls,
+            })
+
     def stmt(self, stmt):
         if self.function == 0:
             self.variables_of(stmt)
+        if isinstance(stmt, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+            self.handlers_of(stmt)
         if self.function == 0 and not self.scope:
             change = all_change(stmt)
             if change is not None:
@@ -347,6 +404,7 @@ facts.body(tree.body)
 # around the other first.
 facts.calls.sort(key=lambda call: (call["line"], call["col"]))
 facts.references.sort(key=lambda reference: (reference["line"], reference["col"]))
+facts.handlers.sort(key=lambda handler: (handler["line"], handler["col"]))
 comments = []
 # `newline=""` keeps a lone carriage return a line end, as CPython's tokenizer reads the file.
 for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
@@ -361,7 +419,7 @@ for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
     comments.append({"line": token.start[0], "kind": kind, "text": token.string})
 print(json.dumps({
     "imports": facts.imports, "defs": facts.defs, "variables": facts.variables, "calls": facts.calls,
-    "references": facts.references, "all": facts.all,
+    "references": facts.references, "handlers": facts.handlers, "all": facts.all,
     "comments": comments,
 }))
 """
