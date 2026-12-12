@@ -306,13 +306,16 @@ impl<'src> Parser<'src> {
 
                     let right = self.parse_binary_expression_or_higher(new_precedence, context);
 
-                    Expr::BinOp(ast::ExprBinOp {
+                    let node = Expr::BinOp(ast::ExprBinOp {
                         left: Box::new(left.expr),
                         op: bin_op,
                         right: Box::new(right.expr),
                         range: self.node_range(start),
                         node_index: AtomicNodeIndex::NONE,
-                    })
+                    });
+                    // eess-py-native patch 4: the operation nests the left side one level deeper.
+                    self.chain_link();
+                    node
                 }
             };
         }
@@ -681,6 +684,8 @@ impl<'src> Parser<'src> {
                 }
                 _ => break,
             };
+            // eess-py-native patch 4: each call, subscript and attribute nests the last.
+            self.chain_link();
         }
 
         ParsedExpr {

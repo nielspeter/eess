@@ -42,9 +42,10 @@ impl PyVersion {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Declined {
     /// The source nests deeper than the parser's guard (`MAX_RECURSION_DEPTH`, 100 levels; patch
-    /// 3): the parser stopped there rather than run out of stack. CPython parses some such sources
+    /// 3), or a chain of operators, calls, attributes or subscripts builds a tree that deep (patch
+    /// 4): the parser stopped there rather than run out of stack. CPython parses some such sources
     /// and refuses others as "too complex to parse", by a count of its own that no depth matches
-    /// (finding 6224 of the eess-rust lab), so eess-py judges neither.
+    /// (spike 0687 and bug 0688), so eess-py judges neither.
     NestedTooDeeply,
 }
 

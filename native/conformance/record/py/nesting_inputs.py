@@ -1,6 +1,6 @@
 """Writes the inputs of the nesting cases (cases/py-parse/nesting/inputs/): how deep Python source may
 nest before CPython refuses it, and where eess-py-native declines it (plan 0686, task 4; the stack
-guard of the eess-rust lab's finding 6224, whose spike wrote these inputs byte for byte).
+guard of spike 0687, which wrote these inputs byte for byte).
 
     python3 nesting_inputs.py <folder>
 

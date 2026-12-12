@@ -96,6 +96,11 @@ pub(crate) struct Parser<'src> {
     // eess-py-native patch 3: counted without `stacker` too, for the depth guard.
     recursion_depth: usize,
 
+    /// eess-py-native patch 4: the deepest level the tree parsed in the current recursion reaches
+    /// so far (its recursion depth, and the height of the chains in it), so a chain's link knows how
+    /// deep the tree it wraps already is.
+    depth_reached: usize,
+
     /// Reusable, nesting-safe scratch storage for expression lists.
     expr_scratch: ScratchBuffer<Expr>,
 
@@ -142,6 +147,8 @@ impl<'src> Parser<'src> {
             start_offset,
             // eess-py-native patch 3: counted without `stacker` too.
             recursion_depth: 0,
+            // eess-py-native patch 4.
+            depth_reached: 0,
             current_token_id: TokenId::default(),
             expr_scratch: ScratchBuffer::with_capacity(16),
             keyword_scratch: ScratchBuffer::new(),
@@ -960,6 +967,10 @@ impl Parser<'_> {
         stacker::maybe_grow(Self::STACK_RED_ZONE, Self::STACK_SIZE, || f(self))
     }
 
+    /// eess-py-native patch 4: with `stacker`, Ruff's own, a chain's links are not counted.
+    #[inline]
+    fn chain_link(&mut self) {}
+
     /// Grows the stack for recursive parser calls only after shallow nesting is exceeded.
     #[inline]
     fn with_recursion<T>(&mut self, f: impl FnOnce(&mut Self) -> T) -> T {
@@ -984,9 +995,8 @@ impl Parser<'_> {
 /// eess-py-native patch 3: how deep the parser recurses before its guard stops it. Above the
 /// deepest real source the eess-rust lab measured (78 levels, in a fixture that nests parentheses on
 /// purpose) and below the shallowest source CPython refuses as too complex to parse (186 levels);
-/// a nested source then takes about 300 KiB of stack, to parse and to drop (finding 6224 of the
-/// eess-rust lab). Chains built in a loop (`a + b + …`, `f()()…`, `a.b.…`) are not counted: a long
-/// enough one still overflows the stack when its tree is dropped (finding 6225).
+/// a nested source then takes about 300 KiB of stack, to parse and to drop (spike 0687). Chains built in a loop (`a + b + …`, `f()()…`, `a.b.…`) count toward it too
+/// (patch 4, bug 0688).
 pub const MAX_RECURSION_DEPTH: usize = 100;
 
 // eess-py-native patch 3: the depth guard. Without `stacker`, Ruff's parser recursed as deep as
@@ -1005,15 +1015,38 @@ impl Parser<'_> {
     /// open then close with errors at the end of the source, so the parse returns. `f` is called
     /// at one place, so it is inlined once (calling it on the guard's path too cost 1.5% of the
     /// parse time, measured).
+    ///
+    /// eess-py-native patch 4: each recursion also keeps the deepest level reached inside it
+    /// (`depth_reached`), which [`Self::chain_link`] reads, and hands it to the recursion around it.
     #[inline]
     fn with_recursion<T>(&mut self, f: impl FnOnce(&mut Self) -> T) -> T {
         if self.recursion_depth >= MAX_RECURSION_DEPTH {
             self.nested_too_deeply();
         }
+        let (depth, reached) = (self.recursion_depth, self.depth_reached);
         self.recursion_depth += 1;
+        self.depth_reached = self.recursion_depth;
         let result = f(self);
-        self.recursion_depth -= 1;
+        self.depth_reached = reached.max(self.depth_reached);
+        self.recursion_depth = depth;
         result
+    }
+
+    /// eess-py-native patch 4: one link of a chain the parser builds in a loop (`a + b + …`,
+    /// `f()()…`, `a.b.…`, `a[0][0]…`), which nests the tree one level deeper without recursing
+    /// (bug 0688). The link's node holds everything this recursion has
+    /// parsed so far (the chain's start, the links before, their operands and arguments), so the
+    /// tree reaches one level deeper than the deepest of them. Past the depth the guard lets
+    /// recursion reach (`MAX_RECURSION_DEPTH` levels below the recursion it starts from), the guard
+    /// stops the parse, so a chain of links declines where as many nested unary operators do.
+    /// Called after the link's node is built, so the guard's skip leaves the loop at the end of
+    /// the source.
+    #[inline]
+    fn chain_link(&mut self) {
+        self.depth_reached += 1;
+        if self.depth_reached > MAX_RECURSION_DEPTH + 1 {
+            self.nested_too_deeply();
+        }
     }
 
     /// The guard's error, at the token where the nesting went too deep, and the skip. Nothing is

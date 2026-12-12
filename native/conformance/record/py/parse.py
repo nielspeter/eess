@@ -16,8 +16,9 @@ import subprocess
 import sys
 
 # Runs in the interpreter being recorded: the answer for one file, as one line of JSON. Only the
-# answers CPython gives a source are caught (a syntax error, its subclasses among them, and the
-# parser's "too complex" `MemoryError`); anything else stops the recording.
+# answers CPython gives a source are caught (a syntax error, its subclasses among them, the parser's
+# "too complex" `MemoryError`, and the `RecursionError` of a tree too deep to build); anything else
+# stops the recording.
 ORACLE = r"""
 import ast, json, sys
 path = sys.argv[1]
@@ -35,8 +36,8 @@ except SyntaxError as e:
         "end_lineno": e.end_lineno,
         "end_offset": e.end_offset,
     }
-except MemoryError as e:
-    answer = {"error": "MemoryError", "message": str(e)}
+except (MemoryError, RecursionError) as e:
+    answer = {"error": type(e).__name__, "message": str(e)}
 print(json.dumps(answer))
 """
 

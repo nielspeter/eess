@@ -3,12 +3,14 @@
 //! replayed through `parse` for each version, each parse on a thread of 512 KiB. The sets:
 //! `nesting`, how deep a source may nest (plan 0686, task 4; its inputs written by
 //! `record/py/nesting_inputs.py`), and `forms`, the forms Ruff's parser accepts and CPython refuses,
-//! with the valid forms beside them (task 5, finding 4127 of the eess-rust lab).
+//! with the valid forms beside them (task 5, finding 4127 of the eess-rust lab); and `chains`, the
+//! chains the parser builds in a loop, whose links count toward the depth guard (bug 0688; its
+//! inputs written by `record/py/chain_inputs.py`).
 //!
 //! CPython's answer and native's are compared as: valid; a syntax error by its message, line and
 //! 1-based column (CPython's `offset`; `IndentationError` is a `SyntaxError`, and `Parse` does not
-//! carry the class); and CPython's "too complex to parse" (`MemoryError`) as eess-py's decline
-//! `nested-too-deeply`. A case that differs fails unless `known-differences.json` names it, with
+//! carry the class); and CPython's "too complex to parse" (`MemoryError`) and a tree too deep for
+//! it to build (`RecursionError`) as eess-py's decline `nested-too-deeply`. A case that differs fails unless `known-differences.json` names it, with
 //! its cause.
 #![expect(
     clippy::unwrap_used,
@@ -32,8 +34,8 @@ use sha2::{Digest, Sha256};
 mod known;
 
 /// The stack each parse runs on: below the 2 MiB of the seam pool's threads and of a test's, and
-/// above the 291 KiB the worst input took in the release profile (finding 6224 of the eess-rust
-/// lab), so the guard's budget is pinned with room for this lighter-optimised build.
+/// above the 291 KiB the worst input took in the release profile (spike 0687), so the guard's
+/// budget, chains included (bug 0688), is pinned with room for this lighter-optimised build.
 const STACK: usize = 512 << 10;
 
 fn set(name: &str) -> PathBuf {
@@ -89,7 +91,8 @@ fn expected(answer: &Value) -> Value {
         return json!({ "valid": true });
     }
     match answer["error"].as_str().unwrap() {
-        "MemoryError" => json!({ "declined": Declined::NestedTooDeeply.code() }),
+        // Too complex to parse, or a tree too deep to build.
+        "MemoryError" | "RecursionError" => json!({ "declined": Declined::NestedTooDeeply.code() }),
         "SyntaxError" | "IndentationError" | "TabError" => json!({
             "message": answer["message"],
             "line": answer["lineno"],
@@ -227,11 +230,16 @@ fn the_forms_ruff_accepts_answer_as_cpython_does() {
     replay("forms");
 }
 
-/// The guard bounds the stack a nested source takes, the drop of its tree included: the input of
-/// the spike that took the most (149 nested f-strings around 5,000 unary minus signs, 291 KiB in the
-/// release profile) is declined on a thread of 512 KiB.
 #[test]
-fn the_deepest_recorded_input_parses_on_a_512_kib_thread() {
+fn the_chain_cases_answer_as_cpython_does() {
+    replay("chains");
+}
+
+/// The guard bounds the stack a nested source takes, the drop of its tree included: the input of
+/// spike 0687 that took the most (149 nested f-strings around 5,000 unary minus signs, 291 KiB in
+/// the release profile) is declined on a thread of 512 KiB. Chains: `tests/chains.rs`.
+#[test]
+fn the_deepest_recorded_input_is_declined_on_a_512_kib_thread() {
     let source = fs::read_to_string(set("nesting").join("inputs/worst-stack.py")).unwrap();
     assert_eq!(
         parse_on_small_stack(source, PyVersion::Py314),

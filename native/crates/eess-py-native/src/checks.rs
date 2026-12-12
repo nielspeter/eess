@@ -2,10 +2,9 @@
 //! after a parse without errors (plan 0686, task 5). Each gives CPython's message at CPython's
 //! position, as its recorded cases pin (`conformance/cases/py-parse/forms`).
 //!
-//! None walks expressions: a chain the parser builds in a loop (`a + b + …`) is as deep as it is
-//! long, which the depth guard does not bound (finding 6225), so a walk over expressions could run
-//! out of stack. The statement walk and the pattern walk recurse only where the parser did, through
-//! its guard; the third check is a scan of the tokens.
+//! The statement walk and the pattern walk recurse only where the parser did, through its guard
+//! (spike 0687); the third check is a scan of the tokens. None walks expressions, though since bug
+//! 0688 the guard bounds the chains the parser builds in a loop too.
 
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{Token, TokenKind, Tokens};

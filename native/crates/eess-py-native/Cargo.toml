@@ -18,21 +18,27 @@
 #    `src/error.rs`, `src/lib.rs` and `src/semantic_errors.rs`, each derive marked); the `get-size`
 #    feature of `ruff_python_ast`, `ruff_source_file` and `ruff_text_size` is gone with it (their
 #    `cfg_attr(feature = "get-size", …)` gates stay, off, and known to `check-cfg`).
-# 3. The stack guard (finding 4126 of the eess-rust lab; decided in its finding 6224): Ruff's parser
+# 3. The stack guard (finding 4126 of the eess-rust lab; decided in spike 0687): Ruff's parser
 #    recursed as deep as the source nests, and a deep source aborted the process. Ruff's own answer,
 #    the `stacker` feature, grows the parse's stack but not the drop of the tree or any walk over it,
 #    so instead `with_recursion` (`src/parser/mod.rs`), at the seven places the parser recurses,
 #    counts the depth without `stacker` too: past `MAX_RECURSION_DEPTH` (100) it records one
 #    `ParseErrorType::NestedTooDeeply`, skips to the end of the source and returns, which bounds the
-#    stack a nested source takes, to parse and to drop, to about 300 KiB. It does not count the
-#    chains the parser builds in a loop (left-associative operators, calls, attributes,
-#    subscripts): a long enough chain still overflows the stack when its tree is dropped (finding
-#    6225 of the eess-rust lab). CPython's three tokenizer limits are
+#    stack a nested source takes, to parse and to drop, to about 300 KiB (chains: patch 4).
+#    CPython's three tokenizer limits are
 #    counted where the lexer (`src/lexer.rs`) already changes each, and end the token stream there
 #    with CPython's message (`LexicalErrorType::TooManyNestedParentheses`, past 200 open brackets;
 #    `TooManyIndentationLevels`, at 100 levels; `TooManyNestedInterpolatedStrings`, at 150 nested
 #    f-strings or t-strings; `src/error.rs`); `Indentations` and `InterpolatedStrings` (`src/lexer/`)
 #    say how many are open, and `src/lib.rs` exports the limit.
+# 4. Chains count toward the guard (bug 0688): the
+#    parser builds left-associative operators and calls, attributes and subscripts in a loop, each
+#    link nesting the tree one level deeper without recursing, so patch 3 alone left a long chain's
+#    tree unbounded, and dropping it overflowed the stack. Each recursion keeps the deepest level its
+#    tree reaches (`depth_reached`, `src/parser/mod.rs`), and each link (`chain_link`, called in the
+#    two loops of `src/parser/expression.rs`) counts one level above everything it holds; past the
+#    depth the guard lets recursion reach, it stops the parse as patch 3 does. So any tree deeper
+#    than about 100 levels is declined, however it was built.
 [package]
 name = "eess-py-native"
 version.workspace = true

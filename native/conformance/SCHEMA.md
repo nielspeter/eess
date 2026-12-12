@@ -985,7 +985,8 @@ versions `pythons` names (`major.minor`: the full version). A case is the input'
 `answers` by `major.minor`: `{ "valid": true }`; a syntax error, `{ "error", "message", "lineno",
 "offset", "end_lineno", "end_offset" }` as CPython's exception gives them (`error` its class, the
 column 1-based and in characters); or `{ "error": "MemoryError", "message" }`, CPython's "too
-complex to parse", which eess-py declines as `nested-too-deeply`. `known-differences.json` beside
+complex to parse", or `{ "error": "RecursionError", "message" }`, a tree too deep for CPython to
+build, each of which eess-py declines as `nested-too-deeply`. `known-differences.json` beside
 it names by `<file> · <major.minor>` each answer eess-py-native is known to give otherwise, with
 its cause.
 

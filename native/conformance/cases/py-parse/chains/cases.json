@@ -1,0 +1,270 @@
+{
+ "schema": "eess-py-parse/1",
+ "oracle": "ast.parse(source bytes, path), each file in its own process",
+ "recorder": "native/conformance/record/py/parse.py",
+ "pythons": {
+  "3.12": "3.12.15",
+  "3.13": "3.13.16",
+  "3.14": "3.14.4"
+ },
+ "cases": [
+  {
+   "file": "attributes-100.py",
+   "bytes": 206,
+   "sha256": "0eb95de197d3dbf5e4410112cf19e4d8449fb03680761a9685f18c36129dc712",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "attributes-101.py",
+   "bytes": 208,
+   "sha256": "e9df3324aa4fc807667d9da5a144935a66c75d1fbfe37d4daa089da908a0af02",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "attributes-99.py",
+   "bytes": 204,
+   "sha256": "26b271be0a0b3117f96493fc95e1545e03593d85d94179c8c914185596848f06",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "calls-100.py",
+   "bytes": 206,
+   "sha256": "8bce0a30b0c3dca99e5ff7564d40ba4e42553d86c001b8d4a92b5285f52412dc",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "calls-101.py",
+   "bytes": 208,
+   "sha256": "6e067ce5631c511bfe42b8231c41186a2640dcda414f6948233f3581729b5831",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "calls-99.py",
+   "bytes": 204,
+   "sha256": "ae88fa6276629c138306583d065ea453d62c7eba05f18409bab432a4bead7e5d",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "minus-100.py",
+   "bytes": 106,
+   "sha256": "36de6ca13747041789bf3f3177f09005330222386d2c7988dda12671967e56f4",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "minus-99.py",
+   "bytes": 105,
+   "sha256": "2918ee159cdacd578249b64a1ce3eb902d2282c6661e54fc7de2162a0d014912",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "mixed-101.py",
+   "bytes": 285,
+   "sha256": "a803a1144c11ae97a0044b69955e2ff5d0e2b76fa624167223111f6fe15bc085",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "plus-100.py",
+   "bytes": 406,
+   "sha256": "0f2cd98ef83b6f4796a4b1c33e7b884edbad9ea65217e6f92d98628dfd6c6962",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "plus-10000.py",
+   "bytes": 40006,
+   "sha256": "9bba6186e813d0842f97341f76f31815d48881e354c07023aae0bf4ee9de142a",
+   "answers": {
+    "3.12": {
+     "error": "RecursionError",
+     "message": "maximum recursion depth exceeded during ast construction"
+    },
+    "3.13": {
+     "error": "RecursionError",
+     "message": "maximum recursion depth exceeded during ast construction"
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "plus-101.py",
+   "bytes": 410,
+   "sha256": "a05cef3973a432f7b5cc1134e4b90eaae66ce6da987210905b17f0775be7e991",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "plus-99.py",
+   "bytes": 402,
+   "sha256": "edb44360a033a42290173fcc7eaaab6311d36b784dd1e5cf6afc0293fcb401e6",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "subscripts-100.py",
+   "bytes": 306,
+   "sha256": "0a865f2bfcb30ca3d6c8f5fb6a9345b2c4cc3932f6d1ba57456fd0666a12e3a4",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "subscripts-101.py",
+   "bytes": 309,
+   "sha256": "c60c18f0b3c4897e326a62ca36b5db8328d049b49d538f4c088f7b8e8fa58481",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "subscripts-99.py",
+   "bytes": 303,
+   "sha256": "d0240d05993975daa0578ef961af18dc7f143766ee76922f5e471fde551e571e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  }
+ ]
+}
