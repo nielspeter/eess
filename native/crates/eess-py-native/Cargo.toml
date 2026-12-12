@@ -10,7 +10,9 @@
 #    named in `check-cfg`, so their `cfg` gates stay quiet. Ruff's manifest is kept beside each as
 #    `Cargo.toml.upstream`. `ruff_unicode_names2` names its data's licence as its
 #    `data/LICENSE-UNICODE` reads (Unicode-3.0; Ruff's manifest says Unicode-DFS-2016), and that
-#    text is copied beside its manifest so the third-party notices carry it.
+#    text is copied beside its manifest so the third-party notices carry it. No manifest says
+#    `publish = false`, as Ruff's do not: `deny.toml` skips private crates, so a private copy's
+#    licence would never be judged.
 # 2. No `get-size2` (finding 4133 of the eess-rust lab): Ruff derives `GetSize` to account for
 #    memory, which eess does not do. `ruff_python_parser` derived it unconditionally (21 types in
 #    `src/error.rs`, `src/lib.rs` and `src/semantic_errors.rs`, each derive marked); the `get-size`

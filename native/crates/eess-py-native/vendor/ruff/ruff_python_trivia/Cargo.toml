@@ -7,7 +7,6 @@ name = "ruff_python_trivia"
 version = "0.0.23"
 edition = "2024"
 license = "MIT"
-publish = false
 
 [dependencies]
 ruff_source_file = { path = "../ruff_source_file" }

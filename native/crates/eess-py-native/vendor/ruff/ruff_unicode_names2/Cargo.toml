@@ -10,7 +10,6 @@ edition = "2024"
 # manifest names Unicode-DFS-2016, but data/LICENSE-UNICODE is Unicode-3.0's text, also copied
 # beside this manifest so the notices carry it.
 license = "(MIT OR Apache-2.0) AND Unicode-3.0"
-publish = false
 
 [dependencies]
 phf = { version = "0.14.0", default-features = false }

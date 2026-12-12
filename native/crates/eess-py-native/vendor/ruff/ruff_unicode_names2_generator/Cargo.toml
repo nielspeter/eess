@@ -7,7 +7,6 @@ name = "ruff_unicode_names2_generator"
 version = "0.0.23"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-publish = false
 
 [dependencies]
 phf_codegen = { version = "0.14.0", default-features = false }

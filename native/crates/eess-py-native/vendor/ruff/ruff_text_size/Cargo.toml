@@ -7,7 +7,6 @@ name = "ruff_text_size"
 version = "0.0.23"
 edition = "2024"
 license = "MIT"
-publish = false
 
 [dependencies]
 

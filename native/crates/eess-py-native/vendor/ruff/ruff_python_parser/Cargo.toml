@@ -7,7 +7,6 @@ name = "ruff_python_parser"
 version = "0.0.23"
 edition = "2024"
 license = "MIT"
-publish = false
 
 [dependencies]
 # eess-py-native patch 2: no `get-size` feature of ruff_python_ast and ruff_text_size, and no
