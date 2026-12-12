@@ -7,8 +7,8 @@
   than the engine can hold is declined by name, as clause 5's encodings are, from
   [spike 0687](../work/spikes/0687-how-eess-py-survives-deeply-nested-python.md) and
   [bug 0688](../work/bugs/fixed/0688-a-long-python-chain-aborts-eess-py-native.md). The owner
-  accepts or rejects it at the merge of the pull request that lands
-  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section A, as
+  accepts or rejects it at the merge of eess-py into `main`, when
+  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) is done, as
   [ADR-020](./020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md) and
   [ADR-027](./027-every-host-language-writes-every-dialect.md) were accepted; that merge rewrites this line and the clause's mark.
 - **Extends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)

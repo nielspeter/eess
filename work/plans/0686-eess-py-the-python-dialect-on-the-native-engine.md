@@ -423,7 +423,7 @@ eess-py is done when all of these hold:
 
 Each task is about an hour, ends green on its own, and says what it proves. Tasks 3 and 52 are
 spikes time-boxed at two hours that bring a design back for a decision before their build tasks
-start. Tasks land as pull requests of two to five tasks, each one a review of one sitting.
+start. Tasks are built on the branch `eess-py`, a commit each, and reviewed there in groups of two to five tasks; nothing of eess-py merges into `main` until the plan is done, and then as one merge (the owner, 2026-12-12).
 
 The amendment of 2026-12-12 appends sections G and H (tasks 75 to 91) rather than renumbering, so
 the numbers already cited (tasks 1 and 2 are built) keep their meaning. Order: section G comes
@@ -674,7 +674,7 @@ Every expected answer is recorded from Python (The proof). By kind:
 - [ ] The seven pending publishers set up on pypi.org (the owner).
 - [ ] A. The engine crate and its parser (tasks 1 to 10). Built on the branch `eess-py`, not on
       `main`: the code was merged unreviewed as #361 and #364 and taken back out by #366
-      (2026-12-12); it lands with this section's pull request, after review.
+      (2026-12-12); it lands when eess-py merges into `main`, the plan done.
   - [x] Task 1: the crate, Ruff 0.17.6's seven parser crates vendored (patch 1), licences shipped,
         `Cargo.lock`. Builds `--offline --locked`; `cargo deny` judges the seven crates' licences
         and passes (it skipped them while their manifests said `publish = false`, fixed with the
