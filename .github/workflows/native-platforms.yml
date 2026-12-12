@@ -160,7 +160,7 @@ jobs:
         run: |
           node_home=$(dirname "$(dirname "$(command -v node)")")
           docker run --rm -v "$PWD:/w" -v "$node_home:/opt/node:ro" -w /w ${{ matrix.image }} bash -euo pipefail -c '
-            ldd --version | head -1
+            ldd --version | sed -n 1p
             /opt/node/bin/node native/ci/smoke.mjs native/ci/smoke-expected.json
             /opt/python/cp312-cp312/bin/python -m venv /tmp/venv
             /tmp/venv/bin/pip install --no-index artifact/out/wheel/*.whl
