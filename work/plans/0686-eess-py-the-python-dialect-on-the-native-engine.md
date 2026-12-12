@@ -677,7 +677,7 @@ Every expected answer is recorded from Python (The proof). By kind:
   - [x] Task 3, the spike: a depth guard of 100 levels, not `stacker`, decided by the coordinator
         (lab finding 6224).
   - [x] Task 4: the guard (patch 3), CPython's three tokenizer limits, the decline
-        `nested-too-deeply`, the nesting cases recorded on CPython 3.12, 3.13 and 3.14 (#PRNUM).
+        `nested-too-deeply`, the nesting cases recorded on CPython 3.12, 3.13 and 3.14 (#364).
 - [ ] B. The facts (tasks 11 to 21).
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
