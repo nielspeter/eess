@@ -22,7 +22,10 @@
 #    so instead `with_recursion` (`src/parser/mod.rs`), at the seven places the parser recurses,
 #    counts the depth without `stacker` too: past `MAX_RECURSION_DEPTH` (100) it records one
 #    `ParseErrorType::NestedTooDeeply`, skips to the end of the source and returns, which bounds the
-#    parse, the tree and every walk to about 300 KiB of stack. CPython's three tokenizer limits are
+#    stack a nested source takes, to parse and to drop, to about 300 KiB. It does not count the
+#    chains the parser builds in a loop (left-associative operators, calls, attributes,
+#    subscripts): a long enough chain still overflows the stack when its tree is dropped (finding
+#    6225 of the eess-rust lab). CPython's three tokenizer limits are
 #    counted where the lexer (`src/lexer.rs`) already changes each, and end the token stream there
 #    with CPython's message (`LexicalErrorType::TooManyNestedParentheses`, past 200 open brackets;
 #    `TooManyIndentationLevels`, at 100 levels; `TooManyNestedInterpolatedStrings`, at 150 nested

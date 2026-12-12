@@ -156,7 +156,7 @@ fn the_nesting_cases_answer_as_cpython_does() {
     known.check(true);
 }
 
-/// The guard bounds the stack of a parse, the drop of its tree included: the input of the spike
+/// The guard bounds the stack a nested source takes, the drop of its tree included: the input of the spike
 /// that took the most (149 nested f-strings around 5,000 unary minus signs, 291 KiB in the release
 /// profile) is declined on a thread of 512 KiB.
 #[test]
