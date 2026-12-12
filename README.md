@@ -55,7 +55,8 @@ findings (bar the few fixes below), in a fraction of the time and memory:
 
 Medians of 5 runs after a warm-up, 0.22 (commit `8595143`) and 1.0 taken in turn, on a 12-thread
 Linux machine at low load; memory is the peak of the largest process. eess-ts's
-[Performance](./packages/ts/README.md#performance) note says what ran over zod, hono and ky.
+[Performance](./packages/ts/README.md#performance) note says what ran over zod, hono and ky, and
+[`scripts/bench`](./scripts/bench/README.md) reruns it.
 
 The engine is a compiled library, installed for you as an optional dependency, for Linux on x64 and
 arm64 (glibc) and macOS on arm64. Anywhere else, Alpine and other musl Linux included, every rule

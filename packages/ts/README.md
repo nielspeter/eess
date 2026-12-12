@@ -410,6 +410,8 @@ projects, 0.22 against 1.0:
 Each rule file is the same on both sides and plants violations, so every run exits 1 with
 thousands of findings. Medians of 5 runs after a warm-up, 0.22 (commit `8595143`) and 1.0 taken in
 turn, on a 12-thread Linux machine at low load, Node 24; memory is the peak of the largest process.
+The rule files and the script that took these numbers are in
+[`scripts/bench`](https://github.com/nielspeter/eess/blob/main/scripts/bench/README.md).
 
 ## Compared to Other Tools
 
