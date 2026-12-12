@@ -1,7 +1,8 @@
 # ADR-026: eess-py reads its environment from the interpreter, and declines what it cannot read
 
-- **Status:** Proposed (2026-12-12), drafted with [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)
-  for the owner's review. Nothing below binds until it is accepted.
+- **Status:** Accepted (2026-12-12), by the owner, with
+  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) ("merge #359
+  and start the build"). Proposed the same day, drafted with that plan.
 - **Extends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   (clause 6, what a host may answer, and clause 10's target, what a host may hold) to eess-py.
 - **Applies:** [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md) and

@@ -1,6 +1,6 @@
 # Spike 0417: which engine reads Python for an eess-py dialect?
 
-Measured 2026-10-14 for [proposal 016](../proposals/016-eess-py-a-python-dialect.md), at the
+Measured 2026-10-14 for [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md), at the
 maintainer's request ("make an eess-py equivalent to eess-ts"). Time-boxed to an hour; it took about
 50 minutes, including the survey below.
 
@@ -221,7 +221,7 @@ the mission ([ADR-009](../../adr/009-agent-first-failure-surfaces.md), [ADR-010]
 
 ## Corrections after review (2026-10-14)
 
-[Proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s review (architect, product, enforcement) found these errors in this record. The
+[Proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s review (architect, product, enforcement) found these errors in this record. The
 claims above are annotated in place, not edited away.
 
 - **Nothing can recover tree-sitter's four clean files** (enforcement). Result 3 said a broken file's

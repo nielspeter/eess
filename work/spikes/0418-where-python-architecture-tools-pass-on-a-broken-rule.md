@@ -1,6 +1,6 @@
 # Spike 0418: where do Python's architecture tools pass when they should not?
 
-Measured 2026-10-14 for the rewrite of [proposal 016](../proposals/016-eess-py-a-python-dialect.md).
+Measured 2026-10-14 for the rewrite of [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md).
 Its review found the submission's premise false ("none of them shares eess's rule shape", or its
 fail-closed promise) and asked that the fail-closed claim be measured against the existing tools
 before eess-py is argued for. Took about 25 minutes.
@@ -94,7 +94,7 @@ eess-py would match them, not beat them.
 
 ## Decision
 
-The rewrite of [proposal 016](../proposals/016-eess-py-a-python-dialect.md) argues for eess-py from the family, not from fail-closed alone. These
+The rewrite of [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md) argues for eess-py from the family, not from fail-closed alone. These
 tools already refuse a broken file and an empty selector. The measured difference is narrower:
 
 - unresolved and dynamic imports;
@@ -110,14 +110,14 @@ Decided by delegation from the measurements; can be overruled.
 ## Not measured
 
 - **tach and deply**, and lint tools (Ruff, Bandit) for the security rules.
-- **The tools' behaviour on the editable-install case** ([proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s review, Critical 3).
+- **The tools' behaviour on the editable-install case** ([proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s review, Critical 3).
 - **Larger projects.** Each variant is one file in one package.
 - **Agent-actionability of their output**, which the proposal also claims. Not measured, so the
   rewrite does not claim it as a difference.
 
 ## Corrections after review (2026-10-14)
 
-[Proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s second review (architect, product, enforcement, method) found these errors in this
+[Proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s second review (architect, product, enforcement, method) found these errors in this
 record. The claims above are annotated in place.
 
 - **The wrong scan root does not drop edges** (enforcement; re-run by the coordinator). With root

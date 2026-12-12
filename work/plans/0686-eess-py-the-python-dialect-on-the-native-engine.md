@@ -2,9 +2,14 @@
 
 ## Status
 
-- **State:** Draft — for the owner's review. The owner decided on 2026-12-12 to build eess-py after
-  the eess-rs spike (lab finding 6183), which follows the native 1.0 release. This plan builds
-  nothing yet; it settles the three open decisions and the layout, and splits the build into tasks.
+- **State:** Ready — accepted by the owner on 2026-12-12 with
+  [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) ("merge #359 and
+  start the build"); the build started the same day with phase A's tasks 1 and 2. The owner decided
+  on 2026-12-12 to build eess-py after the eess-rs spike (lab finding 6183), which follows the native
+  1.0 release. This plan settles the three open decisions and the layout, and splits the build into
+  tasks.
+- **Implements:** [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md), its asks A, C
+  and E; B, D and F were rejected on its promotion, each with its reason there.
 - **Priority:** Medium — extends reach: Python code joins the family. A green run means the same; there
   is more of it.
 - **Effort:** Large — 74 tasks of about an hour each, two of them spikes time-boxed at two hours:
@@ -13,7 +18,7 @@
 - **Context:** the eess-py spike, lab finding 4125 (cited as "finding NNNN" as
   [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) cites the eess-rust lab's records), and the records it left: findings 4126 to 4137.
   [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) decided the shape (a native engine per dialect, rules written in the host language, one
-  seam, one library per platform per host). [Proposal 016](../proposals/016-eess-py-a-python-dialect.md) and spikes
+  seam, one library per platform per host). [Proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md) and spikes
   [0417](../spikes/0417-which-engine-reads-python-for-eess-py.md) and
   [0418](../spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) came before
   [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md): their engine (Python's `ast` run by a helper for a TypeScript dialect) is replaced by it,
@@ -111,7 +116,7 @@ code point) the day an adopter's file needs it. [ADR-026](../../adr/026-eess-py-
   version: pip 26.2.1 and uv 0.13.1 both chose the platform wheel on linux-x64-gnu (glibc 2.43),
   manylinux_2_28 aarch64 and macOS arm64, and the `py3-none-any` one on musl, Windows, macOS on Intel
   and a manylinux_2_17 machine (older than the glibc floor).
-- **The cycle search lives in `eess-py-native`.** The kernel graph of [proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s ask B stays its
+- **The cycle search lives in `eess-py-native`.** The kernel graph of [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s ask B stays its
   own work; rule 5 below needs only the resolved imports and their "inside a function" flag.
 - **Python type-level tests run under mypy `--strict`.** A Python project needs no Node; mypy is the
   reference checker and pip-installable. Tier-2 type reads stay refused by name until ty is stable
@@ -446,7 +451,7 @@ start. Tasks land as pull requests of two to five tasks, each one a review of on
 | 58  | hand-written predicates and conditions, 1 of 2: called back through the seam's `Predicates` ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clauses 6 and 17), with the view task 52 chose | a caller's function judges; its exception is reported as the caller's                         |
 | 59  | hand-written predicates, 2 of 2: combinations (`and_`, `or_`, `not_`) compiled by the kernel                                                                                                                                          | the kernel's recorded combination cases through the binding                                   |
 | 60  | the type-level tests: mypy `--strict` over `eess_py` and `assert_type` tests of the builder's chain                                                                                                                                   | a wrong chain does not type-check                                                             |
-| 61  | the fail-closed criteria of [proposal 016](../proposals/016-eess-py-a-python-dialect.md) that still apply, each as a test (Test inventory)                                                                                            | each goes red on its fixture                                                                  |
+| 61  | the fail-closed criteria of [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md) that still apply, each as a test (Test inventory)                                                                                   | each goes red on its fixture                                                                  |
 | 62  | the dogfood rule: `eess_py` imports only the standard library and `eess_binding`, judged by eess-py in `py-tests`                                                                                                                     | a planted `import requests` in the package fails `py-tests`                                   |
 
 ### F. CI, publishing, documents and the done run (12 tasks)
@@ -507,7 +512,7 @@ Every expected answer is recorded from Python (The proof). By kind:
 - **Roots:** for each fixture project (src layout, flat, pytest `pythonpath`, nested test folders with
   and without `__init__.py`, a script folder), the derived roots equal pytest's own `sys.path` additions.
 - **Rules:** a case and a planted violation per rule kind and option; rules 1 to 9.
-- **[Proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s fail-closed criteria that still apply,** each red on its fixture: an import of the
+- **[Proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s fail-closed criteria that still apply,** each red on its fixture: an import of the
   project that resolves to no file is a finding; a relative import past the top-level package is a
   finding; an import under `try: … except ImportError` is an edge but not an unresolved finding;
   `importlib.import_module` with a literal is an edge, with a non-literal is counted as undecided; the
@@ -528,14 +533,14 @@ Every expected answer is recorded from Python (The proof). By kind:
   It stays the lab's open record until a rule does.
 - **Latin-1 and other codecs** (decision 3), and free-threaded Python, musl, Windows and macOS on
   Intel ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s platforms): refused by name.
-- **A kernel module graph** for eess-ts and eess-py together ([proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s ask B).
+- **A kernel module graph** for eess-ts and eess-py together ([proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s ask B).
 - **Python builders for the other dialects**, and a Rust host for eess-py.
-- **Cross-validation bindings with Python** ([proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s ask D).
+- **Cross-validation bindings with Python** ([proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s ask D).
 - **Publishing**: nothing is published before a release tag and the owner's go.
 
 ## Progress
 
-- [ ] Accepted by the owner, with [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md); [proposal 016](../proposals/016-eess-py-a-python-dialect.md) moved to `promoted/`, naming this plan.
+- [x] Accepted by the owner, with [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md); [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md) moved to `promoted/`, naming this plan.
 - [ ] The two pending publishers set up on pypi.org (the owner).
 - [ ] A. The engine crate and its parser (tasks 1 to 10).
 - [ ] B. The facts (tasks 11 to 21).
