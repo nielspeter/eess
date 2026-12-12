@@ -1,0 +1,545 @@
+# Plan 0686: eess-py, the Python dialect on the native engine
+
+## Status
+
+- **State:** Draft — for the owner's review. The owner decided on 2026-12-12 to build eess-py after
+  the eess-rs spike (lab finding 6183), which follows the native 1.0 release. This plan builds
+  nothing yet; it settles the three open decisions and the layout, and splits the build into tasks.
+- **Priority:** Medium — extends reach: Python code joins the family. A green run means the same; there
+  is more of it.
+- **Effort:** Large — 74 tasks of about an hour each, two of them spikes time-boxed at two hours:
+  about 76 hours of building (Tasks, below).
+- **Created:** 2026-12-12
+- **Context:** the eess-py spike, lab finding 4125 (cited as "finding NNNN" as
+  [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) cites the eess-rust lab's records), and the records it left: findings 4126 to 4137.
+  [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) decided the shape (a native engine per dialect, rules written in the host language, one
+  seam, one library per platform per host). [Proposal 016](../proposals/016-eess-py-a-python-dialect.md) and spikes
+  [0417](../spikes/0417-which-engine-reads-python-for-eess-py.md) and
+  [0418](../spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) came before
+  [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md): their engine (Python's `ast` run by a helper for a TypeScript dialect) is replaced by it,
+  and their fail-closed criteria are carried into the Test inventory below.
+- **Decided here, each with its reason below and each overrulable:** the three open decisions of the
+  spike (standard-library modules by name, roots from the Python builder, encodings other than UTF-8
+  declined), drafted as [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) because the second one adds to what a host holds, which [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+  rules; and the layout, the packaging, the proof and the CI below.
+- **The owner's, and only the owner's:** accepting [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) or overruling it; the PyPI account and its
+  two trusted publishers (Publishing, below); and when the build starts relative to other work.
+
+## Problem
+
+eess has no dialect for Python. A Python project cannot state its architecture in eess, and a
+project with Python beside TypeScript cannot hold both halves in one family with one evidence
+receipt. [Spike 0418](../spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md)
+measured where the existing Python tools pass when they should not: an import of a project module
+that does not exist, a literal `import_module` target, a misspelt forbidden target.
+
+The spike (finding 4125) showed the native route works: Ruff's parser, vendored, agreed with
+CPython 3.14's `ast.parse` on every file of five real projects (4,751 files); 448,059 facts read
+natively were identical to CPython's; native import resolution agreed with importlib on 33,151
+imports up to three named causes; and reading every fact of Django took 0.288 s on one thread
+against CPython's 2.961 s floor. What is hard is not parsing but the environment: which folders are
+on `sys.path` for which file, and what the interpreter does at start-up. The spike left three
+decisions open and nine gaps, and nothing of it is in eess yet.
+
+## Decisions
+
+### 1. A standard-library module no folder holds is known by name (finding 4129)
+
+**Decided: yes**, as the spike does it. An import whose top-level name is in the host interpreter's
+`sys.stdlib_module_names`, and which no folder holds, is a standard-library module, never "not
+found". It never answers whether `from m import x` names a submodule.
+
+**Why.** `os.path` and, in 3.14, `collections.abc` exist only because their parent puts them in
+`sys.modules`; `msvcrt` and `winreg` have no file on Linux. A resolver that runs nothing cannot find
+them, and neither can importlib's own non-executing finders. The corpus has 337 imports of the first
+two and 2 of the last; by name they agree with `find_spec`, except the 2 Windows-only ones, which no
+Linux interpreter imports and which are still standard library. Every rule proposed asks "standard
+library, third party or ours?", never which standard-library file. Applied to the submodule question
+the same fallback made over 1,000 wrong answers in a first try, so it is kept out of it. [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)
+clause 4.
+
+### 2. The source roots come from the Python builder, each with its reason (finding 4130)
+
+**Decided: the builder derives them; the engine takes them as given.** The builder reads the
+project's `pyproject.toml` with `tomllib` and pytest's ini files as pytest does, and derives: the
+project folder; a `src` layout its build backend names (setuptools `package-dir` and
+`packages.find`, hatch's wheel `packages`); pytest's `pythonpath`; pytest's prepend rule (the first
+folder up from each test file without `__init__.py`); and folders the caller names
+(`project(".", script_dirs=["scripts"])`), with "given" as their reason. The engine never reads a
+configuration file and never runs an interpreter. A file under two roots is named by the longest root
+that holds it (pytest's reading), and the run says so.
+
+**Why.** An import's meaning depends on the runner. With the project folder as its only root, 32 of
+the Python adopter's 525 imports did not resolve; with the derived roots, only the 13 imports of
+optional dependency groups that were not installed, and native agreed with both importlib oracles on
+all 525. On the five public projects the derived roots gave the same agreement as roots set by hand.
+`sys.path` must come from the interpreter anyway, the builder runs in it, and `tomllib` is the reader
+pytest and the build backends use: a native TOML and INI reader would be two new crates to prove
+against them, for no answer the host does not already have. A script folder cannot be told from a
+package by reading it, so the caller names it. Because [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s target says anything else in a host
+is a defect, this is drafted as [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clauses 1 and 2.
+
+### 3. A source in an encoding other than UTF-8 is declined by name (finding 4128)
+
+**Decided: decline.** UTF-8 (with or without a byte-order mark or a UTF-8 cookie) is read, and so is
+an ASCII cookie over an ASCII body. Any other cookie declines the file as `encoding: <codec>` with
+its remedy (convert the file to UTF-8, or leave it out of the project's files). A declined file is a
+cause of every rule whose verdict it could change
+([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)), never examined as a
+pass. Finding 4128 suggested decoding latin-1 too; that is not taken.
+
+**Why.** One file of the spike's 8,636 needed another codec, and it is a Ruff test fixture written to
+test a `latin` cookie. Counted again on 2026-12-12 over the five projects' installed packages and
+CPython 3.14's standard library (a scratch count): 9,791 files, 138 with a UTF-8 cookie, none with
+any other cookie, none whose bytes are not UTF-8. Each codec the engine decodes is one more table to
+prove against CPython's; decoding in the host is reading, which [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) puts in the engine. The
+decline is loud and its remedy is one command. Latin-1 is the cheapest to add exactly (one byte, one
+code point) the day an adopter's file needs it. [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 5.
+
+### Decided with them
+
+- **One library per platform for every Python package, its own PyPI project.** The PyO3 seam ships
+  as `eess-binding` on PyPI, as `@nielspeter/eess-binding` does on npm, at the same version; `eess-py`
+  is pure Python and pins it exactly, as the kernel pins the binding. Bundling the library into
+  `eess-py` would put a second copy into any process that later loads a Python builder of another
+  dialect ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clauses 14 and 16: one library per platform per host, carrying every dialect).
+- **Installing succeeds on every platform; judging only on the claimed ones.** Clause 11 asks that a
+  project install where eess does not run, and clause 16 forbids a source distribution. So
+  `eess-binding` ships the three abi3 wheels and one `py3-none-any` wheel holding only the loader,
+  which refuses every request by "no library for this platform", naming the platform it found and
+  the three claimed. Measured in a scratch spike on 2026-12-12 with four stand-in wheels of one
+  version: pip 26.2.1 and uv 0.13.1 both chose the platform wheel on linux-x64-gnu (glibc 2.43),
+  manylinux_2_28 aarch64 and macOS arm64, and the `py3-none-any` one on musl, Windows, macOS on Intel
+  and a manylinux_2_17 machine (older than the glibc floor).
+- **The cycle search lives in `eess-py-native`.** The kernel graph of [proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s ask B stays its
+  own work; rule 5 below needs only the resolved imports and their "inside a function" flag.
+- **Python type-level tests run under mypy `--strict`.** A Python project needs no Node; mypy is the
+  reference checker and pip-installable. Tier-2 type reads stay refused by name until ty is stable
+  ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6).
+
+## The layout in eess
+
+| where                                        | what                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `native/crates/eess-py-native/`              | the engine: parser checks, the facts, scopes, the resolver, the rules; a command line `eess-py-native` for the cases and the wide comparison                                                                                                                                                                                   |
+| `native/crates/eess-py-native/vendor/ruff/`  | Ruff 0.17.6 (commit `a7ba68b4919e56b6af949a42b2da38fe4eec67a9`): `ruff_python_parser`, `_ast`, `_trivia`, `ruff_source_file`, `ruff_text_size`, `ruff_unicode_names2` and its generator; excluded from the workspace like `markdown`; MIT, with Ruff's `LICENSE` (and `unicode_names2`'s two licences) shipped beside the code |
+| `native/crates/eess-py-native/Cargo.toml`    | the patch list at its head, as eess-md-native lists `markdown`'s: `eess-py-native patch 1` standalone manifests, `2` `get-size2` removed (finding 4133), `3` the stack guard (finding 4126), each marked in the source                                                                                                         |
+| `native/crates/eess-seam/`                   | a `py` feature in `default`, the `eess-py` dialect in the request dispatch and in `version()`                                                                                                                                                                                                                                  |
+| `native/conformance/eess-plan-1.schema.json` | `eess-py` in the dialect list and its request (`project`, `files`, `environment`, `roots`, `rules`); additive, so no new plan version (the schema's own rule)                                                                                                                                                                  |
+| `native/conformance/record/py/`              | the recorders, in Python: `parse.py`, `facts.py`, `scopes.py`, `resolve.py`, `resolve_exec.py`, `rules.py` (the reference evaluator), and `wide.sh`                                                                                                                                                                            |
+| `native/conformance/cases/py-*/`             | the recorded cases and the committed corpus they were recorded on (below)                                                                                                                                                                                                                                                      |
+| `native/crates/eess-seam-python/`            | becomes the `eess-binding` distribution: a maturin mixed project, the loader (today's `load.py`) as `python/eess_binding/__init__.py`, the extension as `eess_binding._native`; a second `pyproject` builds the `py3-none-any` wheel from the same loader                                                                      |
+| `packages/py/`                               | `eess-py`, pure Python: `pyproject.toml` (hatchling, `requires-python >=3.12`), `src/eess_py/` (the builder, `_environment.py`, `_roots.py`, the terminals, the command line), `py.typed`, `tests/`, `README.md`, `CHANGELOG.md`, `LICENSE`, and a `package.json` (below)                                                      |
+| `docs/python.md`                             | getting started with eess-py                                                                                                                                                                                                                                                                                                   |
+
+**Versions and changesets.** `check:release`, changesets, `check:spec` (the README Packages table)
+and `write-readme-status` all read the packages under `packages/` by their `package.json`, and
+`spec.rules.ts` reads one in every folder there. So `packages/py/package.json` is a private
+manifest that carries no code: `{"name": "eess-py", "version": "1.0.0", "private": true}`. With it,
+nothing in the gates' discovery changes:
+
+- a change under `packages/py/` needs a changeset naming `eess-py`, as for any package;
+- `changeset version` bumps it and writes its `CHANGELOG.md` (`privatePackages: { version: true, tag:
+false }`, written out in `.changeset/config.json`); `changeset publish` and `publish.yml`'s npm
+  loop skip it, because it is private and the loop names its packages;
+- the wheel's version is stamped from that manifest when it is built, and its `eess-binding==` pin
+  from `packages/binding/package.json`, as `build:native` stamps the library's version; a test fails
+  when a built wheel says otherwise;
+- `eess-binding`'s wheels take `packages/binding/package.json`'s version, so a change under
+  `native/crates/` already needs the binding changeset that `check:release` asks for today
+  (`BUILT_FROM`), and the PyPI and npm libraries of one release are the same version;
+- `eess-py` joins the family at the family's next minor (1.N.0) and moves with it after. Its README
+  row reads `1.N.x` like the others.
+
+The Node library carries eess-py's engine too (clause 16: one library carrying every dialect); task 1
+measures what that adds to it.
+
+## The proof
+
+There is no stock eess-py to record from, so every expected answer is Python's own, recorded by a
+recorder under `native/conformance/record/py/`, as the spike's oracles did. No expected answer is
+written by hand, and none is re-recorded from native.
+
+| what                  | oracle                                                                                                                                                                                                                              | where it runs                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| valid or not, and why | `ast.parse` on CPython 3.12, 3.13 and 3.14 (each grammar eess-py claims)                                                                                                                                                            | committed cases; the wide job on 3.14             |
+| the facts             | `ast` and `tokenize` (`ast.get_source_segment` for annotation text)                                                                                                                                                                 | committed cases; the wide job                     |
+| scopes and bindings   | `symtable`                                                                                                                                                                                                                          | committed cases                                   |
+| resolution            | importlib's non-executing finders (`PathFinder._get_spec`) and `importlib.util.find_spec`, in the project's own venv                                                                                                                | committed cases on the fixture tree; the wide job |
+| a rule's findings     | the reference evaluator (`rules.py`), the rule judged over CPython's facts in Python, plus one planted violation per rule kind ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 7) | committed cases                                   |
+| the roots             | pytest itself: the paths it puts on `sys.path` at collection, read by a recording plugin                                                                                                                                            | the Python package's tests on fixture projects    |
+
+**The committed corpus** is small enough to keep in the repository: Ruff's parser test resources
+(565 files, 2.4 MB, MIT, licence kept), the spike's synthetic inputs (deep nesting, the four forms,
+each cookie form) and its resolution fixture tree (a namespace package over two roots, a module
+beside a same-named folder, a `.pyi`-only module, an `__init__.pyi`-only folder, a relative import
+past the top). The runners replay these under `cargo test` as every dialect's do, with a
+`known-differences.json` ratchet whose every entry names its record.
+
+**The wide comparison** is the spike's, kept live: FastAPI 0.165.0, pydantic 2.14.4, Django 6.1.3,
+attrs 26.1.0 and all of Ruff 0.17.6's fixtures, cloned at pinned commits, each with its own venv
+(`uv sync`), recorded with CPython 3.14.4 and compared with native in the same job. It is too large to
+commit (the recorded facts of Django alone are 26 MB), and recording it costs about two minutes.
+Django's executing oracle runs with `DJANGO_SETTINGS_MODULE=test_sqlite` so its 428 test-package
+imports are answered (finding 4135).
+
+## CI
+
+Path filters are job-level `if:` on the `changes` job's outputs, as `ci.yml` does for every native
+job; `changes` gains a `py` output (`packages/py/`, `native/crates/eess-py-native/`,
+`native/conformance/record/py/`). Each job joins the `needs` of the `native` summary check, so the
+one required check covers them. Times are estimates from the spike's builds and the run of
+2026-12-12 on this repository (`native-test` groups 4 to 8 min, `native-platforms` builds 7 to 13 min,
+smoke jobs under a minute).
+
+| job                                  | runs when        | what                                                                                                                                                                                                                     | estimate                               |
+| ------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| `native-test (py)`                   | `native`         | a fourth matrix group, `cargo test -p eess-py-native`: the parse, fact, scope, resolution and rule cases (no stock checkout needed)                                                                                      | 4 to 6 min                             |
+| `native-lint`, `coverage`            | `native`         | unchanged; the new crate joins clippy, the quality ratchet, cargo-deny, the notices check and the coverage baseline                                                                                                      | + about 1 min each                     |
+| `py-tests (3.12)`, `py-tests (3.14)` | `native` or `py` | `eess-binding` built for linux-x64 (`binding-quick`), `eess-py` installed beside it, pytest over `packages/py/tests` (builder, plan schema, environment, roots against pytest, terminals, command line), mypy `--strict` | 6 to 8 min each                        |
+| `py-wide`                            | `py`             | the wide comparison: validity, facts and both resolution oracles over the five pinned corpora                                                                                                                            | 10 to 15 min (clones and venvs cached) |
+| `native-platforms` build             | `native`         | as today, plus the `py3-none-any` `eess-binding` wheel and the `eess-py` wheel (built once, on linux-x64)                                                                                                                | + about 1 min                          |
+| `native-platforms` smoke             | `native`         | as today, plus `eess-py` and the platform's `eess-binding` wheel installed from files into a clean venv on Python 3.12 and 3.14, one rule judged; the fallback wheel installed and its refusal read                      | + under 1 min each                     |
+
+The longest job of a pull request stays `coverage` (26 min on 2026-12-12), so eess-py adds no wall
+time to a pull request that touches `native/`; a pull request that touches only `packages/py/` runs
+`py-tests` and `py-wide` (about 15 min).
+
+```yaml
+py-tests:
+  needs: changes
+  if: needs.changes.outputs.native == 'true' || needs.changes.outputs.py == 'true'
+  name: py-tests (${{ matrix.python }})
+  runs-on: ubuntu-latest
+  timeout-minutes: 30
+  strategy:
+    fail-fast: false
+    matrix:
+      python: ['3.12', '3.14'] # the claim's floor and its highest (ADR-020 rule 5's reading)
+  steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-python@v6
+      with:
+        python-version: ${{ matrix.python }}
+    - uses: ./.github/actions/rust
+      with:
+        cache-key: py-tests
+    - run: pipx run 'maturin==1.16.0' build --profile binding-quick -o "$RUNNER_TEMP/wheel"
+      working-directory: native/crates/eess-seam-python
+    - run: |
+        python -m venv "$RUNNER_TEMP/venv"
+        "$RUNNER_TEMP/venv/bin/pip" install --no-index "$RUNNER_TEMP"/wheel/*.whl
+        "$RUNNER_TEMP/venv/bin/pip" install -e 'packages/py[test]'
+        "$RUNNER_TEMP/venv/bin/python" -m pytest packages/py/tests
+        "$RUNNER_TEMP/venv/bin/python" -m mypy --strict packages/py/src packages/py/tests/typing
+```
+
+## Publishing
+
+On a `v*` tag, `publish.yml` gains a `publish-pypi` job beside `publish`: it waits on
+`native-platforms`, runs in the environment `release` (whose required reviewer is the release's
+"go"), attests every wheel, and uploads by trusted publishing, with PyPI's attestations, skipping a
+version PyPI already has, as the npm loop does.
+
+```yaml
+publish-pypi:
+  needs: native-platforms
+  runs-on: ubuntu-latest
+  environment: release
+  permissions:
+    contents: read
+    id-token: write # trusted publishing (no token)
+    attestations: write # a build-provenance attestation per wheel
+  steps:
+    - uses: actions/download-artifact@v5
+      with:
+        pattern: native-*
+        path: artifact
+    - run: mkdir -p dist/py && cp artifact/*/out/wheel/*.whl artifact/*/out/py/*.whl dist/py/ && ls -l dist/py
+    - uses: actions/attest-build-provenance@v3
+      with:
+        subject-path: dist/py/*.whl
+    - uses: pypa/gh-action-pypi-publish@release/v1 # pinned by commit in the build task
+      with:
+        packages-dir: dist/py
+        skip-existing: true
+```
+
+**What the owner sets up on pypi.org, once** (no secret, nothing on GitHub: the `release`
+environment exists):
+
+1. A PyPI account with two-factor authentication. Check that `eess-py` and `eess-binding` are free
+   (`https://pypi.org/project/<name>/` answers 404); if one is taken, the owner picks the name and the
+   build changes it in one place.
+2. Account settings → Publishing → **Add a new pending publisher**, GitHub, for each of the two
+   names: **PyPI project name** `eess-py` (then `eess-binding`), **Owner** `nielspeter`,
+   **Repository name** `eess`, **Workflow name** `publish.yml`, **Environment name** `release`.
+3. A pending publisher does not reserve the name; the first upload from the workflow creates the
+   project. Unlike npm, no placeholder version is published by hand, so every version on PyPI comes
+   from the workflow with its attestations.
+
+Nothing is published by this plan's build until a release tag and the owner's go.
+
+## Done
+
+eess-py is done when all of these hold:
+
+1. **The Python adopter's rule set** (finding 4125, step 5: nine numbered rules; twelve rule
+   statements below, with rule 1's and rule 7's two halves and rule 4's subscript reads) is judged
+   natively over the adopter's `backend/` with zero refusals, and every rule's findings equal the
+   reference evaluator's over CPython's facts. The rules, with the adopter's module names replaced
+   by their roles:
+
+   ```python
+   from eess_py import (calls, comments, except_handlers, files, functions, modules,
+                        modules_named, project, references, variables)
+
+   p = project(".", script_dirs=["scripts"])  # roots: ADR-026 clause 2
+
+   # 1. public functions of the package are hinted; the tests are not
+   functions(p).that().reside_in("app/**").and_().are_public().should().have_type_hints().check()
+   functions(p).that().reside_in("tests/**").should().not_have_type_hints().check()
+   # 2. the package never imports the scripts or the tests
+   modules(p).that().reside_in("app/**").should().not_import(files("scripts/**", "tests/**")).check()
+   # 3. only the database module imports the driver
+   (modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
+       .should().not_import(modules_named("psycopg", "psycopg_pool")).check())
+   # 4. the environment is read only in the settings module, by call or by subscript
+   (calls(p).that().reside_in("app/**").and_().do_not_reside_in("app/settings.py")
+       .should().not_call("os.getenv", "os.environ.get", "os.environ.setdefault", "os.putenv").check())
+   (references(p).that().reside_in("app/**").and_().do_not_reside_in("app/settings.py")
+       .should().not_read("os.environ").check())
+   # 5. no import cycle in the package; an import inside a function is excepted on purpose
+   modules(p).that().reside_in("app/**").should().be_free_of_cycles(ignoring="deferred-imports").check()
+   # 6. a broad except in the package is never silent
+   except_handlers(p).that().reside_in("app/**").and_().catch_broadly().should().not_be_silent().check()
+   # 7. the API contract has one home and one reader
+   (modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/api.py")
+       .should().not_import(modules_named("app.schemas")).check())
+   (modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/schemas.py")
+       .should().not_import(modules_named("pydantic")).check())
+   # 8. settings fields are typed (pydantic-settings reads the hint)
+   (variables(p).that().reside_in("app/settings.py").and_().are_class_fields()
+       .should().have_type_hints().excluding("Settings.model_config").check())
+   # 9. a `type: ignore` says why
+   comments(p).that().are_type_ignores().should().have_a_reason().check()
+   ```
+
+   **What they find today.** The adopter's `backend/` has changed since the spike: 57 commits,
+   108 files against 68, two new modules in the package. Measured on 2026-12-12 with the spike's
+   prototype (rules 1 to 4) and with CPython's `ast` (5 to 9):
+
+   | rule                              | at the spike (68 files)                  | today (108 files)                                                                                                                                                    |
+   | --------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | 1, the package's public functions | 266 findings                             | 328 findings (332 functions, 3 fully hinted)                                                                                                                         |
+   | 1, the tests                      | 0 (299 functions, none hinted)           | 0 (562 functions, none hinted)                                                                                                                                       |
+   | 2, 3                              | 0, 0                                     | 0, 0                                                                                                                                                                 |
+   | 4, calls and subscript reads      | 6 and 4 (the reads need finding 4132)    | 6 and 4                                                                                                                                                              |
+   | 5, cycles                         | 0 (one cycle, through a deferred import) | 0 (the same one)                                                                                                                                                     |
+   | 6, silent broad handlers          | 0 of 15                                  | 1 of 20 (a deliberate one: its docstring says why)                                                                                                                   |
+   | 7, the contract                   | 0, 0                                     | 0, 0                                                                                                                                                                 |
+   | 8, settings fields                | not counted                              | 43 annotated, 1 not: pydantic's `model_config`, configuration and not a field, so the rule excludes it by name (the kernel reports an exclusion that stops matching) |
+   | 9, `type: ignore`                 | none (the rule is vacuous)               | none (still vacuous)                                                                                                                                                 |
+
+   Rules 1, 4 and 6 have findings, as they should. "Holds" means: judged with no refusal, findings
+   equal to the reference evaluator's, and with the adopter's baseline (the kernel's) for rule 1's
+   328, a waiver with its reason for rule 6's one, and rule 9 kept with the kernel's `expectEmpty`
+   reading of a rule that may match nothing; then the run passes, and a violation planted for each
+   rule fails it. The adopter's repository is not edited: the run is made on a copy, in the lab.
+
+2. **eess's gates**: the whole chain of `validate`, the native jobs, `py-tests`, `py-wide` and the
+   platform smoke on GitHub, green; every recorded case replayed with no unexplained difference;
+   cargo-deny's licences and the notices current; the ratchets' baselines raised for the new crate
+   by a deliberate edit; a mutation run of `eess-py-native` before the release, as for every crate.
+3. **The documents**: `docs/python.md` (getting started: install, a first rule, the roots and how to
+   name a script folder, what eess-py declines and what to do), the README Packages row for `eess-py`
+   and its PyPI README, `RELEASING.md`'s Python section, and the native README's "What lives where".
+4. **[ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s rows** move from `pending` to `gated` as their mechanisms land.
+
+## Tasks
+
+Each task is about an hour, ends green on its own, and says what it proves. Tasks 3 and 52 are
+spikes time-boxed at two hours that bring a design back for a decision before their build tasks
+start. Tasks land as pull requests of two to five tasks, each one a review of one sitting.
+
+### A. The engine crate and its parser (10 tasks; finding 4125 estimated 2 days)
+
+| #   | task                                                                                                                                                        | proves                                                                                                                                                                                                  |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `eess-py-native` with Ruff's seven crates vendored (patch 1, standalone manifests), licences shipped, `Cargo.lock`, notices; parse one file                 | builds `--offline --locked`; `cargo deny` licences pass (the spike's lock, resolved against today's kernel, 85 packages, passed against `deny.toml` on 2026-12-12); the library's size before and after |
+| 2   | patch 2: `get-size2` out of the vendored crates (finding 4133)                                                                                              | the lock's crate count and the cold build time, before and after                                                                                                                                        |
+| 3   | **spike, 2 hours:** the stack guard, Ruff's `stacker` feature (three crates) against a depth guard patched into the parser (none), on the seam pool's stack | a design brought back: the three inputs of finding 4126, the deepest input each survives, crates and build time                                                                                         |
+| 4   | build the chosen guard; CPython's limits (200 open brackets, 100 indentation levels) as syntax findings; deeper input declined by name                      | finding 4126's inputs answer as CPython's recorded cases say, with no abort                                                                                                                             |
+| 5   | the three forms Ruff accepts and CPython refuses (finding 4127) as checks after the parse                                                                   | cases recorded on CPython 3.12, 3.13 and 3.14                                                                                                                                                           |
+| 6   | `\N{…}` names checked against the host's Unicode version, from a table recorded from each interpreter's `unicodedata`                                       | a name newer than the host's Unicode is the syntax error CPython reports                                                                                                                                |
+| 7   | the grammar of the host's version (3.12 to 3.14, through Ruff's target version); any other version declined by name                                         | validity cases recorded on each of the three interpreters agree                                                                                                                                         |
+| 8   | encodings (decision 3): UTF-8, BOM, cookies, an ASCII body under an ASCII cookie, a NUL byte; other codecs declined                                         | each cookie form answers as CPython's recorded case                                                                                                                                                     |
+| 9   | the parse recorder (`record/py/parse.py`) and the committed corpus (Ruff's parser resources, the synthetic inputs)                                          | recorded on three interpreters, reproducibly                                                                                                                                                            |
+| 10  | the parse runner (`tests/py_parse_cases.rs`) with its `known-differences.json` ratchet                                                                      | every case replays; a planted difference fails it                                                                                                                                                       |
+
+### B. The facts (11 tasks; finding 4125 estimated 4 to 5 days)
+
+| #   | task                                                                                                                                                                              | proves                                                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 11  | the five facts of the spike (imports, definitions, calls, `__all__`, comments), ported                                                                                            | unit tests; the spike's fact shapes kept                                          |
+| 12  | the facts recorder (`record/py/facts.py`, from the spike's) and runner                                                                                                            | every committed file's facts equal CPython's                                      |
+| 13  | `references`: each dotted name loaded, as written, with line and column (finding 4132)                                                                                            | recorded from `ast`; the subscript reads of rule 4 are facts                      |
+| 14  | `variables`: annotated and plain assignments at module and class level (finding 4137)                                                                                             | recorded from `ast`                                                               |
+| 15  | `except` handlers: the type as written, broad or not, the body's shape (passes, continues, returns a constant, re-raises, calls) (finding 4137)                                   | recorded from `ast`                                                               |
+| 16  | type parameters (PEP 695) and `type` aliases (finding 4137)                                                                                                                       | recorded from `ast` on 3.12 and 3.14                                              |
+| 17  | scopes, 1 of 3: module, class and function bindings; a class body's names hidden from its methods                                                                                 | recorded from `symtable`                                                          |
+| 18  | scopes, 2 of 3: `global`, `nonlocal`, comprehensions, `lambda`, annotation scopes                                                                                                 | recorded from `symtable`                                                          |
+| 19  | scopes, 3 of 3: a call's and a reference's qualified name through the binding in scope; a `*` import, a relative `from` and an instance attribute declined by name (finding 4131) | rule 4 no longer reads a local rebinding as the import; each decline has a case   |
+| 20  | the wide comparison script (`record/py/wide.sh`): clones at pinned commits, venvs, CPython 3.14.4, compare                                                                        | runs locally in about two minutes                                                 |
+| 21  | its first green run over the five corpora                                                                                                                                         | the spike's 8,636 files and 448,059 facts agree again, now with the new facts too |
+
+### C. Resolution (8 tasks; finding 4125 estimated 3 to 4 days)
+
+| #   | task                                                                                                                                                                               | proves                                                                                     |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 22  | the request: `environment` and `roots` ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clauses 1 and 2) and `eess-py` in `eess-plan-1.schema.json` | the seam's schema tests accept it; an older library declines `dialect-not-in-this-binding` |
+| 23  | the seam's `py` feature, the dispatch, `version()` naming `eess-py`                                                                                                                | a request reaches the engine through `judge`, from Node's and Python's libraries           |
+| 24  | the resolver, ported: the three finders in importlib's order, namespace portions, submodules in the parent's locations, cached listings                                            | unit tests on the fixture tree                                                             |
+| 25  | standard-library modules by name (decision 1)                                                                                                                                      | `os.path`, `collections.abc`, `msvcrt`; `from os import path` stays a file question        |
+| 26  | the resolution recorders (`resolve.py`, `resolve_exec.py`) and runner, on the fixture tree                                                                                         | 20 of 20 fixture imports as both oracles answer                                            |
+| 27  | meta-path finders and `.pth` import lines declined (finding 4136); dynamic imports and `__main__` declined                                                                         | a fixture with a strict editable finder declines by its name, never "not found"            |
+| 28  | resolution in the wide job, both oracles                                                                                                                                           | 33,151 imports agree up to the named causes                                                |
+| 29  | Django's executing oracle with its settings and optional drivers (finding 4135)                                                                                                    | the 446 imports it could not answer are answered                                           |
+
+### D. Rules on the facts (16 tasks; finding 4125 estimated 1 week)
+
+| #   | task                                                                                                                                                                    | proves                                                                                                                                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30  | the rule in the request (`id`, `subject`, `that`, `should`, `because`, `severity`); an unknown subject, filter, condition or option refused by name                     | [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5's refusals, each with a case                            |
+| 31  | the reference evaluator (`record/py/rules.py`): a rule judged over CPython's facts, in Python, never shipped                                                            | its answers on the spike's prototype rules equal the spike's                                                                                               |
+| 32  | the rule cases: a planted violation for each rule kind ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 7)             | each case fails when its violation is removed                                                                                                              |
+| 33  | `functions()` and `have_type_hints` / `not_have_type_hints`, the receiver rule                                                                                          | rule 1's cases                                                                                                                                             |
+| 34  | the four options (`*args`, `__init__`'s return, exactly `Any`, public only)                                                                                             | the spike's counts on pydantic with and without them                                                                                                       |
+| 35  | the filters: `reside_in`, `do_not_reside_in`, `are_public`, `are_methods`, `are_async`, `have_decorator`, `are_class_fields`                                            | cases per filter                                                                                                                                           |
+| 36  | `modules()` and `not_import` / `only_import` with `files()`, `modules_named()`, `stdlib()`, `third_party()`                                                             | rules 2, 3 and 7                                                                                                                                           |
+| 37  | imports a rule cannot judge (unresolved, optional, dynamic, declined) as undecided causes ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)) | an unresolved import of the project is a finding ([spike 0418](../spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md)'s first fail-open) |
+| 38  | `be_free_of_cycles(ignoring="deferred-imports")`                                                                                                                        | rule 5; the deferred cycle is found when not ignored                                                                                                       |
+| 39  | `calls()` `not_call` and `references()` `not_read`, through the scopes                                                                                                  | rule 4, both halves                                                                                                                                        |
+| 40  | `except_handlers()` `catch_broadly` / `not_be_silent`                                                                                                                   | rule 6                                                                                                                                                     |
+| 41  | `variables()` `have_type_hints`; `comments()` `are_type_ignores` / `have_a_reason`                                                                                      | rules 8 and 9                                                                                                                                              |
+| 42  | the kernel's report for eess-py: violations, `examined`, a vacuous rule, a declined file as a cause                                                                     | [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md)'s receipt; rule 9 reported vacuous                                                         |
+| 43  | the kernel's formats (`plain`, `json`, `github`) and code frames for Python files                                                                                       | the report cases                                                                                                                                           |
+| 44  | waivers: `# eess-exclude` read from the comments fact through the kernel's one exclusion parser ([ADR-012](../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md))  | a waiver inside a string is no waiver                                                                                                                      |
+| 45  | baselines, as the kernel keeps them                                                                                                                                     | rule 1's 328 findings behind a baseline; a new one fails                                                                                                   |
+
+### E. The Python packages (17 tasks; finding 4125 estimated 1.5 to 2 weeks)
+
+| #   | task                                                                                                                                                                                                                                  | proves                                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 46  | `eess-binding` as a Python distribution: maturin mixed project, the loader as `eess_binding/__init__.py`, the extension as `eess_binding._native`; version stamped                                                                    | the existing smoke and `test_predicates.py` pass against the installed wheel                  |
+| 47  | the `py3-none-any` fallback wheel                                                                                                                                                                                                     | installed on its own, every request is refused by "no library for this platform", naming both |
+| 48  | `packages/py/`: the private manifest, `pyproject.toml`, `src/eess_py/`, `py.typed`, README, LICENSE; the README Packages row                                                                                                          | `check:spec`, `check:integrity`, `check:release`, lint and format pass                        |
+| 49  | the environment reader (`_environment.py`, from the spike's `env.py`)                                                                                                                                                                 | its values equal the interpreter's own, on 3.12 and 3.14                                      |
+| 50  | the roots, 1 of 2: the project folder, `src` layouts, pytest's `pythonpath` from `pyproject.toml`, `pytest.ini`, `setup.cfg`, `tox.ini`                                                                                               | each with its reason, on fixture projects                                                     |
+| 51  | the roots, 2 of 2: pytest's prepend rule and the caller's script folders; the proof against pytest's own `sys.path` at collection                                                                                                     | the derived roots equal pytest's on every fixture project and the spike's six                 |
+| 52  | **spike, 2 hours:** what a hand-written Python predicate receives (an `ast`-shaped view of the facts, or plain records), measured on two rules                                                                                        | a design brought back for decision                                                            |
+| 53  | the builder, 1 of 3: `project()`, the subjects, `that()`, `and_()`, `or_()`                                                                                                                                                           | its plans validate against the schema                                                         |
+| 54  | the builder, 2 of 3: the filters and `should()`                                                                                                                                                                                       | plans for rules 1 to 9                                                                        |
+| 55  | the builder, 3 of 3: the conditions, `because()`, `rule(id=…)`, `excluding()`                                                                                                                                                         | every condition of the request emitted                                                        |
+| 56  | the terminals: `.check()` raises an `AssertionError` subclass with the kernel's report, `.warn()`, `.violations()`; one engine handle per project                                                                                     | a failing check reads as a failed pytest test with the report                                 |
+| 57  | the command line, `eess-py check <rules.py>`, exit codes as the kernel's command lines                                                                                                                                                | a refusal exits 1 with its name and no stack                                                  |
+| 58  | hand-written predicates and conditions, 1 of 2: called back through the seam's `Predicates` ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clauses 6 and 17), with the view task 52 chose | a caller's function judges; its exception is reported as the caller's                         |
+| 59  | hand-written predicates, 2 of 2: combinations (`and_`, `or_`, `not_`) compiled by the kernel                                                                                                                                          | the kernel's recorded combination cases through the binding                                   |
+| 60  | the type-level tests: mypy `--strict` over `eess_py` and `assert_type` tests of the builder's chain                                                                                                                                   | a wrong chain does not type-check                                                             |
+| 61  | the fail-closed criteria of [proposal 016](../proposals/016-eess-py-a-python-dialect.md) that still apply, each as a test (Test inventory)                                                                                            | each goes red on its fixture                                                                  |
+| 62  | the dogfood rule: `eess_py` imports only the standard library and `eess_binding`, judged by eess-py in `py-tests`                                                                                                                     | a planted `import requests` in the package fails `py-tests`                                   |
+
+### F. CI, publishing, documents and the done run (12 tasks)
+
+| #   | task                                                                                                                                | proves                                                                                  |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 63  | `changes` gains `py`; `native-test` gains its `py` group; `native`'s `needs` gain the new jobs                                      | a pull request touching only `packages/py/` runs the Python jobs and the summary passes |
+| 64  | `py-tests` on 3.12 and 3.14                                                                                                         | green, with its time                                                                    |
+| 65  | `py-wide`, with its caches                                                                                                          | green, with its time                                                                    |
+| 66  | `native-platforms` builds the mixed and fallback `eess-binding` wheels and the `eess-py` wheel                                      | `inspect-library.sh` passes on each platform's wheel                                    |
+| 67  | `native-platforms` smoke: `eess-py` installed from files on 3.12 and 3.14 on each platform, one rule judged; the fallback's refusal | green on linux-x64, linux-arm64 and darwin-arm64                                        |
+| 68  | `publish.yml`'s `publish-pypi` job (above), the action pinned by commit                                                             | read statically: it waits on `native-platforms`, runs in `release`, only at a tag       |
+| 69  | `RELEASING.md`'s Python section; `.changeset/config.json`'s `privatePackages`; the version-stamp check                              | `check:release` asks a changeset for a `packages/py/` change; a wrong stamp fails       |
+| 70  | the ratchets: code-quality and code-coverage baselines take the new crate                                                           | `check` passes on the raised baselines                                                  |
+| 71  | `docs/python.md` and its place in the VitePress sidebar                                                                             | `check:docs-code` runs its examples                                                     |
+| 72  | the native README, `CLAUDE.md`'s "What lives where", the PyPI README                                                                | `check:corpus` and `check:spec` pass                                                    |
+| 73  | the done run: the rule set over the Python adopter's `backend/`, on a copy, against the reference evaluator                         | every rule judged, no refusal, findings equal; each planted violation fails the run     |
+| 74  | the mutation run of `eess-py-native` (`code-quality/run.sh mutants -p eess-py-native`)                                              | the surviving mutants are each killed or recorded                                       |
+
+### The total
+
+74 tasks, about 76 hours of building (the two spikes are two-hour boxes). Finding 4125 estimated five
+to six weeks of one person's calendar. The hour per task is the owner's sizing rule, not a measured
+rate: with review, CI round trips (a native pull request takes 26 minutes at its longest job) and the
+rework that a task's first try needs, one to two hours a task is the honest range, so 76 to 150
+hours, three to four weeks of one builder's days. It is lower than the spike's estimate because the
+binding, the platform matrix and the publishing workflow exist since 1.0, and the parser, the facts
+and the resolver are proven code to port. The builder (tasks 46 to 62) is the least measured part,
+and where an overrun would come from.
+
+## Files changed
+
+- **A–D:** `native/crates/eess-py-native/` (new: `src/`, `vendor/ruff/`, `tests/`), `native/Cargo.toml`
+  (the exclusion of the vendored folder), `native/Cargo.lock`, `native/crates/eess-seam/` (the `py`
+  feature and dispatch), `native/conformance/eess-plan-1.schema.json`, `native/conformance/record/py/`,
+  `native/conformance/cases/py-parse/`, `py-facts/`, `py-scopes/`, `py-resolve/`, `py-rules/`,
+  `packages/binding/THIRD-PARTY-NOTICES.md`, a changeset for `@nielspeter/eess-binding`.
+- **E:** `native/crates/eess-seam-python/` (the mixed project, the fallback `pyproject`), `packages/py/`
+  (new), `.changeset/config.json`, `README.md` (the Packages row), a changeset for `eess-py`.
+- **F:** `.github/workflows/ci.yml`, `.github/workflows/native-platforms.yml`, `.github/workflows/publish.yml`,
+  `native/ci/` (the Python smoke), `native/code-quality/baseline.json`, `native/code-coverage/baseline.json`,
+  `RELEASING.md`, `docs/python.md`, `docs/.vitepress/config.ts`, `native/README.md`, `CLAUDE.md`.
+
+## Test inventory
+
+Every expected answer is recorded from Python (The proof). By kind:
+
+- **Parsing:** every file of the committed corpus valid or not as CPython 3.12, 3.13 and 3.14 say,
+  with CPython's line and message; finding 4126's three inputs (201 brackets, 100,000 brackets,
+  200,000 unary minus signs) answer without an abort; the three forms of finding 4127; a `\N{…}` name
+  newer than the host's Unicode; each cookie form; a NUL byte; a grammar version outside 3.12 to 3.14
+  declined by name.
+- **Facts:** the five, `references`, `variables`, handlers, type parameters, as `ast` and `tokenize`
+  give them; scopes as `symtable` gives them; the declines of finding 4131.
+- **Resolution:** the fixture tree's 20 imports under both oracles; `os.path`, `collections.abc` and a
+  Windows-only module by name; a meta-path finder, a `.pth` import line, `import_module(name)` and
+  `__main__` declined by name.
+- **Roots:** for each fixture project (src layout, flat, pytest `pythonpath`, nested test folders with
+  and without `__init__.py`, a script folder), the derived roots equal pytest's own `sys.path` additions.
+- **Rules:** a case and a planted violation per rule kind and option; rules 1 to 9.
+- **[Proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s fail-closed criteria that still apply,** each red on its fixture: an import of the
+  project that resolves to no file is a finding; a relative import past the top-level package is a
+  finding; an import under `try: … except ImportError` is an edge but not an unresolved finding;
+  `importlib.import_module` with a literal is an edge, with a non-literal is counted as undecided; the
+  `TYPE_CHECKING` flag is a fact a rule may filter on (decided per condition in task 36, with a case);
+  `not_import` reds on an absolute, a relative and an aliased import and on `from pkg import submodule`;
+  a selector that matches nothing is a finding; a misspelt target in `modules_named` that names no
+  module is a finding ([ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)'s
+  reading, where the kernel already holds it).
+- **The packages:** the builder's plans against the schema; the environment against the interpreter;
+  the terminals under pytest; the command line's exit codes; the fallback wheel's refusal; mypy
+  `--strict` and `assert_type`; the dogfood rule and its planted import.
+
+## Out of scope
+
+- **Tier-2 types** (what a name is, aliases, generics, inference): refused by name until ty is stable
+  ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6).
+- **The typing view of an import** (stubs first, PEP 561; finding 4134): no rule of the set needs it.
+  It stays the lab's open record until a rule does.
+- **Latin-1 and other codecs** (decision 3), and free-threaded Python, musl, Windows and macOS on
+  Intel ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s platforms): refused by name.
+- **A kernel module graph** for eess-ts and eess-py together ([proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s ask B).
+- **Python builders for the other dialects**, and a Rust host for eess-py.
+- **Cross-validation bindings with Python** ([proposal 016](../proposals/016-eess-py-a-python-dialect.md)'s ask D).
+- **Publishing**: nothing is published before a release tag and the owner's go.
+
+## Progress
+
+- [ ] Accepted by the owner, with [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md); [proposal 016](../proposals/016-eess-py-a-python-dialect.md) moved to `promoted/`, naming this plan.
+- [ ] The two pending publishers set up on pypi.org (the owner).
+- [ ] A. The engine crate and its parser (tasks 1 to 10).
+- [ ] B. The facts (tasks 11 to 21).
+- [ ] C. Resolution (tasks 22 to 29).
+- [ ] D. Rules on the facts (tasks 30 to 45).
+- [ ] E. The Python packages (tasks 46 to 62).
+- [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
