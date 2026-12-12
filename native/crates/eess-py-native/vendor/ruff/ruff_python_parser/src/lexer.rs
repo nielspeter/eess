@@ -33,6 +33,16 @@ mod keywords;
 
 const BOM: char = '\u{feff}';
 
+// eess-py-native patch 3: CPython's tokenizer limits (`Parser/tokenizer.h` and `Parser/lexer/state.h`,
+// the same in 3.12, 3.13 and 3.14). Past one, the lexer records CPython's error and ends the token
+// stream ([`Lexer::end_at_limit`]), as CPython's tokenizer stops there.
+/// The most brackets open at once (`MAXLEVEL`): the 201st is the error.
+const MAX_NESTING: u32 = 200;
+/// `MAXINDENT`: the 100th level of indentation is the error, so 99 are the most.
+const MAX_INDENT: usize = 100;
+/// `MAXFSTRINGLEVEL`: the 150th nested f-string or t-string is the error, so 149 are the most.
+const MAX_INTERPOLATED_STRINGS: usize = 150;
+
 /// A lexer for Python source code.
 #[derive(Debug)]
 pub struct Lexer<'src> {
@@ -341,6 +351,14 @@ impl<'src> Lexer<'src> {
 
             // Indent
             Ok(Ordering::Less) => {
+                // eess-py-native patch 3: CPython's `MAXINDENT`, the error on the indentation's
+                // line.
+                if self.indentations.len() + 1 >= MAX_INDENT {
+                    let range = self.token_range();
+                    return Some(
+                        self.end_at_limit_at(LexicalErrorType::TooManyIndentationLevels, range),
+                    );
+                }
                 self.indentations.indent(indentation);
                 Some(TokenKind::Indent)
             }
@@ -513,6 +531,9 @@ impl<'src> Lexer<'src> {
             '~' => TokenKind::Tilde,
             '(' => {
                 self.nesting += 1;
+                if self.nesting > MAX_NESTING {
+                    return self.end_at_limit(LexicalErrorType::TooManyNestedParentheses);
+                }
                 TokenKind::Lpar
             }
             ')' => {
@@ -521,6 +542,9 @@ impl<'src> Lexer<'src> {
             }
             '[' => {
                 self.nesting += 1;
+                if self.nesting > MAX_NESTING {
+                    return self.end_at_limit(LexicalErrorType::TooManyNestedParentheses);
+                }
                 TokenKind::Lsqb
             }
             ']' => {
@@ -529,6 +553,9 @@ impl<'src> Lexer<'src> {
             }
             '{' => {
                 self.nesting += 1;
+                if self.nesting > MAX_NESTING {
+                    return self.end_at_limit(LexicalErrorType::TooManyNestedParentheses);
+                }
                 TokenKind::Lbrace
             }
             '}' => {
@@ -733,6 +760,11 @@ impl<'src> Lexer<'src> {
         }
 
         let ftcontext = InterpolatedStringContext::new(self.current_flags, self.nesting)?;
+
+        // eess-py-native patch 3: CPython's `MAXFSTRINGLEVEL`.
+        if self.interpolated_strings.len() + 1 >= MAX_INTERPOLATED_STRINGS {
+            return Some(self.end_at_limit(LexicalErrorType::TooManyNestedInterpolatedStrings));
+        }
 
         let kind = ftcontext.kind();
 
@@ -1441,6 +1473,31 @@ impl<'src> Lexer<'src> {
 
     pub(crate) fn finish(self) -> Vec<LexicalError> {
         self.errors
+    }
+
+    /// eess-py-native patch 3: one of CPython's tokenizer limits, at the character just lexed (the
+    /// bracket, or the last quote of the string's start, where CPython reports it: one byte, ASCII).
+    #[cold]
+    fn end_at_limit(&mut self, error: LexicalErrorType) -> TokenKind {
+        let end = self.offset();
+        let range = TextRange::new(end - TextSize::new(1), end);
+        self.end_at_limit_at(error, range)
+    }
+
+    /// eess-py-native patch 3: records `error` at `range` and ends the token stream: the cursor moves
+    /// to the end of the source, and the brackets, indentation and strings open are dropped, so the
+    /// next tokens are the end of the file. A checkpoint taken before restores them all
+    /// ([`Self::rewind`]), and the re-lexing paths do nothing with nothing open.
+    #[cold]
+    fn end_at_limit_at(&mut self, error: LexicalErrorType, range: TextRange) -> TokenKind {
+        let mut cursor = Cursor::new(self.source);
+        cursor.skip_bytes(self.source.len());
+        self.cursor = cursor;
+        self.nesting = 0;
+        self.indentations = Indentations::default();
+        self.pending_indentation = None;
+        self.interpolated_strings = InterpolatedStrings::default();
+        self.push_error(LexicalError::new(error, range))
     }
 }
 

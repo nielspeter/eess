@@ -302,7 +302,10 @@ dependencies = [
 name = "eess-py-native"
 version = "0.1.0"
 dependencies = [
+ "ruff_python_ast",
  "ruff_python_parser",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

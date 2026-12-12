@@ -2,31 +2,134 @@
 //! ADR-026). It reads Python with Ruff's parser, Ruff 0.17.6's crates vendored under `vendor/ruff`
 //! (their patches are listed in this crate's `Cargo.toml`).
 //!
-//! So far it parses one source as a module. Which grammar, which syntax errors CPython also
+//! So far it parses one source as a module, with CPython's tokenizer limits, and declines a source
+//! nested too deeply to judge (patch 3). Which grammar, which other syntax errors CPython also
 //! reports, and which encodings are read come in the tasks after (plan 0686, phase A).
 
-use ruff_python_parser::parse_module;
+use ruff_python_ast::PySourceType;
+use ruff_python_parser::{
+    LexicalErrorType, MAX_RECURSION_DEPTH, ParseError, ParseErrorType, parse_unchecked_source,
+};
+
+/// The CPython a source is read as: the versions eess-py claims (plan 0686). So far the version
+/// chooses only the words of a message that changed between them; the grammar of each comes with
+/// task 7.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PyVersion {
+    Py312,
+    Py313,
+    Py314,
+}
+
+impl PyVersion {
+    pub const ALL: [PyVersion; 3] = [PyVersion::Py312, PyVersion::Py313, PyVersion::Py314];
+
+    /// `major.minor`, as `platform.python_version()` begins.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            PyVersion::Py312 => "3.12",
+            PyVersion::Py313 => "3.13",
+            PyVersion::Py314 => "3.14",
+        }
+    }
+}
+
+/// Why eess-py does not judge a source: a closed list, each by its name (ADR-025 clause 5).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Declined {
+    /// The source nests deeper than the parser's guard (`MAX_RECURSION_DEPTH`, 100 levels; patch
+    /// 3): the parser stopped there rather than run out of stack. CPython parses some such sources
+    /// and refuses others as "too complex to parse", by a count of its own that no depth matches
+    /// (finding 6224 of the eess-rust lab), so eess-py judges neither.
+    NestedTooDeeply,
+}
+
+impl Declined {
+    /// The reason's name.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        match self {
+            Declined::NestedTooDeeply => "nested-too-deeply",
+        }
+    }
+
+    /// What the reason says to the reader.
+    #[must_use]
+    pub fn message(self) -> String {
+        match self {
+            Declined::NestedTooDeeply => format!(
+                "nested more than {MAX_RECURSION_DEPTH} levels deep; eess-py does not judge it"
+            ),
+        }
+    }
+}
 
 /// One Python source, read as a module.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Parse {
     /// The source parsed: a module of this many top-level statements.
     Module { statements: usize },
-    /// The source did not parse: the parser's first syntax error, its message and the byte offset
-    /// in the source where it starts.
+    /// The source did not parse: its syntax error, the message and the byte offset in the source
+    /// where it starts.
     SyntaxError { message: String, offset: u32 },
+    /// The source is not judged, for this reason.
+    Declined { reason: Declined },
 }
 
-/// Parses `source` as a Python module.
+/// Parses `source` as a Python module, as `version` reads it.
+///
+/// The answer, in CPython's order: a tokenizer limit CPython reports (200 open brackets, 100
+/// levels of indentation, 150 nested f-strings), which ends the source where it is met, as
+/// CPython's tokenizer errors win over its parser's; else, when the guard stopped the parser, the
+/// decline; else the parser's first syntax error; else the module.
 #[must_use]
-pub fn parse(source: &str) -> Parse {
-    match parse_module(source) {
-        Ok(parsed) => Parse::Module {
-            statements: parsed.suite().len(),
+pub fn parse(source: &str, version: PyVersion) -> Parse {
+    let parsed = parse_unchecked_source(source, PySourceType::Python);
+    let errors = parsed.errors();
+    if let Some((error, message)) = errors
+        .iter()
+        .find_map(|error| tokenizer_limit(error, version).map(|message| (error, message)))
+    {
+        return syntax_error(message, error);
+    }
+    if errors
+        .iter()
+        .any(|error| error.error == ParseErrorType::NestedTooDeeply)
+    {
+        return Parse::Declined {
+            reason: Declined::NestedTooDeeply,
+        };
+    }
+    match errors.first() {
+        Some(error) => syntax_error(error.error.to_string(), error),
+        None => Parse::Module {
+            statements: parsed.syntax().body.len(),
         },
-        Err(error) => Parse::SyntaxError {
-            message: error.error.to_string(),
-            offset: u32::from(error.location.start()),
-        },
+    }
+}
+
+/// CPython's message for `error` when it is one of the tokenizer limits, as `version` words it.
+fn tokenizer_limit(error: &ParseError, version: PyVersion) -> Option<String> {
+    let ParseErrorType::Lexical(lexical) = &error.error else {
+        return None;
+    };
+    match lexical {
+        LexicalErrorType::TooManyNestedParentheses | LexicalErrorType::TooManyIndentationLevels => {
+            Some(lexical.to_string())
+        }
+        // CPython 3.14 added t-strings to the limit's words.
+        LexicalErrorType::TooManyNestedInterpolatedStrings => Some(match version {
+            PyVersion::Py312 | PyVersion::Py313 => "too many nested f-strings".to_owned(),
+            PyVersion::Py314 => lexical.to_string(),
+        }),
+        _ => None,
+    }
+}
+
+fn syntax_error(message: String, error: &ParseError) -> Parse {
+    Parse::SyntaxError {
+        message,
+        offset: u32::from(error.location.start()),
     }
 }
