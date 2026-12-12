@@ -8,12 +8,18 @@
   on 2026-12-12 to build eess-py after the eess-rs spike (lab finding 6183), which follows the native
   1.0 release. This plan settles the three open decisions and the layout, and splits the build into
   tasks.
+- **Amended:** 2026-12-12, with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md), both accepted by the owner that day ("merge #363"),
+  on the owner's goal of that day: "I want to be able to write pure Python for a Python project",
+  and "the same for other languages we might add". Python now writes every dialect, from builders
+  generated from one description per dialect: decision 4, sections G and H (tasks 75 to 91), tasks
+  53 to 55 replaced, task 57 widened, and "Done", "Publishing" and "Out of scope" changed to match.
 - **Implements:** [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md), its asks A, C
   and E; B, D and F were rejected on its promotion, each with its reason there.
 - **Priority:** Medium — extends reach: Python code joins the family. A green run means the same; there
   is more of it.
-- **Effort:** Large — 74 tasks of about an hour each, two of them spikes time-boxed at two hours:
-  about 76 hours of building (Tasks, below).
+- **Effort:** Large — 88 tasks of about an hour each (the 74 accepted, 3 of them replaced, and 17
+  added by the amendment), two of them spikes time-boxed at two hours: about 90 hours of building
+  (Tasks, below).
 - **Created:** 2026-12-12
 - **Context:** the eess-py spike, lab finding 4125 (cited as "finding NNNN" as
   [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) cites the eess-rust lab's records), and the records it left: findings 4126 to 4137.
@@ -22,13 +28,17 @@
   [0417](../spikes/0417-which-engine-reads-python-for-eess-py.md) and
   [0418](../spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) came before
   [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md): their engine (Python's `ast` run by a helper for a TypeScript dialect) is replaced by it,
-  and their fail-closed criteria are carried into the Test inventory below.
+  and their fail-closed criteria are carried into the Test inventory below. The amendment's
+  evidence is the lab's findings 6220 (the polyglot spike: builders generated for Python, Rust and
+  TypeScript from one description), 6221 (four TypeScript-shaped parts of `eess-plan/1`), 6222
+  (eess's `check:corpus` driven from Python) and 6223 (the Python binding has no host call-back).
 - **Decided here, each with its reason below and each overrulable:** the three open decisions of the
   spike (standard-library modules by name, roots from the Python builder, encodings other than UTF-8
   declined), drafted as [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) because the second one adds to what a host holds, which [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   rules; and the layout, the packaging, the proof and the CI below.
-- **The owner's, and only the owner's:** accepting [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) or overruling it; the PyPI account and its
-  two trusted publishers (Publishing, below); and when the build starts relative to other work.
+- **The owner's, and only the owner's:** accepting [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) or overruling it, and [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)
+  with this plan's amendment (both accepted on 2026-12-12); the PyPI account and its seven trusted publishers (Publishing, below);
+  and when the build starts relative to other work.
 
 ## Problem
 
@@ -45,6 +55,13 @@ imports up to three named causes; and reading every fact of Django took 0.288 s 
 against CPython's 2.961 s floor. What is hard is not parsing but the environment: which folders are
 on `sys.path` for which file, and what the interpreter does at start-up. The spike left three
 decisions open and nine gaps, and nothing of it is in eess yet.
+
+**Amended 2026-12-12.** The plan as accepted gave Python builders for eess-py alone, so a Python
+project that keeps its docs in Markdown, its specs in Gherkin or its diagrams in Mermaid still needed
+Node and npm to state rules about them. The owner's goal is that a Python project needs only Python
+("I want to be able to write pure Python for a Python project"), and that every host language eess
+adds gets the same. Written by hand, that is about 460 API items and 48 option shapes per host
+language, each change made once per host (finding 6220); [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) generates them instead.
 
 ## Decisions
 
@@ -101,6 +118,34 @@ prove against CPython's; decoding in the host is reading, which [ADR-025](../../
 decline is loud and its remedy is one command. Latin-1 is the cheapest to add exactly (one byte, one
 code point) the day an adopter's file needs it. [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 5.
 
+### 4. Python writes every dialect, from generated builders ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md))
+
+**Decided** (amendment of 2026-12-12; [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) is the decision, this is its first build). A Python
+project writes rules for eess-py, eess-md, eess-gherkin, eess-mermaid and eess-crossvalidate in
+Python, and runs them with Python alone: `pip install`, then `eess check <rules.py…>` or pytest. The
+builders are generated from one description per dialect (`native/api/<dialect>.json`), extracted from
+the TypeScript builders and gated against them; eess-py's description is its own source, since it has
+no TypeScript builder. The generator (section G) comes before eess-py's builder tasks, so eess-py's
+builder is its first Python output and tasks 53 to 55 are not written by hand and then thrown away.
+
+- **What it takes beyond the builders.** `judge_with` on the Python binding (finding 6223: the
+  binding has only `judge` and `clear`, so no caller's function can be called back; a 12-line lab
+  patch made all 1,744 of `check:corpus`'s requests from Python with answers equal to Node's); one
+  dispatcher of the engine's host calls; element views emitted from the dialects' interfaces; one
+  command line for every dialect.
+- **What a Python host refuses by name.** eess-mermaid's `mermaidParser()`, which asks the
+  `mermaid` npm package; eess's own native Mermaid grammar is the default. eess-ts's type reads are
+  the other refusal [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) names; eess-ts's Python builders are not in this plan (Out of scope).
+- **The distributions.** One pure-Python distribution per npm package, named as it is without the
+  scope: `eess` (the kernel's chain, the runtime and the `eess` command), `eess-md`, `eess-gherkin`,
+  `eess-mermaid`, `eess-crossvalidate`, and `eess-py` as planned. Each pins `eess-binding` exactly,
+  and each takes its version from its npm package's `package.json`, so a package has one version in
+  both registries and `check:release` reads a change to its Python half as a change to it. A project
+  installs what it checks, as on npm.
+- **Speed is not a reason either way.** The same engine requests took 5.42 s from Python and 6.20 s
+  from Node (finding 6222, median of 5 at a load of 8.6 to 9.5): the requests are the cost, not the
+  host.
+
 ### Decided with them
 
 - **One library per platform for every Python package, its own PyPI project.** The PyO3 seam ships
@@ -135,6 +180,9 @@ code point) the day an adopter's file needs it. [ADR-026](../../adr/026-eess-py-
 | `native/conformance/cases/py-*/`             | the recorded cases and the committed corpus they were recorded on (below)                                                                                                                                                                                                                                                      |
 | `native/crates/eess-seam-python/`            | becomes the `eess-binding` distribution: a maturin mixed project, the loader (today's `load.py`) as `python/eess_binding/__init__.py`, the extension as `eess_binding._native`; a second `pyproject` builds the `py3-none-any` wheel from the same loader                                                                      |
 | `packages/py/`                               | `eess-py`, pure Python: `pyproject.toml` (hatchling, `requires-python >=3.12`), `src/eess_py/` (the builder, `_environment.py`, `_roots.py`, the terminals, the command line), `py.typed`, `tests/`, `README.md`, `CHANGELOG.md`, `LICENSE`, and a `package.json` (below)                                                      |
+| `native/api/`                                | the descriptions, one `<dialect>.json` per dialect, checked in (task 75); eess-py's is its source                                                                                                                                                                                                                              |
+| `scripts/api/`                               | the extractor, one emitter per host language, and `check:api`, the drift gate (tasks 75, 76, 79, 81)                                                                                                                                                                                                                           |
+| `packages/<name>/python/`                    | the Python distribution of the npm package `<name>` (`core` as `eess`, `md`, `gherkin`, `mermaid`, `crossvalidate`): its `pyproject.toml` and its generated builders and views, checked in (tasks 82, 83, 89)                                                                                                                  |
 | `docs/python.md`                             | getting started with eess-py                                                                                                                                                                                                                                                                                                   |
 
 **Versions and changesets.** `check:release`, changesets, `check:spec` (the README Packages table)
@@ -203,6 +251,7 @@ smoke jobs under a minute).
 | `native-lint`, `coverage`            | `native`         | unchanged; the new crate joins clippy, the quality ratchet, cargo-deny, the notices check and the coverage baseline                                                                                                      | + about 1 min each                     |
 | `py-tests (3.12)`, `py-tests (3.14)` | `native` or `py` | `eess-binding` built for linux-x64 (`binding-quick`), `eess-py` installed beside it, pytest over `packages/py/tests` (builder, plan schema, environment, roots against pytest, terminals, command line), mypy `--strict` | 6 to 8 min each                        |
 | `py-wide`                            | `py`             | the wide comparison: validity, facts and both resolution oracles over the five pinned corpora                                                                                                                            | 10 to 15 min (clones and venvs cached) |
+| `py-no-node`                         | `native` or `py` | no Node on the image: the wheels installed from files into a venv; a Markdown, a Gherkin and a Mermaid rule in Python, and eess-py's dogfood rule, judged; fails if `node` is found                                      | 6 to 8 min                             |
 | `native-platforms` build             | `native`         | as today, plus the `py3-none-any` `eess-binding` wheel and the `eess-py` wheel (built once, on linux-x64)                                                                                                                | + about 1 min                          |
 | `native-platforms` smoke             | `native`         | as today, plus `eess-py` and the platform's `eess-binding` wheel installed from files into a clean venv on Python 3.12 and 3.14, one rule judged; the fallback wheel installed and its refusal read                      | + under 1 min each                     |
 
@@ -273,11 +322,12 @@ publish-pypi:
 **What the owner sets up on pypi.org, once** (no secret, nothing on GitHub: the `release`
 environment exists):
 
-1. A PyPI account with two-factor authentication. Check that `eess-py` and `eess-binding` are free
+1. A PyPI account with two-factor authentication. Check that `eess-py`, `eess-binding`, `eess`,
+   `eess-md`, `eess-gherkin`, `eess-mermaid` and `eess-crossvalidate` are free
    (`https://pypi.org/project/<name>/` answers 404); if one is taken, the owner picks the name and the
    build changes it in one place.
-2. Account settings → Publishing → **Add a new pending publisher**, GitHub, for each of the two
-   names: **PyPI project name** `eess-py` (then `eess-binding`), **Owner** `nielspeter`,
+2. Account settings → Publishing → **Add a new pending publisher**, GitHub, for each of the seven
+   names: **PyPI project name** `eess-py` (then each of the others), **Owner** `nielspeter`,
    **Repository name** `eess`, **Workflow name** `publish.yml`, **Environment name** `release`.
 3. A pending publisher does not reserve the name; the first upload from the workflow creates the
    project. Unlike npm, no placeholder version is published by hand, so every version on PyPI comes
@@ -360,12 +410,25 @@ eess-py is done when all of these hold:
    name a script folder, what eess-py declines and what to do), the README Packages row for `eess-py`
    and its PyPI README, `RELEASING.md`'s Python section, and the native README's "What lives where".
 4. **[ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s rows** move from `pending` to `gated` as their mechanisms land.
+5. **Python writes every dialect, with no Node** (amendment, [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)). Besides the Python
+   adopter's nine rules, a Markdown rule (eess-md), a Gherkin rule (eess-gherkin) and a Mermaid rule
+   (eess-mermaid), each written in pure Python, run in a venv on a machine image without Node: the
+   `py-no-node` CI job (task 90), green, with the absence of `node` asserted by the job and a planted
+   violation of each rule failing it. The Python builders write every recorded eess-md case's plan
+   again, equal to the recorded one, and one plan per eess-gherkin and eess-mermaid builder method
+   (task 82); and
+   [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s rows that this plan builds move from `pending` to `gated`.
 
 ## Tasks
 
 Each task is about an hour, ends green on its own, and says what it proves. Tasks 3 and 52 are
 spikes time-boxed at two hours that bring a design back for a decision before their build tasks
 start. Tasks land as pull requests of two to five tasks, each one a review of one sitting.
+
+The amendment of 2026-12-12 appends sections G and H (tasks 75 to 91) rather than renumbering, so
+the numbers already cited (tasks 1 and 2 are built) keep their meaning. Order: section G comes
+before section E's builder tasks; tasks 81 and 82 take the place of tasks 53 to 55; task 84 comes
+before task 58.
 
 ### A. The engine crate and its parser (10 tasks; finding 4125 estimated 2 days)
 
@@ -432,7 +495,7 @@ start. Tasks land as pull requests of two to five tasks, each one a review of on
 | 44  | waivers: `# eess-exclude` read from the comments fact through the kernel's one exclusion parser ([ADR-012](../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md))  | a waiver inside a string is no waiver                                                                                                                      |
 | 45  | baselines, as the kernel keeps them                                                                                                                                     | rule 1's 328 findings behind a baseline; a new one fails                                                                                                   |
 
-### E. The Python packages (17 tasks; finding 4125 estimated 1.5 to 2 weeks)
+### E. The Python packages (17 tasks, 3 of them replaced by section H; finding 4125 estimated 1.5 to 2 weeks)
 
 | #   | task                                                                                                                                                                                                                                  | proves                                                                                        |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -443,11 +506,11 @@ start. Tasks land as pull requests of two to five tasks, each one a review of on
 | 50  | the roots, 1 of 2: the project folder, `src` layouts, pytest's `pythonpath` from `pyproject.toml`, `pytest.ini`, `setup.cfg`, `tox.ini`                                                                                               | each with its reason, on fixture projects                                                     |
 | 51  | the roots, 2 of 2: pytest's prepend rule and the caller's script folders; the proof against pytest's own `sys.path` at collection                                                                                                     | the derived roots equal pytest's on every fixture project and the spike's six                 |
 | 52  | **spike, 2 hours:** what a hand-written Python predicate receives (an `ast`-shaped view of the facts, or plain records), measured on two rules                                                                                        | a design brought back for decision                                                            |
-| 53  | the builder, 1 of 3: `project()`, the subjects, `that()`, `and_()`, `or_()`                                                                                                                                                           | its plans validate against the schema                                                         |
-| 54  | the builder, 2 of 3: the filters and `should()`                                                                                                                                                                                       | plans for rules 1 to 9                                                                        |
-| 55  | the builder, 3 of 3: the conditions, `because()`, `rule(id=…)`, `excluding()`                                                                                                                                                         | every condition of the request emitted                                                        |
+| 53  | **Replaced** by tasks 81 and 82 (amendment, [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)): the builder, 1 of 3, generated, not written by hand                                                                | —                                                                                             |
+| 54  | **Replaced** by task 81: the builder, 2 of 3                                                                                                                                                                                          | —                                                                                             |
+| 55  | **Replaced** by task 81: the builder, 3 of 3                                                                                                                                                                                          | —                                                                                             |
 | 56  | the terminals: `.check()` raises an `AssertionError` subclass with the kernel's report, `.warn()`, `.violations()`; one engine handle per project                                                                                     | a failing check reads as a failed pytest test with the report                                 |
-| 57  | the command line, `eess-py check <rules.py>`, exit codes as the kernel's command lines                                                                                                                                                | a refusal exits 1 with its name and no stack                                                  |
+| 57  | the command line, 1 of 2: `eess check <rules.py…>` (was `eess-py check`; in the `eess` distribution), rule files loaded with `importlib`, exit codes as the kernel's command lines                                                    | a refusal exits 1 with its name and no stack                                                  |
 | 58  | hand-written predicates and conditions, 1 of 2: called back through the seam's `Predicates` ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clauses 6 and 17), with the view task 52 chose | a caller's function judges; its exception is reported as the caller's                         |
 | 59  | hand-written predicates, 2 of 2: combinations (`and_`, `or_`, `not_`) compiled by the kernel                                                                                                                                          | the kernel's recorded combination cases through the binding                                   |
 | 60  | the type-level tests: mypy `--strict` over `eess_py` and `assert_type` tests of the builder's chain                                                                                                                                   | a wrong chain does not type-check                                                             |
@@ -471,16 +534,54 @@ start. Tasks land as pull requests of two to five tasks, each one a review of on
 | 73  | the done run: the rule set over the Python adopter's `backend/`, on a copy, against the reference evaluator                         | every rule judged, no refusal, findings equal; each planted violation fails the run     |
 | 74  | the mutation run of `eess-py-native` (`code-quality/run.sh mutants -p eess-py-native`)                                              | the surviving mutants are each killed or recorded                                       |
 
+### G. The builders generated, once for every host (6 tasks, in eess; finding 6220)
+
+Built before section E's builder tasks, so that eess-py's own builders are the generator's first
+Python output ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clauses 2 to 4).
+These six are eess's, done once: the eess-rs plan's Rust builders stand on them too.
+
+| #   | task                                                                                                                                                                                                                                  | proves                                                                                                                                          |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 75  | G1: the description format and the extractor (from the spike's `measure.mjs` and `extract.mjs`), reading the TypeScript builders through the checker; `native/api/<dialect>.json` checked in for the kernel and five dialects         | every step class, entry and recorded function is described: 38 classes, 351 methods, 27 entries, 116 recorded functions as finding 6220 counted |
+| 76  | G2: the drift gate, `check:api`: extract again and regenerate every host's builders, fail on a difference; in `validate` and CI                                                                                                       | a planted builder method with no description fails it, and so does an edited generated method (two non-vacuity fixtures)                        |
+| 77  | G3: the type vocabulary, 1 of 2: the kernel, eess-md, eess-gherkin, eess-mermaid                                                                                                                                                      | no parameter left as untyped data without a named reason                                                                                        |
+| 78  | G4: the type vocabulary, 2 of 2: eess-ts (overloads, generic element types) and eess-crossvalidate                                                                                                                                    | the same                                                                                                                                        |
+| 79  | G5: the case replay: each recorded case's plan written back as the rule in a host language by its emitter, run, and its plan compared canonically; the TypeScript emitter first                                                       | the 71 eess-md and 193 eess-ts cases' plans equal through the TypeScript emitter; a planted change fails it                                     |
+| 80  | G6: finding 6221's four parts in `eess-plan-1.schema.json` ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 4): the regex as ECMAScript text, `source` optional and named, absent arguments, the refusals | the seam's schema tests accept a function with no `source` and refuse a regex the engine cannot read as written                                 |
+
+### H. Python writes every dialect (11 tasks; finding 6220)
+
+[ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 1: a Python project
+needs only Python. Tasks 81 and 82 take the place of tasks 53 to 55, and run where they ran; task 84
+comes before task 58, whose callbacks it carries.
+
+| #   | task                                                                                                                                                                                                                                                                                                                                       | proves                                                                                                                                                                                                                                                           |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 81  | the Python emitter and value runtime, 1 of 2: eess-py's description written as its source ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 3), and eess-py's builder generated from it: `project()`, the subjects, `that()`, the filters, `should()`, the conditions, `because()`, `rule(id=…)`, `excluding()` | the plans of rules 1 to 9 validate against the schema, and every condition of the request is emitted (tasks 53 to 55's proofs)                                                                                                                                   |
+| 82  | the Python emitter, 2 of 2: the kernel's chain and the builders of eess-md, eess-gherkin, eess-mermaid and eess-crossvalidate                                                                                                                                                                                                              | task 79's replay in Python: every recorded eess-md case's plan (71, finding 6220) equal, canonically; for eess-gherkin and eess-mermaid, whose cases carry almost no plans, one plan per builder method recorded from their TypeScript builders first, and equal |
+| 83  | the Python element views, emitted from the dialects' TypeScript interfaces as dataclasses                                                                                                                                                                                                                                                  | a caller's predicate reads `link.doc.rel_path`, typed, under mypy `--strict`                                                                                                                                                                                     |
+| 84  | `judge_with`, `judge_texts` and `judge_texts_with` on `eess_binding.Engine` in `eess-seam-python` (finding 6223; the lab's 12-line patch, with tests)                                                                                                                                                                                      | the seam's host call-back cases judged from Python; a caller's exception comes back as the caller's                                                                                                                                                              |
+| 85  | the host-call dispatcher of the Python runtime: `test`, `evaluate`, `apply`, `columns`, `describe` and the other kinds the five dialects send                                                                                                                                                                                              | the spike's rule 2 (an eess-md rule with a caller's predicate) judged from Python: 2 findings, as from Node                                                                                                                                                      |
+| 86  | the refusals of a host that is not JavaScript ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 5): `mermaidParser()` refused by name; eess's native Mermaid grammar the default                                                                                                                                | the refusal fails the run with its name and remedy and starts no process; a Mermaid rule over a parse is judged by the native grammar                                                                                                                            |
+| 87  | the generated `assert_type` tests of every dialect's Python builders, under task 60's mypy `--strict`                                                                                                                                                                                                                                      | a wrong chain in each dialect does not type-check                                                                                                                                                                                                                |
+| 88  | the command line, 2 of 2: `eess check` takes rule files of every dialect, one engine handle, one kernel report                                                                                                                                                                                                                             | a rule file mixing eess-py and eess-md rules exits as the kernel's report says                                                                                                                                                                                   |
+| 89  | the Python distributions of the kernel and the other dialects (`eess`, `eess-md`, `eess-gherkin`, `eess-mermaid`, `eess-crossvalidate`), pure Python, each pinning `eess-binding` exactly, versions stamped as eess-py's are                                                                                                               | each installs from files into a clean venv beside `eess-binding`, and a wrong stamp fails                                                                                                                                                                        |
+| 90  | the `py-no-node` CI job: a Python image with no Node, a venv, the wheels from files, and a Markdown rule, a Gherkin rule and a Mermaid rule written in Python run over this repository's own files, with eess-py's dogfood rule                                                                                                            | green with `node` absent and the job asserting it; a planted violation of each rule fails the job                                                                                                                                                                |
+| 91  | `docs/python.md` for every dialect: a first Markdown, Gherkin and Mermaid rule in Python, and what a Python host refuses                                                                                                                                                                                                                   | each example is run by the `py-no-node` job                                                                                                                                                                                                                      |
+
 ### The total
 
-74 tasks, about 76 hours of building (the two spikes are two-hour boxes). Finding 4125 estimated five
-to six weeks of one person's calendar. The hour per task is the owner's sizing rule, not a measured
+88 tasks, about 90 hours of building (the two spikes are two-hour boxes): the 74 accepted, less tasks
+53 to 55, which tasks 81 and 82 replace, plus the 17 of sections G and H. Six of them (section G)
+are eess's once, for every host: the eess-rs plan's Rust builders stand on them. Finding 4125
+estimated five to six weeks of one person's calendar for the 74. The hour per task is the owner's sizing rule, not a measured
 rate: with review, CI round trips (a native pull request takes 26 minutes at its longest job) and the
-rework that a task's first try needs, one to two hours a task is the honest range, so 76 to 150
-hours, three to four weeks of one builder's days. It is lower than the spike's estimate because the
+rework that a task's first try needs, one to two hours a task is the honest range, so 90 to 180
+hours, about four to five weeks of one builder's days. It is lower than the spike's estimate because the
 binding, the platform matrix and the publishing workflow exist since 1.0, and the parser, the facts
 and the resolver are proven code to port. The builder (tasks 46 to 62) is the least measured part,
-and where an overrun would come from.
+and where an overrun would come from; the generator (tasks 75 to 83) was prototyped for eess-md only
+(finding 6220), and the type vocabulary of eess-ts (task 78) is the least known of it.
 
 ## Files changed
 
@@ -494,6 +595,14 @@ and where an overrun would come from.
 - **F:** `.github/workflows/ci.yml`, `.github/workflows/native-platforms.yml`, `.github/workflows/publish.yml`,
   `native/ci/` (the Python smoke), `native/code-quality/baseline.json`, `native/code-coverage/baseline.json`,
   `RELEASING.md`, `docs/python.md`, `docs/.vitepress/config.ts`, `native/README.md`, `CLAUDE.md`.
+- **G:** `native/api/` (new), `scripts/api/` (new), `package.json` (`check:api` in `validate`),
+  `native/conformance/eess-plan-1.schema.json`, `scripts/nonvacuity/` (the gate's two fixtures),
+  `.github/workflows/ci.yml`.
+- **H:** `native/crates/eess-seam-python/src/lib.rs` (`judge_with`, `judge_texts`,
+  `judge_texts_with`), `packages/core/python/`, `packages/md/python/`, `packages/gherkin/python/`,
+  `packages/mermaid/python/`, `packages/crossvalidate/python/` (new), `packages/py/` (the generated
+  builder), `.github/workflows/ci.yml` (`py-no-node`), `.github/workflows/native-platforms.yml`,
+  `.github/workflows/publish.yml`, `docs/python.md`, changesets for each package touched.
 
 ## Test inventory
 
@@ -524,6 +633,12 @@ Every expected answer is recorded from Python (The proof). By kind:
 - **The packages:** the builder's plans against the schema; the environment against the interpreter;
   the terminals under pytest; the command line's exit codes; the fallback wheel's refusal; mypy
   `--strict` and `assert_type`; the dogfood rule and its planted import.
+- **The generated builders (amendment):** the drift gate with a planted method and an edited
+  generated method; every recorded case's plan written back through the TypeScript and the Python
+  emitters and compared canonically; `judge_with` against the seam's host call-back cases; the
+  spike's caller predicate judged from Python with 2 findings; `mermaidParser()` refused by name
+  with no process started; a rule file mixing dialects; the `py-no-node` job with a planted
+  violation per dialect.
 
 ## Out of scope
 
@@ -534,17 +649,34 @@ Every expected answer is recorded from Python (The proof). By kind:
 - **Latin-1 and other codecs** (decision 3), and free-threaded Python, musl, Windows and macOS on
   Intel ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s platforms): refused by name.
 - **A kernel module graph** for eess-ts and eess-py together ([proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s ask B).
-- **Python builders for the other dialects**, and a Rust host for eess-py.
-- **Cross-validation bindings with Python** ([proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s ask D).
+- ~~Python builders for the other dialects~~: removed by the amendment of 2026-12-12, which builds
+  them (decision 4, [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)). **A Rust host for eess-py** stays out: the eess-rs plan
+  builds Rust's builders on section G's descriptions.
+- **eess-ts's Python builders.** [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 1 asks for them, but they need eess-ts's
+  syntax-only Python views and eess-ts's argument checks moved from TypeScript into the engine
+  (clause 4) first; a project with TypeScript code has Node already. Section G describes eess-ts
+  (tasks 75 and 78), so its Python builders are a plan of their own on this one, named in
+  [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)'s row for clause 1 until it is written.
+- **eess-py's TypeScript builders** (`@nielspeter/eess-py`), which [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 1 also
+  asks for: the TypeScript emitter of task 79 writes them from eess-py's description; packaging them
+  for npm is a plan of its own after this one.
+- **A C ABI library** for Go, Java, C# or Kotlin hosts: its `unsafe` is the owner's decision when
+  the first such host is proposed ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md), "Open, for the owner").
+- **Cross-validation bindings with Python** ([proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md)'s ask D): a binding whose
+  one side is eess-py's facts. Writing eess-crossvalidate's existing bindings in Python is in scope
+  (decision 4).
 - **Publishing**: nothing is published before a release tag and the owner's go.
 
 ## Progress
 
 - [x] Accepted by the owner, with [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md); [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md) moved to `promoted/`, naming this plan.
-- [ ] The two pending publishers set up on pypi.org (the owner).
+- [x] The amendment accepted by the owner, with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) (2026-12-12, "merge #363").
+- [ ] The seven pending publishers set up on pypi.org (the owner).
 - [ ] A. The engine crate and its parser (tasks 1 to 10).
 - [ ] B. The facts (tasks 11 to 21).
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
+- [ ] G. The builders generated, once for every host (tasks 75 to 80).
+- [ ] H. Python writes every dialect (tasks 81 to 91).
