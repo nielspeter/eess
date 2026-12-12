@@ -6,7 +6,9 @@ process of its own.
 
 `<case set>` holds `inputs/*.py`, each a module CPython compiles; the facts are written to its
 `cases.json`, keyed by each interpreter's `major.minor`, in the shape `eess_py_native::facts::Facts`
-serialises to: imports, definitions, calls, changes of `__all__` and the comments a rule reads.
+serialises to: imports, definitions, calls, the names it reads (a loaded `Name`, or a loaded
+`Attribute` whose chain ends in a `Name`, taken whole), changes of `__all__` and the comments a rule
+reads.
 
 What CPython answers is asked of it: text is `ast.get_source_segment`, a line `lineno` (an
 import's, its name's `alias.lineno`), a column `col_offset` (bytes of UTF-8 into the line); a
@@ -100,6 +102,16 @@ def names_import_error(expr):
     return False
 
 
+def dotted(expr):
+    return isinstance(expr, ast.Name) or (isinstance(expr, ast.Attribute) and dotted(expr.value))
+
+
+def loaded_name(expr):
+    if isinstance(expr, ast.Name):
+        return isinstance(expr.ctx, ast.Load)
+    return isinstance(expr, ast.Attribute) and isinstance(expr.ctx, ast.Load) and dotted(expr.value)
+
+
 def item_of_all(expr):
     return isinstance(expr, ast.Subscript) and is_name(expr.value, "__all__")
 
@@ -149,7 +161,7 @@ def all_change(stmt):
 
 class Facts:
     def __init__(self):
-        self.imports, self.defs, self.calls, self.all = [], [], [], []
+        self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
         self.type_checking = self.import_error = self.function = 0
         self.scope = []
 
@@ -278,6 +290,10 @@ class Facts:
             return
         if isinstance(node, ast.Call):
             self.calls.append({"line": node.lineno, "col": node.col_offset, "callee": segment(node.func)})
+        if loaded_name(node):
+            # A dotted name holds nothing else to read.
+            self.references.append({"line": node.lineno, "col": node.col_offset, "name": segment(node)})
+            return
         self.children(node)
 
     def children(self, node):
@@ -290,6 +306,7 @@ facts.body(tree.body)
 # Calls in source order; two that start at one place (`f()()`) stay in the walk's order, the one
 # around the other first.
 facts.calls.sort(key=lambda call: (call["line"], call["col"]))
+facts.references.sort(key=lambda reference: (reference["line"], reference["col"]))
 comments = []
 # `newline=""` keeps a lone carriage return a line end, as CPython's tokenizer reads the file.
 for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
@@ -303,7 +320,8 @@ for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
         continue
     comments.append({"line": token.start[0], "kind": kind, "text": token.string})
 print(json.dumps({
-    "imports": facts.imports, "defs": facts.defs, "calls": facts.calls, "all": facts.all,
+    "imports": facts.imports, "defs": facts.defs, "calls": facts.calls,
+    "references": facts.references, "all": facts.all,
     "comments": comments,
 }))
 """

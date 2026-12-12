@@ -56,6 +56,48 @@
        "callee": "__all__.count"
       }
      ],
+     "references": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 5,
+       "col": 4,
+       "name": "__all__"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "__all__.insert"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "__all__.sort"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "__all__.count"
+      },
+      {
+       "line": 12,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 12,
+       "col": 12,
+       "name": "str"
+      }
+     ],
      "all": [
       {
        "line": 1,
@@ -162,6 +204,48 @@
        "callee": "__all__.count"
       }
      ],
+     "references": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 5,
+       "col": 4,
+       "name": "__all__"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "__all__.insert"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "__all__.sort"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "__all__.count"
+      },
+      {
+       "line": 12,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 12,
+       "col": 12,
+       "name": "str"
+      }
+     ],
      "all": [
       {
        "line": 1,
@@ -266,6 +350,48 @@
        "line": 9,
        "col": 0,
        "callee": "__all__.count"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 5,
+       "col": 4,
+       "name": "__all__"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "__all__.insert"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "__all__.sort"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "__all__.count"
+      },
+      {
+       "line": 12,
+       "col": 0,
+       "name": "__all__"
+      },
+      {
+       "line": 12,
+       "col": 12,
+       "name": "str"
       }
      ],
      "all": [
@@ -394,6 +520,73 @@
        "callee": "__all__.append"
       }
      ],
+     "references": [
+      {
+       "line": 2,
+       "col": 9,
+       "name": "list"
+      },
+      {
+       "line": 2,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 3,
+       "col": 11,
+       "name": "extra"
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 6,
+       "col": 15,
+       "name": "name"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "__all__.remove"
+      },
+      {
+       "line": 11,
+       "col": 3,
+       "name": "condition"
+      },
+      {
+       "line": 12,
+       "col": 4,
+       "name": "__all__.append"
+      },
+      {
+       "line": 15,
+       "col": 7,
+       "name": "NameError"
+      },
+      {
+       "line": 17,
+       "col": 10,
+       "name": "__all__"
+      }
+     ],
      "all": [
       {
        "line": 1,
@@ -538,6 +731,73 @@
        "callee": "__all__.append"
       }
      ],
+     "references": [
+      {
+       "line": 2,
+       "col": 9,
+       "name": "list"
+      },
+      {
+       "line": 2,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 3,
+       "col": 11,
+       "name": "extra"
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 6,
+       "col": 15,
+       "name": "name"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "__all__.remove"
+      },
+      {
+       "line": 11,
+       "col": 3,
+       "name": "condition"
+      },
+      {
+       "line": 12,
+       "col": 4,
+       "name": "__all__.append"
+      },
+      {
+       "line": 15,
+       "col": 7,
+       "name": "NameError"
+      },
+      {
+       "line": 17,
+       "col": 10,
+       "name": "__all__"
+      }
+     ],
      "all": [
       {
        "line": 1,
@@ -680,6 +940,73 @@
        "line": 12,
        "col": 4,
        "callee": "__all__.append"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 9,
+       "name": "list"
+      },
+      {
+       "line": 2,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 3,
+       "col": 11,
+       "name": "extra"
+      },
+      {
+       "line": 6,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 6,
+       "col": 15,
+       "name": "name"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "__all__.remove"
+      },
+      {
+       "line": 11,
+       "col": 3,
+       "name": "condition"
+      },
+      {
+       "line": 12,
+       "col": 4,
+       "name": "__all__.append"
+      },
+      {
+       "line": 15,
+       "col": 7,
+       "name": "NameError"
+      },
+      {
+       "line": 17,
+       "col": 10,
+       "name": "__all__"
       }
      ],
      "all": [
@@ -807,6 +1134,28 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 18,
+       "name": "Meta"
+      },
+      {
+       "line": 1,
+       "col": 25,
+       "name": "bases"
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "name": "Base"
+      },
+      {
+       "line": 5,
+       "col": 16,
+       "name": "options"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -840,6 +1189,28 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 18,
+       "name": "Meta"
+      },
+      {
+       "line": 1,
+       "col": 25,
+       "name": "bases"
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "name": "Base"
+      },
+      {
+       "line": 5,
+       "col": 16,
+       "name": "options"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -873,6 +1244,28 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 18,
+       "name": "Meta"
+      },
+      {
+       "line": 1,
+       "col": 25,
+       "name": "bases"
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "name": "Base"
+      },
+      {
+       "line": 5,
+       "col": 16,
+       "name": "options"
+      }
+     ],
      "all": [],
      "comments": []
     }
@@ -905,6 +1298,13 @@
        "callee": "f"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 4,
+       "name": "f"
+      }
+     ],
      "all": [],
      "comments": [
       {
@@ -936,6 +1336,13 @@
        "callee": "f"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 4,
+       "name": "f"
+      }
+     ],
      "all": [],
      "comments": [
       {
@@ -965,6 +1372,13 @@
        "line": 1,
        "col": 4,
        "callee": "f"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 4,
+       "name": "f"
       }
      ],
      "all": [],
@@ -1028,6 +1442,53 @@
        "callee": "inner"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 4,
+       "name": "f"
+      },
+      {
+       "line": 2,
+       "col": 5,
+       "name": "g"
+      },
+      {
+       "line": 2,
+       "col": 7,
+       "name": "a"
+      },
+      {
+       "line": 2,
+       "col": 19,
+       "name": "b"
+      },
+      {
+       "line": 2,
+       "col": 21,
+       "name": "c"
+      },
+      {
+       "line": 2,
+       "col": 27,
+       "name": "h"
+      },
+      {
+       "line": 2,
+       "col": 29,
+       "name": "a"
+      },
+      {
+       "line": 3,
+       "col": 4,
+       "name": "outer"
+      },
+      {
+       "line": 3,
+       "col": 10,
+       "name": "inner"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -1076,6 +1537,53 @@
        "callee": "inner"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 4,
+       "name": "f"
+      },
+      {
+       "line": 2,
+       "col": 5,
+       "name": "g"
+      },
+      {
+       "line": 2,
+       "col": 7,
+       "name": "a"
+      },
+      {
+       "line": 2,
+       "col": 19,
+       "name": "b"
+      },
+      {
+       "line": 2,
+       "col": 21,
+       "name": "c"
+      },
+      {
+       "line": 2,
+       "col": 27,
+       "name": "h"
+      },
+      {
+       "line": 2,
+       "col": 29,
+       "name": "a"
+      },
+      {
+       "line": 3,
+       "col": 4,
+       "name": "outer"
+      },
+      {
+       "line": 3,
+       "col": 10,
+       "name": "inner"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -1122,6 +1630,53 @@
        "line": 3,
        "col": 10,
        "callee": "inner"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 4,
+       "name": "f"
+      },
+      {
+       "line": 2,
+       "col": 5,
+       "name": "g"
+      },
+      {
+       "line": 2,
+       "col": 7,
+       "name": "a"
+      },
+      {
+       "line": 2,
+       "col": 19,
+       "name": "b"
+      },
+      {
+       "line": 2,
+       "col": 21,
+       "name": "c"
+      },
+      {
+       "line": 2,
+       "col": 27,
+       "name": "h"
+      },
+      {
+       "line": 2,
+       "col": 29,
+       "name": "a"
+      },
+      {
+       "line": 3,
+       "col": 4,
+       "name": "outer"
+      },
+      {
+       "line": 3,
+       "col": 10,
+       "name": "inner"
       }
      ],
      "all": [],
@@ -1267,6 +1822,23 @@
        "callee": "range"
       }
      ],
+     "references": [
+      {
+       "line": 5,
+       "col": 7,
+       "name": "sys.version_info"
+      },
+      {
+       "line": 15,
+       "col": 11,
+       "name": "ImportError"
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "name": "range"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -1403,6 +1975,23 @@
        "callee": "range"
       }
      ],
+     "references": [
+      {
+       "line": 5,
+       "col": 7,
+       "name": "sys.version_info"
+      },
+      {
+       "line": 15,
+       "col": 11,
+       "name": "ImportError"
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "name": "range"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -1537,6 +2126,23 @@
        "line": 18,
        "col": 13,
        "callee": "range"
+      }
+     ],
+     "references": [
+      {
+       "line": 5,
+       "col": 7,
+       "name": "sys.version_info"
+      },
+      {
+       "line": 15,
+       "col": 11,
+       "name": "ImportError"
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "name": "range"
       }
      ],
      "all": [],
@@ -1553,6 +2159,7 @@
      "imports": [],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": [
       {
@@ -1591,6 +2198,7 @@
      "imports": [],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": [
       {
@@ -1629,6 +2237,7 @@
      "imports": [],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": [
       {
@@ -1700,6 +2309,23 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 1,
+       "name": "first"
+      },
+      {
+       "line": 2,
+       "col": 1,
+       "name": "last"
+      },
+      {
+       "line": 7,
+       "col": 1,
+       "name": "solo"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -1733,6 +2359,23 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 1,
+       "name": "first"
+      },
+      {
+       "line": 2,
+       "col": 1,
+       "name": "last"
+      },
+      {
+       "line": 7,
+       "col": 1,
+       "name": "solo"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -1766,6 +2409,23 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 1,
+       "name": "first"
+      },
+      {
+       "line": 2,
+       "col": 1,
+       "name": "last"
+      },
+      {
+       "line": 7,
+       "col": 1,
+       "name": "solo"
+      }
+     ],
      "all": [],
      "comments": []
     }
@@ -1836,6 +2496,38 @@
        "callee": "dataclass"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 1,
+       "name": "first"
+      },
+      {
+       "line": 4,
+       "col": 1,
+       "name": "second.attr"
+      },
+      {
+       "line": 4,
+       "col": 17,
+       "name": "value"
+      },
+      {
+       "line": 5,
+       "col": 1,
+       "name": "third"
+      },
+      {
+       "line": 13,
+       "col": 1,
+       "name": "dataclass"
+      },
+      {
+       "line": 15,
+       "col": 7,
+       "name": "int"
+      }
+     ],
      "all": [],
      "comments": [
       {
@@ -1910,6 +2602,38 @@
        "callee": "dataclass"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 1,
+       "name": "first"
+      },
+      {
+       "line": 4,
+       "col": 1,
+       "name": "second.attr"
+      },
+      {
+       "line": 4,
+       "col": 17,
+       "name": "value"
+      },
+      {
+       "line": 5,
+       "col": 1,
+       "name": "third"
+      },
+      {
+       "line": 13,
+       "col": 1,
+       "name": "dataclass"
+      },
+      {
+       "line": 15,
+       "col": 7,
+       "name": "int"
+      }
+     ],
      "all": [],
      "comments": [
       {
@@ -1982,6 +2706,38 @@
        "line": 13,
        "col": 1,
        "callee": "dataclass"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 1,
+       "name": "first"
+      },
+      {
+       "line": 4,
+       "col": 1,
+       "name": "second.attr"
+      },
+      {
+       "line": 4,
+       "col": 17,
+       "name": "value"
+      },
+      {
+       "line": 5,
+       "col": 1,
+       "name": "third"
+      },
+      {
+       "line": 13,
+       "col": 1,
+       "name": "dataclass"
+      },
+      {
+       "line": 15,
+       "col": 7,
+       "name": "int"
       }
      ],
      "all": [],
@@ -2030,6 +2786,33 @@
        "callee": "line"
       }
      ],
+     "references": [
+      {
+       "line": 2,
+       "col": 7,
+       "name": "name"
+      },
+      {
+       "line": 2,
+       "col": 18,
+       "name": "size"
+      },
+      {
+       "line": 2,
+       "col": 35,
+       "name": "nested"
+      },
+      {
+       "line": 2,
+       "col": 49,
+       "name": "width"
+      },
+      {
+       "line": 4,
+       "col": 7,
+       "name": "line"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -2058,6 +2841,33 @@
        "callee": "line"
       }
      ],
+     "references": [
+      {
+       "line": 2,
+       "col": 7,
+       "name": "name"
+      },
+      {
+       "line": 2,
+       "col": 18,
+       "name": "size"
+      },
+      {
+       "line": 2,
+       "col": 35,
+       "name": "nested"
+      },
+      {
+       "line": 2,
+       "col": 49,
+       "name": "width"
+      },
+      {
+       "line": 4,
+       "col": 7,
+       "name": "line"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -2084,6 +2894,33 @@
        "line": 4,
        "col": 7,
        "callee": "line"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 7,
+       "name": "name"
+      },
+      {
+       "line": 2,
+       "col": 18,
+       "name": "size"
+      },
+      {
+       "line": 2,
+       "col": 35,
+       "name": "nested"
+      },
+      {
+       "line": 2,
+       "col": 49,
+       "name": "width"
+      },
+      {
+       "line": 4,
+       "col": 7,
+       "name": "line"
       }
      ],
      "all": [],
@@ -2190,6 +3027,7 @@
       }
      ],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": []
     },
@@ -2287,6 +3125,7 @@
       }
      ],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": []
     },
@@ -2384,6 +3223,7 @@
       }
      ],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": []
     }
@@ -2410,6 +3250,13 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "ModuleNotFoundError"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -2429,6 +3276,13 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "ModuleNotFoundError"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -2448,6 +3302,13 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "ModuleNotFoundError"
+      }
+     ],
      "all": [],
      "comments": []
     }
@@ -2584,6 +3445,33 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 8,
+       "name": "ImportError"
+      },
+      {
+       "line": 8,
+       "col": 8,
+       "name": "ValueError"
+      },
+      {
+       "line": 8,
+       "col": 20,
+       "name": "errors.ModuleNotFoundError"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "KeyError"
+      },
+      {
+       "line": 25,
+       "col": 7,
+       "name": "ImportError"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -2713,6 +3601,33 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 8,
+       "name": "ImportError"
+      },
+      {
+       "line": 8,
+       "col": 8,
+       "name": "ValueError"
+      },
+      {
+       "line": 8,
+       "col": 20,
+       "name": "errors.ModuleNotFoundError"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "KeyError"
+      },
+      {
+       "line": 25,
+       "col": 7,
+       "name": "ImportError"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -2842,6 +3757,33 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 8,
+       "name": "ImportError"
+      },
+      {
+       "line": 8,
+       "col": 8,
+       "name": "ValueError"
+      },
+      {
+       "line": 8,
+       "col": 20,
+       "name": "errors.ModuleNotFoundError"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "KeyError"
+      },
+      {
+       "line": 25,
+       "col": 7,
+       "name": "ImportError"
+      }
+     ],
      "all": [],
      "comments": []
     }
@@ -2956,6 +3898,7 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": []
     },
@@ -3063,6 +4006,7 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": []
     },
@@ -3170,6 +4114,7 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": []
     }
@@ -3202,6 +4147,13 @@
        "callee": "f"
       }
      ],
+     "references": [
+      {
+       "line": 3,
+       "col": 4,
+       "name": "f"
+      }
+     ],
      "all": [],
      "comments": [
       {
@@ -3238,6 +4190,13 @@
        "callee": "f"
       }
      ],
+     "references": [
+      {
+       "line": 3,
+       "col": 4,
+       "name": "f"
+      }
+     ],
      "all": [],
      "comments": [
       {
@@ -3272,6 +4231,13 @@
        "line": 3,
        "col": 4,
        "callee": "f"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 4,
+       "name": "f"
       }
      ],
      "all": [],
@@ -3330,6 +4296,58 @@
        "callee": "use"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 6,
+       "name": "command"
+      },
+      {
+       "line": 2,
+       "col": 9,
+       "name": "Point"
+      },
+      {
+       "line": 2,
+       "col": 23,
+       "name": "check"
+      },
+      {
+       "line": 2,
+       "col": 29,
+       "name": "x"
+      },
+      {
+       "line": 3,
+       "col": 8,
+       "name": "act"
+      },
+      {
+       "line": 4,
+       "col": 27,
+       "name": "len"
+      },
+      {
+       "line": 4,
+       "col": 31,
+       "name": "rest"
+      },
+      {
+       "line": 4,
+       "col": 39,
+       "name": "limit"
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "use"
+      },
+      {
+       "line": 7,
+       "col": 12,
+       "name": "value"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -3368,6 +4386,58 @@
        "callee": "use"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 6,
+       "name": "command"
+      },
+      {
+       "line": 2,
+       "col": 9,
+       "name": "Point"
+      },
+      {
+       "line": 2,
+       "col": 23,
+       "name": "check"
+      },
+      {
+       "line": 2,
+       "col": 29,
+       "name": "x"
+      },
+      {
+       "line": 3,
+       "col": 8,
+       "name": "act"
+      },
+      {
+       "line": 4,
+       "col": 27,
+       "name": "len"
+      },
+      {
+       "line": 4,
+       "col": 31,
+       "name": "rest"
+      },
+      {
+       "line": 4,
+       "col": 39,
+       "name": "limit"
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "use"
+      },
+      {
+       "line": 7,
+       "col": 12,
+       "name": "value"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -3404,6 +4474,58 @@
        "line": 7,
        "col": 8,
        "callee": "use"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 6,
+       "name": "command"
+      },
+      {
+       "line": 2,
+       "col": 9,
+       "name": "Point"
+      },
+      {
+       "line": 2,
+       "col": 23,
+       "name": "check"
+      },
+      {
+       "line": 2,
+       "col": 29,
+       "name": "x"
+      },
+      {
+       "line": 3,
+       "col": 8,
+       "name": "act"
+      },
+      {
+       "line": 4,
+       "col": 27,
+       "name": "len"
+      },
+      {
+       "line": 4,
+       "col": 31,
+       "name": "rest"
+      },
+      {
+       "line": 4,
+       "col": 39,
+       "name": "limit"
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "use"
+      },
+      {
+       "line": 7,
+       "col": 12,
+       "name": "value"
       }
      ],
      "all": [],
@@ -3476,6 +4598,7 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": []
     },
@@ -3539,6 +4662,7 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": []
     },
@@ -3602,6 +4726,7 @@
      ],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": []
     }
@@ -3642,6 +4767,58 @@
        "callee": "g"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 22,
+       "name": "print"
+      },
+      {
+       "line": 1,
+       "col": 28,
+       "name": "s"
+      },
+      {
+       "line": 1,
+       "col": 31,
+       "name": "len"
+      },
+      {
+       "line": 1,
+       "col": 35,
+       "name": "s"
+      },
+      {
+       "line": 2,
+       "col": 17,
+       "name": "call_after"
+      },
+      {
+       "line": 2,
+       "col": 28,
+       "name": "name"
+      },
+      {
+       "line": 3,
+       "col": 16,
+       "name": "f"
+      },
+      {
+       "line": 3,
+       "col": 18,
+       "name": "emoji"
+      },
+      {
+       "line": 3,
+       "col": 26,
+       "name": "g"
+      },
+      {
+       "line": 3,
+       "col": 28,
+       "name": "emoji"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -3675,6 +4852,58 @@
        "callee": "g"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 22,
+       "name": "print"
+      },
+      {
+       "line": 1,
+       "col": 28,
+       "name": "s"
+      },
+      {
+       "line": 1,
+       "col": 31,
+       "name": "len"
+      },
+      {
+       "line": 1,
+       "col": 35,
+       "name": "s"
+      },
+      {
+       "line": 2,
+       "col": 17,
+       "name": "call_after"
+      },
+      {
+       "line": 2,
+       "col": 28,
+       "name": "name"
+      },
+      {
+       "line": 3,
+       "col": 16,
+       "name": "f"
+      },
+      {
+       "line": 3,
+       "col": 18,
+       "name": "emoji"
+      },
+      {
+       "line": 3,
+       "col": 26,
+       "name": "g"
+      },
+      {
+       "line": 3,
+       "col": 28,
+       "name": "emoji"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -3706,6 +4935,932 @@
        "line": 3,
        "col": 26,
        "callee": "g"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 22,
+       "name": "print"
+      },
+      {
+       "line": 1,
+       "col": 28,
+       "name": "s"
+      },
+      {
+       "line": 1,
+       "col": 31,
+       "name": "len"
+      },
+      {
+       "line": 1,
+       "col": 35,
+       "name": "s"
+      },
+      {
+       "line": 2,
+       "col": 17,
+       "name": "call_after"
+      },
+      {
+       "line": 2,
+       "col": 28,
+       "name": "name"
+      },
+      {
+       "line": 3,
+       "col": 16,
+       "name": "f"
+      },
+      {
+       "line": 3,
+       "col": 18,
+       "name": "emoji"
+      },
+      {
+       "line": 3,
+       "col": 26,
+       "name": "g"
+      },
+      {
+       "line": 3,
+       "col": 28,
+       "name": "emoji"
+      }
+     ],
+     "all": [],
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "references.py",
+   "bytes": 770,
+   "sha256": "32afcd9a42f92e6438e9fc62f730237cffee1ab5ac12d6860dc210bc360ce58b",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 15,
+       "name": "handler",
+       "qualname": "handler",
+       "in_class": false,
+       "decorators": [
+        "registry.register"
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "event",
+         "kind": "arg",
+         "annotation": "events.Event",
+         "default": false
+        },
+        {
+         "name": "limit",
+         "kind": "kwonly",
+         "annotation": "int",
+         "default": true
+        }
+       ],
+       "returns": "results.Result"
+      },
+      {
+       "line": 21,
+       "name": "Model",
+       "qualname": "Model",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "base.Base",
+        "metaclass=meta.Meta"
+       ]
+      },
+      {
+       "line": 24,
+       "name": "method",
+       "qualname": "Model.method",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "calls": [
+      {
+       "line": 4,
+       "col": 7,
+       "callee": "os.environ.get"
+      },
+      {
+       "line": 4,
+       "col": 30,
+       "callee": "default"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "callee": "factory"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "callee": "print"
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "callee": "sum"
+      },
+      {
+       "line": 18,
+       "col": 21,
+       "callee": "compute"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "os.environ"
+      },
+      {
+       "line": 4,
+       "col": 7,
+       "name": "os.environ.get"
+      },
+      {
+       "line": 4,
+       "col": 30,
+       "name": "default"
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "os.environ"
+      },
+      {
+       "line": 6,
+       "col": 4,
+       "name": "os.environ"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "config.section"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "factory"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "items"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "print"
+      },
+      {
+       "line": 10,
+       "col": 9,
+       "name": "user.name"
+      },
+      {
+       "line": 10,
+       "col": 23,
+       "name": "width"
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "name": "sum"
+      },
+      {
+       "line": 11,
+       "col": 12,
+       "name": "x.size"
+      },
+      {
+       "line": 11,
+       "col": 28,
+       "name": "files"
+      },
+      {
+       "line": 11,
+       "col": 37,
+       "name": "x.ok"
+      },
+      {
+       "line": 14,
+       "col": 1,
+       "name": "registry.register"
+      },
+      {
+       "line": 15,
+       "col": 19,
+       "name": "events.Event"
+      },
+      {
+       "line": 15,
+       "col": 43,
+       "name": "int"
+      },
+      {
+       "line": 15,
+       "col": 49,
+       "name": "defaults.LIMIT"
+      },
+      {
+       "line": 15,
+       "col": 68,
+       "name": "results.Result"
+      },
+      {
+       "line": 16,
+       "col": 20,
+       "name": "event"
+      },
+      {
+       "line": 18,
+       "col": 21,
+       "name": "compute"
+      },
+      {
+       "line": 18,
+       "col": 29,
+       "name": "event"
+      },
+      {
+       "line": 21,
+       "col": 12,
+       "name": "base.Base"
+      },
+      {
+       "line": 21,
+       "col": 33,
+       "name": "meta.Meta"
+      },
+      {
+       "line": 22,
+       "col": 11,
+       "name": "types.Field"
+      },
+      {
+       "line": 22,
+       "col": 25,
+       "name": "types.default"
+      },
+      {
+       "line": 25,
+       "col": 15,
+       "name": "self.attr.inner"
+      },
+      {
+       "line": 28,
+       "col": 6,
+       "name": "command"
+      },
+      {
+       "line": 29,
+       "col": 9,
+       "name": "Color.RED"
+      },
+      {
+       "line": 31,
+       "col": 9,
+       "name": "shapes.Point"
+      },
+      {
+       "line": 33,
+       "col": 10,
+       "name": "constants.KEY"
+      },
+      {
+       "line": 36,
+       "col": 14,
+       "name": "bounds.Bound"
+      },
+      {
+       "line": 36,
+       "col": 30,
+       "name": "list"
+      },
+      {
+       "line": 36,
+       "col": 35,
+       "name": "T"
+      },
+      {
+       "line": 37,
+       "col": 12,
+       "name": "arg.attr"
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 15,
+       "name": "handler",
+       "qualname": "handler",
+       "in_class": false,
+       "decorators": [
+        "registry.register"
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "event",
+         "kind": "arg",
+         "annotation": "events.Event",
+         "default": false
+        },
+        {
+         "name": "limit",
+         "kind": "kwonly",
+         "annotation": "int",
+         "default": true
+        }
+       ],
+       "returns": "results.Result"
+      },
+      {
+       "line": 21,
+       "name": "Model",
+       "qualname": "Model",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "base.Base",
+        "metaclass=meta.Meta"
+       ]
+      },
+      {
+       "line": 24,
+       "name": "method",
+       "qualname": "Model.method",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "calls": [
+      {
+       "line": 4,
+       "col": 7,
+       "callee": "os.environ.get"
+      },
+      {
+       "line": 4,
+       "col": 30,
+       "callee": "default"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "callee": "factory"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "callee": "print"
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "callee": "sum"
+      },
+      {
+       "line": 18,
+       "col": 21,
+       "callee": "compute"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "os.environ"
+      },
+      {
+       "line": 4,
+       "col": 7,
+       "name": "os.environ.get"
+      },
+      {
+       "line": 4,
+       "col": 30,
+       "name": "default"
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "os.environ"
+      },
+      {
+       "line": 6,
+       "col": 4,
+       "name": "os.environ"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "config.section"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "factory"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "items"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "print"
+      },
+      {
+       "line": 10,
+       "col": 9,
+       "name": "user.name"
+      },
+      {
+       "line": 10,
+       "col": 23,
+       "name": "width"
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "name": "sum"
+      },
+      {
+       "line": 11,
+       "col": 12,
+       "name": "x.size"
+      },
+      {
+       "line": 11,
+       "col": 28,
+       "name": "files"
+      },
+      {
+       "line": 11,
+       "col": 37,
+       "name": "x.ok"
+      },
+      {
+       "line": 14,
+       "col": 1,
+       "name": "registry.register"
+      },
+      {
+       "line": 15,
+       "col": 19,
+       "name": "events.Event"
+      },
+      {
+       "line": 15,
+       "col": 43,
+       "name": "int"
+      },
+      {
+       "line": 15,
+       "col": 49,
+       "name": "defaults.LIMIT"
+      },
+      {
+       "line": 15,
+       "col": 68,
+       "name": "results.Result"
+      },
+      {
+       "line": 16,
+       "col": 20,
+       "name": "event"
+      },
+      {
+       "line": 18,
+       "col": 21,
+       "name": "compute"
+      },
+      {
+       "line": 18,
+       "col": 29,
+       "name": "event"
+      },
+      {
+       "line": 21,
+       "col": 12,
+       "name": "base.Base"
+      },
+      {
+       "line": 21,
+       "col": 33,
+       "name": "meta.Meta"
+      },
+      {
+       "line": 22,
+       "col": 11,
+       "name": "types.Field"
+      },
+      {
+       "line": 22,
+       "col": 25,
+       "name": "types.default"
+      },
+      {
+       "line": 25,
+       "col": 15,
+       "name": "self.attr.inner"
+      },
+      {
+       "line": 28,
+       "col": 6,
+       "name": "command"
+      },
+      {
+       "line": 29,
+       "col": 9,
+       "name": "Color.RED"
+      },
+      {
+       "line": 31,
+       "col": 9,
+       "name": "shapes.Point"
+      },
+      {
+       "line": 33,
+       "col": 10,
+       "name": "constants.KEY"
+      },
+      {
+       "line": 36,
+       "col": 14,
+       "name": "bounds.Bound"
+      },
+      {
+       "line": 36,
+       "col": 30,
+       "name": "list"
+      },
+      {
+       "line": 36,
+       "col": 35,
+       "name": "T"
+      },
+      {
+       "line": 37,
+       "col": 12,
+       "name": "arg.attr"
+      }
+     ],
+     "all": [],
+     "comments": []
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "os",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 15,
+       "name": "handler",
+       "qualname": "handler",
+       "in_class": false,
+       "decorators": [
+        "registry.register"
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "event",
+         "kind": "arg",
+         "annotation": "events.Event",
+         "default": false
+        },
+        {
+         "name": "limit",
+         "kind": "kwonly",
+         "annotation": "int",
+         "default": true
+        }
+       ],
+       "returns": "results.Result"
+      },
+      {
+       "line": 21,
+       "name": "Model",
+       "qualname": "Model",
+       "in_class": false,
+       "decorators": [],
+       "kind": "class",
+       "bases": [
+        "base.Base",
+        "metaclass=meta.Meta"
+       ]
+      },
+      {
+       "line": 24,
+       "name": "method",
+       "qualname": "Model.method",
+       "in_class": true,
+       "decorators": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "calls": [
+      {
+       "line": 4,
+       "col": 7,
+       "callee": "os.environ.get"
+      },
+      {
+       "line": 4,
+       "col": 30,
+       "callee": "default"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "callee": "factory"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "callee": "print"
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "callee": "sum"
+      },
+      {
+       "line": 18,
+       "col": 21,
+       "callee": "compute"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "os.environ"
+      },
+      {
+       "line": 4,
+       "col": 7,
+       "name": "os.environ.get"
+      },
+      {
+       "line": 4,
+       "col": 30,
+       "name": "default"
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "os.environ"
+      },
+      {
+       "line": 6,
+       "col": 4,
+       "name": "os.environ"
+      },
+      {
+       "line": 7,
+       "col": 0,
+       "name": "config.section"
+      },
+      {
+       "line": 8,
+       "col": 0,
+       "name": "factory"
+      },
+      {
+       "line": 9,
+       "col": 0,
+       "name": "items"
+      },
+      {
+       "line": 10,
+       "col": 0,
+       "name": "print"
+      },
+      {
+       "line": 10,
+       "col": 9,
+       "name": "user.name"
+      },
+      {
+       "line": 10,
+       "col": 23,
+       "name": "width"
+      },
+      {
+       "line": 11,
+       "col": 8,
+       "name": "sum"
+      },
+      {
+       "line": 11,
+       "col": 12,
+       "name": "x.size"
+      },
+      {
+       "line": 11,
+       "col": 28,
+       "name": "files"
+      },
+      {
+       "line": 11,
+       "col": 37,
+       "name": "x.ok"
+      },
+      {
+       "line": 14,
+       "col": 1,
+       "name": "registry.register"
+      },
+      {
+       "line": 15,
+       "col": 19,
+       "name": "events.Event"
+      },
+      {
+       "line": 15,
+       "col": 43,
+       "name": "int"
+      },
+      {
+       "line": 15,
+       "col": 49,
+       "name": "defaults.LIMIT"
+      },
+      {
+       "line": 15,
+       "col": 68,
+       "name": "results.Result"
+      },
+      {
+       "line": 16,
+       "col": 20,
+       "name": "event"
+      },
+      {
+       "line": 18,
+       "col": 21,
+       "name": "compute"
+      },
+      {
+       "line": 18,
+       "col": 29,
+       "name": "event"
+      },
+      {
+       "line": 21,
+       "col": 12,
+       "name": "base.Base"
+      },
+      {
+       "line": 21,
+       "col": 33,
+       "name": "meta.Meta"
+      },
+      {
+       "line": 22,
+       "col": 11,
+       "name": "types.Field"
+      },
+      {
+       "line": 22,
+       "col": 25,
+       "name": "types.default"
+      },
+      {
+       "line": 25,
+       "col": 15,
+       "name": "self.attr.inner"
+      },
+      {
+       "line": 28,
+       "col": 6,
+       "name": "command"
+      },
+      {
+       "line": 29,
+       "col": 9,
+       "name": "Color.RED"
+      },
+      {
+       "line": 31,
+       "col": 9,
+       "name": "shapes.Point"
+      },
+      {
+       "line": 33,
+       "col": 10,
+       "name": "constants.KEY"
+      },
+      {
+       "line": 36,
+       "col": 14,
+       "name": "bounds.Bound"
+      },
+      {
+       "line": 36,
+       "col": 30,
+       "name": "list"
+      },
+      {
+       "line": 36,
+       "col": 35,
+       "name": "T"
+      },
+      {
+       "line": 37,
+       "col": 12,
+       "name": "arg.attr"
       }
      ],
      "all": [],
@@ -3995,6 +6150,138 @@
        "callee": "p.extend"
       }
      ],
+     "references": [
+      {
+       "line": 5,
+       "col": 3,
+       "name": "typing.TYPE_CHECKING"
+      },
+      {
+       "line": 7,
+       "col": 5,
+       "name": "sys.version_info"
+      },
+      {
+       "line": 13,
+       "col": 8,
+       "name": "OSError"
+      },
+      {
+       "line": 13,
+       "col": 17,
+       "name": "x.ModuleNotFoundError"
+      },
+      {
+       "line": 15,
+       "col": 9,
+       "name": "list"
+      },
+      {
+       "line": 15,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 16,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 16,
+       "col": 15,
+       "name": "name"
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "__all__.remove"
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 18,
+       "col": 15,
+       "name": "names"
+      },
+      {
+       "line": 19,
+       "col": 0,
+       "name": "print"
+      },
+      {
+       "line": 19,
+       "col": 12,
+       "name": "p.join"
+      },
+      {
+       "line": 22,
+       "col": 1,
+       "name": "decorate"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "Base"
+      },
+      {
+       "line": 23,
+       "col": 16,
+       "name": "T"
+      },
+      {
+       "line": 23,
+       "col": 30,
+       "name": "Meta"
+      },
+      {
+       "line": 23,
+       "col": 38,
+       "name": "options"
+      },
+      {
+       "line": 24,
+       "col": 22,
+       "name": "U"
+      },
+      {
+       "line": 24,
+       "col": 38,
+       "name": "int"
+      },
+      {
+       "line": 24,
+       "col": 56,
+       "name": "list"
+      },
+      {
+       "line": 24,
+       "col": 61,
+       "name": "U"
+      },
+      {
+       "line": 26,
+       "col": 16,
+       "name": "inner"
+      },
+      {
+       "line": 35,
+       "col": 0,
+       "name": "p.extend"
+      },
+      {
+       "line": 36,
+       "col": 17,
+       "name": "g.__name__"
+      },
+      {
+       "line": 39,
+       "col": 7,
+       "name": "errors"
+      }
+     ],
      "all": [
       {
        "line": 15,
@@ -4315,6 +6602,138 @@
        "callee": "p.extend"
       }
      ],
+     "references": [
+      {
+       "line": 5,
+       "col": 3,
+       "name": "typing.TYPE_CHECKING"
+      },
+      {
+       "line": 7,
+       "col": 5,
+       "name": "sys.version_info"
+      },
+      {
+       "line": 13,
+       "col": 8,
+       "name": "OSError"
+      },
+      {
+       "line": 13,
+       "col": 17,
+       "name": "x.ModuleNotFoundError"
+      },
+      {
+       "line": 15,
+       "col": 9,
+       "name": "list"
+      },
+      {
+       "line": 15,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 16,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 16,
+       "col": 15,
+       "name": "name"
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "__all__.remove"
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 18,
+       "col": 15,
+       "name": "names"
+      },
+      {
+       "line": 19,
+       "col": 0,
+       "name": "print"
+      },
+      {
+       "line": 19,
+       "col": 12,
+       "name": "p.join"
+      },
+      {
+       "line": 22,
+       "col": 1,
+       "name": "decorate"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "Base"
+      },
+      {
+       "line": 23,
+       "col": 16,
+       "name": "T"
+      },
+      {
+       "line": 23,
+       "col": 30,
+       "name": "Meta"
+      },
+      {
+       "line": 23,
+       "col": 38,
+       "name": "options"
+      },
+      {
+       "line": 24,
+       "col": 22,
+       "name": "U"
+      },
+      {
+       "line": 24,
+       "col": 38,
+       "name": "int"
+      },
+      {
+       "line": 24,
+       "col": 56,
+       "name": "list"
+      },
+      {
+       "line": 24,
+       "col": 61,
+       "name": "U"
+      },
+      {
+       "line": 26,
+       "col": 16,
+       "name": "inner"
+      },
+      {
+       "line": 35,
+       "col": 0,
+       "name": "p.extend"
+      },
+      {
+       "line": 36,
+       "col": 17,
+       "name": "g.__name__"
+      },
+      {
+       "line": 39,
+       "col": 7,
+       "name": "errors"
+      }
+     ],
      "all": [
       {
        "line": 15,
@@ -4633,6 +7052,138 @@
        "line": 35,
        "col": 0,
        "callee": "p.extend"
+      }
+     ],
+     "references": [
+      {
+       "line": 5,
+       "col": 3,
+       "name": "typing.TYPE_CHECKING"
+      },
+      {
+       "line": 7,
+       "col": 5,
+       "name": "sys.version_info"
+      },
+      {
+       "line": 13,
+       "col": 8,
+       "name": "OSError"
+      },
+      {
+       "line": 13,
+       "col": 17,
+       "name": "x.ModuleNotFoundError"
+      },
+      {
+       "line": 15,
+       "col": 9,
+       "name": "list"
+      },
+      {
+       "line": 15,
+       "col": 14,
+       "name": "str"
+      },
+      {
+       "line": 16,
+       "col": 0,
+       "name": "__all__.append"
+      },
+      {
+       "line": 16,
+       "col": 15,
+       "name": "name"
+      },
+      {
+       "line": 17,
+       "col": 0,
+       "name": "__all__.remove"
+      },
+      {
+       "line": 18,
+       "col": 0,
+       "name": "__all__.extend"
+      },
+      {
+       "line": 18,
+       "col": 15,
+       "name": "names"
+      },
+      {
+       "line": 19,
+       "col": 0,
+       "name": "print"
+      },
+      {
+       "line": 19,
+       "col": 12,
+       "name": "p.join"
+      },
+      {
+       "line": 22,
+       "col": 1,
+       "name": "decorate"
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "Base"
+      },
+      {
+       "line": 23,
+       "col": 16,
+       "name": "T"
+      },
+      {
+       "line": 23,
+       "col": 30,
+       "name": "Meta"
+      },
+      {
+       "line": 23,
+       "col": 38,
+       "name": "options"
+      },
+      {
+       "line": 24,
+       "col": 22,
+       "name": "U"
+      },
+      {
+       "line": 24,
+       "col": 38,
+       "name": "int"
+      },
+      {
+       "line": 24,
+       "col": 56,
+       "name": "list"
+      },
+      {
+       "line": 24,
+       "col": 61,
+       "name": "U"
+      },
+      {
+       "line": 26,
+       "col": 16,
+       "name": "inner"
+      },
+      {
+       "line": 35,
+       "col": 0,
+       "name": "p.extend"
+      },
+      {
+       "line": 36,
+       "col": 17,
+       "name": "g.__name__"
+      },
+      {
+       "line": 39,
+       "col": 7,
+       "name": "errors"
       }
      ],
      "all": [
@@ -4838,6 +7389,78 @@
        "callee": "inner"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 12,
+       "name": "make"
+      },
+      {
+       "line": 2,
+       "col": 16,
+       "name": "Base"
+      },
+      {
+       "line": 3,
+       "col": 15,
+       "name": "compute"
+      },
+      {
+       "line": 6,
+       "col": 20,
+       "name": "g"
+      },
+      {
+       "line": 6,
+       "col": 22,
+       "name": "x"
+      },
+      {
+       "line": 6,
+       "col": 34,
+       "name": "items"
+      },
+      {
+       "line": 6,
+       "col": 43,
+       "name": "p"
+      },
+      {
+       "line": 6,
+       "col": 45,
+       "name": "x"
+      },
+      {
+       "line": 8,
+       "col": 9,
+       "name": "staticmethod"
+      },
+      {
+       "line": 10,
+       "col": 18,
+       "name": "run"
+      },
+      {
+       "line": 12,
+       "col": 20,
+       "name": "default"
+      },
+      {
+       "line": 12,
+       "col": 31,
+       "name": "call"
+      },
+      {
+       "line": 12,
+       "col": 36,
+       "name": "y"
+      },
+      {
+       "line": 20,
+       "col": 19,
+       "name": "inner"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -4994,6 +7617,78 @@
        "callee": "inner"
       }
      ],
+     "references": [
+      {
+       "line": 1,
+       "col": 12,
+       "name": "make"
+      },
+      {
+       "line": 2,
+       "col": 16,
+       "name": "Base"
+      },
+      {
+       "line": 3,
+       "col": 15,
+       "name": "compute"
+      },
+      {
+       "line": 6,
+       "col": 20,
+       "name": "g"
+      },
+      {
+       "line": 6,
+       "col": 22,
+       "name": "x"
+      },
+      {
+       "line": 6,
+       "col": 34,
+       "name": "items"
+      },
+      {
+       "line": 6,
+       "col": 43,
+       "name": "p"
+      },
+      {
+       "line": 6,
+       "col": 45,
+       "name": "x"
+      },
+      {
+       "line": 8,
+       "col": 9,
+       "name": "staticmethod"
+      },
+      {
+       "line": 10,
+       "col": 18,
+       "name": "run"
+      },
+      {
+       "line": 12,
+       "col": 20,
+       "name": "default"
+      },
+      {
+       "line": 12,
+       "col": 31,
+       "name": "call"
+      },
+      {
+       "line": 12,
+       "col": 36,
+       "name": "y"
+      },
+      {
+       "line": 20,
+       "col": 19,
+       "name": "inner"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -5148,6 +7843,78 @@
        "line": 20,
        "col": 19,
        "callee": "inner"
+      }
+     ],
+     "references": [
+      {
+       "line": 1,
+       "col": 12,
+       "name": "make"
+      },
+      {
+       "line": 2,
+       "col": 16,
+       "name": "Base"
+      },
+      {
+       "line": 3,
+       "col": 15,
+       "name": "compute"
+      },
+      {
+       "line": 6,
+       "col": 20,
+       "name": "g"
+      },
+      {
+       "line": 6,
+       "col": 22,
+       "name": "x"
+      },
+      {
+       "line": 6,
+       "col": 34,
+       "name": "items"
+      },
+      {
+       "line": 6,
+       "col": 43,
+       "name": "p"
+      },
+      {
+       "line": 6,
+       "col": 45,
+       "name": "x"
+      },
+      {
+       "line": 8,
+       "col": 9,
+       "name": "staticmethod"
+      },
+      {
+       "line": 10,
+       "col": 18,
+       "name": "run"
+      },
+      {
+       "line": 12,
+       "col": 20,
+       "name": "default"
+      },
+      {
+       "line": 12,
+       "col": 31,
+       "name": "call"
+      },
+      {
+       "line": 12,
+       "col": 36,
+       "name": "y"
+      },
+      {
+       "line": 20,
+       "col": 19,
+       "name": "inner"
       }
      ],
      "all": [],
@@ -5265,6 +8032,33 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 4,
+       "col": 3,
+       "name": "x"
+      },
+      {
+       "line": 6,
+       "col": 5,
+       "name": "TYPE_CHECKING"
+      },
+      {
+       "line": 8,
+       "col": 5,
+       "name": "typing.TYPE_CHECKING"
+      },
+      {
+       "line": 13,
+       "col": 3,
+       "name": "TYPE_CHECKING"
+      },
+      {
+       "line": 14,
+       "col": 7,
+       "name": "other"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -5373,6 +8167,33 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 4,
+       "col": 3,
+       "name": "x"
+      },
+      {
+       "line": 6,
+       "col": 5,
+       "name": "TYPE_CHECKING"
+      },
+      {
+       "line": 8,
+       "col": 5,
+       "name": "typing.TYPE_CHECKING"
+      },
+      {
+       "line": 13,
+       "col": 3,
+       "name": "TYPE_CHECKING"
+      },
+      {
+       "line": 14,
+       "col": 7,
+       "name": "other"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -5481,6 +8302,33 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 4,
+       "col": 3,
+       "name": "x"
+      },
+      {
+       "line": 6,
+       "col": 5,
+       "name": "TYPE_CHECKING"
+      },
+      {
+       "line": 8,
+       "col": 5,
+       "name": "typing.TYPE_CHECKING"
+      },
+      {
+       "line": 13,
+       "col": 3,
+       "name": "TYPE_CHECKING"
+      },
+      {
+       "line": 14,
+       "col": 7,
+       "name": "other"
+      }
+     ],
      "all": [],
      "comments": []
     }
@@ -5495,6 +8343,7 @@
      "imports": [],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": [
       {
@@ -5528,6 +8377,7 @@
      "imports": [],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": [
       {
@@ -5561,6 +8411,7 @@
      "imports": [],
      "defs": [],
      "calls": [],
+     "references": [],
      "all": [],
      "comments": [
       {
@@ -5662,6 +8513,88 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 16,
+       "name": "list"
+      },
+      {
+       "line": 1,
+       "col": 21,
+       "name": "T"
+      },
+      {
+       "line": 4,
+       "col": 14,
+       "name": "int"
+      },
+      {
+       "line": 4,
+       "col": 19,
+       "name": "str"
+      },
+      {
+       "line": 4,
+       "col": 42,
+       "name": "list"
+      },
+      {
+       "line": 4,
+       "col": 47,
+       "name": "T"
+      },
+      {
+       "line": 4,
+       "col": 59,
+       "name": "Ts"
+      },
+      {
+       "line": 4,
+       "col": 66,
+       "name": "T"
+      },
+      {
+       "line": 5,
+       "col": 11,
+       "name": "items"
+      },
+      {
+       "line": 8,
+       "col": 13,
+       "name": "Generic"
+      },
+      {
+       "line": 8,
+       "col": 21,
+       "name": "T"
+      },
+      {
+       "line": 8,
+       "col": 35,
+       "name": "Meta"
+      },
+      {
+       "line": 9,
+       "col": 28,
+       "name": "U"
+      },
+      {
+       "line": 9,
+       "col": 34,
+       "name": "tuple"
+      },
+      {
+       "line": 9,
+       "col": 40,
+       "name": "T"
+      },
+      {
+       "line": 9,
+       "col": 43,
+       "name": "U"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -5730,6 +8663,88 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 16,
+       "name": "list"
+      },
+      {
+       "line": 1,
+       "col": 21,
+       "name": "T"
+      },
+      {
+       "line": 4,
+       "col": 14,
+       "name": "int"
+      },
+      {
+       "line": 4,
+       "col": 19,
+       "name": "str"
+      },
+      {
+       "line": 4,
+       "col": 42,
+       "name": "list"
+      },
+      {
+       "line": 4,
+       "col": 47,
+       "name": "T"
+      },
+      {
+       "line": 4,
+       "col": 59,
+       "name": "Ts"
+      },
+      {
+       "line": 4,
+       "col": 66,
+       "name": "T"
+      },
+      {
+       "line": 5,
+       "col": 11,
+       "name": "items"
+      },
+      {
+       "line": 8,
+       "col": 13,
+       "name": "Generic"
+      },
+      {
+       "line": 8,
+       "col": 21,
+       "name": "T"
+      },
+      {
+       "line": 8,
+       "col": 35,
+       "name": "Meta"
+      },
+      {
+       "line": 9,
+       "col": 28,
+       "name": "U"
+      },
+      {
+       "line": 9,
+       "col": 34,
+       "name": "tuple"
+      },
+      {
+       "line": 9,
+       "col": 40,
+       "name": "T"
+      },
+      {
+       "line": 9,
+       "col": 43,
+       "name": "U"
+      }
+     ],
      "all": [],
      "comments": []
     },
@@ -5798,6 +8813,88 @@
       }
      ],
      "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 16,
+       "name": "list"
+      },
+      {
+       "line": 1,
+       "col": 21,
+       "name": "T"
+      },
+      {
+       "line": 4,
+       "col": 14,
+       "name": "int"
+      },
+      {
+       "line": 4,
+       "col": 19,
+       "name": "str"
+      },
+      {
+       "line": 4,
+       "col": 42,
+       "name": "list"
+      },
+      {
+       "line": 4,
+       "col": 47,
+       "name": "T"
+      },
+      {
+       "line": 4,
+       "col": 59,
+       "name": "Ts"
+      },
+      {
+       "line": 4,
+       "col": 66,
+       "name": "T"
+      },
+      {
+       "line": 5,
+       "col": 11,
+       "name": "items"
+      },
+      {
+       "line": 8,
+       "col": 13,
+       "name": "Generic"
+      },
+      {
+       "line": 8,
+       "col": 21,
+       "name": "T"
+      },
+      {
+       "line": 8,
+       "col": 35,
+       "name": "Meta"
+      },
+      {
+       "line": 9,
+       "col": 28,
+       "name": "U"
+      },
+      {
+       "line": 9,
+       "col": 34,
+       "name": "tuple"
+      },
+      {
+       "line": 9,
+       "col": 40,
+       "name": "T"
+      },
+      {
+       "line": 9,
+       "col": 43,
+       "name": "U"
+      }
+     ],
      "all": [],
      "comments": []
     }

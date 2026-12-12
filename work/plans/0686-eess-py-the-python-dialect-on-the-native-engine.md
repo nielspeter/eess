@@ -721,6 +721,10 @@ Every expected answer is recorded from Python (The proof). By kind:
         qualname; `in_class` for a method under an `if` or `try` of a class; each imported name's
         own line; an `__all__` change eess-py does not read kept as `other`; CPython's own
         `type: ignore`. The committed corpus joins once task 9 records it.
+  - [x] Task 13: `references`, each name or dotted name the module loads, taken whole (so
+        `os.environ["HOME"]` reads `os.environ`, and `f().x` reads only `f`), as written, with its
+        line and column; recorded from `ast` (a loaded `Name`, or a loaded `Attribute` whose chain
+        ends in a `Name`) on the three versions: 72 comparisons of 1,134 facts, the same 3 known.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

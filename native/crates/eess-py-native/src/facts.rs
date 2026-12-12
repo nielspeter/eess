@@ -1,5 +1,5 @@
-//! The facts of one Python module (plan 0686, task 11): its imports, definitions, calls, changes of
-//! `__all__` and the comments a rule reads, ported from the eess-py spike (lab finding
+//! The facts of one Python module (plan 0686, tasks 11 and 13): its imports, definitions, calls,
+//! the names it reads, changes of `__all__` and the comments a rule reads, ported from the eess-py spike (lab finding
 //! 4125) with its shapes kept.
 //!
 //! Every text fact is the source exactly as written (what `ast.get_source_segment` gives); every
@@ -14,8 +14,8 @@ use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
-    Decorator, ExceptHandler, Expr, ModModule, Operator, ParameterWithDefault, Parameters, Stmt,
-    StmtClassDef, StmtFunctionDef, StmtIf, StmtImport, StmtImportFrom, StmtTry,
+    Decorator, ExceptHandler, Expr, ExprContext, ModModule, Operator, ParameterWithDefault,
+    Parameters, Stmt, StmtClassDef, StmtFunctionDef, StmtIf, StmtImport, StmtImportFrom, StmtTry,
 };
 use ruff_python_parser::Parsed;
 use ruff_source_file::LineIndex;
@@ -124,6 +124,18 @@ pub struct Call {
     pub callee: String,
 }
 
+/// A name the module reads (plan 0686, task 13): a name, or a dotted name (`os.environ`), loaded,
+/// taken whole and not as its parts. `os.environ["HOME"]` reads `os.environ`; `os.environ.get(k)`
+/// reads `os.environ.get`; `a.b.c = 1` reads `a.b`; `f().x` reads `f`, and `.x` of what `f()`
+/// gives is no name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Reference {
+    pub line: usize,
+    pub col: usize,
+    /// The name as written (`os.environ`, or `os . environ`).
+    pub name: String,
+}
+
 /// How a statement outside any function or class changes `__all__`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum AllOp {
@@ -176,6 +188,7 @@ pub struct Facts {
     pub imports: Vec<Import>,
     pub defs: Vec<Def>,
     pub calls: Vec<Call>,
+    pub references: Vec<Reference>,
     pub all: Vec<AllChange>,
     pub comments: Vec<Comment>,
 }
@@ -200,6 +213,10 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>) -> Facts {
         .facts
         .calls
         .sort_by_key(|call| (call.line, call.col));
+    collector
+        .facts
+        .references
+        .sort_by_key(|reference| (reference.line, reference.col));
     collector.facts
 }
 
@@ -576,6 +593,17 @@ impl<'a> Visitor<'a> for Collector<'_> {
             };
             self.facts.calls.push(call);
         }
+        if is_loaded_name(expr) {
+            let start = expr.start();
+            let reference = Reference {
+                line: self.line(start),
+                col: self.col(start),
+                name: self.text(expr.range()),
+            };
+            self.facts.references.push(reference);
+            // A dotted name holds nothing else to read.
+            return;
+        }
         visitor::walk_expr(self, expr);
     }
 }
@@ -657,6 +685,27 @@ fn method_change(expr: &Expr) -> Option<(AllOp, Option<Vec<String>>)> {
 /// `__all__[…]`: an item or a slice of `__all__`, as a target.
 fn is_item_of_all(expr: &Expr) -> bool {
     matches!(expr, Expr::Subscript(item) if is_name(&item.value, "__all__"))
+}
+
+/// A name or a dotted name, loaded: a reference (`Reference`).
+fn is_loaded_name(expr: &Expr) -> bool {
+    match expr {
+        Expr::Name(name) => name.ctx == ExprContext::Load,
+        Expr::Attribute(attribute) => {
+            attribute.ctx == ExprContext::Load && is_dotted(&attribute.value)
+        }
+        _ => false,
+    }
+}
+
+/// `a`, or `a.b.c`: attributes down to a name. As deep as the chain, which the depth guard bounds
+/// (bug 0688).
+fn is_dotted(expr: &Expr) -> bool {
+    match expr {
+        Expr::Name(_) => true,
+        Expr::Attribute(attribute) => is_dotted(&attribute.value),
+        _ => false,
+    }
 }
 
 fn is_name(expr: &Expr, id: &str) -> bool {

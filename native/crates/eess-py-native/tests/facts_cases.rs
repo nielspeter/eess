@@ -1,8 +1,8 @@
-//! The facts cases (plan 0686, task 12): Python modules and the facts CPython 3.12, 3.13 and 3.14
+//! The facts cases (plan 0686, tasks 12 and 13): Python modules and the facts CPython 3.12, 3.13 and 3.14
 //! give them (`conformance/cases/py-facts/<set>/cases.json`, recorded by
 //! `conformance/record/py/facts.py` from `ast` and `tokenize`), replayed through `facts` for each
-//! version, each on a thread of 512 KiB. The five lists (imports, definitions, calls, changes of
-//! `__all__`, comments) are compared fact for fact, in order; a case that differs fails unless
+//! version, each on a thread of 512 KiB. The lists (imports, definitions, calls, references,
+//! changes of `__all__`, comments) are compared fact for fact, in order; a case that differs fails unless
 //! `known-differences.json` names it, with its cause.
 #![expect(
     clippy::unwrap_used,
@@ -31,8 +31,8 @@ const FACTS: Kind = Kind {
 /// The sets the tests below replay.
 const SETS: [&str; 1] = ["facts"];
 
-/// The five lists, as CPython's recorder names them.
-const LISTS: [&str; 5] = ["imports", "defs", "calls", "all", "comments"];
+/// The lists, as CPython's recorder names them.
+const LISTS: [&str; 6] = ["imports", "defs", "calls", "references", "all", "comments"];
 
 /// The facts of `source`, read on a thread of [`STACK`], as compared: the five lists, or why there
 /// are none.
@@ -184,8 +184,10 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
             missing.push(format!("a {kind} parameter"));
         }
     }
-    if facts("calls").is_empty() {
-        missing.push("a call".to_owned());
+    for (what, list) in [("a call", "calls"), ("a reference", "references")] {
+        if facts(list).is_empty() {
+            missing.push(what.to_owned());
+        }
     }
     assert!(
         missing.is_empty(),

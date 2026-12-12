@@ -1013,7 +1013,9 @@ eess-py does not read) and the `eess-exclude` comments. A case is the input's `f
 `eess_py_native::facts::to_json` gives: `imports` (`line`, `kind`, `module`, `level`, `name`,
 `asname`, and the context `type_checking`, `try_import_error`, `function`), `defs` (`line`, `name`,
 `qualname`, `in_class`, `decorators`, `kind`, and a class's `bases` or a function's `async`,
-`params` and `returns`), `calls` (`line`, `col`, `callee`, in source order), `all` (`line`, `op`,
+`params` and `returns`), `calls` (`line`, `col`, `callee`, in source order), `references` (`line`,
+`col`, `name`: each loaded `Name`, or loaded `Attribute` whose chain ends in a `Name`, taken whole,
+in source order; task 13), `all` (`line`, `op`,
 `names`) and `comments` (`line`, `kind`, `text`). Text is the source as written
 (`ast.get_source_segment`); a line is `lineno`, a column `col_offset`, in bytes of UTF-8.
 `known-differences.json` beside it names by `<file> · <major.minor>` each answer eess-py-native is
