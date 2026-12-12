@@ -294,7 +294,7 @@ not changed since `47236ee`. Four things have changed since the proposal was wri
   [bug 0257](../bugs/fixed/0257-path-suffix-resolution-is-implemented-twice.md)). The proposal's
   `:107` now points at an orphaned comment.
 - eess-gherkin now re-exports the receipt seam, but still not `correspondence`.
-- [Proposal 016](./016-eess-py-a-python-dialect.md)'s Ask D is `Held` on this ruling.
+- [Proposal 016](./promoted/016-eess-py-a-python-dialect.md)'s Ask D is `Held` on this ruling.
 
 What the survey found per part:
 
@@ -400,7 +400,7 @@ What the survey found per part:
    family dialect owns the reader. Open: what a supplied side must carry for its pass to count as
    evidence, what eess checks and refuses, and what it cannot check and must say so. A supplier that
    greps text, the [bug 0135](../bugs/0135-graphql-resolver-binding-is-a-text-grep.md) shape, would be
-   accepted. [Proposal 016](./016-eess-py-a-python-dialect.md) inherits the same question. The
+   accepted. [Proposal 016](./promoted/016-eess-py-a-python-dialect.md) inherits the same question. The
    architect recommends an ADR, or an explicit extension of
    [ADR-013](../../adr/013-the-kernel-takes-the-fact-not-the-project.md), rather than a plan section.
    Whether it is an ADR is the maintainer's call; if it is, the ADR comes before the plan freeze.
@@ -490,9 +490,9 @@ Recorded here, not fixed in the text above:
 - **Affects** names eess-gherkin as a possible home; under the placement above only
   eess-crossvalidate moves.
 
-### Effect on [proposal 016](./016-eess-py-a-python-dialect.md)
+### Effect on [proposal 016](./promoted/016-eess-py-a-python-dialect.md)
 
-[Proposal 016](./016-eess-py-a-python-dialect.md)'s Ask D stays `Held`. This ruling keeps 014's
+[Proposal 016](./promoted/016-eess-py-a-python-dialect.md)'s Ask D stays `Held`. This ruling keeps 014's
 out-of-scope line ("reading Python, or any other language, inside eess"), so its path through 014
 does not become "pytest read by eess-py". It becomes "eess-py as one more optional producer for this
 seam", with no consumer, because 014's consumer is served by its own extractor. "014 ruled" is

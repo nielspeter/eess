@@ -1,0 +1,24 @@
+# eess-py-native patch 1: a standalone manifest for this crate of Ruff 0.17.6 (commit
+# a7ba68b4919e56b6af949a42b2da38fe4eec67a9): concrete versions instead of Ruff's workspace
+# inheritance, no dev-dependencies, no Ruff lints, the features eess does not use left out. Ruff's
+# manifest is kept beside it as Cargo.toml.upstream. The patch list: ../../../Cargo.toml.
+[package]
+name = "ruff_unicode_names2"
+version = "0.0.23"
+edition = "2024"
+# The data files (data/UnicodeData.txt, NameAliases.txt) are under the Unicode License v3: Ruff's
+# manifest names Unicode-DFS-2016, but data/LICENSE-UNICODE is Unicode-3.0's text, also copied
+# beside this manifest so the notices carry it.
+license = "(MIT OR Apache-2.0) AND Unicode-3.0"
+publish = false
+
+[dependencies]
+phf = { version = "0.14.0", default-features = false }
+
+[build-dependencies]
+ruff_unicode_names2_generator = { path = "../ruff_unicode_names2_generator" }
+
+[lib]
+name = "unicode_names2"
+test = false
+bench = false

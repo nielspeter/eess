@@ -12,7 +12,8 @@
   it. The evidence is the speed workspace's; it has not entered this repository as a spike record.
 - **Extends:** [ADR-009](./009-agent-first-failure-surfaces.md) · [ADR-010](./010-a-pass-is-constructed-from-evidence.md) · [ADR-014](./014-the-emitter-refuses-a-verdict-without-evidence.md) · [ADR-020](./020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md) · [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md)
 - **Extended by:** [ADR-026](./026-eess-py-reads-its-environment-from-the-interpreter.md) (eess-py's
-  environment is read from the interpreter by the host; what it cannot show is declined; Proposed).
+  environment is read from the interpreter by the host; what it cannot show is declined; Accepted
+  2026-12-12).
 - **Supersedes:** [ADR-002](./002-ts-morph-ast-engine.md) and Rule 1 of
   [ADR-007](./007-isolate-ast-engine-boundary.md), each clause at the stage named under "What this
   replaces". Rule 2 of [ADR-007](./007-isolate-ast-engine-boundary.md) is kept, and met. The

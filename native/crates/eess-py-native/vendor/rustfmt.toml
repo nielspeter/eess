@@ -1,0 +1,3 @@
+# The vendored crates under this folder are not ours: `cargo fmt --all` reaches them as local path
+# dependencies, and this keeps it from reformatting them (as eess-md-native's vendor folder).
+disable_all_formatting = true

@@ -276,7 +276,7 @@ any injected masker, so no dialect can read a directive in such a file either. T
 
 - **There is no waiver for findings in these files today.** eess-mermaid's `.mmd`, eess-gherkin's
   `.feature` and any other non-code file. The finding stays red. Re-enabling a language's own
-  comment form (Gherkin's or Python's `#`) is the amendment [bug 0291](../work/bugs/0291-the-markdown-masker-honours-a-directive-inside-code.md) and [proposal 016](../work/proposals/016-eess-py-a-python-dialect.md)'s change 2
+  comment form (Gherkin's or Python's `#`) is the amendment [bug 0291](../work/bugs/0291-the-markdown-masker-honours-a-directive-inside-code.md) and [proposal 016](../work/proposals/promoted/016-eess-py-a-python-dialect.md)'s change 2
   already owe: a dialect would have to supply what the kernel cannot prove.
 - **An ignored directive is not reported yet.** The parser returns nothing for such a file, so the
   inert-directive warning of [bug 0255](../work/bugs/fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md) never fires there.
